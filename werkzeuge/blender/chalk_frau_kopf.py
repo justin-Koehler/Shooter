@@ -1,4 +1,4 @@
-"""Entwurf Chalk als Frau: Kopf im gemalten Stil (Baukasten stil_figur.py). Nichts davon geht ins Spiel.
+"""Chalk als Frau: Kopf im gemalten Stil (Baukasten stil_figur.py).
 
     python3 chalk_frau_kopf.py <ordner> [grau]   # schreibt <ordner>/kopf.npz und Probebilder
 Maße in cm wie im Baukasten: Gesicht nach -y, x = linke Seite der Figur.
@@ -6,98 +6,110 @@ Maße in cm wie im Baukasten: Gesicht nach -y, x = linke Seite der Figur.
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stil_figur import *
+from chalk_frau_mimik import MZ, AUGE
 
 ORDNER = sys.argv[1]; GRAU = len(sys.argv) > 2; os.makedirs(ORDNER, exist_ok=True)
-f = Form(schritt=.14 if GRAU else .11); X, Y, Z = f.X, f.Y, f.Z
+f = Form(schritt=.13 if GRAU else .1, kasten=(11.5, -7, 15, -22, 11.5)); X, Y, Z = f.X, f.Y, f.Z
 K = lambda pts, r=.3, mitte=True: f.koerper(pts, r, mitte)
 
-# ---------------------------------------------------------------- große Formen: weiches Herz statt Funkes Block
-schaedel = K([(0,-2.1,3.5),(3,-1.9,3.5),(5,-.7,3),(0,-1.8,6.5),(3,-1.5,6.5),(5.2,.2,6),(0,0,9),(3,.4,8.8),(0,4,10.4),(3.5,4.5,9.8),(6,2,6),(6,1.6,2),(6.5,5,2.5),(6.2,6,7),(6,10,3),(4,12,6),(0,13,4),(4,11.6,.5),(0,12.4,0),(0,10,9.6),(3.8,9,8.8),(5.4,8.5,-2.5),(3,9.4,-3.5),(0,9.4,-4)], .9)
-gesicht = K([(0,-1.6,3),(4.9,-.9,1.5),(5.5,.5,-2),(4.5,-.8,-5),(2,-1.9,-8.3),(0,-2.1,-8.7),(5.9,4,-2),(5.9,4,2),(4.5,3.2,-6),(0,4,-7)], .6)
-braue = K([(0,-2.2,1.8),(0,-2.2,3.4),(1,-2.45,1.6),(3.3,-2.45,2.1),(5,-1.3,1.8),(3,-2.1,3.4),(5.2,-.5,2.2),(0,0,1.5),(3,0,1.5)], .35)
-unter = K([(0,-2.45,-3.6),(2.6,-2.2,-2.8),(5.3,-.8,-2.3),(6,1.5,-2.8),(5.5,2,-5),(3.9,-.9,-7.1),(1.7,-2.3,-8.8),(0,-2.55,-9.1),(1.3,-1.7,-9.7),(0,-1.85,-9.85),
-    (2.8,.8,-8.9),(0,1.4,-9.4),(5.4,4,-3),(3.4,4,-6),(0,4,-7),(3,1,-1.5)], 1.1)
-schnute = K([(0,-2.75,-4.8),(1.8,-2.45,-5),(2.9,-1.6,-5.6),(0,-2.6,-7.4),(1.6,-2.35,-7.3),(0,.5,-5),(3,.5,-6)], .8)
-hals = K([(0,.9,-8),(2.6,1.8,-8),(3.4,5,-5.5),(3.4,8,-3),(2,9,-3),(0,9.4,-3),(0,2.2,-22),(3.0,3.4,-22),(4.0,6.5,-22),(3,9.6,-22),(0,10.4,-22)], .7)
-sockel = K([(0,1,-13),(3,2.5,-13),(0,9.5,-12),(7,4,-20),(8.5,6,-22),(0,.8,-19),(5,2,-22),(0,11,-22),(5,10,-21)], 1.2)
-f.dazu(hals).dazu(schaedel, .9).dazu(gesicht, .6).dazu(unter, 1.3).dazu(schnute, 1.0).dazu(sockel, 1.5).dazu(braue, 1.0)
-# ---------------------------------------------------------------- große Augen
-hoehle = K([(1.05,-6,0),(2.1,-6,1.1),(3.8,-6,1.35),(5.0,-6,.6),(4.8,-6,-1.1),(3.5,-6,-1.95),(2.0,-6,-1.75),(1.15,-6,-.9),(1.4,-.3,0),(3,.2,1),(4.6,0,.2),(3,0,-1.5)], .3, False)
-f.weg(hoehle, .45)
-nase = K([(0,-2.2,.9),(.4,-2.15,.9),(0,-3.6,-2.6),(.55,-3.45,-2.75),(1.1,-2.6,-3.2),(0,-3.05,-3.6),(.75,-2.8,-3.6),(0,-1.4,.9),(1.1,-1.4,-3)], .3)
-f.dazu(nase, .45)
-AC, AR = A(2.95, .42, -.35), 1.92
-u_ = (X - AC[0]) / 1.75; bog = np.sqrt(np.clip(1 - u_ ** 2, 0, 1))
-def lid(x): return -.45 + .13 * (x - 2.95)
-ober = Z - (lid(X) + .92 * bog); unter = (lid(X) - .86 * bog) - Z
-schale = smax(f.kugel(AC, AR + .22), X - 4.9, .15)
-f.dazu(smax(schale, -ober, .06), .12).dazu(smax(schale, -unter, .06), .12)
+
+def kapsel(g, a, b, r1, r2):
+    a, b = np.array(a, 'f'), np.array(b, 'f'); d = b - a
+    px, py, pz = g.X - a[0], g.Y - a[1], g.Z - a[2]
+    t = np.clip((px * d[0] + py * d[1] + pz * d[2]) / (d @ d), 0, 1)
+    return np.sqrt((px - t * d[0]) ** 2 + (py - t * d[1]) ** 2 + (pz - t * d[2]) ** 2) - (r1 + (r2 - r1) * t)
+
+
+def ei(g, c, r):
+    px, py, pz = g.X - c[0], g.Y - c[1], g.Z - c[2]
+    k0 = np.sqrt((px / r[0]) ** 2 + (py / r[1]) ** 2 + (pz / r[2]) ** 2); k1 = np.sqrt((px / r[0] ** 2) ** 2 + (py / r[1] ** 2) ** 2 + (pz / r[2] ** 2) ** 2)
+    return (k0 * (k0 - 1) / np.maximum(k1, 1e-6)).astype('f')
+
+
+def kette(g, pts, r):
+    s = None
+    for a, b in zip(pts[:-1], pts[1:]):
+        d = kapsel(g, a, b, r, r); s = d if s is None else np.minimum(s, d)
+    return s
+
+
+# ---------------------------------------------------------------- große Formen: Schädel, Stirn, herzförmiges Gesicht
+schaedel = K([(0,-1.0,4),(3,-.8,4),(5,.2,3),(0,-.8,7),(3,-.4,7),(5.2,.8,6),(0,.6,9.2),(3,1,9),(0,4,10.4),(3.5,4.5,9.8),(6,2,6),(6,1.8,2),(6.4,5,2.5),(6.2,6,7),(6,10,3),(4,12,6),(0,13,4),(4,11.6,.5),(0,12.4,0),(0,10,9.6),(3.8,9,8.8),(5.4,8.5,-2.5),(3,9.4,-3.5),(0,9.4,-4)], .9)
+stirn = K([(0,-2.0,2.4),(2.8,-1.85,2.6),(4.9,-.7,2.4),(0,-2.05,4.4),(2.8,-1.75,4.4),(4.9,-.3,4.4),(0,-1.55,6.6),(2.8,-1.2,6.5),(0,.2,8.4),(5.4,1.2,2),(5,1.5,5.5),(0,3,1),(4,3,1)], 1.1)
+gesicht = K([(0,-1.4,.8),(4.6,-.8,.8),(5.7,1.2,-.6),(4.7,-1.4,-2.3),(5.6,.2,-2.5),(6.0,2.8,-2.4),(3.0,-1.95,-4.4),(4.6,-.5,-4.7),(0,-2.35,-4.6),(1.7,-2.2,-4.8),(0,-2.2,-7.4),(1.5,-1.95,-7.6),(5.0,3.0,-5.4),(3.1,0,-7.9),(1.6,-1.5,-8.7),(0,-1.7,-9.0),(0,3,-7.4),(3,4,-6),(5.7,4,-1),(0,2,-1)], .7)
+f.dazu(schaedel).dazu(stirn, .9).dazu(gesicht, 1.0)
+f.dazu(ei(f, (0, -1.3, -7.95), (2.1, 1.2, 1.1)), 1.0)                                               # Kinn
+f.dazu(kette(f, [(1.1,-1.75,1.6),(1.6,-1.95,1.85),(3.0,-1.9,2.15),(4.3,-1.25,1.9),(5.1,-.2,1.1)], .36), 1.1)   # Brauenbogen
+f.dazu(ei(f, (3.4, -1.0, -2.9), (1.6, 1.05, 1.35)), 1.1)                                              # Wangenapfel
+f.dazu(kapsel(f, (3.4, -.8, -2.3), (5.6, 1.8, -1.7), .7, .55), 1.2)                                    # Jochbein
+f.dazu(ei(f, (3.1, -.2, -4.9), (2.1, 1.7, 2.1)), 1.3)                                                # weiche Wange
+f.dazu(ei(f, (4.4, 2.6, -2.8), (1.7, 3.0, 3.0)), 1.8)                                                # Seite vor dem Ohr ohne Delle
+f.dazu(ei(f, (4.0, .9, -3.6), (1.9, 2.2, 2.3)), 1.5)
+f.dazu(kapsel(f, (1.3, -.8, -8.0), (5.2, 2.8, -4.6), .65, .7), 1.4)                                   # Kieferlinie
+f.dazu(ei(f, (0, -.95, -5.7), (2.7, 1.65, 1.7)), 1.0)                                                 # Mundbogen
+f.dazu(ei(f, (0, -1.35, 1.9), (1.1, .75, 1.3)), .9)                                                   # glatte Stirnmitte
+# ---------------------------------------------------------------- Hals und Schultern
+f.dazu(kapsel(f, (0, 4.4, -4.5), (0, 5, -20), 3.5, 3.9), 1.0)
+f.dazu(kapsel(f, (4.5, 4.6, -3.4), (.95, 1.75, -14.9), .95, .55), .9)                                 # Kopfwender
+f.dazu(K([(0,7,-8),(2.8,7,-9.5),(3.4,6,-12),(9,6,-16.5),(9,8,-18.5),(0,9,-10),(0,10,-19),(3,8,-10)], 1.0), 1.4)
+f.dazu(K([(0,1.6,-16.1),(4,2,-15.9),(8.6,4,-16.1),(9,7,-16.5),(0,8,-14.5),(0,2,-23),(8,3,-23),(9,9,-23),(0,9,-23)], 1.0), 1.5)
+f.dazu(kapsel(f, (.95, 1.9, -15.2), (7.6, 3.6, -14.7), .48, .55), .7)                                 # Schlüsselbein
+f.weg(f.kugel((0, .85, -14.8), .5), .8)
+# ---------------------------------------------------------------- Augen: tiefe Höhlen, Lider liegen über dem Augapfel
+hoehle = K([(1.05,-6,-.1),(2.1,-6,.95),(3.8,-6,1.2),(5.0,-6,.5),(4.8,-6,-1.0),(3.5,-6,-1.8),(2.0,-6,-1.65),(1.15,-6,-.95),(1.4,.1,0),(3,.6,1),(4.6,.4,.2),(3,.4,-1.4)], .3, False)
+f.weg(hoehle, .65)
+# Nase: schmaler Rücken, weiche Spitze, Flügel
+f.dazu(K([(0,-1.6,1.1),(.32,-1.6,1.0),(0,-3.0,-2.1),(.42,-2.9,-2.15),(.95,-1.75,-2.5),(.75,-1.3,.4),(0,-1.0,1.3),(0,-2.0,-3.0)], .22), .55)
+f.dazu(f.kugel((0, -2.82, -2.62), .7), .45)
+f.dazu(ei(f, (.78, -2.2, -2.95), (.58, .66, .5)), .3)
+f.weg(ei(f, (.46, -2.66, -3.36), (.27, .46, .19)), .14)
+f.weg(kapsel(f, (0, -2.9, -3.7), (0, -3.0, -4.7), .14, .2), .3)                                       # Rinne
+AC, AR = A(*AUGE), 1.92
+u_ = (X - AC[0]) / 1.72; bog = np.sqrt(np.clip(1 - u_ ** 2, 0, 1)); OBEN, UNTEN = .72, .80
+
+
+def lid(x): return AC[2] - .1 + .12 * (x - AC[0])
+
+
+ober = Z - (lid(X) + OBEN * bog); unter = (lid(X) - UNTEN * bog) - Z
+for kante, r in ((ober, .36), (unter, .27)):
+    f.dazu(smax(smax(f.kugel(AC, AR + r), X - (AC[0] + 2.0), .15), -kante, .06), .14)
 f.weg(np.maximum(np.maximum(ober, unter), f.kugel(AC, AR + 1.0)), .05)
-# ---------------------------------------------------------------- Ohr, Nasenloch
-ohr = K([(5.8,3.4,1.2),(7.1,4.6,2.1),(7.6,6.2,1.2),(6.9,6.0,-1.6),(6.0,4.4,-2.9),(5.4,3.2,-2.2),(5.0,5,0)], .35, False)
-f.dazu(ohr, .25).weg(K([(8.3,4.0,.9),(8.3,5.4,1.2),(8.3,5.5,-.9),(8.3,4.3,-1.7),(5.9,4.3,.2),(5.9,5,-.6)], .25, False), .2)
-f.weg(K([(.35,-3.2,-4.3),(.95,-2.8,-4.2),(.9,-2.6,-3.55),(.35,-2.9,-3.5)], .08, False), .1)
-# ---------------------------------------------------------------- Lippen und offenes Grinsen
-MZ = -5.85
-zo = MZ + .075 * X ** 2; zu = MZ - 1.05 + .185 * X ** 2; breit = 2.45
-lippe = lambda z0, kr, r, y0: np.sqrt((Z - (z0 + kr * X ** 2)) ** 2 + ((Y - (y0 + .15 * X ** 2)) * .8) ** 2) - r * np.clip(1 - (X / 2.9) ** 4, .15, 1)
-f.dazu(lippe(MZ + .24, .068, .28, -2.72), .25).dazu(lippe(MZ - 1.34, .17, .38, -2.52), .3)
-mund = np.maximum(np.maximum(Z - zo, zu - Z), np.maximum(X - breit, Y - 0.2))
-f.weg(mund, .1)
-GANZ = np.array(f.f)
+f.dazu(f.kugel((1.33, -.82, -.72), .2), .1)                                                           # innerer Augenwinkel
+# ---------------------------------------------------------------- Ohren
+f.dazu(ei(f, (6.45, 4.8, -.4), (.42, 1.45, 2.15)), .35)
+f.dazu(kette(f, [(6.5,3.7,.6),(6.9,4.3,1.55),(7.15,5.4,1.8),(7.25,6.25,.95),(7.15,6.2,-.35),(6.85,5.5,-1.35),(6.6,4.7,-2.1)], .36), .25)
+f.dazu(f.kugel((6.4, 4.5, -2.45), .55), .4)
+f.weg(ei(f, (7.05, 4.75, -.45), (.55, .85, 1.15)), .2)
+f.dazu(kette(f, [(6.75,4.7,.95),(6.85,5.5,.35),(6.75,5.35,-.7),(6.6,4.6,-1.2)], .2), .15)
+f.dazu(f.kugel((6.55, 3.75, -.75), .32), .2)
+# ---------------------------------------------------------------- Mund: zwei Lippen, die wirklich getrennt sind
+lippe = lambda zc, yc, r, b: np.sqrt((Z - zc) ** 2 + ((Y - yc) * .85) ** 2) - r * np.clip(1 - (X / b) ** 4, .12, 1) + np.maximum(X - b, 0)
+f.dazu(lippe(MZ + .25 + .052 * X ** 2 + .09 * np.exp(-((X - .55) / .38) ** 2), -2.66 + .17 * X ** 2, .27, 2.5), .22)
+f.dazu(lippe(MZ - .46 + .10 * X ** 2, -2.45 + .18 * X ** 2, .41, 2.3), .28)
+f.weg(ei(f, (0, -1.35, MZ - .25), (2.0, 1.15, .8)), .12)
+f.weg(np.maximum(np.maximum(np.abs(Z - (MZ + .065 * X ** 2)) - .08, X - 2.35), Y + .9), .05)
+f.weg(f.kugel((2.55, -1.95, MZ + .42), .16), .45)                                                     # Grübchen
 
 
 def schief(v):
-    """Grinsen und Braue: die linke Seite der Figur geht höher."""
-    v = v.copy(); x, y, z = v.T
-    m = np.exp(-((z + 6.2) / 2.0) ** 2) * (y < 1.5); v[:, 2] += .16 * x * m
-    v[:, 2] += .09 * np.clip(x, -5, 5) * np.exp(-((z - 2.3) / 1.0) ** 2) * (y < 1.0)
+    """Die linke Braue und der linke Mundwinkel der Figur sitzen etwas höher."""
+    v = v.copy(); x, y, z = v.T.copy(); vorn = y < .8
+    v[:, 2] += .075 * np.clip(x, 0, 5) * np.exp(-((z - 2.2) / .9) ** 2) * vorn
+    v[:, 2] += .06 * np.clip(x, 0, 3) * np.exp(-((z - MZ) / 1.3) ** 2) * vorn
     return v
 
 
-V, T = f.netz(glaetten=14); V = schief(V)
+V, T = f.netz(glaetten=6)
+w_ = np.abs(V[:, 0]); w_ = stufe(2.6, 4.0, w_) * stufe(6.0, 5.4, w_) * stufe(-.9, .6, V[:, 1]) * stufe(5.0, 3.8, V[:, 1]) * stufe(-7.5, -6.0, V[:, 2]) * stufe(5.0, 3.0, V[:, 2])
+V = V + (glatt(V, T, 90) - V) * w_[:, None]                                                          # Schläfe und Kiefer weich
 m = Malen(V, T, saat=11); x, y, z = V.T; S = m.S; ax = S[:, 0]
-# ---------------------------------------------------------------- Haar: Grundkappe
-hl = np.interp(Y, [-3, -1.5, 1.5, 3.5, 7, 10, 14], [6.6, 6.2, 4.0, 2.2, 1.6, -2.5, -3.5]) - .085 * X ** 2 * (Y < 2) + .28 * np.sin(X * 2.3) * (Y < 0)
-hf = smax(smin(schaedel, gesicht, .5) - .38, (hl - Z) * .7, .3)
-kv, kt = f.netz(hf, 6)
 teile = {}
+rng = np.random.default_rng(3)
 
 
-def linie2(pts, br, farbe, deck, spiegel=False):
-    m.linie([A(*p) for p in pts], br, farbe, deck, spiegel)
-
-
-# ---------------------------------------------------------------- Haut
 def flaeche(ab, mitte, r, weich=.45):
     d = np.linalg.norm((ab - A(*mitte)) / A(*r), axis=1); return stufe(1.25, weich, d)
-
-
-C = np.broadcast_to(hexf('a96c4c'), V.shape).copy()
-C = mix(C, hexf('b37a55'), stufe(2.5, 4.5, z) * stufe(1, -.6, y) * .8)                      # Stirn wärmer und heller
-C = mix(C, hexf('a95a48'), flaeche(S, (3.6, -1.8, -3.0), (1.9, 2.0, 1.4)) * .75)             # Wangen
-C = mix(C, hexf('a55545'), flaeche(S, (0, -3.9, -3.0), (1.3, 1.2, 1.2)) * .7)                # Nasenspitze
-C = mix(C, hexf('b98060'), flaeche(S, (0, -3.0, -.8), (.8, 1.5, 2.2)) * .6)                  # Nasenrücken
-C = mix(C, hexf('8c5044'), flaeche(S, (2.95, -1.4, -.2), (2.1, 2.0, 1.55)) * .65)            # Lider
-C = mix(C, hexf('5e3550'), flaeche(S, (3.6, -1.3, .75), (1.9, 1.8, .8)) * .55)               # Lidschatten violett
-C = mix(C, hexf('9a5a48'), stufe(5.6, 6.2, ax) * stufe(-4, -3, z) * stufe(3, 2, z))          # Ohren
-C = mix(C, hexf('94604a'), stufe(-9.5, -12, z) * .7)                                          # Hals
-lo_o = stufe(.75, .45, np.abs(z - .16 * x - (MZ + .28 + .068 * x ** 2))) * (ax < 2.75) * (y < -1.2)
-lo_u = stufe(.55, .36, np.abs(z - .16 * x - (MZ - 1.30 + .175 * x ** 2))) * (ax < 2.4) * (y < -1.2)
-C = mix(C, hexf('7c2440'), lo_o * .9); C = mix(C, hexf('96344e'), lo_u * .85)
-innen = (z - .16 * x < MZ + .075 * x ** 2 + .08) & (z - .16 * x > MZ - 1.05 + .185 * x ** 2 - .08) & (ax < 2.45) & (y > -3.0 + .2) & (y < 3) & (m.N[:, 1] < .9)
-tief = innen & (y > -2.45 + .12 * x ** 2)
-C[tief] = hexf('3a1420')
-m.grund(C, tiefe=.12, licht=.14)
-# Strichrichtung
-sx = np.where(x < 0, -1., 1.)
-m.richtung(flaeche(S, (4, -1.5, -3), (2.5, 3, 2.5)), A(.7, .3, .55)); m.richtung(stufe(-4.5, -7, z), A(.5, .2, -.8)); m.richtung(flaeche(S, (0, -3, -1), (1.1, 2, 2.6)), A(.1, -.3, -1))
-m.richtung(stufe(-9.5, -11, z), A(.05, .1, -1))
-auge_frei = 1 - .85 * flaeche(S, (2.95, -1.5, -.4), (1.9, 2, 1.3)); mundfrei = 1 - np.maximum(lo_o, lo_u) - innen
-vorn = stufe(10, 5, y) * auge_frei * np.clip(mundfrei, 0, 1)
-m.striche(1300, 1.1, .34, .5, vorn, streu=.075, warm=.022); m.striche(2000, .6, .16, .42, vorn, streu=.08, warm=.024)
-m.C = mix(m.C, m.B, .12)
-rng = np.random.default_rng(3)
 
 
 def punkt(px, pz):
@@ -105,134 +117,315 @@ def punkt(px, pz):
     h = m.baum.ray_cast((px, -30, pz), (0, 1, 0)); return np.array(h[0]) if h[0] is not None else A(px, -2, pz)
 
 
-def strich(xz, br, farbe, deck=.8, spiegel=False, seite=1):
-    for s in ((1, -1) if spiegel else (seite,)):
-        linie2([punkt(s * px, pz) for px, pz in xz], br, farbe, deck)
+def strich(xz, br, farbe, deck=.8, seite=1):
+    m.linie([A(*punkt(seite * px, pz)) for px, pz in xz], br, farbe, deck, False)
 
 
+# ---------------------------------------------------------------- Haut: warme Farbfelder, keine Flecken
+def malen(C, farbe, maske): return mix(C, hexf(farbe), maske)
+
+
+C = np.broadcast_to(hexf('b87550'), V.shape).copy()
+C = malen(C, 'c4835c', stufe(2.0, 4.0, z) * stufe(2, -.6, y) * .8)
+C = malen(C, 'd39268', flaeche(S, (0, -2.0, 4.2), (3.0, 2, 2.2)) * .5)
+C = malen(C, 'd39268', flaeche(S, (0, -3.0, -.9), (.55, 1.4, 1.9)) * .7)
+C = malen(C, 'd39268', flaeche(S, (3.6, -1.6, -2.1), (1.5, 1.8, .7)) * .6)
+C = malen(C, 'd39268', flaeche(S, (0, -2.1, -8.0), (1.1, 1.5, .8)) * .5)
+C = malen(C, 'bd7057', flaeche(S, (3.5, -1.3, -3.2), (1.8, 2.0, 1.3)) * .85)
+C = malen(C, 'b0644e', flaeche(S, (0, -3.4, -2.8), (1.2, 1.0, .9)) * .7)
+C = malen(C, '9a5a47', flaeche(S, (2.95, -1.4, .15), (1.9, 1.8, 1.0)) * .7)
+C = malen(C, '8c5248', flaeche(S, (2.6, -1.6, -1.6), (1.6, 1.5, .55)) * .45)
+C = malen(C, 'b3654f', stufe(5.9, 6.5, ax) * stufe(-4, -3, z) * stufe(3, 2, z))
+C = malen(C, 'a86a4a', stufe(-9.2, -11, z) * .85)
+C = malen(C, '804a3b', flaeche(S, (0, 1.0, -9.6), (4.5, 4, 1.6)) * .75)
+lo_o = stufe(1.15, .85, np.abs(z - (MZ + .26 + .055 * x ** 2 + .08 * np.exp(-((ax - .55) / .38) ** 2))) / (.34 * np.clip(1 - (ax / 2.5) ** 4, .05, 1))) * (y < -1.4) * (ax < 2.45)
+lo_u = stufe(1.15, .85, np.abs(z - (MZ - .46 + .09 * x ** 2)) / (.48 * np.clip(1 - (ax / 2.25) ** 4, .05, 1))) * (y < -1.3) * (ax < 2.2)
+C = malen(C, '954447', lo_o * .92); C = malen(C, 'a94f50', lo_u * .9)
+C = malen(C, 'c46e68', flaeche(S, (.5, -3.0, MZ - .42), (1.0, 1.2, .22)) * .65)
+innen = (np.abs(z - (MZ + .065 * x ** 2)) < .6) & (ax < 2.3) & (y > -2.25 + .16 * x ** 2) & (y < 1.0)
+C[innen] = hexf('4a1c22')
+m.grund(C, tiefe=.13, licht=.13)
+sx = np.where(x < 0, -1., 1.)
+m.richtung(flaeche(S, (4, -1.5, -3), (2.5, 3, 2.5)), A(.7, .3, .55)); m.richtung(stufe(-4.6, -7, z), A(.5, .2, -.8))
+m.richtung(flaeche(S, (0, -3, -1), (1.0, 2, 2.6)), A(.05, -.3, -1)); m.richtung(stufe(-9.5, -11, z), A(.05, .1, -1))
+frei = (1 - .85 * flaeche(S, (2.95, -1.5, -.35), (1.8, 2, 1.1))) * np.clip(1 - np.maximum(lo_o, lo_u) - innen, 0, 1)
+vorn = stufe(10, 5, y) * frei
+m.striche(1200, 1.2, .38, .46, vorn, streu=.055, warm=.016); m.striche(2200, .6, .17, .34, vorn, streu=.06, warm=.017)
+m.C = mix(m.C, m.B, .2)
 # Sommersprossen
-for _ in range(55):
-    px = rng.uniform(-4.2, 4.2); pz = rng.normal(-2.4, .55)
-    h = punkt(px, pz); d = np.linalg.norm(V - h, axis=1); m.C = mix(m.C, hexf('6e3a2e'), stufe(1, .5, d / rng.uniform(.07, .14)) * .55)
-# Lidkante oben (kräftig, außen ausgezogen) und unten, Lidfalte
+for _ in range(80):
+    px = rng.uniform(-4.4, 4.4); pz = rng.normal(-2.3, .5) + .25 * (abs(px) < 1)
+    h = punkt(px, pz); d = np.linalg.norm(V - h, axis=1); m.C = mix(m.C, hexf('7c4232'), stufe(1, .5, d / rng.uniform(.06, .13)) * rng.uniform(.35, .7))
+# Lidkanten, Lidfalte, Mundlinie
 for s in (1, -1):
-    ob = [(px, lid(px) + .92 * np.sqrt(max(0, 1 - ((px - AC[0]) / 1.75) ** 2))) for px in np.linspace(1.3, 4.6, 12)]
-    strich([(a, b + .06) for a, b in ob] + [(5.15, lid(4.6) + .75)], .2, '1c0d10', .97, seite=s)
-    strich([(px, lid(px) - .86 * np.sqrt(max(0, 1 - ((px - AC[0]) / 1.75) ** 2)) - .05) for px in np.linspace(1.6, 4.4, 10)], .09, '4a2026', .7, seite=s)
-    strich([(1.6, .95), (2.9, 1.3), (4.4, .95)], .1, '6a332c', .6, seite=s)
-# zwei Kreidestriche auf der linken Wange: daran erkennt man Chalk
-for dz, farbe in ((-2.55, '35c9bd'), (-3.25, '2fb3ac')):
-    strich([(3.0, dz - .35), (4.0, dz), (5.1, dz + .45)], .24, farbe, .95)
-# Mundwinkel und Grübchen
-strich([(2.4, MZ + .62), (2.95, MZ + 1.02)], .12, '5e2a2a', .8); strich([(2.4, MZ - .25), (2.85, MZ - .05)], .1, '5e2a2a', .7, seite=-1)
+    oben = [(px, lid(px) + OBEN * np.sqrt(max(0, 1 - ((px - AC[0]) / 1.72) ** 2))) for px in np.linspace(1.3, 4.6, 12)]
+    strich([(a, b + .06) for a, b in oben] + [(4.95, lid(4.6) + .55)], .15, '24100f', .95, s)
+    strich([(px, lid(px) - UNTEN * np.sqrt(max(0, 1 - ((px - AC[0]) / 1.72) ** 2)) - .05) for px in np.linspace(1.7, 4.4, 10)], .07, '5e2c2a', .55, s)
+    strich([(1.7, .8), (2.9, 1.08), (4.4, .8)], .1, '6a332c', .55, s)
+    strich([(.0, MZ), (1.0, MZ + .07), (1.8, MZ + .22), (2.4, MZ + .4)], .08, '5a2428', .85, s)
+    strich([(.35, MZ - 1.02), (1.3, MZ - .86)], .1, '7a3a34', .45, s)
+
+
+def fingerstrich(von, mitte, nach, br, saat):
+    """Mit einem farbigen Finger gezogen: unruhiger Rand, Schlieren, Lücken."""
+    t = np.linspace(0, 1, 90)[:, None]; p = np.array([von, mitte, nach], float); q = (1 - t) ** 2 * p[0] + 2 * t * (1 - t) * p[1] + t ** 2 * p[2]
+    bahn = np.array([punkt(a, b) for a, b in q]); dd, ii = cKDTree(bahn).query(V); tg = norm(np.gradient(q, axis=0)); quer = np.c_[-tg[:, 1], tg[:, 0]]
+    w = ((V[:, [0, 2]] - bahn[ii][:, [0, 2]]) * quer[ii]).sum(1); lang = ii / 89.
+    rand = br * (.75 + .45 * np.sin(np.pi * np.clip(lang, .04, .96)) ** .5) * (1 + .28 * rausch(V, 4.5, saat))
+    deck = stufe(1.05, .72, dd / np.maximum(rand, .02)) * (V[:, 1] < 1.5)
+    schliere = rausch(np.c_[w * 11, lang * 1.6, 0 * w + saat], 1., 3); korn = rausch(V, 7., saat + 1)
+    deck = deck * np.clip(1 - .9 * stufe(.12, .42, schliere * .7 + korn * .5) * stufe(.15, .75, lang), 0, 1)
+    c = np.broadcast_to(hexf('19b9ad'), V.shape).copy(); c = mix(c, hexf('0f7f7a'), stufe(-.05, -.4, schliere)); c = mix(c, hexf('6fe0d2'), stufe(.1, .45, rausch(np.c_[w * 19, lang * 2.5, 0 * w + saat], 1., 9)) * .6)
+    m.C = mix(m.C, c, deck * .93)
+
+
+fingerstrich((2.7, -3.15), (3.9, -2.75), (5.5, -1.75), .36, 21)
+fingerstrich((3.0, -4.0), (4.1, -3.6), (5.4, -2.75), .30, 34)
 teile['haut'] = (V, T, m.C, 'haut')
 
-# ---------------------------------------------------------------- Zähne und Zunge
+
+# ---------------------------------------------------------------- Zähne, Zahnfleisch, Zunge
+def blob(c, r, farbe, eck=1.0, n=26, verjuengt=0.):
+    th, ph = np.meshgrid(np.linspace(-np.pi / 2, np.pi / 2, n), np.linspace(0, 2 * np.pi, n * 2, endpoint=False), indexing='ij')
+    pw = lambda a: np.sign(a) * np.abs(a) ** eck
+    u, v, w = pw(np.cos(th)) * pw(np.cos(ph)), pw(np.cos(th)) * pw(np.sin(ph)), pw(np.sin(th))
+    P = np.stack([u * r[0] * (1 + verjuengt * w), v * r[1], w * r[2]], -1).reshape(-1, 3) + A(*c)
+    I = np.arange(n * n * 2).reshape(n, n * 2); J = np.roll(I, -1, 1); q = np.stack([I[:-1], J[:-1], J[1:], I[1:]], -1).reshape(-1, 4); t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
+    return P, richten(P, t)[0], np.broadcast_to(hexf(farbe), P.shape).copy()
 
 
-def platte(oben, unten, tiefe, farbe, n=60):
-    xs = np.linspace(-1, 1, n); P = []
-    for i, w in enumerate(np.linspace(0, 1, 12)):
-        px = xs * (breit - .2); po = oben(px); pu = unten(px); P.append(np.c_[px, tiefe(px, w), po + (pu - po) * w + .16 * px])
-    P = np.array(P); I = np.arange(P.size // 3).reshape(12, n); q = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4)
-    t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]; v = P.reshape(-1, 3); c = np.broadcast_to(hexf(farbe), v.shape).copy(); return v, t, c
-
-
-ob = lambda p: MZ + .075 * p ** 2 + .12; un = lambda p: MZ - 1.05 + .185 * p ** 2
-zv, zt, zc = platte(ob, lambda p: np.maximum(ob(p) - .72, un(p)), lambda p, w: -2.6 + .2 * p ** 2 - .15 * np.sin(np.pi * w), 'e9ddd0')
-for gx in np.arange(-1.65, 1.7, .66): zc = mix(zc, hexf('b9a394'), np.exp(-((zv[:, 0] - gx) / .045) ** 2) * .75)
-zc = mix(zc, hexf('3a1420'), np.exp(-((zv[:, 0] - .0) / .11) ** 2) * stufe(MZ - .1, MZ - .3, zv[:, 2] - .16 * zv[:, 0]) * .9)     # kleine Zahnlücke
-teile['zaehne'] = (zv, zt, zc, 'auge')
-teile['zunge'] = (*platte(lambda p: np.minimum(un(p) + .42, ob(p)), lambda p: un(p) - .05, lambda p, w: -2.25 + .15 * p ** 2 + .2 * w, 'a34a58'), 'haut')
+for kiefer, breiten, hoehen, dz, verj in (('o', (.56,.46,.40,.36,.34), (.66,.58,.60,.48,.42), .08, -.12), ('u', (.40,.40,.38,.36,.32), (.44,.42,.46,.38,.34), -.16, .1)):
+    for s in (1, -1):
+        px = 0.
+        for i, (b, h) in enumerate(zip(breiten, hoehen)):
+            cx = s * (px + b / 2); px += b
+            zc = MZ + .065 * cx ** 2 * .8 + dz + (h / 2 if kiefer == 'o' else -h / 2)
+            teile['zahn_%s%d_%d' % (kiefer, s, i)] = (*blob((cx, -2.22 + .2 * cx ** 2 + (.12 if kiefer == 'u' else 0), zc), (b * .48, .17, h / 2), ('ddd2bd', 'e8dfcc', 'e2d6c0', 'd8ccb6', 'cfc0aa')[(i + (s < 0) * 2) % 5], .55, 16, verj), 'zahn')
+    za = .62 if kiefer == 'o' else -.62
+    pts = [A(a, -2.02 + .2 * a * a, MZ + za + .06 * a * a) for a in np.linspace(-2.0, 2.0, 9)]
+    for i in range(len(pts) - 1):
+        c_ = (pts[i] + pts[i + 1]) / 2; q_ = blob(c_, (.34, .2, .24), '8e4049', 1., 10)
+        teile['zahn_%s_fleisch%d' % (kiefer, i)] = (*q_, 'haut')
+teile['zunge'] = (*blob((0, -1.55, MZ - .72), (1.35, .85, .24), '9a4750', 1.0, 24), 'haut')
 # ---------------------------------------------------------------- Augen
 for s in (1, -1):
-    teile['auge%d' % s] = (*auge(AC, AR, s, iris=('5a3418', 'c08436', '26130a'), blick=(.09, -.03), weiss='e6d8cc'), 'auge')
-    v_, t_, c_ = teile['auge%d' % s][:3]
-    for ox, oz, r in ((.45, .42, .17), (-.4, -.2, .08)):                                    # Glanzlichter
-        d = np.hypot(v_[:, 0] - (s * AC[0] + ox), v_[:, 2] - (AC[2] + oz)); c_ = mix(c_, hexf('fff6ea'), stufe(1.3, .7, d / r) * (v_[:, 1] < -.8))
+    v_, t_, c_ = auge(AC, AR, s, iris=('6a3a1a', 'c98a34', '24120a'), blick=(.055, -.035), weiss='cdbfb4')
+    mx = A(s * AC[0], AC[1], AC[2])
+    for i in range(26):                                                                       # Bernsteinsprenkel
+        w_ = rng.uniform(.23, .39); b_ = rng.uniform(0, 2 * np.pi); bl = norm(A(.055 - s * .02, -1, -.035)); e1 = norm(np.cross(bl, A(0, 0, 1))); e2 = np.cross(e1, bl)
+        p_ = mx + AR * (np.cos(w_) * bl + np.sin(w_) * (np.cos(b_) * e1 + np.sin(b_) * e2)); c_ = mix(c_, hexf('e0a448' if i % 3 else '3a1c0c'), stufe(1, .4, np.linalg.norm(v_ - p_, axis=1) / .075) * .65)
+    for ox, oz, r in ((.36, .24, .115), (-.3, -.18, .05)):                                    # Glanzlichter
+        d = np.hypot(v_[:, 0] - (mx[0] + ox), v_[:, 2] - (mx[2] + oz)); c_ = mix(c_, hexf('fff6ea'), stufe(1.3, .7, d / r) * (v_[:, 1] < 0))
     teile['auge%d' % s] = (v_, t_, c_, 'auge')
-
-# ---------------------------------------------------------------- Brauen: kräftig, mit Schlitz in der linken
-for s in (1, -1):
-    pts = [(1.0, 1.85), (2.3, 2.62), (3.6, 2.95), (5.2, 2.25)]
-    bahn = [punkt(s * px, pz + (.09 * s * px)) + A(0, -.12, 0) for px, pz in pts]
-    P, t, c = partie(bahn, A(0, 6, 0), .46, .34, 3 + s, ('22140f', '120a08', '3a241a', '5a3d2c'), spitze=2.4, rillen=3)
+    for i, (px, hoch) in enumerate(((3.55, .25), (4.1, .42), (4.55, .25))):                   # drei Wimpernbüschel
+        a = punkt(s * px, lid(px) + OBEN * np.sqrt(max(0, 1 - ((px - AC[0]) / 1.72) ** 2)) + .04)
+        teile['wimper%d_%d' % (s, i)] = (*partie([a, a + A(s * .25, -.3, .1 + hoch * .3), a + A(s * .55, -.3, .22 + hoch * .8)], A(0, 6, -3), .17, .09, i + 4, ('170d0c', '0c0606', '241616', '2e1e1e'), spitze=1.3), 'braue')
+# ---------------------------------------------------------------- Brauen: in die Stirn eingebettet, Pinselstriche
+for s, name in ((1, 'braue_l'), (-1, 'braue_r')):
+    P, t, c = masse(m, m.S[:, [0, 2]], [(.85,1.35),(1.5,2.02),(2.9,2.55),(4.0,2.52),(5.2,1.78),(4.1,2.08),(2.9,1.98),(1.7,1.5),(1.0,.92)], .11, (V[:, 1] < .8) & (z > 0) & (x * s > 0), (.9, .42), '43281f', '7a4e3c', rund=.5, zahn=.14)
     if s == 1:
-        weg_ = (P[t][:, :, 0].mean(1) > 3.75) & (P[t][:, :, 0].mean(1) < 4.2); t = t[~weg_]
-    teile['braue%d' % s] = (P, t, c, 'braue')
-    # Wimpern außen
-    for i, (px, hoch) in enumerate(((3.9, .5), (4.35, .35), (4.65, .15))):
-        a = punkt(s * px, lid(px) + .92 * np.sqrt(max(0, 1 - ((px - AC[0]) / 1.75) ** 2)))
-        teile['wimper%d_%d' % (s, i)] = (*partie([a, a + A(s * .45, -.35, .22 + hoch * .3), a + A(s * .85, -.3, .55 + hoch * .5)], A(0, 6, -3), .15, .09, i, ('140b0b', '0a0505', '221414', '2c1c1c'), spitze=1.2), 'braue')
+        mi = P[t].mean(1); q_ = mi[:, 0] - .45 * (mi[:, 2] - 2.2); t = t[~((q_ > 3.7) & (q_ < 4.0))]
+    teile[name] = (P, t, c, 'braue')
 
-# ---------------------------------------------------------------- Haare: Kappe, Korkenzieherlocken mit türkisen Spitzen, hoher Puschel
-ton = ('231619', '100a0d', '3c262c', '6a4850')
-kc = np.broadcast_to(hexf('1d1316'), kv.shape).copy()
-kc = mix(kc, hexf('3a262a'), stufe(.0, .5, rausch(kv, 1.6, 4)) * .8)
-kc = mix(kc, hexf('553a36'), stufe(-3.5, -5.5, kv[:, 0]) * stufe(7, 4, kv[:, 2]) * .7)      # rechts kurz geschoren
-for k_, h_ in enumerate((3.0, 4.3)):
-    d = np.abs(kv[:, 2] - (h_ - .2 * (kv[:, 1] - 3))); kc = mix(kc, hexf('a96c4c'), np.exp(-(d / .16) ** 2) * stufe(-4.5, -5.5, kv[:, 0]) * stufe(8, 6, kv[:, 1]))   # rasierte Linien
+# ---------------------------------------------------------------- Haar: ein zusammenhängender Körper, darauf breite Partien
+DUTT = A(-.6, 5.2, 11.4)
+
+
+class Haube:
+    def __init__(self, d=.17):
+        self.d = d; self.ax = [np.arange(-9, 9, d, 'f'), np.arange(-4, 15, d, 'f'), np.arange(-5, 15.5, d, 'f')]
+        self.X, self.Y, self.Z = np.meshgrid(*self.ax, indexing='ij')
+
+
+h2 = Haube(.2 if GRAU else .17); HX = h2.X; h2.X = np.abs(HX)
+kopf = smin(Form.koerper(h2, [(0,-1.0,4),(3,-.8,4),(5,.2,3),(0,-.8,7),(3,-.4,7),(5.2,.8,6),(0,.6,9.2),(3,1,9),(0,4,10.4),(3.5,4.5,9.8),(6,2,6),(6,1.8,2),(6.4,5,2.5),(6.2,6,7),(6,10,3),(4,12,6),(0,13,4),(4,11.6,.5),(0,12.4,0),(0,10,9.6),(3.8,9,8.8),(5.4,8.5,-2.5),(3,9.4,-3.5),(0,9.4,-4)], .9, True),
+            Form.koerper(h2, [(0,-2.0,2.4),(2.8,-1.85,2.6),(4.9,-.7,2.4),(0,-2.05,4.4),(2.8,-1.75,4.4),(4.9,-.3,4.4),(0,-1.55,6.6),(2.8,-1.2,6.5),(0,.2,8.4),(5.4,1.2,2),(5,1.5,5.5),(0,3,1),(4,3,1)], 1.1, True), .9)
+h2.X = HX
+links = stufe(-2, 4, HX); oben_ = stufe(3, 9, h2.Z)
+hl = np.interp(h2.Y, [-3, -1, 1.2, 2.6, 3.6, 5.5, 7.5, 9, 14], [6.3, 6.0, 3.6, 1.0, 2.6, 2.6, 1.0, -2.2, -3.4]) - .075 * HX ** 2 * (h2.Y < 1.5) + .08 * np.sin(2.4 * HX) * (h2.Y < 0)
+rasiert = -3.3 + .35 * np.clip(h2.Z - 6, 0, None) + .08 * h2.Z
+voll = smax(kopf - (.75 + .75 * links * oben_ + .35 * oben_), rasiert - HX, .7)
+haar = smin(kopf - .1, voll, .5)
+haar = smin(haar, ei(h2, (4.6, 6.5, 3.2), (3.4, 4.6, 4.8)), 1.2)
+haar = smax(haar, (hl - h2.Z) * .7, .35)
+haar = smin(haar, ei(h2, tuple(DUTT), (3.1, 2.9, 2.5)), .5)
+kv, kt, _, _ = measure.marching_cubes(np.array(haar), 0, spacing=(h2.d,) * 3); kv = kv + [a[0] for a in h2.ax]
+kv = glatt(kv, kt, 5); kt = richten(kv, kt)[0]
+hk = Malen(kv, kt, saat=5)
+kx, ky, kz = kv.T
+rasur = stufe(.15, -.5, kx - (-3.3 + .35 * np.clip(kz - 6, 0, None) + .08 * kz)) * stufe(10.6, 9.4, kz)
+kc = np.broadcast_to(hexf('302329'), kv.shape).copy()
+kc = mix(kc, hexf('1f161a'), stufe(.0, -.5, rausch(kv * [1, .6, 1], .9, 4)) * .7)
+kc = mix(kc, hexf('513b40'), stufe(.1, .55, rausch(kv * [1, .5, 1.4], 1.3, 6)) * .55 * (1 - rasur))
+kc = mix(kc, hexf('452d2b'), rasur)
+kc = mix(kc, hexf('8a5540'), rasur * np.maximum(stufe(1.2, -.2, kz - np.interp(ky, [-3, 0, 2.6, 3.6, 7.5, 9, 14], [6, 4.5, 1, 2.6, 1, -2.2, -3.4])), stufe(2.0, -1, ky) * .7) * .85)
+for i_ in range(2600):                                                                          # sehr kurzes, gerichtetes Haar
+    j = rng.integers(len(kv))
+    if rasur[j] < .6: continue
+    k_ = np.array(hk.K.query_ball_point(kv[j], .75)); d_ = kv[k_] - kv[j]; t_ = norm(A(0, .75, -.65)); u_ = d_ @ t_; w_ = np.linalg.norm(d_ - u_[:, None] * t_, axis=1)
+    kc[k_] = mix(kc[k_], hexf(('1f161a', '302329', '6a463c')[i_ % 3]), stufe(1.2, .5, w_ / .085) * stufe(1, .6, np.abs(u_) / .6) * .75 * rasur[k_])
+kc = mix(kc, hexf('a86a4a'), stufe(.6, .05, (kz - np.interp(ky, [-3, -1, 1.2, 2.6, 3.6, 5.5, 7.5, 9, 14], [6.3, 6.0, 3.6, 1.0, 2.6, 2.6, 1.0, -2.2, -3.4]) + .075 * kx ** 2 * (ky < 1.5)) + .25 * rausch(kv, 3., 8)) * rasur)
+for h_ in (3.7, 5.1):                                                                           # zwei rasierte Linien
+    d = np.abs(kz - (h_ - .22 * (ky - 4))); kc = mix(kc, hexf('b87550'), stufe(.2, .1, d) * rasur * stufe(.2, 1.2, ky) * stufe(9.4, 8.4, ky))
 teile['kappe'] = (kv, kt, kc, 'haar')
-MITTE = A(0, 4.5, 3)
+
+MITTE = A(0, 4.5, 4)
 
 
-def locke(name, leit, ring, windungen, dick, saat, tuerkis=0.):
-    g = F.kurve([A(*p) for p in leit], 160); n = len(g); u = np.linspace(0, 1, n); tg = norm(np.gradient(g, axis=0))
-    a = norm(np.cross(tg, g - MITTE)); b = np.cross(tg, a); ph = 2 * np.pi * windungen * u + saat
-    r = ring * (.35 + .65 * stufe(0, .2, u)) * (1 - .35 * u)
-    p = g + (a * np.cos(ph)[:, None] + b * np.sin(ph)[:, None]) * r[:, None]
-    P, t, c = partie(list(p[::4]) + [p[-1]], MITTE, dick, dick * 1.1, saat, ton, spitze=3.2, rillen=1.2)
-    if tuerkis:
-        uu = np.repeat(np.linspace(0, 1, len(P) // 72), 72); c = mix(c, hexf('1f9e98'), stufe(tuerkis - .12, tuerkis + .08, uu)); c = mix(c, hexf('5fd8cb'), stufe(tuerkis + .15, 1, uu) * .7)
+def pol(az, el, auf):
+    """Punkt über der Haarfläche: az 0 = vorn, 90 = linke Seite der Figur, el = Höhe in Grad."""
+    a, e = np.radians(az), np.radians(el); d = A(np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e))
+    h = hk.baum.ray_cast(tuple(MITTE + d * 25), tuple(-d)); p = np.array(h[0]) if h[0] is not None else MITTE + d * 7
+    return p + d * auf
+
+
+def strang(name, pts, breit, dick, saat, welle=0., zug=2.0, dreh=0., tuerkis=None, mitte=MITTE, kr=0., wind=1.6):
+    """Eine Haarpartie: flaches Band mit Rillen, S-Schwung, Drehung und auslaufender Spitze."""
+    C = F.kurve([A(*p) for p in pts], 120); n, k = len(C), 48; u = np.linspace(0, 1, n); tg = norm(np.gradient(C, axis=0)); aus = C - mitte
+    No = norm(aus - tg * (aus * tg).sum(1, keepdims=True)); Bi = np.cross(tg, No)
+    C = C + Bi * (welle * np.sin(u * np.pi * 2.3 + saat) * stufe(0, .35, u))[:, None]
+    w = dreh * u; No, Bi = No * np.cos(w)[:, None] + Bi * np.sin(w)[:, None], Bi * np.cos(w)[:, None] - No * np.sin(w)[:, None]
+    a_ = stufe(.4, .85, u) * kr * (1 - .45 * stufe(.8, 1, u)); ph_ = 2 * np.pi * wind * np.clip(u - .4, 0, 1) / .6 + saat
+    C = C + Bi * (a_ * (np.cos(ph_) - np.cos(saat)))[:, None] + No * (a_ * .8 * (np.sin(ph_) - np.sin(saat)))[:, None]
+    tg = norm(np.gradient(C, axis=0))
+    spitz = np.clip(1 - np.clip((u - .42) / .58, 0, 1) ** zug, .02, 1)
+    b = breit * (.45 + .55 * stufe(0, .22, u)) * spitz; dk = dick * (.4 + .6 * stufe(0, .18, u)) * spitz ** .8
+    ph = 2 * np.pi * np.arange(k) / k; cx, cy = np.cos(ph), np.sin(ph)
+    rille = 1 - .24 * np.abs(np.sin(cx[None] * 4.2 + saat + u[:, None] * 1.4)) ** .4
+    h = np.where(cy > 0, np.abs(cy) ** .7 * rille * (1 + .18 * cx), .35 * cy)
+    P = C[:, None] + Bi[:, None] * (cx[None] * b[:, None])[..., None] + No[:, None] * (h * dk[:, None])[..., None]
+    I = np.arange(n * k).reshape(n, k); J = np.roll(I, -1, 1); q = np.stack([I[:-1], J[:-1], J[1:], I[1:]], -1).reshape(-1, 4); t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]; P = P.reshape(-1, 3); Xt = P[t]
+    if (np.cross(Xt[:, 1] - Xt[:, 0], Xt[:, 2] - Xt[:, 0]) * (Xt.mean(1) - C[t[:, 0] // k])).sum() < 0: t = t[:, ::-1]
+    uu = np.repeat(u, k); qq = np.tile(cx, n)
+    s1 = rausch(np.c_[qq * 4.5 + saat, uu * 1.3, 0 * uu], 1., 5); s2 = rausch(np.c_[qq * 13 + saat, uu * 2.4, 0 * uu], 1., 8)
+    c = np.broadcast_to(hexf('302329'), P.shape).copy(); c = mix(c, hexf('1c1317'), stufe(-.02, -.4, s1) * .8); c = mix(c, hexf('44323a'), stufe(.05, .4, s1) * .8)
+    for wo_, br_, farbe in ((.30, .075, '6a4c52'), (.66, .06, '513b40')):
+        c = mix(c, hexf(farbe), np.exp(-((uu - wo_ - .05 * np.sin(qq * 4 + saat)) / br_) ** 2) * stufe(-.2, .3, s2) * .85)
+    c = c * (1 - .3 * stufe(.22, 0, uu))[:, None]
+    if tuerkis is not None:
+        m_ = stufe(tuerkis - .1, tuerkis + .12, uu + .07 * s1)
+        tk = np.broadcast_to(hexf('149a92'), P.shape).copy(); tk = mix(tk, hexf('0b625f'), stufe(-.02, -.4, s1)); tk = mix(tk, hexf('19b9ad'), stufe(.0, .35, s2)); tk = mix(tk, hexf('72e3d6'), stufe(.2, .5, s2) * stufe(tuerkis + .2, 1, uu))
+        c = mix(c, tk, m_)
     teile[name] = (P, t, c, 'haar')
 
 
-# Scheitel rechts, die Lockenmasse fällt nach links und hinten
-i = 0
-for anfang, mitt, ende, ring, w, d, tk in [
-    # vorn über der Stirn nach links
-    ((-3.2,-1.2,8.2), (0,-3.6,9.6), (4.6,-2.6,6.0), 1.0, 3.2, .78, .72),
-    ((-2.8,0,9.4), (1.6,-2.4,11.6), (6.4,-.8,6.8), 1.1, 3.4, .85, 0),
-    ((-3,2,10), (2,0,12.6), (7.4,1,5.6), 1.15, 3.5, .9, .7),
-    # linke Seite, lang bis unters Kinn
-    ((3.5,0,9), (7.6,-.6,4), (7.0,-1.2,-4.5), 1.05, 4.6, .8, .66),
-    ((3.5,2,10), (8.6,2.6,3), (7.6,1.2,-7.5), 1.2, 5.0, .85, 0),
-    ((3,4,10.5), (8.6,6,2), (7.2,4.6,-8.5), 1.2, 5.0, .85, .7),
-    ((2,6,10.5), (7.4,9.6,2), (6.0,8.4,-9), 1.2, 5.0, .9, 0),
-    # hinten
-    ((0,7,10), (3,13.2,2), (2.6,11.2,-9), 1.2, 5.0, .95, .72),
-    ((-1,7,10), (-2,13.8,3), (-2.2,11.8,-7), 1.2, 4.6, .95, 0),
-    ((-2.5,7,9), (-6,11,4), (-4.8,9.4,-5), 1.0, 4.2, .85, .68),
-    # lose Locke ins Gesicht
-    ((1.2,-2.2,8.6), (4.4,-3.8,5.4), (5.5,-2.4,.5), .55, 3.6, .38, .62),
-]:
-    i += 1; locke('locke%02d' % i, [anfang, mitt, ende], ring, w, d, i * 1.7, tk)
-# hoher Puschel mit pinkem Band
-KNOTEN = A(-1.0, 6.0, 9.9)
-for k_, (dx, dy, dz) in enumerate([(0,0,6.5),(3.4,-1,5),(-3.6,0,4.8),(1.2,3.6,4.8),(-1.4,-3,5.2),(4,2,3),(-4,3,2.8),(1.8,-3.2,4),(0,5,2.2)]):
-    e = KNOTEN + A(dx, dy, dz); mt = KNOTEN + A(dx * .45, dy * .45, dz * .75)
-    locke('puschel%d' % k_, [tuple(KNOTEN), tuple(mt), tuple(e)], 1.25, 2.4, 1.15, k_ * 2.3, .7 if k_ % 2 == 0 else 0)
+# Scheitel rechts: große Partien fließen über den Kopf nach links und hinten
+grosse = [
+    ([pol(-22,58,-.3), pol(20,57,.5), pol(52,42,.9), (7.9,-.6,3.4), (7.2,-1.9,.4), (7.9,-1.4,-2.0)], 1.55, .85, .35, .6, .55),
+    ([pol(-32,66,-.3), pol(30,70,.7), pol(70,48,1.1), (9.0,2.4,3.2), (8.2,1.4,-1.0), (8.9,1.8,-4.6)], 1.9, 1.0, .45, .5, None),
+    ([pol(-40,72,-.3), pol(55,76,.8), pol(90,45,1.3), (9.0,5.6,1.0), (7.8,4.8,-3.4), (8.6,5.6,-6.4)], 1.9, 1.05, .5, -.5, .58),
+    ([pol(-55,66,-.3), pol(-10,82,.7), pol(100,62,1.0), pol(112,25,1.3), (7.6,9.0,-2.6), (7.8,8.6,-6.8)], 2.0, 1.0, .4, .4, None),
+    ([pol(-14,52,-.2), pol(8,50,.6), pol(33,46,.8), pol(58,30,1.0), (7.0,-1.2,2.6), (7.6,-1.7,1.4)], .95, .6, .25, .9, .66),
+    ([pol(-60,55,-.3), pol(-120,75,.6), pol(150,60,.9), pol(140,25,1.0), pol(132,2,1.2), (4.4,12.8,-5.6)], 2.1, .95, .4, .3, None),
+    ([pol(130,66,-.2), pol(150,45,.8), pol(172,22,1.0), pol(182,2,.9), (-1.0,13.0,-4.8), (.2,12.2,-7.0)], 2.0, .9, .4, -.4, .6),
+    ([pol(-95,66,-.2), pol(-140,52,.6), pol(-165,28,.8), pol(-158,6,.8), (-4.0,12.0,-4.2), (-2.8,11.4,-6.2)], 1.7, .8, .35, .5, None),
+    ([pol(75,54,0), pol(100,34,.9), pol(108,12,1.2), (8.3,7.6,-.6), (6.8,7.4,-3.6), (8.0,7.2,-5.2)], 1.2, .7, .4, .8, .5),
+    ([pol(-30,48,-.2), pol(-48,58,.5), pol(-68,62,.5), pol(-100,58,.4), pol(-135,44,.3), pol(-160,30,.2)], 1.3, .65, .15, .3, None),
+]
+for i, (pts, br, di, we, dr, tk) in enumerate(grosse):
+    strang('locke%02d' % i, pts, br, di, 1.9 * i + .7, we, 2.6, dr, tk, kr=.55 + .25 * (i % 3), wind=1.2 + .25 * (i % 3))
+# Ansatz: vom Scheitel rechts quer über die Stirnhöhe, verdeckt die Kante der Grundform
+for i, (pts, br) in enumerate((([pol(-30,22,-.5), pol(-16,27,.15), pol(4,28,.45), pol(24,27,.55), pol(44,22,.75), (7.2,-.8,2.2)], 1.0),
+                               ([pol(-33,30,-.5), pol(-18,38,.2), pol(8,39,.6), pol(36,36,.7), pol(64,26,.8), (8.2,1.6,1.2)], 1.25),
+                               ([pol(-26,19,-.3), pol(-10,21,.1), pol(8,22,.2), pol(24,21,.2), pol(40,13,.35), (6.6,-1.6,1.6)], .5))):
+    strang('locke_ansatz%d' % i, pts, br, br * .45, 2.6 * i + 1.3, .12, 2.2, .2, .7 if i == 0 else None)
+strang('locke_stirn', [pol(-10,54,-.3), pol(14,45,.6), pol(33,36,.9), (5.5,-2.7,2.6), (6.0,-2.5,.2), (5.2,-2.6,-1.2)], .72, .46, 2.2, .35, 1.6, 1.1, .6, kr=.5)
+strang('locke_fein', [pol(36,42,0), pol(52,28,.8), (7.3,-.5,.6), (6.6,-.8,-2.4), (7.4,-1.0,-4.2), (6.6,-1.2,-5.6)], .42, .3, 4.1, .4, 1.5, 1.6, .55, kr=.45, wind=2.0)
+for i, (pts, br) in enumerate((([pol(98,15,0), (8.4,6.0,-2.4), (7.0,6.0,-5.6), (8.2,5.0,-8.4)], .85), ([pol(128,10,0), (6.6,10.6,-4.0), (7.6,9.0,-7.4), (6.0,8.6,-9.6)], 1.0), ([pol(172,0,-.1), (.6,12.6,-5.0), (-1.4,12.0,-7.6), (.2,11.0,-9.4)], .9))):
+    strang('locke_ab%d' % i, pts, br, br * .55, 3.3 * i + 1, .45, 1.5, 1.4 - i, .55 if i != 2 else None, kr=.8, wind=1.7)
+# Dutt: Bänder, die vom Haargummi aus um den Knoten laufen und oben eingeschlagen sind
+R = A(3.3, 3.1, 2.75)
 
 
-def ring_(name, c, R, r, achse, farbe, mat='stoff'):
-    a_ = norm(A(*achse)); e1 = norm(np.cross(a_, A(1, 0, 0) if abs(a_[0]) < .9 else A(0, 1, 0))); e2 = np.cross(a_, e1)
-    th, ph = np.meshgrid(np.linspace(0, 2 * np.pi, 90), np.linspace(0, 2 * np.pi, 24), indexing='ij'); d = np.cos(th)[..., None] * e1 + np.sin(th)[..., None] * e2
-    P = (A(*c) + d * (R + r * np.cos(ph))[..., None] + a_ * (r * np.sin(ph))[..., None]).reshape(-1, 3)
-    I = np.arange(90 * 24).reshape(90, 24); q = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
+def auf_dutt(az, el, auf=1.0):
+    a, e = np.radians(az), np.radians(el); return DUTT + R * auf * A(np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e))
+
+
+for i in range(9):
+    a0 = i * 40 + 7 * np.sin(i * 2.1)
+    strang('dutt%d' % i, [auf_dutt(a0, -48, .82), auf_dutt(a0 + 18, -12, 1.04), auf_dutt(a0 + 48, 26, 1.08), auf_dutt(a0 + 85, 56, 1.02), auf_dutt(a0 + 130, 72, .85)],
+           1.55 - .2 * (i % 2), .75, i * 1.3, .12, 2.6, .3, .55 if i % 3 == 0 else None, mitte=DUTT)
+strang('dutt_los0', [auf_dutt(70, 30), auf_dutt(95, 45, 1.35), auf_dutt(115, 15, 1.6), auf_dutt(122, -20, 1.55)], .65, .4, 2.0, .3, 1.4, 1.2, .35, DUTT)
+strang('dutt_los1', [auf_dutt(-30, 55), auf_dutt(10, 72, 1.3), auf_dutt(55, 62, 1.55), auf_dutt(75, 35, 1.7)], .55, .35, 4.6, .3, 1.4, 1.0, .5, DUTT)
+strang('dutt_los2', [auf_dutt(-100, 20), auf_dutt(-120, 35, 1.3), auf_dutt(-140, 10, 1.55), auf_dutt(-135, -30, 1.5)], .5, .32, 1.2, .25, 1.4, 1.4, None, DUTT)
+
+
+def schlauch(name, C, r, farbe, mat, k=18, rippe=0., zu=False):
+    """Runder Schlauch entlang dichter Punkte C."""
+    n = len(C); tg = norm(np.gradient(C, axis=0)); ref = A(0, 0, 1) if np.abs(tg[:, 2]).mean() < .8 else A(1, 0, 0)
+    e1 = norm(np.cross(tg, ref)); e2 = np.cross(tg, e1); ph = 2 * np.pi * np.arange(k) / k
+    rr = r * (1 + rippe * np.abs(np.sin(np.linspace(0, 40 * np.pi, n))))[:, None]
+    P = (C[:, None] + (e1[:, None] * np.cos(ph)[None, :, None] + e2[:, None] * np.sin(ph)[None, :, None]) * rr[..., None]).reshape(-1, 3)
+    I = np.arange(n * k).reshape(n, k); J = np.roll(I, -1, 1); q = np.stack([I[:-1], J[:-1], J[1:], I[1:]], -1).reshape(-1, 4); t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]; Xt = P[t]
+    if (np.cross(Xt[:, 1] - Xt[:, 0], Xt[:, 2] - Xt[:, 0]) * (Xt.mean(1) - C[t[:, 0] // k])).sum() < 0: t = t[:, ::-1]
     teile[name] = (P, t, np.broadcast_to(hexf(farbe), P.shape).copy(), mat)
 
 
-ring_('band', KNOTEN + A(0, 0, .7), 2.3, .62, (-.1, .25, 1), 'e0307e')
+def rohr(name, pts, r, farbe, mat, **kw): schlauch(name, F.kurve([A(*p) for p in pts], 80), r, farbe, mat, **kw)
+
+
+def ring_(name, c, Rr, r, achse, farbe, mat, **kw):
+    a_ = norm(A(*achse)); e1 = norm(np.cross(a_, A(1, 0, 0) if abs(a_[0]) < .9 else A(0, 1, 0))); e2 = np.cross(a_, e1); th = np.linspace(0, 2 * np.pi, 97)
+    schlauch(name, A(*c) + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * Rr, r, farbe, mat, **kw)
+
+
+ring_('band', DUTT + A(.1, -.15, -1.9), 2.05, .55, (-.05, .2, 1), 'e84187', 'stoff', rippe=.16)
 for s in (1, -1):
-    ring_('creole%d' % s, (s * 6.6, 4.1, -3.9), 1.25, .2, (1, .35 * s, 0), 'e8b13c', 'auge')
-ring_('stecker', (7.2, 4.4, -.3), .24, .14, (1, 0, 0), 'f2e2c0', 'auge')
-
-def jung(v):
-    v = v.copy(); v[:, 2] += .15 * np.clip(-1.0 - v[:, 2], 0, 8.5) * stufe(8, 4, v[:, 1]); return v
+    ring_('creole%d' % s, (s * 6.45, 4.4, -3.85), 1.15, .17, (1, .3 * s, 0), 'e8b13c', 'gold')
+ring_('creole_klein', (7.3, 6.2, .3), .34, .09, (.3, 1, 0), 'e8b13c', 'gold')
 
 
-teile = {k: ((jung(v) if not k.startswith(('locke', 'puschel', 'band', 'kappe')) else v), t, c, mat) for k, (v, t, c, mat) in teile.items()}
-teile = {k: (v.astype('f'), t, c.astype('f'), mat) for k, (v, t, c, mat) in teile.items()}
+# ---------------------------------------------------------------- Kopfhörer um den Hals
+def drehkoerper(name, profil, c, achse, farbe, mat, kratzer=0, k=64):
+    """profil = [(Radius, Höhe entlang der Achse)], um die Achse gedreht."""
+    a_ = norm(A(*achse)); e1 = norm(np.cross(a_, A(0, 0, 1))); e2 = np.cross(e1, a_); p = np.array(profil, float)
+    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; ss = np.linspace(0, s_[-1], 70); pr = np.c_[np.interp(ss, s_, p[:, 0]), np.interp(ss, s_, p[:, 1])]
+    for _ in range(3): pr[1:-1] = .5 * pr[1:-1] + .25 * (pr[:-2] + pr[2:])
+    ph = 2 * np.pi * np.arange(k) / k
+    P = (A(*c) + a_ * pr[:, 1][:, None, None] + (e1 * np.cos(ph)[:, None] + e2 * np.sin(ph)[:, None])[None] * pr[:, 0][:, None, None]).reshape(-1, 3)
+    I = np.arange(len(pr) * k).reshape(len(pr), k); J = np.roll(I, -1, 1); q = np.stack([I[:-1], J[:-1], J[1:], I[1:]], -1).reshape(-1, 4); t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]; t = richten(P, t)[0]
+    col = np.broadcast_to(hexf(farbe), P.shape).copy()
+    if kratzer:
+        col = col * (1 + .07 * rausch(P, 1.3, 2))[:, None]
+        col = mix(col, hexf('ffe6a0'), stufe(.55, .65, rausch(P * [1, 1, 6], 1.6, 7)) * .45); col = mix(col, hexf('6a5320'), stufe(.56, .66, rausch(P * [5, 1, 1], 2.1, 12)) * .4)
+    teile[name] = (P, t, col, mat)
+
+
+def krone(name, c, achse, g, farbe):
+    a_ = norm(A(*achse)); e1 = norm(np.cross(A(0, 0, 1), a_)); e2 = np.cross(a_, e1)
+    um = [(-1, -.6), (-1.05, .65), (-.52, .05), (0, .85), (.52, .05), (1.05, .65), (1, -.6)]
+    P = np.array([A(*c) + e1 * u * g + e2 * v * g + a_ * d for d in (0, .28) for u, v in um]); n = len(um)
+    t = [(n + 0, n + 1, n + 2), (n + 0, n + 2, n + 4), (n + 2, n + 3, n + 4), (n + 4, n + 5, n + 6), (n + 0, n + 4, n + 6)]
+    for i in range(n):
+        j = (i + 1) % n; t += [(i, j, j + n), (i, j + n, i + n)]
+    t = np.array(t)
+    mi = P[t].mean(1); nn = np.cross(P[t][:, 1] - P[t][:, 0], P[t][:, 2] - P[t][:, 0])
+    if (nn[:5] @ a_).sum() < 0: t = t[:, ::-1]
+    teile[name] = (P, t, np.broadcast_to(hexf(farbe), P.shape).copy(), 'plastik')
+
+
+for s, n_ in ((1, 'l'), (-1, 'r')):
+    a_ = norm(A(.62 * s, -.72, .32)); c_ = A(7.0 * s, .6, -13.4)
+    drehkoerper('ph_schale_' + n_, [(0, -.3), (2.6, -.3), (3.05, .1), (3.0, .9), (2.65, 1.35), (2.2, 1.45), (2.05, 1.2), (0, 1.2)], c_, a_, 'f2bc35', 'plastik', 1)
+    drehkoerper('ph_deckel_' + n_, [(1.95, 1.15), (1.9, 1.5), (1.65, 1.62), (0, 1.66)], c_, a_, 'e0a826', 'plastik', 1)
+    ring_('ph_gummi_' + n_, c_ + a_ * 1.3, 2.1, .2, a_, '201c24', 'gummi')
+    drehkoerper('ph_polster_' + n_, [(1.3, -.2), (1.6, -1.4), (2.4, -1.75), (3.0, -1.35), (3.05, -.6), (2.6, -.25), (1.3, -.2)], c_, a_, '2b2630', 'polster')
+    ring_('ph_naht_' + n_, c_ + a_ * -1.6, 2.72, .05, a_, '6a6270', 'polster', k=8, rippe=.9)
+    e1 = norm(np.cross(a_, A(0, 0, 1))); e2 = np.cross(e1, a_)
+    for i, w_ in enumerate((.6, 2.2, 3.9, 5.5)):
+        p_ = c_ + a_ * 1.42 + (e1 * np.cos(w_) + e2 * np.sin(w_)) * 2.45
+        drehkoerper('ph_schraube%d_%s' % (i, n_), [(.24, -.1), (.22, .1), (.1, .16), (0, .1)], p_, a_, '9a9aa2', 'metall', k=16)
+    krone('ph_krone_' + n_, c_ + a_ * 1.6, a_, 1.0, '1d1a20')
+    q1 = c_ + e2 * 3.4 + a_ * .2
+    rohr('ph_gabel_' + n_, [c_ + e1 * 3.0 + a_ * .3, c_ + (e1 + e2) * 2.45 + a_ * .2, q1, c_ + (-e1 + e2) * 2.45 + a_ * .2, c_ - e1 * 3.0 + a_ * .3], .34, '35303c', 'plastik')
+    for e in (e1, -e1): drehkoerper('ph_gelenk%d_%s' % (int(e @ e1 > 0), n_), [(0, -.55), (.55, -.45), (.55, .45), (0, .55)], c_ + e * 3.02 + a_ * .3, e, '8a8a94', 'metall', k=20)
+    drehkoerper('ph_fuss_' + n_, [(0, -.6), (.65, -.5), (.6, .6), (0, .7)], q1, e2, '8a8a94', 'metall', k=20)
+    rohr('ph_arm_' + n_, [q1, (6.4 * s, 3.4, -10.4), (5.2 * s, 7.0, -9.6), (2.8 * s, 9.2, -9.3), (0, 9.8, -9.2)], .55, 'f2bc35', 'plastik')
+    rohr('ph_buegel_' + n_, [(5.5 * s, 6.5, -9.75), (2.8 * s, 9.0, -9.5), (0, 9.6, -9.4)], .78, '35303c', 'polster')
+rohr('ph_kabel', [(7.0, -.2, -16.2), (6.6, -.9, -17.6), (5.0, -.2, -17.8), (3.6, .1, -19.6), (4.2, .4, -23.2)], .2, '1d1a20', 'gummi')
+
+teile = {k: ((v if k.startswith(('ph_', 'locke', 'dutt', 'kappe', 'band')) else schief(v)).astype('f'), t, np.asarray(c, 'f'), mat) for k, (v, t, c, mat) in teile.items()}
 np.savez(os.path.join(ORDNER, 'kopf.npz'), **{n + '|' + k: a for n, q in teile.items() for k, a in zip('vtcm', q)})
-ans = {'vorn': 0, 'schraeg': 35, 'seite': 90}
-zeige(teile, ans, ORDNER, ton=GRAU, brenn=2450, hoehe=-.5, proben=8 if GRAU else 24)
+RAU.update(zahn=(.35, .4), gold=(.35, .5), metall=(.4, .5), plastik=(.52, .4), gummi=(.75, .25), polster=(.8, .15))
+zeige(teile, {'vorn': 0, 'schraeg': 35, 'seite': 90, 'hinten': 180, 'schraeg_r': -40, 'seite_r': -90}, ORDNER, ton=GRAU, brenn=2250, hoehe=-1.5, proben=8 if GRAU else 32)
+print('Dreiecke', sum(len(q[1]) for q in teile.values()))
