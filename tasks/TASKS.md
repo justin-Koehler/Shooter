@@ -51,6 +51,7 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 ## Technik
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P0 | Unfallauto für „First Response“ (`werkzeuge/fahrzeuge/wrack.py`, `quelle/unfallauto.js`): sechs Zustände, Ansatzpunkte `u.ansatz` für Feuer und Rauch; 792 Tests grün nach Merge, vier Stufen ohne echte Grafikkarte angesehen | fertig |
 | P0 | PR 100, 102, 105, 106, 109, 111, 112, 113 und 119 nach main zusammengeführt (#118, #120, #121): 1015 Tests und Rauchtest grün, ohne Sichtprüfung auf echter Grafikkarte; offen: 101, 107, 108, 110 | fertig |
 | P0 | Altes Spiel entfernt (Kampagne, alte Stadt, alte Helden, Wellen, Comic-Regal): 790 Tests grün, im Browser auf allen vier Stufen, ohne echte Grafikkarte | fertig |
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |
@@ -99,7 +100,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 ## Stadt
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P1 | Living Resonance: die Stadt reagiert auf Chalk, Ori und Funke (PR 129) (Justin, 30.12., 21:13 und 31.12.); Dateien `quelle/resonanz*.js` | gebaut, PR offen |
+| P1 | Living Resonance: die Stadt reagiert auf Chalk, Ori und Funke (PR 129) (Justin, 30.12., 21:13 und 31.12.); Dateien `quelle/resonanz*.js` | fertig (PR 129) |
 | P0 | [PAN-019](backlog/PAN-019-eisenbahnnetz.md): reiner Gleisplan, Westtrasse und Süden, vor allem anderen an der Karte. Entwurf 1 liegt in PR 70 (noch nicht zusammengeführt) | Prüfung offen, Justins Urteil offen |
 | P0 | V3: Straßenhierarchie, 20 bis 30 % des Rasters brechen | bereit |
 | P0 | V3: Übergänge, Höhen, Kartenränder | bereit |
