@@ -96,6 +96,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 ## Stadt
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P1 | Living Resonance: die Stadt reagiert auf Chalk und Ori, danach Funke (Justin, 30.12., 21:13 und 31.12.); Dateien `quelle/resonanz*.js` | läuft |
 | P0 | [PAN-019](backlog/PAN-019-eisenbahnnetz.md): reiner Gleisplan, Westtrasse und Süden, vor allem anderen an der Karte. Entwurf 1 liegt in PR 70 (noch nicht zusammengeführt) | Prüfung offen, Justins Urteil offen |
 | P0 | V3: Straßenhierarchie, 20 bis 30 % des Rasters brechen | bereit |
 | P0 | V3: Übergänge, Höhen, Kartenränder | bereit |
