@@ -23,6 +23,11 @@ const GESTEN = {
   atmen: [2.6, (e, u) => ({ rumpf: [0.07 * Math.sin(u * Math.PI) - 0.09 * weich((u - 0.5) * 2) * e, 0, 0], kopf: [-0.1 * e, 0] })],
   landen: [0.7, (e, u) => ({ rumpf: [-0.35 * e, 0, 0], arm_l: [0.5 * e, -0.35 * e], arm_r: [0.5 * e, 0.35 * e], y: -0.16 * Math.sin(klemm(u * 1.6) * Math.PI) })],
 };
+Object.assign(GESTEN, {
+  tritt: [0.5, (e) => ({ bein_r: [0.75 * e], rumpf: [0.06 * e, 0, 0] })],
+  ducken: [0.45, (e) => ({ y: -0.24 * e, rumpf: [-0.35 * e, 0, 0], arm_l: [-0.7 * e, 0], arm_r: [-0.7 * e, 0] })],
+  wucht: [1.0, (e, u) => ({ y: -0.34 * e * (1 - 0.5 * u), rumpf: [-0.6 * e * (1 - u), 0, 0], arm_l: [0.5 * e, -0.8 * e], arm_r: [0.5 * e, 0.8 * e] })],
+});
 export function geste(d, name, dauer) { if (d) d.gesten = [...(d.gesten || []), { name, t: 0, d: dauer || GESTEN[name][0] }]; }
 // a pose that stays until halte(d, name, null): { arm_l: [x, z], arm_r, rumpf: [x, y, z], kopf: [x, y] } – arms replace the swing
 export function halte(d, name, pose) { if (!d) return; const h = (d.haltung ||= {}); if (pose) h[name] = pose; else delete h[name]; }
@@ -37,6 +42,8 @@ export const HALTUNG = {
   telefon: { arm_r: [2.3, -0.55], kopf: [0, -0.15] },
   beschaemt: { rumpf: [-0.16, 0, 0], kopf: [-0.35, 0] },
   verschraenkt: { arm_l: [0.75, 0.55], arm_r: [0.85, -0.55] },
+  skeptisch: { arm_l: [0.75, 0.55], arm_r: [0.85, -0.55], kopf: [0.05, 0], rumpf: [0.08, 0, 0.06] },
+  tisch: { arm_l: [0.65, 0.12], arm_r: [0.65, -0.12], rumpf: [-0.08, 0, 0] },
 };
 
 // turn the head (or, without one, the upper body) to a point; null = back to whatever is interesting
@@ -64,7 +71,7 @@ export function regung(d, dt, w) {
   if (f.userData.gehe) f.userData.gehe(sw); else { T.bein_l.rotation.x = s * sw; T.bein_r.rotation.x = -s * sw; }
   // standing: breathing and the weight going from one foot to the other
   const ruhe = 1 - klemm(R.v / 0.8), atem = Math.sin(t * 1.7) * 0.012, last = Math.sin(t * 0.37) * ruhe;
-  const P = { rumpf: [atem - Math.min(0.2, R.v * 0.045), 0, 0.022 * last], kopf: [0, 0], arm_l: [-sw * 0.7, -0.03 - atem], arm_r: [sw * 0.7, 0.03 + atem], x: 0.012 * last, y: -BEIN * (1 - Math.cos(sw)) };
+  const P = { rumpf: [atem - Math.min(0.2, R.v * 0.045), 0, 0.022 * last], kopf: [0, 0], bein_l: [0], bein_r: [0], arm_l: [-sw * 0.7, -0.03 - atem], arm_r: [sw * 0.7, 0.03 + atem], x: 0.012 * last, y: -BEIN * (1 - Math.cos(sw)) };
   // held poses, then gestures on top
   for (const h of Object.values(d.haltung || {})) { if (h.arm_l) P.arm_l = [...h.arm_l]; if (h.arm_r) P.arm_r = [...h.arm_r]; for (const n of ['rumpf', 'kopf']) if (h[n]) P[n] = P[n].map((x, i) => x + h[n][i]); }
   if (d.haltung?.tasse) P.arm_r[0] += 0.05 * Math.max(0, Math.sin(t * 0.8)) * Math.sin(t * 7);   // the thumb along the notch
@@ -72,6 +79,8 @@ export function regung(d, dt, w) {
   if (spricht) { P.kopf[0] += 0.07 * Math.sin(t * 7.3) * Math.sin(t * 2.1); P.rumpf[0] += 0.02 * Math.sin(t * 3.1); const g = Math.max(0, Math.sin(t * 1.9)); if (!d.haltung?.tasse && !d.haltung?.tragen) { P.arm_l[0] += 0.55 * g * ruhe; P.arm_l[1] -= 0.18 * g * ruhe; } else P.arm_r[0] += 0.12 * g; }
   f.userData.mund && f.userData.mund(spricht ? Math.abs(Math.sin(t * 11)) * (0.5 + 0.5 * Math.sin(t * 4.3)) : 0);
   lege(d, P, dt);
+  if (d.sitzt) { P.y -= 0.42; P.bein_l[0] += 1.5; P.bein_r[0] += 1.5; }   // no knees: the legs go under the table
+  for (const n of ['bein_l', 'bein_r']) if (P[n][0]) T[n].rotation.x = s * P[n][0];
   // looking: what the scene says, else who speaks, else the player close by. The head goes first, the shoulders follow.
   let ziel = d.blickZu; if (!ziel && !spricht && w.spricht?.fig && w.spricht.fig.position.distanceTo(f.position) < 9) ziel = [w.spricht.fig.position.x, w.spricht.fig.position.z];
   if (!ziel && w.spieler && Math.hypot(w.spieler.x - f.position.x, w.spieler.z - f.position.z) < 6) ziel = [w.spieler.x, w.spieler.z];
@@ -83,22 +92,27 @@ export function regung(d, dt, w) {
   for (const n of ['arm_l', 'arm_r']) if (T[n]) { T[n].rotation.x = s * P[n][0]; T[n].rotation.z = P[n][1]; }
   if (T.rumpf && !sitzt) T.rumpf.rotation.set(s * P.rumpf[0], P.rumpf[1], P.rumpf[2]);
   if (T.kopf) T.kopf.rotation.set(s * P.kopf[0], P.kopf[1], 0);
-  if (huelle) innen.position.set(P.x, P.y, 0);
+  if (huelle) innen.position.set(P.x, P.y, 0); else hebe(f, R, P.y);
 }
+// height on top of whoever places the figure (walking, jumping): never adds up
+function hebe(f, R, y) { if (f.position.y !== R.gesetzt) R.boden = f.position.y; f.position.y = R.gesetzt = R.boden + y; }
 
 // a skinned hero (Ori's skeleton): there -x is "forward" for every joint. She plays with her can while nothing is wrong.
 function knochen(d, R, dt, w) {
   const f = d.fig, L = f.leben; if (!L._dreh) return;
   d.ritual = d.wer === 'chalk' && R.v < 0.2 && !d.ernst && w.spricht !== d && !(d.gesten || []).length;
-  const P = { rumpf: [0, 0, 0], kopf: [0, 0], arm_l: [0, 0], arm_r: [0, 0], x: 0, y: 0 };
+  const P = { rumpf: [0, 0, 0], kopf: [0, 0], arm_l: [0, 0], arm_r: [0, 0], bein_l: [0], bein_r: [0], x: 0, y: 0 };
   for (const h of Object.values(d.haltung || {})) for (const n in h) P[n] = P[n].map((x, i) => x + (h[n][i] || 0));
   lege(d, P, dt);
   const ziel = d.blickZu || (w.spieler && Math.hypot(w.spieler.x - f.position.x, w.spieler.z - f.position.z) < 6 ? [w.spieler.x, w.spieler.z] : null);
   const win = ziel && R.v < 1 ? rund(Math.atan2(ziel[0] - f.position.x, ziel[1] - f.position.z) - f.rotation.y) : 0;
   R.kopf = nah(R.kopf, Math.abs(win) > 2.2 ? 0 : Math.max(-1, Math.min(1, win)), dt, 9);
+  if (d.sitzt) P.y -= 0.45;
+  const knie = d.sitzt ? 0 : Math.min(1.1, Math.max(0, -P.y) * 2.6);   // crouching bends the knees
+  for (const b of ['l', 'r']) { const hoch = P['bein_' + b][0] + (d.sitzt ? 1.5 : 0); if (hoch || knie) { L._dreh('bein_' + b, -hoch - knie * 0.55); L._dreh('schenkel_' + b, knie + (d.sitzt ? 1.5 : 0)); L._dreh('fuss_' + b, -knie * 0.45); } }
   L._dreh('brust', -P.rumpf[0] * 0.5, P.rumpf[1] + R.kopf * 0.3, -P.rumpf[2]); L._dreh('rumpf', -P.rumpf[0] * 0.5); L._dreh('kopf', -P.kopf[0], P.kopf[1] + R.kopf * 0.7);
   L._dreh('arm_l', -P.arm_l[0], 0, -P.arm_l[1]); L._dreh('arm_r', -P.arm_r[0], 0, -P.arm_r[1]);
-  f.position.y += P.y - (R.tief || 0); R.tief = P.y;
+  hebe(f, R, P.y);
 }
 // gestures on top of a pose
 function lege(d, P, dt) {

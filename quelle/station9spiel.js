@@ -16,6 +16,7 @@ const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), weich = B9.weich;
 const klemm = (x) => Math.max(0, Math.min(1, x));
 const zu = (von, nach) => Math.atan2(nach[0] - von[0], nach[1] - von[1]);   // figures look along +z
 const blickt = (von, nach) => Math.atan2(von[0] - nach[0], von[1] - nach[1]);   // the player looks along -z
+const _hand = new THREE.Vector3();
 
 export class Welt9 extends OffeneWelt {
   get phase() { return 'ruhe'; }
@@ -423,7 +424,13 @@ export class Station9 extends Offenspiel {
     this._treppeHer(); const c = this._partner('chalk', ORT.treppe[0] + 0.6, ORT.treppe[1] - 1.4); this._schau(c, ORT.treppe[0] + 1, ORT.treppe[1] + 1);
     this._sag(['funke', 'Kriegst du uns da hoch?'], ['chalk', 'Wie viel wiegst du mit dem ganzen Zeug?'], ['funke', 'Zeichne einfach zwei.']);
     this._marke(...ORT.treppe);
-    return () => this._gesagt();
+    let sah = false;   // she sizes up him and all his gear before she answers
+    return () => {
+      const K = this.d.lauf.kampagne;
+      if (!sah && K.funkUhr > 0.3 && this.redner === 'chalk') { sah = true; halte(c, 'mustern', HALTUNG.skeptisch); geste(c, 'nicken', 1.4); }
+      if (!this._gesagt()) return false;
+      halte(c, 'mustern', null); return true;
+    };
   }
   _s_wechseln() {
     this._treppeHer(); this._partner('chalk', ORT.treppe[0] + 0.6, ORT.treppe[1] - 1.4); this.duo = { gewechselt: false };
@@ -446,13 +453,21 @@ export class Station9 extends Offenspiel {
     return (dt) => {
       t += dt; const k = d.spieler.k, Z = d.zeichnungen();
       const q = Z.find((b) => b.art === 'dreieck');
-      if (q && !da) { if (Math.hypot(q.x - tx, q.z - tz) < 7) { da = true; this._sag(['funke', 'Das ist ein Dreieck.'], ['chalk', 'Das ist ein Sprungfeld. Los.']); } else if (!schlecht) { schlecht = true; this._sag(['funke', 'Ich hab dir doch gesagt, mit dem ganzen Zeug.'], ['chalk', 'Näher an die Treppe. Noch mal.']); } }
+      if (q && !da) { if (Math.hypot(q.x - tx, q.z - tz) < 7) { da = true; const p = this.partner; if (p?.name === 'funke') { blick(p.d, [q.x, q.z]); halte(p.d, 'zweifel', HALTUNG.skeptisch); } this._sag(['funke', 'Das ist ein Dreieck.'], ['chalk', 'Das ist ein Sprungfeld. Los.']); } else if (!schlecht) { schlecht = true; this._sag(['funke', 'Ich hab dir doch gesagt, mit dem ganzen Zeug.'], ['chalk', 'Näher an die Treppe. Noch mal.']); } }
       if (!q) schlecht = false;
       if (t > 25 && !leiter) { leiter = this._punkt(tx - 1.4, tz + 1, 'Außentreppe hochklettern', () => d.blende(1, 0.2) || this._spaeter(0.3, () => { d.spieler.setzeOrt(-101.5, tz, Math.PI / 2, DACH_HOEHE + 0.2); d.blende(0, 0.4); })); }
-      if (k.boden && k.y > DACH_HOEHE - 0.6 && k.x < DACH.x1 + 0.2) { if (!oben) { oben = t; const p = this.partner; if (p) this._pfad(p.d, [[DACH.x1 + 1.2, tz + 1.4], [DACH.x1 - 2.4, tz + 1.4, DACH_HOEHE]], 3.5); this._sag(['chalk', 'Siehst du? Kunst.']); } }
+      if (k.boden && k.y > DACH_HOEHE - 0.6 && k.x < DACH.x1 + 0.2) { if (!oben) { oben = t; const p = this.partner; if (p) this._hoch(p, tz + 1.4); this._sag(['chalk', 'Siehst du? Kunst.']); } }
       if (oben && t - oben > 2 && this._gesagt()) { if (this.d.spiel.heldId !== 'chalk' && this.partner?.name === 'chalk') return true; if (this.partner) return true; }
       return false;
     };
+  }
+  // up onto the roof: she just hops; he takes a run, bends his knees and comes down with all his gear
+  _hoch(p, z) {
+    const q = p.d, schwer = p.name === 'funke'; blick(q, null); halte(q, 'zweifel', null);
+    this._pfad(q, [[DACH.x1 + (schwer ? 3.2 : 1.6), z]], 3.5, () => this._pfad(q, [[DACH.x1 + 1.2, z]], schwer ? 4.5 : 3, () => {
+      geste(q, 'ducken', schwer ? 0.6 : 0.35);
+      this._spaeter(schwer ? 0.45 : 0.22, () => this._pfad(q, [[DACH.x1 - 2.4, z, DACH_HOEHE]], schwer ? 3 : 4, () => { geste(q, schwer ? 'wucht' : 'landen'); if (schwer) this.d.klang.blech(0.45, false); }));
+    }));
   }
   _dachPartner() { return this._partner(this.d.spiel.heldId === 'chalk' ? 'funke' : 'chalk', -104, 2.5, DACH_HOEHE); }
   // 3.3: a painted door on the wall fools the two who follow
@@ -466,9 +481,9 @@ export class Station9 extends Offenspiel {
       const V = [-101.5, -100.5].map((vx, i) => { const q = this._figur('gegner', vx, 3.8 - i, { y }); return q; });
       let t = 0; tuer.lauf = (q, dt) => { t += dt; const s = weich(t / 0.6); tuer.o.scale.set(Math.max(0.02, s), Math.max(0.02, s), 1); if (t > 4) { tuer.o.material.opacity = Math.max(0, 1 - (t - 4) / 1.5); } };
       A = this._ablauf([
-        [0.8, () => { this._sag(['gegner', 'Da! Die Tür!']); V.forEach((q, i) => this._pfad(q, [[-105.2 - i * 0.6, -1.6 + i * 0.2, y]], 3.4)); }],
+        [0.8, () => { this._sag(['gegner', 'Da! Die Tür!']); if (this.partner?.name === 'chalk') geste(this.partner.d, 'zeig'); V.forEach((q, i) => this._pfad(q, [[-105.2 - i * 0.6, -1.6 + i * 0.2, y]], 3.4, () => geste(q, 'bremsen'))); }],
         [4.2, () => this._ton('dose')],
-        [5.8, () => { d.klang.blech(0.7, false); this._sag(['gegner', '… Kein Durchgang.'], ['chalk', 'Lesen hätte geholfen.']); }],
+        [5.8, () => { d.klang.blech(0.7, false); geste(V[0], 'schreck'); blick(V[1], [V[0].fig.position.x, V[0].fig.position.z]); this._sag(['gegner', '… Kein Durchgang.'], ['chalk', 'Lesen hätte geholfen.']); }],
         [7, () => { for (const q of V) this._pfad(q, [[-101, 4, y], [-92, 4]], 4, () => this.bild.weg(q)); fertig = true; }],
       ]);
     }, { weit: 2.6 });
@@ -476,43 +491,69 @@ export class Station9 extends Offenspiel {
   }
   _wohnungHer() { return this._hol('wohnung', () => this._wohnung('mission')); }
   _aydinHer() { return this._hol('aydin', () => this._figur('aydin', -168.4, -76.8, { gier: -1.6, y: WOHN_HOEHE })); }
-  // 3.4: shoes off. Over the roofs to Willow Street in one cut, then both come down on her balcony
+  // fall the last metres onto the floor y and take the landing
+  _fall(q, y, h, dauer, name) {
+    let u = 0; q.o.visible = true; q.fig.position.y = y + h;
+    q.lauf = (e, dt) => { u = Math.min(1, u + dt / dauer); q.fig.position.y = y + h * (1 - u * u); if (u >= 1) { q.lauf = null; geste(q, name); if (name === 'wucht') this.d.klang.blech(0.45, false); } };
+  }
+  // 3.4: shoes off. Over the roofs to Willow Street in one cut, then both come down on her balcony: she pushes a pot
+  // out of the way, Chalk lands lightly, Funke heavily, the watering can goes over and she catches it by the handle.
   _s_schuhe() {
     const d = this.d, y = WOHN_HOEHE; this._wohnungHer(); const a = this._aydinHer(), p = this._dachPartner(); this.duo = null;
-    const kn = this._hol('kanne', () => this._ding(B9.kanne(), -170.75, y, -74.2)); let kippt = 0, A = null, fertig = false, t = 0;
+    const ich = p.wer === 'funke' ? 'chalk' : 'funke', orte = { chalk: [-170.5, -77.9], funke: [-170.2, -74.9] };
+    const [sx, sz] = ich === 'funke' ? orte.funke : [-170.2, -74.9], [px, pz] = ich === 'funke' ? orte.chalk : [-170.5, -77.9];
+    const [kx, kz] = ich === 'funke' ? [-170.4, -75.9] : [-170.45, -77];
+    const kn = this._hol('kanne', () => this._ding(B9.kanne(), kx, y, kz)), topf = this._hol('topf', () => this._ding(B9.topf(), -170.35, y, -76.6));
+    let A = null, fertig = false, t = 0, kippt = 0, haelt = 0, schiebt = 0;
+    const ab = ich === 'chalk' ? 0.45 : 0.85, hoehe = ich === 'chalk' ? 1.8 : 2.4; let gelandet = false;
     d.spieler.gesperrt = true; d.anzeige.hinweis('Über die Dächer zur Willow Street', 2.4); d.blende(1, 0.25); this._marke(...ORT.wohnung);
+    const sieh = (wer) => { if (wer === 'ich') blick(a, [d.spieler.k.x, d.spieler.k.z]); else blick(a, [p.fig.position.x, p.fig.position.z]); this._schau(a, ...a.blickZu); };
     return (dt) => {
       t += dt;
       if (!A && t > 0.45) {
-        d.spieler.setzeOrt(-170.2, -74.9, blickt([-170.2, -74.9], [-170, -78]), y + 2.2); d.spieler.nick = -0.2; d.blende(0, 0.35);
-        p.fig.position.set(-170.3, y + 2.5, -77.4); a.fig.position.set(-168.4, y, -76.8);
+        d.blende(0, 0.3); d.spieler.nick = -0.4; d.welt.marke(null);
+        p.lauf = null; p.fig.position.set(px, y, pz); p.o.visible = false; a.lauf = null; a.fig.position.set(-169.75, y, -76.6); this._schau(a, -170.6, -76.6);
+        this._schau(p, a.fig.position.x, a.fig.position.z);
         A = this._ablauf([
-          [0, () => this._pfad(a, [[-169.25, -76.8, y], [-169.9, -79, y]], 2.6, () => this._schau(a, d.spieler.k.x, d.spieler.k.z))],
-          [0.45, () => this._pfad(p, [[-170.3, -77.6, y]], 5)],
-          [1.35, () => { kippt = 1; d.klang.blech(0.5, false); }],
-          [1.55, () => { kippt = -1; }],
-          [1.95, () => this._sag(['aydin', 'Schuhe aus.'])],
+          [0.05, () => geste(a, 'tritt')],
+          [0.2, () => { schiebt = 1; d.klang.schritt?.(); }],
+          [0.45, () => { if (p.wer === 'chalk') this._fall(p, y, 1.8, 0.4, 'landen'); }],
+          [0.85, () => { if (p.wer === 'funke') this._fall(p, y, 2.4, 0.5, 'wucht'); }],
+          [1.35, () => { kippt = 1; d.klang.blech(0.5, false); this._pfad(a, [[-169.95, kz + (kz > a.fig.position.z ? -0.35 : 0.35), y]], 4, () => this._schau(a, kx - 0.3, kz)); }],
+          [1.55, () => { geste(a, 'greifen', 0.45); halte(a, 'kanne', { arm_r: [0.75, -0.1] }); haelt = 0.001; }],
+          [1.95, () => { sieh('ich'); this._sag(['aydin', 'Schuhe aus.']); }],
+          [2.4, () => { sieh('er'); halte(p, 'scham', HALTUNG.beschaemt); }],
+          [2.9, () => sieh('ich')],
           [3.6, () => { fertig = true; }],
         ]);
       }
+      // the player is still in the air until it is their turn, then gravity does the rest
+      if (A && !gelandet) { if (t < 0.45 + ab) d.spieler.setzeOrt(sx, sz, blickt([sx, sz], [sx + 0.2, sz - 3]), y + hoehe); else if (d.spieler.k.boden) { gelandet = true; if (ich === 'funke') d.klang.blech(0.4, false); d.spieler.nick = -0.45; } }
       if (A) A(dt);
-      if (kippt === 1) kn.o.rotation.z = Math.min(1.3, kn.o.rotation.z + dt * 7); else if (kippt === -1) { kn.o.rotation.z = Math.max(0, kn.o.rotation.z - dt * 6); kn.o.position.y = y + 0.3 * Math.min(1, 1.3 - kn.o.rotation.z); }
-      if (fertig && this._gesagt()) { d.spieler.gesperrt = false; return true; }
+      if (schiebt) topf.o.position.x = Math.max(-170.85, topf.o.position.x - dt * 1.9);
+      if (kippt && !haelt) kn.o.rotation.z = Math.min(1.4, kn.o.rotation.z + dt * 7);
+      if (haelt) { haelt = Math.min(1, haelt + dt * 6); const f = a.fig, w = f.rotation.y; kn.o.position.lerp(_hand.set(f.position.x + Math.sin(w) * 0.42 - Math.cos(w) * 0.2, y + 0.62, f.position.z + Math.cos(w) * 0.42 + Math.sin(w) * 0.2), haelt); kn.o.rotation.z *= 1 - haelt; }
+      if (fertig && this._gesagt()) {
+        halte(a, 'kanne', null); halte(p, 'scham', null); blick(a, null); kn.o.position.set(a.fig.position.x - 0.4, y, a.fig.position.z + 0.3); kn.o.rotation.z = 0;
+        d.spieler.gesperrt = false; return true;
+      }
       return false;
     };
   }
   _s_tee() {
     const d = this.d, y = WOHN_HOEHE, tv = this._wohnungHer(), a = this._aydinHer(), p = this._dachPartner(); let A = null, fertig = false, an = 0;
-    const [tx, tz] = ORT.tisch; this._marke(tx, tz); this._pfad(p, [[-169.25, -76.8, y], [-168, -77.2, y], [-166, -76.9, y], [-165.6, -75.6, y]], 1.8, () => this._schau(p, tx, tz)); this._pfad(a, [[-169.25, -76.8, y], [-167, -78.4, y]], 1.4);
+    const [tx, tz] = ORT.tisch; this._marke(tx, tz); this._pfad(a, [[-169.25, -76.8, y], [-167, -78.4, y]], 1.4);
+    // your partner walks round the table and sits down on the sofa
+    this._pfad(p, [[-169.25, -76.8, y], [-168, -77.2, y], [-166, -76.9, y], [-165.5, -74.9, y], [-166.5, -74.1, y]], 1.8, () => { p.sitzt = true; halte(p, 'tisch', HALTUNG.tisch); }, Math.PI);
     this._punkt(tx, tz, 'An den Tisch setzen', () => {
-      this.P = []; d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-165.6, -75.6]); d.spieler.nick = -0.3; this.d.held.heile(999);
+      this.P = []; d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.spieler.auge = 1.12; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-166.4, -74.3]); d.spieler.nick = -0.12; this.d.held.heile(999);
       this._sag(['chalk', 'Ich hab nur gesehen, wie du mit dem Bullen geredet hast.'], ['funke', 'Und der Kaffee?'], ['chalk', 'Der war einfach da.'], ['chalk', 'Levin sollte die Kapsel zum Daily Pulse bringen. Darauf sind die Aufzeichnungen der manipulierten Ampelanlage.']);
       A = () => {
-        if (!an && this._gesagt()) { an = 1; this._pfad(a, [[-164.7, -77.9, y]], 1.2); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-163.75, -76.8]); d.spieler.nick = -0.15; tv.userData.zeig(true, true, 'EILMELDUNG'); this._sag(['tv', 'Ein Angehöriger der Feuerwache 9 steht unter Verdacht, den Fahrzeugbrand selbst verursacht zu haben.']); }
-        else if (an === 1 && this._gesagt()) { an = 2; this._spaeter(2.5, () => { fertig = true; }); }
+        if (!an && this._gesagt()) { an = 1; this._pfad(a, [[-164.7, -77.9, y]], 1.2, () => geste(a, 'greifen')); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-163.75, -76.8]); d.spieler.nick = -0.1; blick(p, [-163.75, -76.8]); tv.userData.zeig(true, true, 'EILMELDUNG'); this._sag(['tv', 'Ein Angehöriger der Feuerwache 9 steht unter Verdacht, den Fahrzeugbrand selbst verursacht zu haben.']); }
+        else if (an === 1 && this._gesagt()) { an = 2; blick(p, [d.spieler.k.x, d.spieler.k.z]); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-166.4, -74.3]); this._spaeter(2.5, () => { fertig = true; }); }
       };
     }, { weit: 1.6, y });
-    return (dt) => { if (A) A(dt); if (fertig) { d.spieler.gesperrt = false; d.lauf.waffen = 'alle'; return true; } return false; };
+    return (dt) => { if (A) A(dt); if (fertig) { d.spieler.gesperrt = false; d.spieler.auge = d.spieler.augeGrund; d.lauf.waffen = 'alle'; p.sitzt = false; halte(p, 'tisch', null); blick(p, null); return true; } return false; };
   }
 
   // 4.1: the newspaper
