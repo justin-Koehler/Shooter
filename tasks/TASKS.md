@@ -148,7 +148,8 @@ Die Reihenfolge ist unser Vorschlag.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
-| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | läuft, in Prüfung |
+| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | fertig (PR 81) |
+| 1b | P1 | Lebendiges Brooklyn: Tauben, Bewohner zum Ansprechen, Gegner als Team, Fahndung in der Welt. Basis und Hound liegen außerhalb der kleinen Karte, gesichert auf Branch `claude/project-thread-juu3xu`. Dateien: `quelle/volk.js`, `stadttauben.js`, `unterwegs.js`, `fahndungswelt.js` | fertig (PR 133) |
 | 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Figuren, Gameplay, Stadt | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Captain Ruiz ist fertig ([Station 9](../doku/characters/feuerwehr.md)), für die übrigen noch kein Modell | bereit |
