@@ -205,7 +205,7 @@ export function baueHaus(f, h, glas, schilder) {
   const g = stockwerke(f, h.w, o, r);
   f.k(-0.01, h.w + 0.01, H0 - 0.02, H0 + 0.2, 0, 0.1, F(STEIN), S.stein, 'h', 0.03);
   for (const x of [0, h.w - 0.4]) for (let y = H0 + 0.3, i = 0; y < top - 0.9; y += 0.42, i++) { const b = i % 2 ? 0.62 : 0.4; f.k(x ? h.w - b : 0, x ? h.w : b, y, y + 0.38, 0, 0.07, F(o.farbe, 1.18), S.putz, 'h', 0.03); }
-  gesims(f, h.w, top, o, true, true);
+  if (!h.ohneSims) gesims(f, h.w, top, o, true, true);
   if (h.treppe) for (let i = 0; i < 1; i++) { const m = h.treppe === 1 ? 1 : Math.floor(g.n / 2); feuertreppe(f, (m - 0.0) * g.breit + 0.1 - g.breit * 0.0, Math.min(g.breit * 1.55, h.w - m * g.breit - 0.2), o); }
   const oo = { ...o, erker: 0, extra: false, auf: false, familie: 0, sturz: 1 };
   const seite = (x, z, a, w, zeigt) => f.in(x, 0, z, a, () => { f.wand(w, 0, H0, [], F(o.farbe, 0.92), S.ziegel); if (zeigt) stockwerke(f, w, oo, r, 0.75); else f.wand(w, H0, top, [], F(o.farbe, 0.92), S.ziegel); });

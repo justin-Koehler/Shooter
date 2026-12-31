@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Myrtle Apartment** (Justin, 31.12.): 52 m² an der Myrtle Avenue für 3.500 ₵, vor dem Kauf frei zu besichtigen; Fenster zur Straße, begehbare Feuerleiter vom Gehweg bis auf die Dächer, Schlafzimmer, offene Küche, Spuren der Helden.
 - **Neue Farben und Oberflächen** (Grafik-Umbau Phase 2, 31.12.): bernsteinfarbene Sonne, petrolfarbene Schatten statt Violett, roter Backstein, gemalte Farbfelder und Pinselstriche auf Wänden und Gehwegen, tiefere Fensterlaibungen. Die alte Farbgebung bleibt mit `?farben=alt` zu sehen.
 - **Bewohner: Kleidung, Blinzeln, weiche Bewegungen** (Grafik-Umbau Phase 3, zweiter Schritt, 31.12.): rundere Schultern, Stoff staut sich an Ellbogen und Schuhen, Gürtel, gemaltes Licht und Abnutzung auf dem Stoff; Bewohner blinzeln, gehen an und bremsen, wechseln die Haltung ohne Sprung.
 - **Die Rettung am Unfallauto** (Justin, 31.12.): die Fahrertür mit der Axt in vier Hieben aufbrechen, die Last vom Kollegen übernehmen und zweimal klopfen, Daniel herausziehen und zur Sanitäterin stützen.
