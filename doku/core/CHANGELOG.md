@@ -5,6 +5,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Ferne Bewohner auf schwachen Rechnern** (31.12.): auf Niedrig und Kartoffel werden Menschen ab etwa 14 und 10 Metern vereinfacht gezeichnet; es sind nicht weniger.
+- **Wände, Höfe, Straßen** (Grafik-Umbau Phase 4, 31.12.): blinde Brandwände und Hofmauern tragen gemalte Geschichten (zugemauerte Fenster, alte Werbung, Wandbilder, Putzflicken, Fallrohre, Plakate); Rinnsteine und Fahrspuren; die dunklen Platten auf der Fahrbahn sind jetzt ausgebesserte Stellen; ein paar Räder, Bänke und Cafétische erzählen etwas.
+- **Mrs. Alvarez gemalt** (Justin, 31.12.): eigener Kopf (sehr alt, weißer Knoten) und eigene Kleidung (Schultertuch, Strickjacke, langer Rock).
 - **Das erste Hollow** (Justin, 31.12.): nach den sieben Sekunden steht ein Mann hinter einer HELIOS-Werbetafel, eine Frau nennt ihn Ben; er greift an, der Kampf zeigt Schießen, Bewegen, Rutschen, Axt und Hitze nacheinander, danach bleibt sein Mitarbeiterausweis liegen. Speicherpunkt CP06.
 - **Raubzug „The Last Withdrawal“** (Justin, 31.12.): bei Moth; drei Betroffene besuchen, das Team in der Wache, die Meridian Bank im Riss (wandernde Wände, AEGIS, eingeschlossene Kunden, eine Aufgabe je Held, Zahlenrad, Tresor mit HELIOS-Datenkapsel), Flucht zu Fuß, vier Entscheidungen mit 800 bis 8.000 ₵ und Folgen für den Ruf.
 - **Handgruß und Mrs. Alvarez** (Justin, 31.12.): geht Jonas an einem Kollegen vorbei, hebt er kurz die Hand und der Kollege erwidert den Gruß; die Nachbarin am Weg ist jetzt sichtbar alt (grauer Bob, gebeugt, Gehstock).

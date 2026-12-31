@@ -5,7 +5,7 @@
 // Positions below are in metres of the build (werkzeuge/blender/leute_buerger.py, leute_story.py): z = height above ground,
 // u = arc length from the middle of the front.
 
-export const FIGUREN = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d', 'buerger_e', 'buerger_f', 'nora', 'aydin', 'mara', 'ben', 'kommissar', 'polizist', 'techniker'];
+export const FIGUREN = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d', 'buerger_e', 'buerger_f', 'nora', 'aydin', 'mara', 'ben', 'kommissar', 'polizist', 'techniker', 'alvarez'];
 export const BREITE = 1024, ZEILE = 192;
 // part: column in the atlas [px from, px wide], radius of the limb (m), node-local height [from, to], build height of the node's origin
 export const TEILE = {
@@ -13,7 +13,7 @@ export const TEILE = {
   arm: { x: 512, w: 256, r: 0.055, y: [-0.68, 0.08], z0: 1.39 },
   bein: { x: 768, w: 256, r: 0.078, y: [-0.96, 0.08], z0: 0.92 },
 };
-const GROESSE = { buerger_a: 1.80, buerger_b: 1.70, buerger_c: 1.88, buerger_d: 1.62, buerger_e: 1.64, buerger_f: 1.74, nora: 1.70, aydin: 1.62, mara: 1.64, ben: 1.80, kommissar: 1.80, polizist: 1.82, techniker: 1.74 };
+const GROESSE = { buerger_a: 1.80, buerger_b: 1.70, buerger_c: 1.88, buerger_d: 1.62, buerger_e: 1.64, buerger_f: 1.74, nora: 1.70, aydin: 1.62, mara: 1.64, ben: 1.80, kommissar: 1.80, polizist: 1.82, techniker: 1.74, alvarez: 1.62 };
 
 const DUNKEL = [0.56, 0.52, 0.66], HELL = [1.34, 1.29, 1.18];     // shadows lean violet, lights lean warm
 const klemm = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -188,6 +188,10 @@ const KLEID = {
       for (const x of [-0.135, -0.085, 0.085, 0.135]) for (let z = 0.82; z < 1.40; z += 0.07) { M.strich([[x - 0.018, z], [x + 0.018, z + 0.07]], 0.009, HELL, 0.6); M.strich([[x + 0.018, z], [x - 0.018, z + 0.07]], 0.008, DUNKEL, 0.55); }
       M.naht([[0.022, 0.80], [0.022, 1.20]]); M.ton(-0.04, 0.04, 1.34, 1.52, HELL, 0.45); }],
     arm: ['strick', (M) => { aermel(M, { buendchen: 'rippe' }); for (let z = 0.95; z < 1.28; z += 0.06) M.strich([[-0.02, z], [0.02, z + 0.06]], 0.007, HELL, 0.55); }], bein: ['wolle', (M) => { hose(M, 'stoff'); schuh(M); }] },
+  alvarez: {     // the old neighbour: cardigan under a crocheted shawl, a long faded skirt
+    rumpf: ['strick', (M) => { rumpfGrund(M); M.rippen(0.80, 0.85); M.naht([[0.022, 0.86], [0.022, 1.14]]);
+      for (let z = 1.36; z < 1.52; z += 0.035) for (let x = -0.3; x < 0.3; x += 0.045) { M.strich([[x, z], [x + 0.022, z + 0.022], [x + 0.045, z]], 0.006, DUNKEL, 0.6); M.strich([[x, z - 0.012], [x + 0.022, z + 0.01], [x + 0.045, z - 0.012]], 0.005, HELL, 0.5); } }],
+    arm: ['strick', (M) => aermel(M, { buendchen: 'rippe' })], bein: ['wolle', (M) => { schoss(M, 0.30); for (const x of [-0.14, -0.05, 0.05, 0.15]) M.falte([[x, 0.32], [x + 0.01, 0.58], [x, 0.82]], 0.014, 0.5); schuh(M); }] },
   mara: {        // trench coat
     rumpf: ['leinen', (M) => { rumpfGrund(M, 0.78); M.naht([[0.085, 0.80], [0.085, 1.20], [0.11, 1.40]]); M.naht([[-0.085, 0.80], [-0.085, 1.00]]);
       for (const s of [-1, 1]) { M.strich([[s * 0.006, 1.22], [s * 0.07, 1.37], [s * 0.095, 1.45], [s * 0.05, 1.47], [s * 0.085, 1.52]], 0.008, DUNKEL, 0.85); M.naht([[s * 0.09, 0.90], [s * 0.17, 0.97]], { breit: 0.008 }); }
