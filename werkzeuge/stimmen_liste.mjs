@@ -1,9 +1,8 @@
-// All lines that get a recorded voice: chapter 1 (radio, "dabei", Oskar) and the robots' barks.
+// Lines that the code itself speaks (mission machine, calls) and the robots' barks; they get a recorded voice.
 // node werkzeuge/stimmen_liste.mjs  → JSON [{ wer, text, key, lage, oft?, ton? }] on stdout (read by werkzeuge/stimmen.py)
 // lage: what is going on (funk = story radio, else the step type: kampf, halte, sicher …, ruf = bark) – the emotion tagger reads it.
 // oft: the line can play again and again → several takes. ton: optional emotion override (a field on the step or line,
 // or the third entry in FESTE; see TOENE in stimmen.py).
-import { MISSIONEN } from '../quelle/kampagne_daten.js';
 import { RUFE } from '../quelle/taktik.js';
 import { stimmKey } from '../quelle/stimme.js';
 import { SPRUECHE } from '../quelle/kampagne.js';
@@ -40,18 +39,6 @@ export function zeilen() {
     if (mehr.ton) z.ton = mehr.ton;
     aus.push(z);
   };
-  for (const m of MISSIONEN.filter((m) => m.kapitel === 1)) {
-    const S = m.schritte;
-    S.forEach((s, i) => {
-      // a radio line is coloured by what comes next (the fight it announces), a dabei line by its own step
-      const naechste = (S.slice(i + 1).find((n) => n.typ !== 'funk') || {}).typ || 'ende';
-      if (s.typ === 'funk') dazu(s.wer, s.text, naechste, { ton: s.ton });
-      for (const l of s.dabei || []) dazu(l.wer, l.text, s.typ, { ton: l.ton });
-      for (const t of s.frei || []) dazu(s.wer, t, s.typ, { oft: 1 });
-      if (s.weg) dazu('mara', s.weg, s.typ, { oft: 1 });
-      if (s.abgefuehrt) dazu(s.wer, s.abgefuehrt, s.typ, { oft: 1 });
-    });
-  }
   for (const [wer, text, ton, einmal] of FESTE) dazu(wer, text, 'fest', { ton, oft: !einmal });
   // the varied calls (kampagne.js SPRUECHE): Mara at the monument and for Oskar, the Walkers' polite words – said often
   const WER = { leuteFort: 'mara', leuteFrei: 'mara', leuteWeg: 'mara', laeuferLeute: 'laeufer', laeuferOskar: 'laeufer', oskarWeg: 'mara' };

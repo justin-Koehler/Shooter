@@ -31,8 +31,6 @@ export const AKKORDE = {
 // hero motifs (bible): two bars, eighth-note steps [step, semitone, steps]
 export const MOTIVE = {
   funke: [[0, -5, 1], [1, 0, 3], [4, -5, 1], [5, 0, 3], [8, -5, 1], [9, 0, 7]],       // the rising fourth, like a fire engine siren
-  granit: [[0, -12, 1], [2, -12, 1], [4, -12, 1], [6, -17, 10]],                       // three heavy hits, then a long tone
-  volta: [[0, 0, 1], [1, 2, 1], [2, 4, 1], [3, 7, 1], [4, 9, 1], [5, 11, 1], [6, 14, 1], [7, 16, 1], [8, 19, 1], [9, 21, 1], [10, 23, 1], [11, 26, 5]],   // upward, never twice the same note
 };
 
 // which layer the situation wants. lage: { boss, ulti, kampf (s since the last shot), nah (m to the nearest robot) }
@@ -170,7 +168,7 @@ export class Musik {
       if (this.motiv.ab === null && imTakt === 0) this.motiv.ab = s;
       if (this.motiv.ab !== null) {
         const k = s - this.motiv.ab;
-        for (const [a, ton, d] of MOTIVE[this.motiv.held]) if (a === k) this._stimme(this.motiv.held === 'volta' ? 'streich' : 'horn', hz(ton, this.motiv.held === 'volta' ? 1 : 0), d * TEMPO.schritt, t, 0.2);
+        for (const [a, ton, d] of MOTIVE[this.motiv.held]) if (a === k) this._stimme('horn', hz(ton, 0), d * TEMPO.schritt, t, 0.2);
         if (this.motiv.held === 'funke') this._trommel('snare', t, k % 2 ? 0.25 : 0.45);
         if (k >= 15) this.motiv = null;
       }

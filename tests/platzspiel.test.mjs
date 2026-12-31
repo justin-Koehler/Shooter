@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PlatzSpiel, multi, GABEN, FENSTER } from '../quelle/platzspiel.js';
-import { PlatzLauf, PlatzGast } from '../quelle/platzlauf.js';
+import { PlatzLauf } from '../quelle/platzlauf.js';
 import { zufall } from '../quelle/zufall.js';
 
 test('Plaza run: combo multiplier grows with quick kills and drops when the window closes', () => {
@@ -48,7 +48,7 @@ function welt() {
   return { log, gefecht, d: {
     gefecht, anzeige: rec('anzeige'), klang: rec('klang'), held: { max: 100, leben: 100, heile(n) { this.leben = Math.min(this.max, this.leben + n); } }, spieler: { k: { x: 0, y: 0, z: 0 } },
     merk: { hol: (k) => speicher[k], setz: (k, v) => { speicher[k] = v; } }, menue: rec('menue'), mitte: [0, 0], handy: false,
-    haltMit: (s) => log.push(['halt', s]), vollesMagazin: () => {}, platzAn: () => {}, zeitlupe: () => {}, skillPunkt: () => {}, marke: () => {}, gerettet: () => 0,
+    haltMit: (s) => log.push(['halt', s]), vollesMagazin: () => {}, zeitlupe: () => {}, marke: () => {}, gerettet: () => 0,
   }, speicher };
 }
 
@@ -75,24 +75,3 @@ test('Plaza run wiring: a wave starts, is cleared, offers upgrades, the end scre
   L.weg(); assert.equal(W.d.held.max, 100); assert.equal(W.gefecht.schlacht.mehr, 1);
 });
 
-test('Plaza run wiring: the beacon wave needs the beacon down; the guest mirrors and shoots it', () => {
-  const W = welt(), raus = [];
-  const L = new PlatzLauf({ ...W.d, fern: (m) => raus.push(m) });
-  const P = L.beginne(4);
-  for (let t = 0; t < 8 && !P.laeuft; t += 0.1) L.schritt(0.1);
-  assert.equal(P.welle, 4); assert.ok(P.bake);
-  W.gefecht.schlacht.gegner.length = 0; P.drops.length = 0;
-  L.schritt(1); assert.ok(P.laeuft, 'not cleared while the beacon stands');
-  // the guest gets the beacon, shoots it, the host applies the hit
-  const G = welt(), zurueck = [];
-  const gast = new PlatzGast({ ...G.d, sende: (m) => zurueck.push(m) });
-  for (const m of raus) gast.nachricht(m);
-  assert.ok(gast.bake && G.gefecht.dinge.lebt(gast.bake));
-  G.gefecht.dinge.treffe(gast.bake, 400);
-  assert.deepEqual(zurueck, [{ t: 'bt', s: 400 }]);
-  for (let k = 0; k < 10; k++) L.vomGast(zurueck[0]);
-  L.schritt(0.1); W.gefecht.schlacht.gegner.length = 0; L.schritt(0.1);
-  assert.equal(P.bake, null); assert.ok(!P.laeuft, 'wave cleared once the beacon is down');
-  gast.nachricht({ t: 'a', f: 'constructor', a: [] }); gast.nachricht({ t: 'k', f: 'alert' });   // unknown calls are ignored
-  gast.weg(); assert.equal(gast.bake, null);
-});
