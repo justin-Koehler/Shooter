@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Menschen im Verkehr, Reaktionen wie in GTA** (Justin, 31.12.): in den Autos sitzen Menschen. Sie bremsen und rufen, wenn man im Weg steht, ducken sich und geben Gas bei Schüssen, steigen aus und fliehen oder schimpfen, und schütteln einen vom Dach.
+- **Funkes Gewehr** (Justin, 31.12.): die Nadel zeigt jetzt die Hitze (bisher nur die Druckflasche). Der Flammenwerfer brennt geradeaus zum Fadenkreuz statt nach unten und reicht etwas weiter (Bild und Schaden).
 - **Chalks Hinterhof, Häuserblock Phase 3** (Justin, 31.12.): großes Wandbild mit Krone, Hochbahn und 9 gegenüber der Kiosk-Hintertür, Skate-Wände statt der Ziegelwand mit der 9, Transportkisten auf Rollen, Feuertreppe mit Stühlen und Küchenfenster, Paletten-Sitzecke, gemauerte Durchfahrt, Betonplatten mit Rissen, Pfütze, Hüpfspiel und Kinderkreide; Wäsche und Vorhang wehen. Die drei Fluchtwege sind unverändert. `quelle/stadt_hof*.js`
 - **Infinity nur Überleben** (Justin, 31.12.): keine Zusatzaufgaben mehr (Verteidigen, Zone, Bergen, Stoppuhr, Leuchtfeuer), jedes Level sind nur Gegner; der Schaffner schickt nur noch Züge zum Ausweichen.
 - **Aufgeräumte freie Stadt** (Justin, 31.12.): auch mit offenem Himmel stehen ohne Mission keine kaputten Autos, Trümmer, schwebenden Dinge oder Anomalien (samt der sieben Stadtwunder) herum. In Story-Missionen sind sie wieder da.

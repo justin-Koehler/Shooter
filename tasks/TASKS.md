@@ -7,6 +7,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
 31.12.: Menschen in den Autos und Reaktionen wie in GTA (Justin; `claude/project-thread-0ie6ix`; `quelle/fahrer.js`, `insassen.js`, `stadtverkehr.js`): fertig. Offen: Spielprobe von Hand; die Zurufe der Fahrer sind unser Vorschlag; Bewohner zu Fuß nutzen `Leben.flucht` (`volk.js`).
+31.12.: Funke: Temperaturnadel und Flammenwerfer (Justin; `claude/project-thread-ucml57`; `quelle/funkeanzeige.js`, Flammen-Teil in `main.js`, `funke.js` Reichweite): fertig. Offen: Spielprobe von Hand.
 31.12.: Infinity nur noch Überleben, keine Zusatzaufgaben (Justin; `claude/project-thread-dzwcv4`; `quelle/infinity*.js`): fertig. Offen: Spielprobe von Hand; Gegnerwerte deckeln bei Leben ×1,6 und Schaden ×1,3, falls es länger härter werden soll.
 31.12.: Treffer und Fähigkeiten haben Gewicht (Justin; `claude/project-thread-845wfc`; `wuchtWerte` in `quelle/gefuehl.js`): fertig. Offen: Spielprobe und Justins Urteil zum Gefühl und Ton.
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.

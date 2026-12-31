@@ -1,5 +1,5 @@
 // Funkes Anzeige am Gewehr und am Ärmel statt im HUD (Ich-Sicht). Zeigt nur Werte, die Regeln stehen in funke.js.
-//   Display = Munition · Metall = Hitze · Klappen = R, Hitze ablassen · Zellen = Hitze bis zum Flammenwerfer · Flasche mit Druckmesser = E · gelbe Streifen am linken Ärmel = Breach (Shift)
+//   Display = Munition · Metall = Hitze · Klappen = R, Hitze ablassen · Zellen = Hitze bis zum Flammenwerfer · Flasche = E · Nadel im Druckmesser = Hitze · gelbe Streifen am linken Ärmel = Breach (Shift)
 // „Die Bildschirmmitte gehört dem Gegner“ (Justin): alles steht still und ist so lesbar. Wird etwas bereit, kommt ein Impuls, einmal.
 import * as THREE from 'three';
 import { FUNKE } from './funke.js';
@@ -33,7 +33,7 @@ void main() {
 
 export class Funkeanzeige {
   constructor(schuss) {
-    this.schuss = schuss; this.alt = {}; this.nadel = 1; this.schub = 1; this.puls = { flasche: 0, streifen: 0 }; this.luft = 0; this.ablass = 0; this.stand = null;
+    this.schuss = schuss; this.alt = {}; this.nadel = 0; this.schub = 1; this.puls = { flasche: 0, streifen: 0 }; this.luft = 0; this.ablass = 0; this.stand = null;
     this._display(); this._flasche(); this._streifen();
   }
 
@@ -69,7 +69,7 @@ export class Funkeanzeige {
   _maleUhr(n) {
     if (n === this.alt.uhr) return; this.alt.uhr = n;
     const x = this.uc.getContext('2d'), w = (u) => (-0.75 + 1.5 * u - 0.5) * Math.PI, bogen = (a, b, c) => { x.strokeStyle = c; x.lineWidth = 13; x.beginPath(); x.arc(64, 64, 49, w(a), w(b)); x.stroke(); };
-    x.fillStyle = '#f3ead6'; x.fillRect(0, 0, 128, 128); bogen(0, 0.9, '#b9ad98'); bogen(0.9, 1, '#2f9a58');
+    x.fillStyle = '#f3ead6'; x.fillRect(0, 0, 128, 128); bogen(0, FUNKE.heiss / FUNKE.ueberhitzen.stufen, '#b9ad98'); bogen(FUNKE.heiss / FUNKE.ueberhitzen.stufen, 1, '#b3261c');
     x.strokeStyle = '#17131f'; x.lineWidth = 4; for (let i = 0; i <= 4; i++) { const a = w(i / 4), c = Math.cos(a), s = Math.sin(a); x.beginPath(); x.moveTo(64 + c * 38, 64 + s * 38); x.lineTo(64 + c * 55, 64 + s * 55); x.stroke(); }
     if (n > 1) { x.fillStyle = '#b3261c'; x.font = '700 30px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('×' + n, 64, 108); }   // Infinity: Reserveflaschen
     this.ut.needsUpdate = true;
@@ -95,7 +95,7 @@ export class Funkeanzeige {
     // Flasche: weg nach dem Wurf, in der letzten halben Sekunde schiebt sich von hinten eine neue hinein
     if (s.flaschen > (a.flaschen ?? s.flaschen)) P.flasche = 1; a.flaschen = s.flaschen; P.flasche = Math.max(0, P.flasche - dt * 3);
     this.schub = s.flaschen > 0 ? 1 : weich(1 - s.rest / 0.5); this.tank.visible = this.schub > 0; this.tank.position.set(-0.13 * (1 - this.schub), -0.035 * (1 - this.schub), -0.012 * (1 - this.schub));
-    this.nadel += ((s.flaschen > 0 ? 1 : s.druck * 0.9) - this.nadel) * Math.min(1, 10 * dt); this.zeiger.rotation.z = -(-0.75 + 1.5 * this.nadel) * Math.PI + (S.klopf || 0) * 0.16; this._maleUhr(s.flaschen); this.rot.emissive.setRGB(0.5, 0.16, 0.08).multiplyScalar(P.flasche);
+    this.nadel += ((s.weiss ? 1 : s.hitze) - this.nadel) * Math.min(1, 10 * dt); this.zeiger.rotation.z = -(-0.75 + 1.5 * this.nadel) * Math.PI + (S.klopf || 0) * 0.16; this._maleUhr(s.flaschen); this.rot.emissive.setRGB(0.5, 0.16, 0.08).multiplyScalar(P.flasche);
     this.blatt.color.setScalar(0.82 + 0.4 * P.flasche);
     // Streifen
     if (s.rutscher > (a.rutscher ?? s.rutscher)) P.streifen = 1; a.rutscher = s.rutscher; P.streifen = Math.max(0, P.streifen - dt * 3);
