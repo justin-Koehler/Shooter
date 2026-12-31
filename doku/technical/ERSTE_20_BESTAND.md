@@ -1,6 +1,6 @@
 # Erste 20 Minuten: Bestand und Aufteilung (Phase 1)
 
-Stand 31.12.2026, `main` ce6d53f. Auftrag: [vorgaben/erste-20-minuten.md](../vorgaben/erste-20-minuten.md). Den allgemeinen Bestand der offenen Welt nennt [OPEN_WORLD_2_BESTAND](OPEN_WORLD_2_BESTAND.md).
+Stand 31.12.2026, durchgespielt auf `main` ce6d53f. Danach kamen PR 216, 220 und 223 (Fahndung mit Suchdrohnen) dazu; die sind nicht neu durchgespielt. Auftrag: [vorgaben/erste-20-minuten.md](../vorgaben/erste-20-minuten.md). Den allgemeinen Bestand der offenen Welt nennt [OPEN_WORLD_2_BESTAND](OPEN_WORLD_2_BESTAND.md).
 
 ## Wie geprüft wurde
 

@@ -274,7 +274,7 @@ export class Klang {
     const k = this._kanal(weit, 45, 0.1); if (!k) return;
     const o = { ziel: k };
     if (art === 'laeufer') { this._stoss(0.05, 1900, 0.12, 'bandpass', 5, o); this._ton('square', 420, 300, 0.05, 0.03, { ziel: k, bei: 0.06 }); }   // Servo-Tritt im Takt
-    else if (art === 'spaeher') this._ton('sawtooth', 880, 940, 0.35, 0.035, o);                                                                     // Surren
+    else if (art === 'spaeher' || art === 'jagddrohne') this._ton('sawtooth', 880, 940, 0.35, 0.035, o);                                                                     // Surren
     else if (art === 'brecher') { this._stoss(0.18, 140, 0.4, 'lowpass', 1, o); this._ton('square', 70, 48, 0.25, 0.1, o); this._ton('sine', 1040, 1040, 0.22, 0.07, o); }   // heavy step + the reversing-truck beep (player's table)
     else if (art === 'trooper' || art === 'engineer') this._stoss(0.05, 1300, 0.1, 'bandpass', 3, o);
     else if (art === 'bulwark') { this._stoss(0.12, 220, 0.3, 'lowpass', 1, o); this._ton('square', 90, 60, 0.12, 0.05, o); }

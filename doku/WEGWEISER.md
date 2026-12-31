@@ -27,6 +27,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
 | Goliath | `quelle/goliath.js` | |
 | Verstärkung bei Fahndung: Transporter, Polizeiauto (fahren selbst, nicht auf Verkehrsspuren), Carrier | `quelle/anfahrt.js`, `_trupp` in `offenspiel.js`, Carrier `landung.js` | |
+| Fahndung: Wahrnehmung, letzte bekannte Position, Suche; Stufen `Alarm` in `offenwelt.js`, Werte `ALARM` in `offenplan.js` | `quelle/fahndung.js`, `_alarm` in `offenspiel.js` | `vorgaben/open-world-2.md` |
+| Suchdrohnen der Fahndung (Anzahl je Stufe in `ALARM`, Abschütteln, Flug `_jagddrohne` in `gegner.js`) | `quelle/jagddrohnen.js`, `_drohnen` in `offenspiel.js` | |
 | AEGIS-Trupps der freien Stadt (Wege, Posten, Besetzung) | `quelle/streifen.js`, Gang in `gegner.js` `_ruhen` | |
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
 | Schwierigkeit | `quelle/schwierigkeit.js`, `schwierigspiel.js`, `schwierigbild.js` | `schwierigkeit.md` |
@@ -53,18 +55,20 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Geräusche der kleinen Stadt je Ecke | `quelle/stadt_klang.js`, `brooklynklang.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
+| Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
+| RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js`; große Karte: `stadtverkehr.js`, Menschen darin `fahrer.js` (Reaktionen), `insassen.js` (Figuren) | |
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
-| Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `leute.js` (Figuren) | `world/BEWOHNER.md` |
+| Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände), `leute.js` (Figuren) | `world/BEWOHNER.md` |
 | Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` | `art/ART_BIBLE.md`, ausführlich `artbible.md` |

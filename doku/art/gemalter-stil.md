@@ -8,8 +8,9 @@ Alles Übrige hier ist das Verfahren dahinter, kein Wortlaut von Justin.
 | Datei in `werkzeuge/blender/` | Zweck |
 |---|---|
 | `stil_figur.py` | **Baukasten für neue Figuren.** `python3 stil_figur.py ausgabeordner` rendert eine schlichte Probe mit allen Bausteinen |
-| `funke_grau_form.py` | Funkes Kopf: Körper, Augenhöhlen, Lider, Ohren, Falten, Haarkappe |
-| `funke_grau_farbe.py` | Funkes Bemalung: Farbfeld, Strichrichtungen, Bart, Haare, Kragen. Beste Vorlage für die Werte |
+| `funke_neu_kopf.py` | **Funkes heutiger Kopf** (31.12.), aus dem Baukasten; schreibt `teile.npz` |
+| `funke_grau_form.py` | Funkes früherer Kopf: Körper, Augenhöhlen, Lider, Ohren, Falten, Haarkappe |
+| `funke_grau_farbe.py` | Bemalung des früheren Kopfs: Farbfeld, Strichrichtungen, Bart, Haare, Kragen. Beste Vorlage für die Werte |
 | `funke_grau_kamera.py` | Kameraabgleich mit einem Vorlagenbild. Nur nötig, wenn eine Figur einem bestimmten Bild gleichen soll |
 | `funke_grau_bild.py`, `funke_grau_licht.py` | Funkes Bilder, grau und bemalt |
 | `funke_spielkopf.py` | Vereinfachen, Textur, Einsetzen ins Spiel |
