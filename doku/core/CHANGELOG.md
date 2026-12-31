@@ -5,6 +5,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Lieferdienst DASH** (Justin, 31.12.): am Posten zwischen Feuerwache 9 und Rosas Wagen Bestellungen annehmen, bei vier Lokalen abholen und ausliefern, auch aufs Dach. 40–90 ₵ mit Trinkgeld, Sternebewertung; manchmal eine falsche Adresse oder ein Stammkunde.
+- **Pixel & Pappe innen** (Justin, 31.12.): Comicregale mit den sieben PANTHEON-Ausgaben, Sammlervitrine, Spieltisch mit kleinem Brooklyn und zwei Spielern, drei Automaten (noch nicht spielbar), eigenes Licht.
+- **Funke: neue Einsatzjacke** (Justin, 31.12.): länger und gerader, Schultern und Ellbogen mit Leder verstärkt, zwei große Taschen, weniger Falten und Abzeichen.
 - **Frau Aydins Wohnung neu** (Justin, 31.12.): Wohnzimmer mit durchgesessenem Sofa, Teppich, Familienfotos, Pendeluhr, Bücherregal und wehenden Vorhängen; durch einen Perlenvorhang die Wohnküche mit Teekanne, Gewürzen, Kinderzeichnung und einem zweiten, unbenutzten Gedeck. Eigenes warmes Raumlicht.
 - **Referenzbilder und Messwerkzeug** (Grafik-Umbau Phase 1, 31.12.): 60 feste Blicke auf allen vier Stufen, mit Zeichenaufrufen und Dreiecken; die Referenzszene lässt sich wieder aufnehmen. Im Spiel ändert sich nichts.
 - **Feuerwache 9 innen neu** (Justin, 31.12.): Küche mit Jonas’ Tasse und FIZZ! Mango, Gemeinschaftstisch mit seinem Platz, Sofaecke mit Fernseher, Spinde mit Namen, Einsatzkarte, Werkbank, Leiter zum Dach, verbogene Torschiene; eigenes Licht (Lampen, Westsonne), Backstein, Holzvertäfelung, Bodenspuren. Kaffee, Karte und Spinde werden jetzt dort bedient, wo sie stehen.
