@@ -7,18 +7,20 @@ export const S9_SPRECHER = {
   oskar: { name: 'Oskar', farbe: '#d8c0a0' }, nora: { name: 'Nora', farbe: '#ffb0c8' }, levin: { name: 'Levin', farbe: '#e8dcc0' },
   gegner: { name: 'Mann', farbe: '#ff5a4a' }, aydin: { name: 'Frau Aydin', farbe: '#c9a8ff' }, tv: { name: 'Nachrichten', farbe: '#8fd8ff' },
   mara: { name: 'Mara', farbe: '#9fc8ff' }, ben: { name: 'Ben', farbe: '#b8c8a0' }, wehr: { name: 'Feuerwehrfrau', farbe: '#ffd27a' },
-  kind: { name: 'Kind', farbe: '#9fe8b0' }, alt: { name: 'Alter Mann', farbe: '#d8c0a0' }, bild: { name: 'Video', farbe: '#f5f1e6' },
+  nachbarin: { name: 'Nachbarin', farbe: '#ffb0c8' }, kind: { name: 'Kind', farbe: '#9fe8b0' }, alt: { name: 'Alter Mann', farbe: '#d8c0a0' }, bild: { name: 'Video', farbe: '#f5f1e6' },
 };
 
 // real places of the city, [x, z] in metres; all inside the small map (x -186..100, z -131..122)
 export const ORT = {
   wand: [36, 69.6], rekorder: [31.2, 63], schreibtisch: [46, 65], seitentor: [30.8, 57], seitentorAussen: [28, 57], haupttor: [36.7, 42.5], rueckseite: [43, 73.6],
   unfall: [-83, 40.5], unfallNaehe: [-72, 38], kiosk: [-97, 9.6], kioskDrin: [-104, 9.6], uebergabe: [-95.5, 13],
-  hochbahn: [-132, -37], treppe: [-95.8, 1], dachTuer: [-108, -1], wohnung: [-107, 1.2], tisch: [-108.4, 1.6],
-  redaktion: [-156, -31], redaktionTisch: [-157.4, -30.6], tor: [-124, -33], benEnde: [-112, -34],
+  hochbahn: [-132, -37], treppe: [-95.8, 1], dachTuer: [-108, -1], wohnung: [-168.2, -76.8], tisch: [-167.9, -75.6],
+  redaktion: [-158.6, -29.2], redaktionTisch: [-166.3, -17.3], tor: [-124, -33], benEnde: [-112, -34],
 };
 export const DACH_HOEHE = 8.3;   // the flat roof of the junk shop (stadt_grandavenue.js, 'restwert')
 export const DACH = { x0: -112, x1: -99, z0: -3, z1: 5 };
+// the floors of the two rooms (stadt_grandavenue.js, 'aydin' and 'zeitung'); ben watches from the barber's roof
+export const WOHN_HOEHE = 3.45, RED_HOEHE = 0.45, BEN_DACH = [-140.2, -9, 12.95];
 
 const F = (wer, text) => ({ wer, text });
 const funk = (wer, text, ziel, mehr) => ({ typ: 'funk', wer, text, ziel, ...mehr });
@@ -39,7 +41,7 @@ export const MISSIONEN = {
     sz('uebergabe', 'Übergib Levin', ORT.uebergabe),
     SICHER,
     funk('ruiz', 'Die Feuerwehr übernimmt. Und Funke: Fass das Auto nicht noch mal an.', 'Atme durch'),
-  ]),
+  ], { geber: 'Ruiz', stelle: 'Fire Station 9' }),
   s9_2: M('s9_2', 2, 'Das war meiner!', [-93, 9.6], [
     SICHER,
     sz('oskar', 'Geh in den Kiosk', ORT.kioskDrin),
@@ -52,7 +54,7 @@ export const MISSIONEN = {
     sz('deckung', 'Kämpf oder flieh zur Ladenstraße', ORT.treppe),
     SICHER,
     funk('chalk', 'Hier lang. Schnell, bevor die mehr werden.', 'Folge Chalk'),
-  ], { folgt: 's9_3' }),
+  ], { geber: 'Nora', stelle: 'Grand Avenue kiosk', folgt: 's9_3' }),
   s9_3: M('s9_3', 3, 'Zwei Idioten, eine Kapsel', ORT.treppe, [
     SICHER,
     sz('treppe', 'Vor der abgebrochenen Treppe', ORT.treppe),
@@ -64,7 +66,7 @@ export const MISSIONEN = {
     sz('tee', 'Setz dich an den Tisch', ORT.tisch),
     SICHER,
     funk('aydin', 'Morgen ist auch noch ein Tag. Geht schlafen, ihr zwei.', 'Die Stadt gehört wieder dir'),
-  ]),
+  ], { geber: 'Chalk', stelle: 'Broken stairs' }),
   s9_4: M('s9_4', 4, 'Schlechte Presse', [-154, -34], [
     SICHER,
     sz('zeitung', 'Geh zur Redaktion des Daily Pulse', ORT.redaktion),
@@ -75,7 +77,7 @@ export const MISSIONEN = {
     SICHER,
     sz('ben', 'Sprich mit Ben', ORT.benEnde),
     funk('ruiz', 'Funke. Komm zur Wache. Sofort.', 'Zur Feuerwache 9'),
-  ], { zeit: 'tag' }),
+  ], { geber: 'Mara', stelle: 'Daily Pulse', zeit: 'tag' }),
   s9_5: M('s9_5', 5, 'Hausverbot', [43, 41], [
     SICHER,
     sz('suspendierung', 'Geh zu Ruiz an den Schreibtisch', ORT.schreibtisch),
@@ -87,7 +89,7 @@ export const MISSIONEN = {
     sz('stuhl', 'Ruiz', ORT.wand),
     sz('wandputzen', 'Geh, oder bleib und mach die Wand sauber', ORT.wand),
     funk('ruiz', 'Und jetzt raus hier, bevor ich es mir anders überlege.', 'Freie Erkundung'),
-  ]),
+  ], { geber: 'Ruiz', stelle: 'Fire Station 9' }),
 };
 export const REIHE = ['s9_1', 's9_2', 's9_3', 's9_4', 's9_5'];
 // where the next one is picked up in the free city (3 follows 2 at once)

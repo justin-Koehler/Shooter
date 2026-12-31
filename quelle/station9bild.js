@@ -7,7 +7,7 @@ import { stoff, kiste, maltafel, klemm } from './offenbild.js';
 
 // The one place that says how somebody looks: better models can go in here (same interface as figurNetz: front +z, feet on y 0,
 // userData.gehe(swing), userData.hocke(on)).
-const AUSSEHEN = { levin: [0x3f6f86, 0], nora: [0x9a4a6a, 1], aydin: [0x6a5a8a, 3], mara: [0x2f6a5a, 4], ben: [0x5a6a4a, 0], gegner: [0x1c1c26, 5], kind: [0xb07a3a, 4], alt: [0x7a6a5a, 3], dieb: [0x2a8a6a, 1] };
+const AUSSEHEN = { levin: [0x3f6f86, 0], nora: [0x9a4a6a, 1], aydin: [0x6a5a8a, 3], mara: [0x2f6a5a, 4], ben: [0x5a6a4a, 0], gegner: [0x1c1c26, 5], kind: [0xb07a3a, 4], nachbar: [0x666a7a, 2], nachbarin: [0x8a5a3a, 1], alt: [0x7a6a5a, 3], dieb: [0x2a8a6a, 1] };
 export function person(name, leute) {
   if (name === 'ruiz') return feuerwehr('ruiz');
   if (name.startsWith('wehr')) return feuerwehr(name);
@@ -67,20 +67,6 @@ export function monitor() {
   g.userData.zeig(false, false, 'DAILY PULSE · EINGANG'); return g;
 }
 export function tisch(w = 1.6, d = 0.8, farbe = '#673b31') { const g = new THREE.Group(), h = stoff(farbe, 0.6), p = kiste(w, 0.07, d, h); p.position.y = 0.76; g.add(p); for (const a of [-w / 2 + 0.08, w / 2 - 0.08]) for (const b of [-d / 2 + 0.08, d / 2 - 0.08]) { const q = kiste(0.07, 0.74, 0.07, h); q.position.set(a, 0.37, b); g.add(q); } return g; }
-// Frau Aydin's rooftop flat, open towards the balcony (+x): floor at y 0, about 4 × 4.4 m
-export function wohnung() {
-  const g = new THREE.Group(), wand = stoff('#e8c9a4', 0.95), holz = stoff('#7a4228', 0.7);
-  const boden = kiste(4, 0.04, 4.4, stoff('#9a6238', 0.8)); boden.position.y = 0.02; const teppich = flach(2.4, 2.6, (c, w, h) => { c.fillStyle = '#8a2f3f'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd27a'; c.lineWidth = 12; c.strokeRect(18, 18, w - 36, h - 36); c.lineWidth = 5; for (let i = 0; i < 5; i++) c.strokeRect(50 + i * 24, 50 + i * 26, w - 100 - i * 48, h - 100 - i * 52); }); teppich.rotation.x = -Math.PI / 2; teppich.position.y = 0.055; g.add(boden, teppich);
-  for (const [x, z, a, l] of [[-2, 0, Math.PI / 2, 4.4], [0, -2.2, 0, 4], [0, 2.2, Math.PI, 4]]) { const q = kiste(l, 2.5, 0.1, wand); q.position.set(x, 1.25, z); q.rotation.y = a; q.castShadow = false; g.add(q); }
-  for (let i = 0; i < 6; i++) { const f = flach(0.3 + (i % 2) * 0.1, 0.36, (c, w, h) => { c.fillStyle = '#d6a34c'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9dfc8'; c.fillRect(5, 5, w - 10, h - 10); c.fillStyle = '#6a5848'; c.beginPath(); c.arc(w / 2, h * 0.4, w * 0.16, 0, 7); c.fill(); c.fillRect(w * 0.26, h * 0.54, w * 0.48, h * 0.34); }); f.position.set(-1.93, 1.45 + (i % 3 === 1 ? 0.28 : 0), -1.5 + i * 0.46); f.rotation.y = Math.PI / 2; g.add(f); }
-  for (const [x, z] of [[-1.7, -1.9], [1.6, 1.9], [1.7, -1.9]]) { const topf = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.26, 10), stoff('#b8643a', 0.9)); topf.position.set(x, 0.15, z); g.add(topf); for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), stoff(i % 2 ? '#3f7a3a' : '#5a9a4a', 1)); b.scale.set(0.55, 1.4, 0.55); b.position.set(x + Math.cos(i * 2.4) * 0.1, 0.42 + (i % 3) * 0.1, z + Math.sin(i * 2.4) * 0.1); b.rotation.set(Math.sin(i) * 0.6, 0, Math.cos(i) * 0.6); g.add(b); } }
-  const sofa = stoff('#2f6a7a', 1), s1 = kiste(1.9, 0.42, 0.75, sofa), s2 = kiste(1.9, 0.5, 0.2, sofa); s1.position.set(-0.6, 0.23, 1.75); s2.position.set(-0.6, 0.66, 2.05); g.add(s1, s2);
-  const t = tisch(1.0, 0.7); t.scale.y = 0.72; t.position.set(-1.0, 0.04, 0.4); g.add(t); for (const x of [-1.2, -0.8]) { const c = tasse(); c.position.set(x, 0.65, 0.4); g.add(c); }
-  const tv = monitor(); tv.position.set(-0.4, 0.55, -1.95); const bank = kiste(1.1, 0.55, 0.4, holz); bank.position.set(-0.4, 0.3, -1.95); g.add(bank, tv); g.userData.tv = tv;
-  const licht = new THREE.PointLight(0xffc478, 7, 6.5, 2); licht.position.set(-0.8, 2.0, 0.3); const schirm = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e8a03a', emissive: '#e8a03a', emissiveIntensity: 0.6, side: THREE.DoubleSide })); schirm.position.set(-0.8, 2.15, 0.3); g.add(licht, schirm);
-  return g;
-}
-export function gelaender(l) { const g = new THREE.Group(), s = stoff('#23262b', 0.5, 0.6); for (const y of [0.55, 1.05]) { const q = kiste(0.05, 0.05, l, s); q.position.y = y; g.add(q); } for (let z = -l / 2; z <= l / 2 + 0.01; z += 0.35) { const q = kiste(0.035, 1.05, 0.035, s); q.position.set(0, 0.52, z); g.add(q); } return g; }
 export function kanne() { const g = new THREE.Group(), s = stoff('#3f9d58', 0.4, 0.4), k = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.28, 14), s), t = kiste(0.05, 0.05, 0.3, s); k.position.y = 0.14; t.position.set(0, 0.2, 0.22); t.rotation.x = -0.5; g.add(k, t); return g; }
 export function getraenkekasten() { const g = new THREE.Group(); const k = kiste(0.52, 0.26, 0.34, stoff('#c4322c', 0.6)); g.add(k); for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), stoff('#3f7a3a', 0.2)); f.position.set(-0.18 + (i % 4) * 0.12, 0.2, -0.07 + (i / 4 | 0) * 0.14); g.add(f); } return g; }
 export function scherben(n = 40) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#cfe8f0', roughness: 0.1, metalness: 0.4, side: THREE.DoubleSide }); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(new THREE.CircleGeometry(0.03 + (i % 4) * 0.012, 3), m); q.rotation.set(-Math.PI / 2 + (i % 5) * 0.05, 0, i); const r = 0.4 + (i % 9) * 0.17, a = i * 2.4; q.position.set(Math.cos(a) * r, 0.02, Math.sin(a) * r); g.add(q); } return g; }

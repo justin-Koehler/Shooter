@@ -9,9 +9,13 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
+31.12.: Station 9, Bewegungen der Figuren, Mission 1 (`claude/project-thread-pa0zk4`; `quelle/station9regung.js`); Missionen 2 bis 5 folgen.
 31.12.: Station 9 – Die Kapsel, fünf Missionen spielbar (`claude/project-thread-5z2j6v`; `quelle/station9*.js`): [Stand und Lücken](../doku/missions/station9.md). Offen: Prüfung von Hand, Bewegungen, neue Figuren.
 31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
 31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
+31.12.: Stadt lebt mit Station 9 auf (Justin): in main, `quelle/stadt_erwacht*.js`, [Stand](../doku/missions/station9.md). Offen: Sätze und Zuordnung bestätigen, von Hand spielen.
+
+31.12.: Station-9-Fehler vor Fassung 11 behoben (Missionsfeld, Karte, Übergabe, Hinweis über Untertitel; `claude/project-thread-xd5d1t`). Danach: Absturz am Endbildschirm, erster Download unter 15 MB.
 
 ## Reihenfolge
 Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
@@ -204,3 +208,4 @@ Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `broo
 | `claude/project-thread-4862i5` | Zwischensequenzen, PR 27 |
 
 Gemalter Figurenstil, Funke-Kopf (31.12.): Aussehen von Justin bestätigt, Ablauf in `doku/art/gemalter-stil.md`, Werkzeuge `werkzeuge/blender/stil_figur.py` und `funke_grau_*.py`. Funkes Kopf ist auf `claude/project-thread-aie3bp` im Spiel (Menü, Endbildschirme, Station), PR 136. Offen: Plakat der Heldenauswahl, Mimik, Fernstufe.
+31.12.: Station 9: Frau Aydins Wohnung mit Balkon und die Redaktion Daily Pulse begehbar, Szenen 3.4, 4.1, 4.2 dorthin verlegt (`claude/project-thread-qfa73y`; `quelle/stadt_s9raeume*.js`).

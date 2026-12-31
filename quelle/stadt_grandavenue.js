@@ -4,6 +4,7 @@
 // side is ('laden' front, 'wand' party wall, 'hof' towards the yard), tuer: { side: [x0, x1] }, offen: one can walk in }
 import { seiten, strassenHoehe, BORDSTEIN } from './gelaende.js';
 import { MOEBEL_LAEDEN } from './stadt_laeden.js';
+import { AYDIN, MOEBEL_S9, planS9 } from './stadt_s9raeume.js';
 
 export const H0 = 4.3, HS = 3.35, DECKE = 3.95, WAND = 0.3;                            // as brooklynplan.js: ground floor, storey; ceiling, wall
 const O = [-129.917, -29], D = [-0.4878, 0.873], I = [0.873, 0.4878];                     // front on the avenue: north end, direction, inwards
@@ -35,7 +36,9 @@ export const HAEUSER_GA = [
   { id: 'eule', P: [[-99, -15], [-99, -29], [-113, -29], [-113, -15]], y: 0.3, n: 2, seiten: [lad, lad, wa, hof], tuer: { 0: [1.2, 3], 1: [5.4, 7.4] }, offen: true, farbe: '#6a5a9a', sims: '#33246a', familie: 1, sturz: 0 },
   { id: 'pixel', P: nord(14, 21.9, 12), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.1, 4.7] }, farbe: '#e0a04a', sims: '#2b2350', familie: 2, sturz: 2, offen: true },
   // the old newspaper on its own little island between Willow Street and the avenue
-  { id: 'zeitung', P: [[-159.2, -25.4], [-162.4, -29], [-171, -29], [-171, -4.75]], y: 1.0, n: 4, seiten: [lad, lad, lad, lad], tuer: { 0: [1.5, 3.3] }, farbe: '#b8604a', sims: '#1f4a4c', familie: 1, sturz: 0 },
+  { id: 'zeitung', P: [[-159.2, -25.4], [-162.4, -29], [-171, -29], [-171, -4.75]], y: 0.45, n: 4, seiten: [lad, lad, lad, lad], tuer: { 0: [1.5, 3.3] }, offen: true, farbe: '#b8604a', sims: '#1f4a4c', familie: 1, sturz: 0 },
+  // Frau Aydin's house on Willow Street: her flat on the first floor, a balcony with its own stair (stadt_s9raeume.js)
+  { id: 'aydin', P: AYDIN.P, y: AYDIN.y, n: 1, seiten: [lad, wa, hof, wa], tuer: { 0: [3.0, 4.6] }, offen: true, farbe: '#c4785a', sims: '#2f5a48', familie: 3, sturz: 2 },
 ];
 for (const h of HAEUSER_GA) { h.S = seiten(h.P); h.dach = h.y + H0 + h.n * HS + 0.35; }
 export const HAUS_GA = Object.fromEntries(HAEUSER_GA.map((h) => [h.id, h]));
@@ -74,10 +77,12 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
       prisma(h.P, (x, z, w, t, a) => { schraeg(x, z, w, t, -a, -2, y, { tritt: true, art: 'holz' }); schraeg(x, z, w, t, -a, y + DECKE, oben, MASSIV); });
       h.S.forEach((s, i) => { const l = h.tuer[i], e = i ? WAND : 0; if (l) { kasten(s, -0.01, l[0], -WAND, 0, y - 2, y + DECKE, MASSIV); kasten(s, l[1], s.l, -WAND, 0, y - 2, y + DECKE, MASSIV); kasten(s, l[0], l[1], -WAND, 0, y + 2.8, y + DECKE, MASSIV); } else kasten(s, 0, s.l, -WAND, 0, y - 2, y + DECKE, MASSIV); void e; });
       const s = h.S[0], M = MOEBEL[h.id], ding = { deckung: true, art: 'holz' }; const kiste = (q, e = ding) => kasten(s, q[0], q[1], q[2], q[3], y, y + (q[4] || 1.4), e);
-      for (const [n, q] of Object.entries(M)) { if (n === 'tische') for (const [x, z] of q) kasten(s, x - 0.42, x + 0.42, z - 0.42, z + 0.42, y, y + 0.8, { ...ding, ding: true }); else if (n === 'seile') for (const [x, z] of q) kasten(s, x - 0.08, x + 0.08, z - 1.2, z + 1.2, y, y + 0.95, ding); else if (Array.isArray(q[0])) q.forEach((p) => kiste(p)); else kiste(q, n === 'bank' || n === 'buehne' ? { tritt: true, art: 'holz' } : ding); }
+      for (const q of Object.values(MOEBEL_S9[h.id] || {})) k(q[0], q[1], q[2], q[3], y, y + q[4], ding);
+      for (const [n, q] of Object.entries(M || {})) { if (n === 'tische') for (const [x, z] of q) kasten(s, x - 0.42, x + 0.42, z - 0.42, z + 0.42, y, y + 0.8, { ...ding, ding: true }); else if (n === 'seile') for (const [x, z] of q) kasten(s, x - 0.08, x + 0.08, z - 1.2, z + 1.2, y, y + 0.95, ding); else if (Array.isArray(q[0])) q.forEach((p) => kiste(p)); else kiste(q, n === 'bank' || n === 'buehne' ? { tritt: true, art: 'holz' } : ding); }
     } else prisma(h.P, (x, z, w, t, a) => schraeg(x, z, w, t, -a, -2, oben, MASSIV));
     h.S.forEach((s, i) => { const L = LUECKEN.filter((q) => q[0] === h.id && q[1] === i).map((q) => [q[2], q[3]]); let p = 0; for (const [a, b] of [...L, [s.l, s.l]]) { if (a - p > 0.1) kasten(s, p, a, -0.32, 0, oben, oben + 0.95, { art: 'ziegel', deckung: true }); p = b; } });
   }
+  planS9(k);
   // the stair to the roofs, planks over the passage, steps between roofs of different height
   { const s = HAUS_GA.crown.S[0], q = TREPPE, y0 = BORDSTEIN, ziel = HAUS_GA.friseur.dach, n = q.st * 4, ho = (ziel - y0) / n, tief = q.l / q.st, t = { tritt: true, art: 'stahl' };
     for (let f = 0; f < 4; f++) { const hin = f % 2 ? -1 : 1, z = -q.t - (f % 2 ? q.b + 0.1 : 0); for (let i = 0; i < q.st; i++) { const y = y0 + (f * q.st + i + 1) * ho, x = q.u - 10 + hin * (-q.l / 2 + (i + 0.5) * tief); kasten(s, x - tief / 2, x + tief / 2, z - q.b / 2, z + q.b / 2, y - 0.25, y, t); }

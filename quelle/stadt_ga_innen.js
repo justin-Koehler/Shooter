@@ -9,6 +9,7 @@ import { versetzt, schneide } from './gelaende.js';
 import { MOEBEL, DECKE, WAND } from './stadt_grandavenue.js';
 import { stuhl } from './stadt_ga_bild.js';
 import { STIL_LAEDEN, RAUM_LAEDEN } from './stadt_laeden_innen.js';
+import { STIL_S9, RAUM_S9 } from './stadt_s9raeume_innen.js';
 
 const EISEN = '#23262b', GOLD = '#e8b04a', CREME = '#fff0d2', HOLZ = '#9a6238', HELL = '#c98a4a', PI = Math.PI;
 export function oeffnungen(h, i) {   // door and windows of a shop front
@@ -22,7 +23,7 @@ const STIL = {   // floor [colour, surface], lower wall, upper wall, ceiling
 };
 const KARO = { pizza: '#f4e2bc', eule: '#b9a8dc' };
 function huelle(f, h) {
-  const [[bf, bs], unten, oben, decke] = STIL[h.id] || STIL_LAEDEN[h.id], P = versetzt(h.P, () => -WAND), flach = (P, y, c, st, n) => { for (let i = 1; i + 1 < P.length; i++) f.dreieck([P[0][0], y, P[0][1]], [P[i][0], y, P[i][1]], [P[i + 1][0], y, P[i + 1][1]], c, st, [0, n, 0]); };
+  const [[bf, bs], unten, oben, decke] = STIL[h.id] || STIL_LAEDEN[h.id] || STIL_S9[h.id], P = versetzt(h.P, () => -WAND), flach = (P, y, c, st, n) => { for (let i = 1; i + 1 < P.length; i++) f.dreieck([P[0][0], y, P[0][1]], [P[i][0], y, P[i][1]], [P[i + 1][0], y, P[i + 1][1]], c, st, [0, n, 0]); };
   // floor and ceiling in fields, so that the light of the lamps (below) falls off over them
   const X = P.map((p) => p[0]), Z = P.map((p) => p[1]), feld = KARO[h.id] ? 0.8 : 1.3; for (let x = Math.min(...X); x < Math.max(...X); x += feld) { const A = schneide(P, 1, 0, x + feld), B = A && schneide(A, -1, 0, -x); if (!B) continue; for (let z = Math.min(...Z); z < Math.max(...Z); z += feld) { const C = schneide(B, 0, 1, z + feld), Q = C && schneide(C, 0, -1, -z); if (Q) { flach(Q, h.y + 0.012, F((Math.round(x / feld) + Math.round(z / feld)) % 2 ? bf : KARO[h.id] || bf), S[bs], 1); flach(Q, h.y + DECKE, F(decke), S.putz, -1); } } }
   h.S.forEach((s, i) => { const l = s.l, { t, L } = h.seiten[i] === 'laden' ? oeffnungen(h, i) : { t: h.tuer[i], L: [] }, O = [...(t ? [[t[0], t[1], 0, 2.8]] : []), ...L].map(([a, b, u, v]) => [l - b, l - a, u, v]), teil = (y0, y1, c, st) => { const n = Math.max(1, Math.round(l / 1.4)); for (let i = 0; i < n; i++) { const p = i * l / n, q = (i + 1) * l / n; f.wand(q, y0, y1, O.map(([a, b, u, v]) => [Math.max(a, p), Math.min(b, q), Math.max(u, y0), Math.min(v, y1)]).filter((k) => k[1] - k[0] > 0.01 && k[3] - k[2] > 0.02), F(c), st, 0, p); } };
@@ -82,7 +83,8 @@ export function turnschuh(f, x, y, z, a, i, s) {
     if (s > 0.5) { for (let q = 0; q < 4; q++) f.stab([(0.02 + q * 0.07) * s, (0.62 - q * 0.075) * s, -0.09 * s], [(0.02 + q * 0.07) * s, (0.62 - q * 0.075) * s, 0.09 * s], 0.03 * s, w, S.stoff); for (const e of [-1, 1]) f.dreieck([-0.35 * s, 0.2 * s, e * 0.172 * s], [0.1 * s, 0.2 * s, e * 0.182 * s], [-0.25 * s, 0.42 * s, e * 0.165 * s], F('#ffc93e'), S.metall, [0, 0, e]); } });
 }
 export function innen(f, h, ort) {
-  const von = f.s.length; LAMPEN.length = 0; huelle(f, h); const s = h.S[0], r = lcg(h.id.length * 31 + 5); f.in(s.a[0], h.y, s.a[1], s.w, () => (RAUM[h.id] || RAUM_LAEDEN[h.id])(f, MOEBEL[h.id], r, ort, { tresen, kasse, haenge, roehre }));
+  const von = f.s.length; LAMPEN.length = 0; huelle(f, h); const s = h.S[0], r = lcg(h.id.length * 31 + 5);
+  if (RAUM_S9[h.id]) f.in(0, h.y, 0, 0, () => RAUM_S9[h.id](f, r, ort, { haenge, roehre })); else f.in(s.a[0], h.y, s.a[1], s.w, () => (RAUM[h.id] || RAUM_LAEDEN[h.id])(f, MOEBEL[h.id], r, ort, { tresen, kasse, haenge, roehre }));
   if (h.id === 'lokal') { const q = h.S[7]; f.in(q.a[0] + q.dx * q.l - q.nx * 0.31, h.y, q.a[1] + q.dz * q.l - q.nz * 0.31, q.w + PI, () => ['zeitung1', 'zeitung2', 'zeitung3'].forEach((n, i) => { const x = 1 + i * 1.7; f.k(x - 0.55, x + 0.55, 1.45, 2.85, 0, 0.05, F(GOLD), S.metall, 'h', 0.02); ort.tafeln.push({ name: n, m: f.m.clone(), x, y: 2.15, z: 0.06, b: 0.92, h: 1.22 }); })); }
   licht(f, von);
 }
