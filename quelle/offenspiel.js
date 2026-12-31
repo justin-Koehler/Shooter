@@ -82,7 +82,7 @@ export class Offenspiel {
     if (weg([d.spieler.k.x, d.spieler.k.z], m.start) > 14 && !S.sicher) d.welt.versetze(m.start[0], m.start[1], m.blick ? Math.atan2(m.start[0] - m.blick[0], m.start[1] - m.blick[1]) : undefined);
     // the props of the steps before the checkpoint stand there again
     if (S.sicher) for (const q of m.schritte.slice(0, S.sicher.schritt + 1)) for (const e of [].concat(q.ereignis || [])) this.ereignis(e, true);
-    const K = L.kampagne = new Kampagne([{ ...m, startNah: 1e9 }], d.welt, K0); K.freiUhr = 0; d.szenen(m); this.leine.neu(); d.verkehr.raeumen = true; return true;
+    const K = L.kampagne = new Kampagne([{ ...m, startNah: 1e9 }], d.welt, K0); K.freiUhr = 0; this.leine.neu(); d.verkehr.raeumen = true; return true;
   }
   gesichert() { const K = this.d.lauf.kampagne; if (K && K.sicherOrt && this.w.s.aktiv) { this.w.sichere(K.sicherNr, K.sicherOrt); this.w.s.sicher.tode = this.d.lauf.verbraucht || 0; this.d.held.heile(60); this.sichere(); } }
   // the last step is done: rewards, what is open now, and on with it (no menu, no jump)
@@ -102,7 +102,7 @@ export class Offenspiel {
   }
   // Mission 2: while the station is defended the other firefighters go at the Hollow with their axes (Justin, 30 Dec)
   _wehr(dt) {
-    const d = this.d, L = d.lauf, K = L.kampagne, kampf = L.art === 'kampagne' && this.w.s.aktiv === 'sekunden' && K && K.s && K.s.d.typ === 'kampf' && !L.tot && !d.film();
+    const d = this.d, L = d.lauf, K = L.kampagne, kampf = L.art === 'kampagne' && this.w.s.aktiv === 'sekunden' && K && K.s && K.s.d.typ === 'kampf' && !L.tot;
     const vergeben = new Set();
     for (const w of this.wehr || []) {
       const f = w.d.fig, p = f.position, arm = f.children[0].teil && f.children[0].teil.arm_r;
@@ -130,7 +130,7 @@ export class Offenspiel {
     const d = this.d, B = this.bild;
     if (e.was === 'autobrand') { const [x, z] = e.ort; B.auto(x, z, e.dreh || 0, 'dauer', '#4f7f86'); this.feuer = B.feuer(x - 0.4, z - 0.6, 1.5, 'dauer'); const k = { x0: x - 1.3, x1: x + 1.3, z0: z - 1.9, z1: z + 1.9, y0: 0, y1: 1.4 }; d.raum.dazu(k); this.kasten = k; }
     else if (e.was === 'autoaus') { if (this.feuer) { const f = this.feuer; f.t = 0; const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 1.2); alt(q, dt); if (q.t > 1.6) B.weg(f); }; this.feuer = null; } }
-    else if (e.was === 'sekunden') { this.himmel = 'eskalation'; if (still) return true; d.lauf.waffen = 'keine'; if (d.bereit && d.bereit('sekunden')) return true;   // the scene shows it (szene_sekunden.js)
+    else if (e.was === 'sekunden') { this.himmel = 'eskalation'; if (still) return true; d.lauf.waffen = 'keine';
       this.karte.weiss(); d.bild.schlag(); d.spieler.beben = 2; d.klang.explosion(20, 2); d.klang.taub(5); d.klang.donner(true); }
     else if (e.was === 'truemmerfeld') { for (const [x, z, g] of [[30, 33.5, 1.2], [18.6, 24.6, 0.9], [34, 21.6, 1.1], [12.4, 31, 0.8], [27, 21.4, 0.7]]) B.truemmer(x, z, 'dauer', g); B.feuer(33, 20.4, 0.9, 'dauer'); if (this.kasten) B.auto(2.4, 10, 0.4, 'dauer', '#4f7f86'); }
     else if (e.was === 'ordnung') this.geordnet = true;
@@ -214,7 +214,7 @@ export class Offenspiel {
     const d = this.d, e = d.eingabe, k = d.spieler.k, ort = [k.x, k.z], druck = this.fDruck || e.einmal.has('schau'), haelt = !!this.finger.f || e.haelt('schau'); this.fDruck = false;
     if (this.wechsel.an) { if (druck || e.war('weiter')) this.wechsel.weiter(); e.einmal.clear(); return; }
     if (this.leben.vor(dt, druck)) return;
-    if (d.lauf.tot || d.film()) { this.karte.griff(null); this.karte.tafel(null); return; }
+    if (d.lauf.tot) { this.karte.griff(null); this.karte.tafel(null); return; }
     this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('wo')) { this.woFrage = true; this.d.anzeige.zeigeZiel(); } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
     const nimm = () => e.einmal.delete('schau');
     // 1. things to do with the key held
@@ -271,7 +271,7 @@ export class Offenspiel {
     for (const q of W.zeichen()) if (frei && q.zustand !== 'spaeter' && !['fund', 'sicher'].includes(q.art) && weg(ort, [q.x, q.z]) < SEHEN) { const beiRuiz = q.wer === 'ruiz' && weg([q.x, q.z], [40.5, 38]) < 4; this.bild.schild(q.id, q.art, q.wer, beiRuiz ? 40.5 : q.x, beiRuiz ? 40.4 : q.z, 2.35); }
     this.bild.schilderEnde(d.kamera);
     // mission area
-    if (L.art === 'kampagne') { const s = !L.tot && !d.film() ? this.leine.schritt(dt, L.marke ? weg(ort, L.marke) : null) : 'gut'; this.fern = s !== 'gut'; this.karte.leine(this.fern ? `<b>You are leaving the mission</b><span>Go back to the marker, or hold <kbd>${d.taste('schau')}</kbd> to leave it</span>` : null); }
+    if (L.art === 'kampagne') { const s = !L.tot ? this.leine.schritt(dt, L.marke ? weg(ort, L.marke) : null) : 'gut'; this.fern = s !== 'gut'; this.karte.leine(this.fern ? `<b>You are leaving the mission</b><span>Go back to the marker, or hold <kbd>${d.taste('schau')}</kbd> to leave it</span>` : null); }
     if ((this.langsam -= dt) <= 0) { this.langsam = 0.25; this._selten(0.25, ort, frei); }
     if (frei) { this._einsatz(dt, ort); this._alarm(dt, ort); this._laufen(dt, ort); this._stimmen(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
     this._flach(ort);
