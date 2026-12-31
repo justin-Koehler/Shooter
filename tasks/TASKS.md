@@ -9,6 +9,9 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Chalk, Jacke, Hose und Haltung nach Justins Figurentext (Justin; `claude/project-thread-cxnxr4`; `werkzeuge/blender/chalk_kleid.py`, `chalk_malen.py`, `chalk_ego.py`, `quelle/chalkfigur.js`, `modelle/chalk.glb`): im Pull Request, auf vier Grafikstufen in der Heldenseite angesehen. **Justin prüft von Hand.** Offen: Größe 165 cm, Kreide in der Hand im Stand, Kulissenbilder der Heldenauswahl zeigen noch die alte Figur.
 
 31.12.: Chalk, Gesicht nach Funkes Maßstab (Justin; `claude/project-thread-y1wsth`; `werkzeuge/blender/chalk_frau_kopf.py`, `chalk_frau_spiel.py`, `modelle/chalk.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Jacke, Hose, Farben am Körper, Haltung.
+31.12.: Erste 20 Minuten, Handgruß von Jonas und ältere Nachbarin (Justin; `claude/project-thread-1s97l0`; `quelle/erste_wache.js`, `rettunghand.js`): fertig. **Justin prüft von Hand.**
+
+31.12.: Erste 20 Minuten, Greifen und Stützen bei der Rettung (Justin; `claude/project-thread-1s97l0`; `quelle/rettunghand.js`, `rettungbild.js`, `rettung.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Kameraannäherung.
 31.12.: Zufällig roter Feuer-Test behoben (Pflege; `claude/project-thread-jqwuen`; `tests/feuer.test.mjs`): der Test zählte das Partikelbudget nie neu, der Rauch blieb in etwa 1 von 10 Läufen aus. Spiel unverändert. Fertig.
 31.12.: Erste 20 Minuten, Greifen und Stützen bei der Rettung (Justin; `claude/project-thread-1s97l0`; `quelle/rettunghand.js`, `rettungbild.js`, `rettung.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Jonas' Handgruß, ältere Nachbarin, Kameraannäherung.
 31.12.: Feuerwehr-Einsätze SECOND ALARM (Justin; `claude/project-thread-j91xwe`; `quelle/secondalarm.js`, `secondalarmspiel.js`, Anschlüsse in `offenspiel.js`, `ansehen.js`, `strassespiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: vier weitere Einsatzarten, Rabatt durch Gerettete, Ton am Einsatzort.
@@ -59,7 +62,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Open World 2.0 Phase 4a, Fahndung: Sichtfeld, letzte bekannte Position, Suche, Verdacht ohne Waffen (Justin; `claude/project-thread-pc9k4b`; `quelle/fahndung.js`, `Alarm`, `_alarm` in `offenspiel.js`): fertig. Offen: Drohnen (4b), Trupp-Zusammenspiel (4c).
 31.12.: Open World 2.0 Phase 1, Bestandsaufnahme (Justin; `claude/project-thread-6jo0br`; `doku/technical/OPEN_WORLD_2_BESTAND.md`, `doku/vorgaben/open-world-2.md`): fertig, zwei kleine Fehler behoben. Nächstes: Phase 2 World Event Bus.
 31.12.: Open World 2.0 Phase 2, World Event Bus (Justin; `claude/project-thread-4c9zst`; `quelle/weltbus.js`, `weltfolgen.js`): fertig. Offen: Zeugen mit Phase 3; Fahndungsstufen mit Phase 4.
-31.12.: Erste 20 Minuten, P2.1 First Response (Justin; `claude/project-thread-5f11n2`; `quelle/erste_first.js`, `erste_wache.js`, Stimmen): fertig. Offen: Handgruß von Jonas, Stadtleben auf dem Weg, ältere Nachbarin als eigene Figur.
+31.12.: Erste 20 Minuten, P2.1 First Response (Justin; `claude/project-thread-5f11n2`; `quelle/erste_first.js`, `erste_wache.js`, Stimmen): fertig. Offen: Stadtleben auf dem Weg.
 31.12.: Erste 20 Minuten, P2.4 Checkpoints CP01 bis CP05 (Justin; `claude/project-thread-e6tf21`; `quelle/erste_first.js`, `erste_sekunden.js`, `rettung.js`, `rettungbild.js`, `kampagne.js`, `offenspiel.js`): fertig. **Justin prüft von Hand.** Offen: CP06 bis CP11, fünf Weltzustände.
 
 31.12.: Erste 20 Minuten, Intro (Abschnitt 05; Justin; `claude/project-thread-fhtdrs`; `quelle/intro.js`, `introbild.js`, kleine Stellen in `offenspiel.js`, `brooklynwacheinnen.js`): fertig. Offen: Stimmen für die fünf Zeilen.
