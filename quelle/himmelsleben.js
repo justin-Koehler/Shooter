@@ -15,7 +15,7 @@ export class Himmelsleben {
     const setz = (geo, vs, fs, u, mehr = {}) => { const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { uZeit, uLuft, uMitte: { value: new THREE.Vector3(...mitte) }, uRiss: { value: riss }, ...u }, vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide, fog: false, ...mehr })); m.frustumCulled = false; g.add(m); return m; };
     // birds: aA flock circle (x, z, radius, height), aB place in the flock and phase
     const A = [], B = []; let n = 0;
-    for (const [x, z, rad, h, zahl, v] of [[-4, -22, 34, 27, 11, 0.16], [30, 30, 48, 36, 9, -0.12], [70, -40, 70, 24, 12, 0.09], [-30, 40, 55, 44, 8, 0.1]]) for (let i = 0; i < zahl; i++, n++) { A.push(x, z, rad, h); B.push(((i + 1) >> 1) * (i % 2 ? 1 : -1) * (1.5 + r()) + r(), -((i + 1) >> 1) * (1.4 + 0.6 * r()), r() * 3 - 1.5, v + Math.sign(v) * 0.0001 * i); }
+    for (const [x, z, rad, h, zahl, v] of [[-4, -22, 34, 27, 4, 0.16], [30, 30, 48, 36, 2, -0.12], [70, -40, 70, 24, 3, 0.09], [-30, 40, 55, 44, 2, 0.1]]) for (let i = 0; i < zahl; i++, n++) { A.push(x, z, rad, h); B.push(((i + 1) >> 1) * (i % 2 ? 1 : -1) * (1.5 + r()) + r(), -((i + 1) >> 1) * (1.4 + 0.6 * r()), r() * 3 - 1.5, v + Math.sign(v) * 0.0001 * i); }
     setz(inst([-0.75, 0, 0.12, -0.36, 0, -0.16, -0.05, 0, 0.12, 0.75, 0, 0.12, 0.05, 0, 0.12, 0.36, 0, -0.16, -0.07, 0, 0.3, 0.07, 0, 0.3, 0, 0, -0.38, 0, 0, 0.12, -0.36, 0, -0.16, 0, 0, -0.14, 0, 0, 0.12, 0.36, 0, -0.16, 0, 0, -0.14], null, n, { aA: A, aB: B }), `
 attribute vec4 aA, aB; uniform float uZeit; uniform vec3 uMitte; varying float vD, vH;
 void main() {

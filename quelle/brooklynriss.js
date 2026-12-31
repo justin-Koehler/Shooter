@@ -220,7 +220,7 @@ export function baueRiss(zelle, b, d) {
   const wunden = [fassade(b, 'musik', 14.2, 14.5, r, 1.15), fassade(b, 'eckhaus', 15, 10.4, r)];
   // torn cables on the railway girder and over the road
   for (const [x, z, l, p] of [[9.2, 53, 2.4, 1], [biege(9.3, 21), 21, 2.2, 4], [biege(8.9, 3), 3, 2.6, 2.4]]) b.ab(4, () => kabel(b, [x, 6.3, z], l, p), [x, 6.3, z]);
-  vogel(b, r, -24, 27, 8, 16, 17); vogel(b, r, 20, 24, -44, 14, 14);
+  vogel(b, r, -24, 27, 8, 4, 17); vogel(b, r, 20, 24, -44, 3, 14);
   const [sx, sz] = RISS_B.streifen;
   return abGebrochen(flaechenrisse([{ x: biege(-4.6, 33.6), y: 0.02, z: 33.4, normal: [0, 1, 0], r: 2.6, seed: 47 }, { x: sx, y: 0.02, z: sz - 0.2, normal: [0, 1, 0], r: 3.3, seed: 31 }, { x: sx - 0.4, y: 0.02, z: sz - 3, normal: [0, 1, 0], r: 2.2, seed: 37 }, ...wunden, ...RISS_B.lampen.map(([x, z], i) => ({ x, y: BORD + 0.02, z, normal: [0, 1, 0], r: 1.5, seed: 41 + i }))]));
 }

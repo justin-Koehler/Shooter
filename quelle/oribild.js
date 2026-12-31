@@ -84,8 +84,8 @@ export class Oribild {
   }
   // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
   _ziele(dt, z) {
-    if (z.faltE < 1 || z.drache.an) { this.ziele = []; return; } if ((this.zielUhr -= dt) > 0) return; this.zielUhr = 0.1; const o = z.kamera.getWorldPosition(_a), d = z.kamera.getWorldDirection(_b);
-    this.ziele = faltZiele(o, d, z.gegner.filter((g) => g.leben > 0 && !g.friedlich && !z.imFalten.has(g)), (g) => z.raum.sicht(o.x, o.y, o.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, z.extra)).ziele;
+    if (z.faltE < 1 || z.drache.an) { this.ziele = []; return; } if ((this.zielUhr -= dt) > 0) return; this.zielUhr = 0.1; const o = z.kamera.getWorldPosition(_a);
+    this.ziele = faltZiele(o, z.gegner.filter((g) => g.leben > 0 && !g.friedlich && !z.imFalten.has(g)), z.falten, (g) => z.raum.sicht(o.x, o.y, o.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, z.extra)).ziele;
   }
   // Klingen: fliegen aus der Hand auf die Schusslinie, stecken, kommen im Bogen zurück
   _klingen(z) {

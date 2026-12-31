@@ -13,6 +13,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
+31.12.: Realistische Zahl an Vögeln (Justin; `ANZAHL` in `quelle/stadttauben.js`, Schwärme in `himmelsleben.js`, `brooklynriss.js`, `stadt_regung.js`): fertig.
+31.12.: Freie Stadt mit offenem Himmel aufgeräumt (Justin; `claude/project-thread-epc0wt`; `W.ruhig` in `quelle/brooklyn.js`, gesetzt in `main.js`): keine Wracks, Trümmer oder Anomalien ohne laufende Mission: fertig. Auch der Kristallwuchs am Ufer ist nur noch in der Story da.
 31.12.: Fahndungsdrohne (Justin abgenommen; `claude/project-thread-tmonbb`; `quelle/drohne.js`, `modelle/drohne.glb`): Modell im Spiel, ersetzt den Klotz der Fahndung. Offen: abschießbar machen und rot beim Angriff (Fahndungs-Thread), geparkte Drohnen am Revier.
 31.12.: 9th Precinct, das Polizeirevier an Fulton / Water Street (Justin; `claude/project-thread-r3uf4m`; `quelle/stadt_revier*.js`): Haus, Hof, Dach und die Übernahme durch AEGIS stehen. Offen: Fahndung (eigener Thread, Startpunkte in `REVIER`), Mission „Freund und Helfer“, Bürger betreten bzw. meiden das Haus.
 31.12.: 9th Precinct ausgebaut (Ladestationen, geparkte Drohnen, Carrier auf dem Dach; `claude/project-thread-r3uf4m`). Offen: Ankunft der Verstärkung beim Fahndungs-Thread.
@@ -180,6 +182,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P1 | Oris Ich-Sicht: Anzeige an der Kleidung, Magazin im Ärmel, Handhaltung, Sen ([Justin, 31.12.](../doku/vorgaben/ori-ich-sicht.md)); Dateien `quelle/orianzeige.js`, `orihand.js`, `orisen.js`, `werkzeuge/blender/held_ori_hand.py` | fertig, Justins Urteil offen |
 | P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
 | P2 | Oris loses Papier in der Stadt: liegt am Weg, wird im Vorbeilaufen zu Kranichen (Justin, 31.12.); `quelle/resonanzspiel.js`, `resonanz.js` | fertig, Justins Urteil offen |
+| P1 | Ori: E faltet alle markierten Gegner in Reichweite (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |

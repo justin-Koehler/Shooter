@@ -67,7 +67,7 @@ export function baueChalk(c) {
     if (blatt.wechsel > 0) { spaeter = { art, winkel, s }; return true; }   // er holt gerade eine Dose: es entsteht gleich danach
     const g = blatt.passt(art, s);
     const h = art === 'stern' || art === 'dreieck' ? handImBlick(art) : null; if (h) return blatt.zahle(art, g) ? inDieHand(h, art, g) : false;
-    const v = platz(art); v.dreh = wandDrehung(spieler.gier, winkel); const ging = !!blatt.zeichne(art, v, g); if (!ging) bild.ego.kram.zeige('genervt'); return ging;
+    const v = platz(art); v.dreh = wandDrehung(spieler.gier, winkel); const ging = !!blatt.zeichne(art, v, g); return ging;
   }
   // Justins zwei Kombinationen (18:59): die Bombe in die Hand gemalt wirft sie, das Dreieck auf die Hand lässt sie schnippen
   function handImBlick(art) {

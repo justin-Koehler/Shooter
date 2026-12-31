@@ -2,6 +2,7 @@
 // the things sit at kerbs, walls, sills and in sheltered corners. One mesh per field of the city, drawn near by only.
 import * as THREE from 'three';
 import { Form, F, S, lcg } from './brooklynform.js';
+import { Bewegt } from './brooklynriss.js';
 import { sortiere } from './brooklynferne.js';
 import { schrift } from './schrift.js';
 import { beimBlick } from './sicht.js';
@@ -140,8 +141,11 @@ function kino(dazu) {
 
 export function baueSpuren(welt, stoff) {
   const felder = new Map(), dazu = (x, z, y, a, fn) => { const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); if (a === null) fn(f); else f.in(x, y, z, a, () => fn(f)); };
+  const wunder = new Bewegt();   // the impossible things: a mesh of their own, gone in the calm city (stage 4)
   for (const [art, x, z, a, hoch] of SPUREN) { // the park lies a little higher than a pavement, the playground has its mats on top
-    const y = art === 'boje' ? -2.45 : hoch !== undefined ? hoch : boden(x, z) + (art === 'decke' || art === 'blumen' ? 0.04 : art.startsWith('kreide') ? 0.03 : 0); const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); f.in(x, y, z, a, () => (DINGE[art] || GESCHICHTEN[art] || WUNDER_FEST[art])(f)); }
+    const y = art === 'boje' ? -2.45 : hoch !== undefined ? hoch : boden(x, z) + (art === 'decke' || art === 'blumen' ? 0.04 : art.startsWith('kreide') ? 0.03 : 0); const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); if (WUNDER_FEST[art]) { wunder.ab(4, () => wunder.in(x, y, z, a, () => WUNDER_FEST[art](wunder)), [x, y, z]); continue; }
+    let f = felder.get(k); if (!f) felder.set(k, f = new Form()); f.in(x, y, z, a, () => (DINGE[art] || GESCHICHTEN[art])(f)); }
+  { const me = wunder.netz(); me.name = 'st_wunder'; welt.add(me); }
   eingaenge(dazu); raender(dazu); laub(dazu); kino(dazu); haeuserGeschichten(dazu, DINGE.trikot);
   const meshes = [...felder].map(([k, f]) => { const geo = f.geometrie(); sortiere(geo); geo.computeBoundingBox(); const me = new THREE.Mesh(geo, stoff); me.name = 'st_spuren_' + k; me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return me; });
   let weit = WEIT.hoch; beimBlick((o) => { for (const me of meshes) { const b = me.geometry.boundingBox; me.visible = Math.hypot(Math.max(b.min.x - o.x, 0, o.x - b.max.x), Math.max(b.min.z - o.z, 0, o.z - b.max.z)) < weit; } });
