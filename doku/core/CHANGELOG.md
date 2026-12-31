@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Zwischensequenzen entfernt** (Justin): kein Vorspann, kein Startfilm, keine Szenen und Kamerafahrten mehr; Missionen beginnen direkt im Spiel, die Sätze daraus kommen als Funk. Mit den Szenen sind auch die zerstörte Fassade und der Hauseinsturz in Mission 01 weg.
 - **Drei Schwierigkeitsgrade** (Justin, 20:04): STORY, HERO, GODSLAYER in allen Modi; RECRUIT und LEGEND sind weg, alte Einstellungen werden übernommen. Werte an die stärkeren Helden angepasst (eigen): HERO-Gegner spielen klüger, GODSLAYER schickt mehr Gegner mit kürzeren Pausen. CUSTOM regelt jetzt auch die Ultimates von Chalk und Button.
 - **Sen greift an** (Justin, 21:25, ausdrückliche Ausnahme von der Ori-Regel): Kommt ein Gegner nahe, stürzt sich der rote Kranich von Oris Schulter auf ihn, pickt einmal zu und fliegt zurück. Er lädt den Drachen nicht und bleibt sitzen, solange Ori fliegt oder der Drache da ist. Zahlen in `ORI.sen` (eigen).
 - **Schaden sieht man am Gegner selbst** (für die Anzeige ohne Lebensbalken): ab 70 % Leben Risse, ab 40 % fehlende und verrutschte Platten, Ruß und Funken, unter 20 % Glut, flackerndes Visier, feiner Rauch und ein nachgezogenes Bein; Hollow bekommen violette Risse. Nur Bild, Werte und Trefferzonen unverändert (`aegisfigur.js`, `figuren.js`; Prüfung `tests/schaden_browser.mjs`)
