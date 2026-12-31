@@ -10,6 +10,7 @@ import { G as GM } from './material.js';
 import { WACHE_LICHT } from './raumlicht_wache.js';
 import { WERK_LICHT } from './raumlicht_werkstatt.js';
 import { PULSE_GLSL } from './raumlicht_pulse.js';
+import { BANK_GLSL } from './raumlicht_bank.js';
 
 // The Basement: worn boards, old brick with what is left of the plaster, joists overhead
 const ANSTRICH_KELLER = (r) => ({
@@ -200,7 +201,8 @@ export const RAUMFARBE = `
   float rrausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rzahl( i ), rzahl( i + vec2( 1, 0 ) ), f.x ), mix( rzahl( i + vec2( 0, 1 ) ), rzahl( i + vec2( 1, 1 ) ), f.x ), f.y ); }
   ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}
   ${PULSE_GLSL}
-  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); }
+  ${BANK_GLSL}
+  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); bankFarbe( farbe, albedo, stoff, wp, wn ); }
 `;
 export const raumUniforms = (sh) => { sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uUhr = GM.uZeit; };
 // a textured material (signs, labels) under the same light: stands in the room like painted enamel
