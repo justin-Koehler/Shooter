@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Funke: Materialien** (Justin, 31.12.): Canvas, Leder und Stahl lesen sich verschieden (ausgeblichener Stoff, glänzendes Leder, hart spiegelnder Stahl), dazu Ruß an Saum und Ärmeln, Hitzeschaden an der linken Schulter, Flicken am Ärmel, durchgescheuerte Knie, Lederhandschuhe.
+- **Lieferdienst DASH** (Justin, 31.12.): am Posten zwischen Feuerwache 9 und Rosas Wagen Bestellungen annehmen, bei vier Lokalen abholen und ausliefern, auch aufs Dach. 40–90 ₵ mit Trinkgeld, Sternebewertung; manchmal eine falsche Adresse oder ein Stammkunde.
 - **Pixel & Pappe innen** (Justin, 31.12.): Comicregale mit den sieben PANTHEON-Ausgaben, Sammlervitrine, Spieltisch mit kleinem Brooklyn und zwei Spielern, drei Automaten (noch nicht spielbar), eigenes Licht.
 - **Funke: neue Einsatzjacke** (Justin, 31.12.): länger und gerader, Schultern und Ellbogen mit Leder verstärkt, zwei große Taschen, weniger Falten und Abzeichen.
 - **Frau Aydins Wohnung neu** (Justin, 31.12.): Wohnzimmer mit durchgesessenem Sofa, Teppich, Familienfotos, Pendeluhr, Bücherregal und wehenden Vorhängen; durch einen Perlenvorhang die Wohnküche mit Teekanne, Gewürzen, Kinderzeichnung und einem zweiten, unbenutzten Gedeck. Eigenes warmes Raumlicht.
