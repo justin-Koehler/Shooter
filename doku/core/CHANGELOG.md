@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Funke: Materialien** (Justin, 31.12.): Canvas, Leder und Stahl lesen sich verschieden (ausgeblichener Stoff, glänzendes Leder, hart spiegelnder Stahl), dazu Ruß an Saum und Ärmeln, Hitzeschaden an der linken Schulter, Flicken am Ärmel, durchgescheuerte Knie, Lederhandschuhe.
 - **Funke: neue Einsatzjacke** (Justin, 31.12.): länger und gerader, Schultern und Ellbogen mit Leder verstärkt, zwei große Taschen, weniger Falten und Abzeichen.
 - **Frau Aydins Wohnung neu** (Justin, 31.12.): Wohnzimmer mit durchgesessenem Sofa, Teppich, Familienfotos, Pendeluhr, Bücherregal und wehenden Vorhängen; durch einen Perlenvorhang die Wohnküche mit Teekanne, Gewürzen, Kinderzeichnung und einem zweiten, unbenutzten Gedeck. Eigenes warmes Raumlicht.
 - **Referenzbilder und Messwerkzeug** (Grafik-Umbau Phase 1, 31.12.): 60 feste Blicke auf allen vier Stufen, mit Zeichenaufrufen und Dreiecken; die Referenzszene lässt sich wieder aufnehmen. Im Spiel ändert sich nichts.
