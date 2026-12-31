@@ -76,7 +76,9 @@ vec4 cSkizze( vec3 o, vec3 n, vec3 f, float l, float s, float weit ) {
 varying vec3 vCOrt, vCNorm;   // place and normal on the figure itself: what is drawn there moves with it
 vec3 cLampen = vec3( 0.0 ); float cWurf = 1.0;   // light of lamps and muzzle flashes; cast shadow of the sun
 float cMeister( float x ) {   // Justin, 30 Dec, 16:16: 0.32, 0.52, 0.79, 1.00 with edges at 0.18, 0.45, 0.78
-	#ifdef COMIC_HAUT
+	#if defined( COMIC_GEMALT )
+	float b = 0.15;   // painted heads (doku/art/gemalter-stil.md): the paint draws the planes, the light only turns softly
+	#elif defined( COMIC_HAUT )
 	float b = 0.075;
 	#else
 	float b = 0.03;
@@ -162,7 +164,7 @@ ShaderChunk.opaque_fragment = `
 		// rim: only where a form turns away, warm towards the light, cool in the shade
 		float mR = smoothstep( 0.3, 0.75, pow( 1.0 - saturate( dot( mN, mV ) ), 3.5 ) ) * smoothstep( 0.25, 1.2, length( fwidth( mN ) ) * 90.0 ), mG = mW * smoothstep( -0.35, 0.4, dot( mN, mL ) );
 		mC += mix( vec3( 0.18, 0.24, 0.46 ), vec3( 1.0, 0.48, 0.22 ), mG ) * mR * float( COMIC_RAND ) * ( 0.45 + 0.9 * mG );
-		#ifndef COMIC_SPAR   // dots in the shade, on the figure itself; 7 px apart at 1080 lines, the grid doubles with the distance
+		#if ! defined( COMIC_SPAR ) && ! defined( COMIC_GEMALT )   // dots in the shade, on the figure itself; 7 px apart at 1080 lines, the grid doubles with the distance
 		if ( uComic.z > 0.0 && cWeit < 14.0 ) {
 			vec3 mA = abs( vCNorm ); vec2 mP = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * ( mA.y > max( mA.x, mA.z ) ? vCOrt.xz : ( mA.x > mA.z ? vCOrt.zy : vCOrt.xy ) );
 			float mD = log2( max( cWeit * 0.0065, 0.0005 ) / 0.004 ), mK = fract( mD ), mQ = 0.004 * exp2( floor( mD ) );

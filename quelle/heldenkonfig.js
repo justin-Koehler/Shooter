@@ -51,19 +51,6 @@ export const TRIO = {
     super: { name: 'Derailment', dauer: 8, ladung: 'eigen', ansage: 'Last stop!', text: 'Three flywheels on his back. Drive: a long stretch at high speed. Impact: a hit at full tilt. Inertia: a braking shield that really stops damage. All three locked in: eight seconds as a battering ram that bounces off walls.' },
   },
 
-  // Regeln in patch.js und patchhaft.js, Verbindung zum Spiel in patchspiel.js, Bild in patchbild.js und patchgesicht.js, Modelle: modelle/patch.glb
-  patch: {
-    id: 'patch', name: 'Patch', titel: 'The Last Job', mensch: 'Unit PT-CH-0009', schwierig: 'Hard', spruch: 'Nothing here is broken. It is only waiting for me.', farbe: '#4fe0b0', rolle: 'Support', spielbar: true,
-    leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6, renn: 8.5, sprungKraft: 8, luftZug: 3.5, antritt: 0.07, koerper: { h: 1.2, r: 0.32, auge: 1.05 }, ausdauer: false, autoRennen: true,
-    waffe: 'FIX-IT 9000', kraft: 'WORKSHOP',
-    wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8v14" stroke="#ff7a1f" stroke-width="6"/><circle cx="60" cy="9" r="6" fill="#ff7a1f"/><path d="M26 24h68q12 0 12 12v44q0 12-12 12H26q-12 0-12-12V36q0-12 12-12z" fill="#e9dfc9"/><path d="M30 34h60q6 0 6 6v34q0 6-6 6H30q-6 0-6-6V40q0-6 6-6z" fill="#0b1420"/><path d="M36 62q8-14 16 0M68 62q8-14 16 0" fill="none" stroke="#42f5be" stroke-width="6" stroke-linecap="round"/><path d="M36 100h48l6 12H30z" fill="#ff7a1f"/></svg>',
-    text: 'Unit PT-CH-0009, built to fix subway elevators. He has decided the city counts as one. Repairs everything, people included.',
-    werte: { leben: 2, tempo: 4, reichweite: 3, wucht: 2 },
-    tasten: ['Left click: FIX-IT 9000 – hurts robots, repairs friends and your own devices', 'Right click: MEDI – a healing drone that follows you', 'E: BUDDY – a turret for any wall, floor or ceiling, up to three; hold to aim', 'Two BUDDYs that see each other: electric beam between them', 'Shift: magnet boots – run on every wall and ceiling, Space pushes off', 'R: reload', 'Q: Some Assembly Required – press 1, 2, 3 to change the mech'],
-    chips: [{ taste: 'RMB', name: 'Medi', touch: 'MEDI', symbol: 'medi' }, { taste: 'Shift', name: 'Magnet Boots', touch: 'BOOTS', symbol: 'magnetstiefel' }, { taste: 'E', name: 'Buddy', touch: 'BUDDY', knopf: 't-kraft', symbol: 'buddy' }],
-    super: { name: 'Some Assembly Required', dauer: 12, ladung: 'eigen', ansage: 'Repair mode disabled.', text: 'Three parts on his back. Drive: run on walls and ceilings. Weapon: damage, Buddy counts too. Module: real repairs and blocked shots. All three built: twelve seconds in a four metre mech, with legs or jets, minigun or rockets, healing or a shield.' },
-  },
-
   // Prototyp mit vier von acht Zeichnungen (Justin, 30.12.: erst prüfen, ob das Zeichnen im Gefecht Spaß macht).
   // Regeln in chalk.js und chalkzeichen.js, Verbindung zum Spiel in chalkspiel.js, Bild in chalkbild.js und chalkfigur.js
   chalk: {
@@ -93,24 +80,11 @@ export const TRIO = {
     super: { name: 'Senbazuru', dauer: 6, ansage: 'A thousand wishes. One hope.', text: 'The sheet his sister sent him. For six seconds a paper dragon eighteen metres long winds through the street, wherever he looks. Damage charges it.' },
   },
 
-  // Regeln in button.js, Verbindung zum Spiel in buttonspiel.js, Bild in buttonbild.js, Figur in buttonfigur.js (modelle/button.fig)
-  button: {
-    id: 'button', name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: false,
-    leben: 1500, panzer: 0, mass: MASS, ruestung: 1, lauf: 5.6, renn: 5.6, sprungKraft: 6.2, luftZug: 3, koerper: { h: 2.2, r: 0.5, auge: 1.95 }, ausdauer: false, autoRennen: true,
-    zeichen: { LMB: 'tatze', Passive: 'stopfwatte' },
-    waffe: 'PAWS', kraft: 'STITCH UP',
-    wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="24" cy="30" r="18" fill="#c9812c"/><circle cx="96" cy="30" r="18" fill="#c9812c"/><circle cx="60" cy="62" r="46" fill="#e09a3c"/><ellipse cx="60" cy="80" rx="22" ry="17" fill="#f3dfba"/><circle cx="42" cy="54" r="12" fill="#17131a"/><path d="M38 50l8 8M46 50l-8 8" stroke="#f3dfba" stroke-width="2.6"/><path d="M71 46l16 16M87 46l-16 16" stroke="#17131a" stroke-width="5" stroke-linecap="round"/><path d="M51 72h18l-9 9z" fill="#3a1f16"/><path d="M60 16v24" stroke="#6b3a12" stroke-width="3" stroke-dasharray="5 4"/><path d="M20 100Q60 122 100 100l-4-12Q60 108 24 88z" fill="#c3202c"/></svg>',
-    text: 'Mia Moreno held him when the Fracture opened, and wished that he could protect her. He woke up over seven feet tall. Now he is looking for her, and still wears the bracelet with her name.',
-    werte: { leben: 5, tempo: 2, reichweite: 1, wucht: 4 },
-    tasten: ['Left click: Paws – wide swings, left and right, that are hard to miss', 'Right click: Protector – hold to spread your arms and catch every shot around you with your belly', 'E: Stitch Up – sew yourself together; next to an old sofa you fill up completely', 'V: Big Hug – grab a small enemy, squeeze, throw', 'Passive: Soft Stuffing – takes part of every hit and grows back in quiet moments; the emptier, the faster, and thin enough for narrow gaps', 'Q: NOBODY HURTS YOU – five metres of teddy bear'],
-    chips: [{ taste: 'RMB', name: 'Protector', touch: 'PROTECT', symbol: 'beschuetzer' }, { taste: 'E', name: 'Stitch Up', touch: 'SEW', knopf: 't-kraft', symbol: 'nadel' }],
-    neben: [{ taste: 'V', name: 'Big Hug', symbol: 'knuddler' }],
-    super: { name: 'Nobody Hurts You', dauer: 10, ladung: 'eigen', ansage: 'NOBODY HURTS YOU!', text: 'Charged by the hits you deal and the hits you take for others. Ten seconds, five metres tall, stuffed to bursting: your paws shake the street, and no shot gets through near you.' },
-  },
 };
 export const TRIO_IDS = Object.keys(TRIO);
-// Justin, 31.12.: Patch, Ballast and Button are put away for now – shown nowhere, their code stays. Empty the list to bring them back.
-export const ARCHIV = ['patch', 'ballast', 'button'];
+// Justin, 31.12.: Ballast is put away for now – shown nowhere, his code stays. Empty the list to bring him back.
+// Patch and Button are gone from the game; they live on the branch archiv/patch-button.
+export const ARCHIV = ['ballast'];
 export const spielbare = () => TRIO_IDS.filter((id) => TRIO[id].spielbar && !ARCHIV.includes(id));
 
 // Gespeicherte oder verlangte Wahl → gültige ID. wert: alter Speicherwert oder ?held=; erlaubt: weitere IDs

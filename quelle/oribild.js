@@ -11,7 +11,7 @@ import { form, papierStoff, uhr, WEISS, CREME, ROT, GOLD } from './oripapier.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), VORN = V(0, 0, -1), NULL = new THREE.Matrix4().makeScale(0, 0, 0);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
-const FLUG_N = 40, BLATT_N = 260, KRANICH_N = 180, JUNG = 9;
+const FLUG_N = 40, BLATT_N = 260, KRANICH_N = 180;
 const MISCH = [WEISS, WEISS, CREME, ROT, GOLD].map((f) => new THREE.Color(f));
 const stoffe = {};
 export function oriStoff(art) {
@@ -34,7 +34,6 @@ export class Oribild {
     this.glut = inst(new THREE.PlaneGeometry(0.013, 0.36).rotateX(-Math.PI / 2).translate(0, 0.021, -0.03), new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), FLUG_N); this.glut.renderOrder = 3; this.ziele = []; this.zielUhr = 0;
     this.blatt_ = inst(form('blatt'), papierStoff({ schein: 0.2 }), BLATT_N, true); this.blattNr = 0; for (let i = 0; i < BLATT_N; i++) this.blaetter.push({ t: 9, l: 1, p: V(), v: V(), d: V(), w: V(), g: 0 });
     this.kraniche = inst(form('kranich'), K, KRANICH_N, true);
-    this.jKopf = inst(form('drachenkopf'), P, ORI.jung.hoechstens); this.jGlied = inst(form('glied'), P, ORI.jung.hoechstens * JUNG);
     this.flieger = new THREE.Mesh(form('flieger'), papierStoff({ schein: 0.22 })); this.flieger.visible = false; this.flieger.castShadow = true; this.flieger.frustumCulled = false; w.add(this.flieger);
     this.falz = new Orifalz((p, n, v) => this.fetzen(p, n, v), () => this.zeit);
     this.ulti = new Oriulti({ welt: w, nah: N, viele, blatt: (...a) => this.blatt(...a) }); this.hud = document.getElementById('hud'); this._baueHud();
@@ -63,7 +62,7 @@ export class Oribild {
   schritt(dt, z) {
     this.zeit += dt; uhr.value = this.zeit; const t = this.zeit, k = z.kamera, luft = z.flug.an || z.gleitet; this.schuss.lcdSichtbar(false);
     this.faltF += ((luft ? 1 : 0) - this.faltF) * (1 - Math.exp(-11 * dt)); this.drachenStart += dt; this.drachenEnde = Math.max(0, this.drachenEnde - dt);
-    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
+    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
   }
   // Kamera rückt beim Flug hinter den Papierflieger (Einstellung „ego": bleibt vorn)
   _flieger(dt, z, luft) {
@@ -109,14 +108,6 @@ export class Oribild {
     for (let i = n; i < (this.warN || 0); i++) M.setMatrixAt(i, NULL); this.warN = n; M.count = Math.max(1, n); if (!n) M.setMatrixAt(0, NULL); M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true;
   }
   // die kleinen Papierdrachen aus Infinity: Kopf und neun Glieder entlang der Spur
-  _junge(L) {
-    const n = L.length; this.jKopf.visible = this.jGlied.visible = n > 0; if (!n) return; this.jKopf.count = n; this.jGlied.count = n * JUNG;
-    L.forEach((D, j) => {
-      const an = weich(D.alter * 3) * weich(D.rest * 3), S = D.spur, dreh = (x, y, z) => { _b.set(-x, -y, -z); if (_b.lengthSq() < 1e-6) _b.set(0, 0, 1); return _q.setFromRotationMatrix(_m.lookAt(_b.normalize(), _null, _oben)); };
-      dreh(D.d.x, D.d.y, D.d.z); this.jKopf.setMatrixAt(j, _m.compose(_a.set(D.p.x, D.p.y, D.p.z), _q, _s.setScalar(0.62 * an)));
-      for (let i = 0; i < JUNG; i++) { const s = 1 + i * 1.6, a = S[Math.min(S.length - 1, Math.floor(s))], b = S[Math.min(S.length - 1, Math.floor(s) + 1)], v = S[Math.max(0, Math.min(S.length - 1, Math.floor(s)) - 1)], f = s % 1, dick = (0.62 - 0.05 * i) * an; dreh(v.x - b.x, v.y - b.y, v.z - b.z); this.jGlied.setMatrixAt(j * JUNG + i, _m.compose(_a.set(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f), _q, _s.set(dick, dick, 0.62 * an))); }
-    }); this.jKopf.instanceMatrix.needsUpdate = this.jGlied.instanceMatrix.needsUpdate = true;
-  }
   _blaetter(dt) {
     let offen = false; for (let i = 0; i < BLATT_N; i++) { const b = this.blaetter[i]; if (b.t > b.l) { if (b.t < 90) { b.t = 99; this.blatt_.setMatrixAt(i, NULL); offen = true; } continue; } offen = true; b.t += dt; b.v.multiplyScalar(Math.exp(-2.1 * dt)); b.v.y -= 2.2 * dt; b.p.addScaledVector(b.v, dt); b.p.x += Math.sin(b.t * 5 + i) * 0.5 * dt; b.d.addScaledVector(b.w, dt); const g = b.g * klemm(b.t * 12) * weich((b.l - b.t) / b.l * 2.2); this.blatt_.setMatrixAt(i, _m.compose(b.p, _q.setFromEuler(_e.set(b.d.x, b.d.y, b.d.z)), _s.set(g, g, g * 0.7))); }
     if (offen) this.blatt_.instanceMatrix.needsUpdate = true;
@@ -131,4 +122,4 @@ export class Oribild {
     const n = z.blickG ? Math.min(3, z.falten.stand(z.blickG)) : 0; if (this.falzEl && A.n !== n) { A.n = n; this.falzEl.className = 'o-falz n' + n; }
   }
 }
-const _dreh = new THREE.Quaternion(), _null = V(), _oben = V(0, 1, 0);
+const _dreh = new THREE.Quaternion();

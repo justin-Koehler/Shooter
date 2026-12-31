@@ -16,7 +16,7 @@ const srv = http.createServer((q, a) => {
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end(); return; }
   a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a);
 }).listen(0);
-const ebenen = parseInt(process.argv[2] || '4', 10), helden = [process.argv[3] || 'funke', process.argv[4] || 'patch'], AB = parseInt(process.env.AB || '0', 10), SEED = process.env.SEED || '11', BILD = process.env.BILD;
+const ebenen = parseInt(process.argv[2] || '4', 10), helden = [process.argv[3] || 'funke', process.argv[4] || 'ori'], AB = parseInt(process.env.AB || '0', 10), SEED = process.env.SEED || '11', BILD = process.env.BILD;
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: 960, height: 540 } });
 const PEER = process.env.PEER;
 if (PEER) {
@@ -49,19 +49,19 @@ const lauf = (s, n, wer) => s.evaluate(([n, wer]) => {
     const P = L.P; if (!P || S.menue.seite === 'ende') break;
     if (S.lauf.pause) {
       if (S.menue.seite === 'pause') { S.pause(false); continue; }
-      const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(':weiter')) || (P.stand && kn.find((q) => q.dataset.w.endsWith(':fort'))) || kn[(P.welle * 3 + wer) % kn.length];
+      const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(':weiter'));
       if (x) x.click(); continue;
     }
     if (!window.__sterblich && H.leben < H.max * 0.5) H.leben = H.max;
     let ziel = null, nd = 1e9; for (const g of S.gefecht.schlacht.gegner) { if (g.leben <= 0) continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; ziel = { x: g.k.x, y: g.k.y + g.a.h * 0.6, z: g.k.z }; } }
-    let dn = 1e9; for (const o of S.gefecht.dinge.liste) if (o.ziel && !o.eigen && o.art !== 'kristall') { const d = Math.hypot(o.x - k.x, o.z - k.z); if (d < dn && (nd > 8 || M.i % 200 < 120)) { dn = d; ziel = { x: o.x, y: 1.2, z: o.z }; nd = d; } }
-    const R = P.raum, stueck = S.gefecht.dinge.liste.find((o) => o.art === 'aether' || o.art === 'kristall'), ort = R && !R.zu && R.x !== undefined ? R : stueck || (S.lauf.marke && !ziel ? { x: S.lauf.marke[0], z: S.lauf.marke[1] } : null);
+    let dn = 1e9; for (const o of S.gefecht.dinge.liste) if (o.ziel && !o.eigen) { const d = Math.hypot(o.x - k.x, o.z - k.z); if (d < dn && (nd > 8 || M.i % 200 < 120)) { dn = d; ziel = { x: o.x, y: 1.2, z: o.z }; nd = d; } }
+    const R = P.raum, stueck = S.gefecht.dinge.liste.find((o) => o.art === 'aether'), ort = R && R.x !== undefined ? R : stueck || (S.lauf.marke && !ziel ? { x: S.lauf.marke[0], z: S.lauf.marke[1] } : null);
     const NAH = { ballast: 2.4, ori: 10, chalk: 10, patch: 11 }[S.heldId] || 16;
-    if (!H.tot && M.i % 45 === 0) { const w = ort && !(R && R.x !== undefined && !P.plan.ruhig && M.i % 90) ? [ort, 0.4] : ziel && nd > NAH ? [ziel, NAH * 0.6] : null; if (w) { const a = M.i * 0.7; k.x = w[0].x + Math.cos(a) * w[1]; k.z = w[0].z + Math.sin(a) * w[1]; k.y = 0.2; k.vy = 0; } }
+    if (!H.tot && M.i % 45 === 0) { const w = ort && !(R && R.x !== undefined && M.i % 90) ? [ort, 0.4] : ziel && nd > NAH ? [ziel, NAH * 0.6] : null; if (w) { const a = M.i * 0.7; k.x = w[0].x + Math.cos(a) * w[1]; k.z = w[0].z + Math.sin(a) * w[1]; k.y = 0.2; k.vy = 0; } }
     if (ziel) { const dx = ziel.x - k.x, dz = ziel.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = Math.atan2(ziel.y - (sp.augeY || k.y + 1.66), Math.hypot(dx, dz)); }
     S.eingabe.feuer = !!ziel && nd < 40;
   }
-  const P = L.P; return !P ? null : { e: P.welle, name: P.plan && P.plan.name, wer: P.plan && P.plan.wer, phase: P.regeln.phase, laeuft: P.laeuft, seite: S.menue.offen && S.menue.seite, pause: S.lauf.pause, n: S.gefecht.schlacht.gegner.length, karten: Object.keys(L.ich.stufen), kills: P.s.roboter, punkte: P.s.punkte, partner: !!L.kp && L.kp.da(), liegt: !!L.kp && L.kp.liegt, zu: P.raum && P.raum.zu, tot: H.tot, leer: M.leer, hp: S.gefecht.schlacht.gegner.reduce((q, g) => q + Math.round(g.leben + (g.schild || 0) + (g.ruestung || 0)), 0) };
+  const P = L.P; return !P ? null : { e: P.welle, name: P.plan && P.plan.name, wer: P.plan && P.plan.wer, phase: P.regeln.phase, laeuft: P.laeuft, seite: S.menue.offen && S.menue.seite, pause: S.lauf.pause, n: S.gefecht.schlacht.gegner.length, kills: P.s.roboter, punkte: P.s.punkte, partner: !!L.kp && L.kp.da(), liegt: !!L.kp && L.kp.liegt, zu: P.raum && P.raum.zu, tot: H.tot, leer: M.leer, hp: S.gefecht.schlacht.gegner.reduce((q, g) => q + Math.round(g.leben + (g.schild || 0) + (g.ruestung || 0)), 0) };
 }, [n, wer]);
 const mal = async (s, name) => { if (BILD) { await s.evaluate(() => window.__zeichne()); await s.screenshot({ path: `${BILD}/${name}.png` }); } };
 const beide = async (n = 4) => { const z = await Promise.all([lauf(A, n, 0), lauf(G, n, 1)]).catch((e) => { fehler.push(e.stack.split('\n').slice(0, 6).join(' | ')); return [null, null]; }); await new Promise((r) => setTimeout(r, 2)); return z; };
@@ -94,7 +94,7 @@ async function szenen() {
   for (const [w, wahl] of [[10, [true, false]], [10, [true, true]]]) {
     await los(w); pruefe(await bis((x, y) => x.laeuft && y.laeuft && x.e === 10, 80), 'boss level');
     await A.evaluate(() => { const S = window.__spiel, q = S.gefecht.schlacht.gegner[0]; q.leben = q.ruestung = 1; S.gefecht.schlacht.treffe(q, 50); });
-    const klick = (s, raus) => s.evaluate((raus) => { const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(raus ? ':raus' : ':weiter')); const S = window.__spiel; if (!S.lauf.pause || S.menue.seite !== 'gabe') return ''; if (x) { x.click(); return 'entschieden'; } if (kn[0]) kn[0].click(); return 'karte'; }, raus);
+    const klick = (s, raus) => s.evaluate((raus) => { const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(raus ? ':raus' : ':weiter')); const S = window.__spiel; if (!S.lauf.pause || S.menue.seite !== 'gabe') return ''; if (x) { x.click(); return 'entschieden'; } return ''; }, raus);
     const fertig = [false, false]; for (let i = 0; i < 200 && !(fertig[0] && fertig[1]); i++) { await steh(1); for (const n of [0, 1]) if (!fertig[n] && (await klick([A, G][n], wahl[n])) === 'entschieden') fertig[n] = true; }
     await steh(90); a = await lage(A); g = await lage(G);
     if (wahl[1]) { pruefe(a.seite === 'ende' && g.seite === 'ende' && a.bonus >= 0 && g.bonus >= 0, 'both extract: the run ends well for both', { a, g }); await mal(G, 'raus'); } else pruefe(a.seite !== 'ende' && g.seite !== 'ende' && a.e === 11 && g.e === 11, 'one wants to stay: both go deeper', { a, g });
@@ -111,15 +111,14 @@ for (;;) {
   const [a, g] = z;
   if (!a || !g) { if (n > 60) { console.log(await G.evaluate(() => JSON.stringify({ m: window.__m, seite: window.__spiel.menue.seite, art: window.__spiel.lauf.art, offen: window.__spiel.netz.offen, st: document.getElementById('z-status') && document.getElementById('z-status').textContent, raf: !!window.__raf }))); fehler.push(`run gone: ${JSON.stringify(z)}`); break; } continue; }
   if (a.laeuft && g.laeuft && a.e === g.e && a.name !== g.name) { fehler.push(`different rooms on level ${a.e}: ${a.name} / ${g.name}`); break; }
-  if (a.e !== alt) { alt = a.e; console.log(`${a.e} ${a.name} | host ${a.kills} kills, ${a.karten.length} cards | guest ${g.kills} kills, ${g.karten.length} cards | ${((Date.now() - t0) / 1000).toFixed(0)} s`); }
+  if (a.e !== alt) { alt = a.e; console.log(`${a.e} ${a.name} | host ${a.kills} kills | guest ${g.kills} kills | ${((Date.now() - t0) / 1000).toFixed(0)} s`); }
   if (BILD && a.laeuft && a.n > 2 && n % 60 === 0) { await mal(A, `e${a.e}-host-${n}`); await mal(G, `e${a.e}-guest-${n}`); }
-  if (a.e > ende || (a.e === ende && !a.laeuft && a.karten.length && a.phase === 'ruhe')) break;
+  if (a.e > ende || (a.e === ende && !a.laeuft && a.phase === 'ruhe')) break;
   const neu = JSON.stringify([a.e, a.phase, a.laeuft, a.kills, g.kills, g.phase, a.seite, g.seite, a.hp]); if (neu === stand) still++; else { still = 0; stand = neu; }
   if (still > 700) { fehler.push('stuck: ' + JSON.stringify(z)); break; }
 }
 console.log(JSON.stringify(z)); await mal(A, 'ende-host'); await mal(G, 'ende-guest');
 if (ebenen > 1 && z[1] && z[1].kills === 0) fehler.push('the guest never brought a robot down');
-if (z[0] && z[1] && !z[1].karten.length) fehler.push('the guest got no cards');
 }
 await b.close(); srv.close();
 for (const f of fehler.slice(0, 12)) console.log('FEHLER', f);

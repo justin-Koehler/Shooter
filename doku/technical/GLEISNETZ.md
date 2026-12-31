@@ -1,5 +1,7 @@
 # Gleisnetz: technischer Entwurf
 
+> `gleisnetz.js`, `gleisplan.json` und ihr Test: Seit 31.12. aus dem Code entfernt (Justin: „verkehr alles was man nicht braucht weg“), Stand davor: Commit `bbee5db`.
+
 Grundlage: [Justins Vorgabe](../vorgaben/eisenbahnnetz.md), Abschnitte 12 und 13. Gebaut sind die Kurven samt Abtastung (`netz(plan)`) und die Prüfungen 1, 2, A und D (`pruefe(netz)`) in `quelle/gleisnetz.js`. Alles andere hier ist ein **Vorschlag**. Auftrag und Reihenfolge: [PAN-019](../../tasks/backlog/PAN-019-eisenbahnnetz.md).
 
 ## Idee in vier Sätzen

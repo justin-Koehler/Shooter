@@ -20,7 +20,7 @@ export class Anzeige {
     this.hud = $('hud');
     this.e = {};
     for (const id of ['rot', 'woher', 'marker', 'heilung', 'mission', 'auftrag-text', 'mission-nr', 'mission-titel', 'zielmarke', 'welle', 'welle-text', 'welle-rest', 'pult', 'gefallen-klein', 'figur', 'l-weg', 'l-leben', 'l-panzer', 'l-schild',
-      'rede', 'rede-wer', 'rede-text', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'inf-lauf', 'inf-zeilen', 'inf-karten', 'inf-uhr']) this.e[id] = $(id);
+      'rede', 'rede-wer', 'rede-text', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'inf-lauf', 'inf-zeilen', 'inf-uhr']) this.e[id] = $(id);
     this.alt = {};
     this.rot = 0; this.woher = 0; this.markerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
     this.redeUhr = 0; this.redeWarten = null;
@@ -201,15 +201,16 @@ export class Anzeige {
 
   dunkel(an) { if (this.alt.dunkel !== an) { this.alt.dunkel = an; this.hud.classList.toggle('dunkel', an); } }
 
-  // FRACTURE, top right under the score: skull with the level of the next boss, Aether, an anomaly, the build. q.uhr: seconds left or null (large, centre)
-  lauf(q, habe = '') {
+  // FRACTURE, top right under the score: skull with the level of the next boss, a twisted level or blackout. q.uhr: seconds left or null (large, centre)
+  lauf(q) {
     this._an('inf-lauf', !!q); this._an('inf-uhr', !!q && q.uhr != null); if (!q) return;
-    const t = `${q.boss ? `<span class="boss">${SCHAEDEL}${q.boss}</span>` : ''}<span>◆ ${q.aether}</span>${q.anomalie ? `<em>${q.anomalie}</em>` : ''}`;
+    const t = `${q.boss ? `<span class="boss">${SCHAEDEL}${q.boss}</span>` : ''}${q.anomalie ? `<em>${q.anomalie}</em>` : ''}`;
     if (this.alt.infZ !== t) { this.alt.infZ = t; this.e['inf-zeilen'].innerHTML = t; }
-    if (this.alt.infK !== habe) { this.alt.infK = habe; this.e['inf-karten'].innerHTML = habe; }
     if (q.uhr != null) { const n = Math.ceil(q.uhr), u = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; this._text('inf-uhr', u); this.e['inf-uhr'].classList.toggle('knapp', n <= 10); }
   }
   welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { if (text !== this.alt['welle-text']) this._neu(this.e.welle, 'frisch', 3500); this._text('welle-text', text); this._text('welle-rest', rest); } }
+  // the big banner is gone (old HUD): what modes still announce shows as a short hint
+  banner(titel, text = '', s) { this.hinweis(text ? `${titel} · ${text}` : titel, s); }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
   gefallen(an, text = '') { if (an) this.e['gefallen-klein'].textContent = text; this._an('gefallen', an); }
 

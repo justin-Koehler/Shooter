@@ -1,4 +1,4 @@
-// The missions of the first stage of the open world: First Response, Seven Seconds, Lockdown from the plaza on, and two side missions.
+// The missions of the first stage of the open world: First Response, Seven Seconds, Lockdown from the plaza on, and one side mission.
 // Pure data for the machine in kampagne.js. Lines after doku/story/drehbuch-erste-zehn-minuten.md and Justin's concept of 30 Dec;
 // the wording is a proposal. Step 'tue': things to do with [F] held (offenwelt.js, Handgriffe): [what, x, z, prompt?].
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
@@ -6,7 +6,7 @@ import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
   ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' }, relief: { name: 'HELIOS Relief', farbe: '#8fd8ff' }, frau: { name: 'Woman', farbe: '#e8dcc0' },
-  zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, okafor: { name: 'Ms. Okafor', farbe: '#ffd27a' }, junge: { name: 'Leo', farbe: '#9fe8b0' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' }, lindgren: { name: 'Dr. Lindgren', farbe: '#c9a8ff' },
+  zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' },
   reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
 };
 const HEIM = [36, 42];   // where the rescued walk to: the forecourt of the station
@@ -85,44 +85,15 @@ export const AUSNAHME = {
     { typ: 'funk', wer: 'voss', text: 'You still call me Chief. Your squad holds a bodega on Fulton. Hollow only. Do that and your people stay safe.', ziel: 'Report to Fulton Avenue' }, { typ: 'sicher' }, ...LS.slice(ab)],
 };
 
-export const SCHULE = {
-  id: 'schule', nummer: '', titel: 'Class Dismissed', unter: 'The Heights · Public School 9', kapitel: 1, stadt: 'brooklyn', start: [-210, 30], zeit: null, himmel: 'invasion', tipper: 'zentrale', schluss: 'Class Dismissed complete',
-  schritte: [
-    { typ: 'funk', wer: 'okafor', text: 'Four of my kids are still in the yard. There are dogs in there. Metal ones.', ziel: 'Go into the school yard' },
-    { typ: 'geh', ort: [-210, 20], radius: 5, text: 'Go into the school yard' },
-    { typ: 'kampf', ort: [-206, 8], text: 'Clear the school yard', zugleich: 3, aufstellung: [['hound', -204, 4], ['trooper', -199, 8]], gegner: { hound: 1, trooper: 1 }, zuFuss: [10, 26], tipp: 'A Hound crouches before it leaps. Slide out of the ring.' },
-    { typ: 'sicher' },
-    { typ: 'tue', orte: [['kind', -196, 19], ['kind', -194.5, 1], ['kind', -212, 2], ['kind', -199, -7]], nach: [-210, 32], text: 'Find the four children', dabei: [{ wer: 'junge', text: 'We were not scared. Tomasz was a bit scared.' }] },
-    { typ: 'kampf', ort: [-208, 24], text: 'A patrol at the gate: keep them away from the children', zugleich: 4, gegner: { trooper: 2, bulwark: 1 }, zuFuss: [16, 30] },
-    { typ: 'funk', wer: 'okafor', text: 'All four. You counted right, that is more than most grown-ups manage. Come by when school is open again.' },
-  ],
-};
 export const LICHTER = {
-  id: 'lichter', nummer: '', titel: 'Lights in the Park', unter: 'Riverside · Bandstand', kapitel: 1, stadt: 'brooklyn', start: [98, -122], zeit: null, himmel: 'invasion', tipper: 'zentrale', schluss: 'Lights in the Park complete',
+  id: 'lichter', nummer: '', titel: 'Lights in the Park', unter: 'Shore Park · Pavilion', kapitel: 1, stadt: 'brooklyn', start: [80, 100], zeit: null, himmel: 'invasion', tipper: 'zentrale', schluss: 'Lights in the Park complete',
   schritte: [
     { typ: 'funk', wer: 'sal', text: 'Forty years I play here on a Sunday. No lights, no people. Three boxes, son. My knees will not do it.', ziel: 'Switch on the park lights' },
-    { typ: 'tue', orte: [['kasten', 86, -118], ['kasten', 118, -109], ['kasten', 104, -146]], text: 'Switch on the three light boxes', dabei: [{ wer: 'funke', text: 'I put out fires for a living. Now I turn lights on. Career change.' }] },
+    { typ: 'tue', orte: [['kasten', 63, 70], ['kasten', 78, 122], ['kasten', 90, 104]], text: 'Switch on the three light boxes', dabei: [{ wer: 'funke', text: 'I put out fires for a living. Now I turn lights on. Career change.' }] },
     { typ: 'sicher' },
-    { typ: 'kampf', ort: [106, -138], text: 'The light draws them in: hold the bandstand', zugleich: 5, aufstellung: [['crawler', 118, -128], ['crawler', 92, -134]], gegner: { crawler: 4, drifter: 1 }, zuFuss: [14, 28] },
-    { typ: 'geh', ort: [107, -146], radius: 6, text: 'Go to the bandstand' },
+    { typ: 'kampf', ort: [80, 106], text: 'The light draws them in: hold the pavilion', zugleich: 5, aufstellung: [['crawler', 70, 112], ['crawler', 90, 98]], gegner: { crawler: 4, drifter: 1 }, zuFuss: [14, 28] },
+    { typ: 'geh', ort: [83.4, 99.5], radius: 6, text: 'Go to the pavilion' },
     { typ: 'funk', wer: 'sal', text: 'There. Now it is Sunday. Any requests?' },
   ],
 };
-// Up into the anomaly: light steps, floating people, the climb over the pieces to the hanging street (stadt_zero.js), and what one sees from there.
-export const SCHWERELOS = {
-  id: 'schwerelos', nummer: '', titel: 'Weightless', unter: 'Ground Zero · Field laboratory', kapitel: 1, stadt: 'brooklyn', start: [283, -243.5], zeit: null, himmel: 'invasion', tipper: 'zentrale', schluss: 'Weightless complete',
-  schritte: [
-    { typ: 'funk', wer: 'lindgren', text: 'AEGIS left when their third truck went up. I stayed. Somebody has to write this down.', ziel: 'Listen to Dr. Lindgren' },
-    { typ: 'tue', orte: [['kasten', 262, -258, 'Switch on the mast'], ['kasten', 240, -262, 'Switch on the mast'], ['kasten', 303, -262, 'Switch on the mast']], text: 'Switch on the measuring masts', dabei: [{ wer: 'lindgren', text: 'Past the golden line you weigh less than half. Jump carefully. Or do not, it is wonderful.' }] },
-    { typ: 'sicher' },
-    { typ: 'tue', orte: [['schweber', 254, -276], ['schweber', 246, -286], ['schweber', 266, -270]], nach: [283, -243.5], text: 'Pull down her three assistants', dabei: [{ wer: 'funke', text: 'Arms in, eyes on me. You are only falling the wrong way.' }] },
-    { typ: 'kampf', ort: [250, -278], text: 'Something heard the masts: hold the line', zugleich: 5, aufstellung: [['crawler', 238, -290], ['crawler', 262, -266], ['drifter', 236, -276]], gegner: { crawler: 4, drifter: 1 }, zuFuss: [14, 30], tipp: 'They are light here too. One hard hit and they fly.' },
-    { typ: 'sicher' },
-    { typ: 'geh', ort: [309, -297], hoch: 11, radius: 6, text: 'Climb the floating pieces to the hanging street' },
-    { typ: 'funk', wer: 'lindgren', text: 'You are the first one up there. Tell me what the big ones are doing.', ziel: 'Look up' },
-    { typ: 'funk', wer: 'funke', text: 'They stopped tumbling. They are lining up.', ziel: 'Look up', ereignis: [{ was: 'ordnung' }] },
-    { typ: 'funk', wer: 'lindgren', text: 'Then nobody is breaking this city, Mr. Keller. Somebody is building with it.', ziel: 'Look up' },
-    { typ: 'funk', wer: 'funke', text: 'Write that down, Doctor. And then come home with me. All four of you.' },
-  ],
-};
-export const OFFEN_MISSIONEN = { schwerelos: SCHWERELOS, first: FIRST, sekunden: SEKUNDEN, ausnahme: AUSNAHME, schule: SCHULE, lichter: LICHTER };
+export const OFFEN_MISSIONEN = { first: FIRST, sekunden: SEKUNDEN, ausnahme: AUSNAHME, lichter: LICHTER };
