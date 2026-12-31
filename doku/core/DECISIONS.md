@@ -89,3 +89,6 @@ Mindestradius, tiefe Regionalbahn und Kreuzungen im Iron District: [Gleisnetz](.
 
 ## 31.12.: Friedliche Stadt
 Justin: „wenn der ris noch nicht da ist sollen auch keine gebäude schweben und wenn man nichts gemacht hat sollen die roboter einen in ruhe lassen“. Lesart (nicht bestätigt): „etwas gemacht“ = einen Roboter treffen (oder schon gesucht werden); Gesehenwerden und Zerstörung allein zählen nicht. Gilt in der freien Stadt, nicht in Missionen und Arenen. Hollow bleiben feindlich.
+
+## 31.12.: Chalk heißt Marisol Rivera
+Justin: „chalk soll eine frau werden“ und „ja“ auf die Frage, ob sie Marisol Rivera heißen soll. `doku/vorgaben/` bleibt im Wortlaut und nennt noch Mateo.

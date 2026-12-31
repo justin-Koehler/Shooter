@@ -36,7 +36,7 @@ Die Geschichte beginnt mit Funke und einem normalen Morgen. Sie handelt von Mia 
 | Funke | Jonas Keller, 31, Feuerwehrmann der Station 9. Sein Vater starb im Einsatz | Die Menschen seiner Stadt retten |
 | Ballast | Gabriel „Gabe“ Moreno, U-Bahn-Fahrer bei ORBIT, Bergungsanzug HRS-09 | Seine Tochter Mia finden |
 | Patch | P.A.T.C.H., PT-CH-0009, Wartungsroboter von ORBIT. Sein Techniker Arthur Bennett wurde bei der Fracture verschüttet | Arthurs letzter Auftrag: alles reparieren, was er kann |
-| Chalk | Mateo Rivera, 24, Straßenkünstler aus Brooklyn | Die Kinder seines Viertels schützen |
+| Chalk | Marisol Rivera, 24, Straßenkünstlerin aus Brooklyn | Die Kinder ihres Viertels schützen |
 | Ori | Ren Akiyama, Buchbinder in Chinatown | Seine jüngere Schwester finden, sie forschte bei HELIOS |
 | Button | Mias Teddy, bei der Fracture erwacht | Zurück zu Mia |
 | Wick | Kerze der Gedenkstätte vor Station 9, erwacht (Figur pausiert) | Die Hoffnung der Vermissten bewahren |
