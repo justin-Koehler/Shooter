@@ -1,4 +1,4 @@
-"""Chalk (Mateo Rivera): hochwertige Figur für Heldenwahl, Menü und Mitspieler.
+"""Chalk (Marisol Rivera): hochwertige Figur für Heldenwahl, Menü und Mitspieler.
 
     KOERPER_DATEN=<anny/data/mpfb2> python3 held_chalk.py <schritt> [n]
 Schritte: koerper -> hose, hemd, jacke (Stoffsimulation) -> kleid, kram, kopf (Bauteile) -> backen [2048] -> malen -> bauen. Ablage: $SCHMIER/chalk3.
