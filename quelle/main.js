@@ -24,6 +24,7 @@ import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
 import { richteKoepfeEin } from './koepfe.js';
+import { setzeDrohne } from './drohne.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
@@ -184,6 +185,7 @@ async function start() {
   const [mAutos, mKampfAlt, mWaffe, mDinge, mStrasse] = await Promise.all(['autos', 'kampf', 'waffe', 'dinge', 'strasse'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): Skyhook, the landing ship
   const mLegion = await lade('legion');
+  setzeDrohne((await lade('drohne'))?.drohne);
   weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
   const mLeute = { ...await lade('leute'), ...await lade('story') };   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed

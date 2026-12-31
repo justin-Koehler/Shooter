@@ -50,6 +50,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Noras Kiosk, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
+| Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
@@ -78,6 +79,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Blender-Modelle | `werkzeuge/blender/`, `werkzeuge/figuren/`, `modellierung/` | `modelle.md` |
+| Fahndungsdrohne | `quelle/drohne.js`, `werkzeuge/blender/fahndungsdrohne.py` | `art/gemalter-stil.md` |
 | Gemalter Figurenstil | `werkzeuge/blender/stil_figur.py`, `werkzeuge/blender/funke_grau_farbe.py` | `art/gemalter-stil.md` |
 | Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
 | Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |
