@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { ladeGlb, flach } from '../quelle/modelle.js';
-import { figurNetz, polizistNetz, technikerNetz, bewohnerFigur, BUERGER, HOCKE_NEIG } from '../quelle/leute.js';
+import { figurNetz, polizistNetz, technikerNetz, bewohnerFigur, BUERGER, HOCKE_NEIG, RAUH } from '../quelle/leute.js';
+import { FIGUREN, BREITE, ZEILE, male, feld } from '../quelle/kleidmalerei.js';
 
 const BYTES = new Uint8Array(fs.readFileSync(new URL('../modelle/leute.glb', import.meta.url)));
 const M = await ladeGlb(BYTES);
@@ -123,4 +124,17 @@ test('Mantelschoß: in der Hocke unsichtbar an den Beinen, drapiert in den Hockb
   assert.ok(Math.max(Math.abs(geh.max.z - steh.max.z), Math.abs(geh.min.z - steh.min.z)) > 0.15, `Schoß folgt dem Bein ${steh.min.z.toFixed(2)}..${steh.max.z.toFixed(2)} -> ${geh.min.z.toFixed(2)}..${geh.max.z.toFixed(2)}`);
   u.gehe(0); u.hocke(true); const h = kasten(f);
   assert.ok(!f.getObjectByName('bein_l').visible && h.min.y > -0.08 && h.max.y < 1.4);
+});
+
+test('Kleidung: jede Figur hat ihre gemalte Zeile, Stoff zeigt hinein, Haut und Haar nicht', () => {
+  const daten = new Uint8Array(BREITE * ZEILE * FIGUREN.length * 4);
+  for (const n of FIGUREN) male(daten, n);
+  for (let z = 0; z < FIGUREN.length; z++) { let hell = 0, dunkel = 0; for (let i = z * ZEILE * BREITE * 4; i < (z + 1) * ZEILE * BREITE * 4; i += 4) { if (daten[i] > 150) hell++; if (daten[i] < 100) dunkel++; } assert.ok(hell > 500 && dunkel > 500, `${FIGUREN[z]}: ${hell} hell, ${dunkel} dunkel`); }
+  const rumpf = figurNetz(0x336699, M, null, 0, null, { menge: true }).getObjectByName('rumpf').children.find((o) => o.isMesh).geometry, wo = rumpf.attributes.malfeld, toene = rumpf.attributes.toene, st = rumpf.attributes.stoff;
+  const [u, v, b, h] = feld('buerger_a', 'rumpf'); let stoff = 0;
+  for (let i = 0; i < wo.count; i++) {
+    if (toene.getX(i) > 0) { stoff++; assert.ok(Math.abs(wo.getX(i) - u) < 1e-6 && Math.abs(wo.getY(i) - v) < 1e-6 && Math.abs(wo.getZ(i) - b) < 1e-6 && Math.abs(wo.getW(i) - h) < 1e-6); }
+    if (Math.abs(st.getX(i) - RAUH.haut) < 1e-6) assert.equal(wo.getZ(i), 0, 'Haut bleibt unbemalt');
+  }
+  assert.ok(stoff > 100);
 });
