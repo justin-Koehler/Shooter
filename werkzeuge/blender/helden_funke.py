@@ -105,7 +105,8 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
         T['waffe'], mund = gewehr(Mr); mund = brust(mund)[0]
     # ---- Kopf
     hals = A(0, .012, 1.535); KR = Rc.T @ _dreh(*P['kopf'])        # Kopf blickt unabhängig von der Brust
-    T['kopf'] = KO.kopf(); ziel = ((KUPPLUNG[0] - hals) @ KR + hals - KOPFORT) / KOPFMASS
+    T['kopf'] = [m for m in KO.kopf() if m.name not in ('gesicht', 'braue', 'haar', 'haarkappe')];   # Gesicht und Haare: funke_neu_kopf.py; die Augen richten den neuen Kopf aus
+    ziel = ((KUPPLUNG[0] - hals) @ KR + hals - KOPFORT) / KOPFMASS
     T['maske'], T['glut_maske'] = MA.maske(ziel, KUPPLUNG[1] @ KR)
     # ---- alles in die Haltung
     huefte = {}

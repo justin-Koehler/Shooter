@@ -1,6 +1,6 @@
 # Heldenakte · Funke
 
-Maßstab für alle menschlichen Helden (Justin, 15:07). Stand: Umbau mit Maske in main (PR 67). **Neu (Justin, 31.12., Masterprompt): 178 cm, 7,1 Kopfhöhen, 38 bis 45 Jahre, breites kantiges Gesicht, kurzer Vollbart**; das geht den älteren Maßen unten vor. Schritt 1 (Kopf, Proportionen) ist gebaut: `werkzeuge/blender/funke_neu_kopf.py`, `BEINE` und `KOPFMASS` in `helden_funke.py`. Bekannt: Unter der Maske steckt noch das alte Gesicht, Mimik und eine Fernstufe fehlen. Volle Vorgabe: [Funke](../vorgaben/funke-ueberarbeitung.md).
+Maßstab für alle menschlichen Helden (Justin, 15:07). Stand: Umbau mit Maske in main (PR 67). **Neu (Justin, 31.12., Masterprompt): 178 cm, 7,1 Kopfhöhen, 38 bis 45 Jahre, breites kantiges Gesicht, kurzer Vollbart**; das geht den älteren Maßen unten vor. Schritt 1 (Kopf, Proportionen) ist gebaut: `werkzeuge/blender/funke_neu_kopf.py`, `BEINE` und `KOPFMASS` in `helden_funke.py`. Schritt 2: neues Gesicht auch unter Helm und Maske, Jacke nach der Palette, ohne Karabiner und Stern. Bekannt: Kleidung und Gewehr sind noch nicht neu konstruiert, Mimik und eine Fernstufe fehlen. Volle Vorgabe: [Funke](../vorgaben/funke-ueberarbeitung.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
