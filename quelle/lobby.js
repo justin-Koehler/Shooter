@@ -10,7 +10,7 @@ import { Display } from './patchgesicht.js';
 import { patchStoff } from './patchbild.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ladeGlb, alsObjekt } from './modelle.js';
+import { ladeGlb, alsObjekt, gesicht } from './modelle.js';
 
 function scheibe(farbe) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -79,7 +79,7 @@ export class Lobby {
     if (!this.hatModell) return;
     if (!this.r) this._baueSzene();
     if (this.figur) this.szene.remove(this.figur);
-    this.figur = alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a));
+    this.figur = gesicht(alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a)), true);
     this.figur.rotation.y = -0.42;
     const h = this.figur.hoch || new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
     this.figur.scale.setScalar(h > 1.92 ? 1.92 / h : 1);
