@@ -11,7 +11,7 @@ export const KOOP = {
 };
 const TEILT_A = ['banner', 'hinweis', 'ziel'], TEILT_K = ['warnung', 'superkraft', 'marker', 'funk'];
 const TEILT_D = ['zone', 'knallBild', 'bossMusik', 'marke'], TEILT_B = ['gefahr'];
-const DINGE = ['sendemast', 'generator', 'magnet'];
+const DINGE = ['magnet'];
 const hyp = Math.hypot, r2 = (v) => Math.round(v * 100) / 100;
 
 // an object whose methods stay bound to it, with some of them replaced
@@ -54,7 +54,6 @@ export class InfinityKoop {
     neu.bild = mit(d.bild, bild);
     neu.gefecht = mit(G, {
       objekt: (typ, x, z, leben) => { const id = G.objekt(typ, x, z, leben); if (DINGE.includes(typ)) this._ding(id, typ, x, z); return id; },
-      sammler: (art, x, z, ...r) => { const id = G.sammler(art, x, z, ...r); if (art === 'aether') this._ding(id, art, x, z); return id; },
     });
     L.d = Object.create(d, Object.fromEntries(Object.entries(neu).map(([n, value]) => [n, { value }])));
     L.fern = (t, m) => { if (this.teilen && ((t === 'a' && TEILT_A.includes(m.f)) || (t === 'k' && TEILT_K.includes(m.f)))) this.sende('ef', { f: `${t}_${m.f}`, a: m.a || [0] }); };
@@ -64,8 +63,8 @@ export class InfinityKoop {
   ohne(f) { const alt = this.teilen; this.teilen = false; try { return f(); } finally { this.teilen = alt; } }
   _ding(id, typ, x, z) { this.dinge.set(id, { typ, x, z }); this.sende('ob', { id, typ, x: r2(x), z: r2(z) }); }
   // the run as the partner has to know it to come in now
-  stand() { const R = this.L.P.regeln; return this.vorher && R.phase !== 'ruhe' ? this.vorher : { ebene: R.ebene, bosse: R.bosse, letzte: R.letzte }; }
-  merke() { const R = this.L.P.regeln; this.vorher = { ebene: R.ebene, bosse: R.bosse, letzte: R.letzte }; }
+  stand() { const R = this.L.P.regeln; return this.vorher && R.phase !== 'ruhe' ? this.vorher : { ebene: R.ebene, bosse: R.bosse }; }
+  merke() { const R = this.L.P.regeln; this.vorher = { ebene: R.ebene, bosse: R.bosse }; }
   // the partner has come in (again): what stands here
   kommt() {
     const P = this.L.P, R = P.regeln; this.dabei = true; this.partnerBereit = -1; this.partnerWahl = null;
@@ -147,11 +146,10 @@ export class InfinityKoop {
     if (!this.da()) return;
     const M = P.raum, K = M && M.kampf;
     if (K && (this.bossUhr += dt) > 1 / 15) { this.bossUhr = 0; this.sende('bs', K.stand()); }
-    if (P.laeuft && (this.uhr += dt) > 0.25) { this.uhr = 0; this.sende('hd', { e: P.welle, r: L.rest || '', u: M ? L._uhr(M, P.plan) : null, b: K ? K.anzeige() : null }); }
+    if (P.laeuft && (this.uhr += dt) > 0.25) { this.uhr = 0; this.sende('hd', { e: P.welle, r: L.rest || '', b: K ? K.anzeige() : null }); }
   }
   // the nearest target for a boss: the players take turns
   ziel(nr) { const p = this.partner(), k = this.roh.spieler.k; if (!p || p.tot || p.liegt || p.pause) return k; return this.tot || nr % 2 ? p : k; }
-  nah(x, z, r) { const p = this.partner(); return !!p && !p.tot && !p.liegt && hyp(p.x - x, p.z - z) <= r; }
 
   // guest: the boss's weapons as far as they concern this player
   _fernboss(dt) {
@@ -197,8 +195,8 @@ const GAST = {
     R.phase = 'ruhe'; R.ebene = P.welle = m.e - 1; P.laeuft = false; P.wahl = 0; this.leere(); L._start();
   },
   ob(m) {
-    const G = this.roh.gefecht, art = String(m.typ); if (this.dinge.has(m.id) || !(DINGE.includes(art) || art === 'aether')) return;
-    const id = art === 'aether' ? G.sammler(art, +m.x, +m.z, 0) : G.objekt(art, +m.x, +m.z, 1e9); this.dinge.set(m.id, { typ: art, id });
+    const G = this.roh.gefecht, art = String(m.typ); if (this.dinge.has(m.id) || !DINGE.includes(art)) return;
+    const id = G.objekt(art, +m.x, +m.z, 1e9); this.dinge.set(m.id, { typ: art, id });
   },
   ow(m) { const o = this.dinge.get(m.id); if (!o) return; this.dinge.delete(m.id); const x = this.roh.gefecht.dinge.alle.get(o.id); this.L._dingWeg(o.id); if (m.b && x) this.roh.knallBild(x.x, x.z, 4); },
   lg(m, L, P) { if (m.e !== P.welle || !P.laeuft) return; this.erlaubt = m.e; L._geschafft(); },

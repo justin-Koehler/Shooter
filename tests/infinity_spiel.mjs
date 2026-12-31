@@ -53,20 +53,16 @@ for (;;) {
       if (!sterblich && H.leben < 40) H.leben = H.max;
       let ziel = null, nd = 1e9;
       for (const g of G.schlacht.gegner) { if (g.leben <= 0) continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; ziel = { x: g.k.x, y: g.k.y + g.a.h * 0.62, z: g.k.z }; } }
-      if (P.bake && nd > 6) { const d = G.dinge.alle.get(P.bake); if (d) { ziel = { x: d.x, y: 1.2, z: d.z }; nd = Math.hypot(d.x - k.x, d.z - k.z); } }
       const D = P.raum && P.raum.kampf && P.raum.kampf.magnete[0];
-      if (S.heldId === 'chalk' && i % 60 === 0) for (const id of [P.bake, D && D.id]) if (id && G.dinge.lebt(id)) G.dinge.treffe(id, 120);   // her spray does not hurt things and the bot cannot draw
+      if (S.heldId === 'chalk' && i % 60 === 0) for (const id of [D && D.id]) if (id && G.dinge.lebt(id)) G.dinge.treffe(id, 120);   // her spray does not hurt things and the bot cannot draw
       if (D && G.dinge.lebt(D.id)) { ziel = { x: D.x, y: 1.2, z: D.z }; nd = Math.hypot(D.x - k.x, D.z - k.z); }
       // walks: into the zone, closer to the target, otherwise around it (nobody stands still in a fight)
       M.seite = (i + (M.runden || 0) * 300) % 240 < 120 ? 1 : -1;
-      // where the level wants you: exit, zone, core, nearest core of the salvage task
-      const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0];
-      const ort = R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.x !== undefined ? R : null)), eng = !!(ort && ort !== R);
       const NAH = { ballast: 2.6, button: 2.8, ori: 11, chalk: 6, patch: 12 }[S.heldId] || 18;   // how close this hero has to be
-      let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > NAH ? ziel : null;
+      let geh = ziel && nd > NAH ? ziel : null;
       if (!geh && ziel) geh = { x: k.x + (ziel.z - k.z) / nd * 5 * M.seite, z: k.z - (ziel.x - k.x) / nd * 5 * M.seite };
-      if (i % 300 === 299 && ziel && !ort && S.heldId !== 'funke' && Math.hypot(k.x - (M.hx ?? 1e9), k.z - (M.hz ?? 1e9)) < 9) { k.x = ziel.x + 2.4; k.z = ziel.z; k.y = Math.max(0.1, ziel.y - 1); k.vy = 0; M.hilfe = (M.hilfe || 0) + 1; } if (i % 300 === 299) { M.hx = k.x; M.hz = k.z; }
-      if (mensch && !eng && ziel && H.leben < H.max * 0.35 && nd < 30) geh = { x: k.x - (ziel.x - k.x) / nd * 8 + (ziel.z - k.z) / nd * 4 * M.seite, z: k.z - (ziel.z - k.z) / nd * 8 - (ziel.x - k.x) / nd * 4 * M.seite };   // badly hurt: backs away
+      if (i % 300 === 299 && ziel && S.heldId !== 'funke' && Math.hypot(k.x - (M.hx ?? 1e9), k.z - (M.hz ?? 1e9)) < 9) { k.x = ziel.x + 2.4; k.z = ziel.z; k.y = Math.max(0.1, ziel.y - 1); k.vy = 0; M.hilfe = (M.hilfe || 0) + 1; } if (i % 300 === 299) { M.hx = k.x; M.hz = k.z; }
+      if (mensch && ziel && H.leben < H.max * 0.35 && nd < 30) geh = { x: k.x - (ziel.x - k.x) / nd * 8 + (ziel.z - k.z) / nd * 4 * M.seite, z: k.z - (ziel.z - k.z) / nd * 8 - (ziel.x - k.x) / nd * 4 * M.seite };   // badly hurt: backs away
       if (ziel) { const dx = ziel.x - k.x, dz = ziel.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = Math.atan2(ziel.y - (sp.augeY || k.y + 1.66), Math.hypot(dx, dz)); }
       S.eingabe.feuer = !!ziel && nd < 40;
       if (mensch && ziel) {   // a player's hand: 0.3 s to react to a new robot, the view swings over, then drifts around it (about 2.5 degrees)
@@ -79,8 +75,6 @@ for (;;) {
       // blocked by a wall for a second: walk sideways for a while
       if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 60; M.dreh = (M.dreh || 0) + 1; } M.ax = k.x; M.az = k.z; }
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
-      // the bot cannot find doors: 8 s without getting anywhere and it is put next to where it wants to go
-      if (i % 240 === 239) { if (geh && ort && Math.hypot(k.x - (M.sx ?? 1e9), k.z - (M.sz ?? 1e9)) < 6 && Math.hypot(ort.x - k.x, ort.z - k.z) > 7) { M.hilfe = (M.hilfe || 0) + 1; k.x = ort.x + 1; k.z = ort.z + 1; k.y = 0.1; k.vy = 0; } M.sx = k.x; M.sz = k.z; }
       if (geh) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 1) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
       if (i % 30 === 0) S.eingabe.einmal.add('kraft');
       if (S.brenner.stufen > 6 && nd < 9) S.eingabe.einmal.add('nachladen');
