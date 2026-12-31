@@ -6,10 +6,10 @@ from stil_figur import *
 from scipy.interpolate import PchipInterpolator as P
 from scipy.ndimage import gaussian_filter1d
 
-AC, AR = A(3.1, .42, -.08), 1.45                    # Augapfel
+AC, AR = A(3.1, .30, -.08), 1.45                    # Augapfel
 kurve = lambda z, *paare: P(*zip(*sorted(paare)))(np.clip(z, min(p[0] for p in paare), max(p[0] for p in paare))).astype('f')
 lid_z = lambda x: -.08 + .15 * (x - 3.1)            # Lidachse, aussen angehoben
-LID_O, LID_U, LID_B = .48, .50, 1.6                # Oeffnung oben, unten, halbe Breite
+LID_O, LID_U, LID_B = .60, .56, 1.65                # Oeffnung oben, unten, halbe Breite
 
 
 def rohr(f, punkte, radien):
@@ -23,16 +23,16 @@ def rohr(f, punkte, radien):
 def kopf(schritt=.11):
     f = Form(kasten=(11.5, -7, 19, -23, 12.5), schritt=schritt); X, Y, Z = f.X, f.Y, f.Z; z = f.ax[2]
     # ---- Schaedel und Gesicht: halbe Breite, Vorder- und Hinterkante, breiteste Stelle, Kantigkeit je Hoehe
-    w = kurve(z, (11.0, .4), (10, 3.6), (8.5, 5.4), (6, 6.3), (3, 6.45), (1, 6.3), (-1.6, 6.5), (-4, 6.25), (-6, 5.95), (-8, 5.75), (-9.3, 4.95), (-10.3, 4.0), (-11, 3.1), (-11.6, 1.6))
-    vorn = kurve(z, (11.0, 5.5), (10, 2.6), (8, .2), (6, -.7), (4, -1.45), (2, -2.0), (1.1, -2.1), (0, -1.75), (-2, -1.85), (-4.9, -2.4), (-6.4, -2.4), (-7.2, -2.15), (-8.6, -2.0), (-10, -2.6), (-10.9, -2.0), (-11.6, -.6))
-    hinten = kurve(z, (11.0, 8), (10, 12.2), (8, 15), (5, 16.4), (1, 16.2), (-2, 15.2), (-4.5, 13.6), (-7, 12), (-11.6, 9))
+    w = kurve(z, (9.7, .4), (8.9, 3.6), (7.6, 5.4), (5.6, 6.3), (3, 6.45), (1, 6.3), (-1.6, 6.5), (-4, 6.25), (-6, 5.95), (-8, 5.5), (-9.3, 4.4), (-10.3, 3.4), (-11, 2.5), (-11.6, 1.3))
+    vorn = kurve(z, (9.7, 5.5), (8.9, 2.6), (7.3, .2), (5.6, -.7), (4, -1.45), (2, -2.0), (1.1, -2.1), (0, -1.75), (-2, -1.85), (-4.9, -2.4), (-6.4, -2.4), (-7.2, -2.15), (-8.6, -2.0), (-10, -2.6), (-10.9, -2.0), (-11.6, -.6))
+    hinten = kurve(z, (9.7, 8), (8.9, 12.2), (7.2, 15), (4.6, 16.4), (1, 16.2), (-2, 15.2), (-4.5, 13.6), (-7, 12), (-11.6, 9))
     breit = kurve(z, (11.2, 7), (2, 7), (0, 6), (-6, 6), (-8, 6), (-10, 4.2), (-11.6, 2.5))
     eck = kurve(z, (11.2, 2), (6, 2.3), (1, 2.7), (-3, 2.6), (-6, 2.25), (-8.5, 2.2), (-10, 2.6), (-11.6, 2.3))
     W, V_, H, B, N = (gaussian_filter1d(a, .28 / schritt, mode='nearest').astype('f')[None, None, :] for a in (w, vorn, hinten, breit, eck))
     d = np.where(Y < B, B - V_, H - B); n = np.where(Y < B, N, 2.2).astype('f')
     g = ((X / W) ** 2) ** (n / 2) + (((Y - B) / d) ** 2) ** (n / 2); rho = np.sqrt(X ** 2 + (Y - B) ** 2)
     s = (rho * (1 - np.maximum(g, 1e-6) ** (-1 / n))).astype('f'); s = np.maximum(s, -3)
-    s = smax(s, Z - 10.9, 1.6)
+    s = smax(s, Z - 9.6, 1.6)
     # Unterkante: die Kieferlinie laeuft in einem Zug vom Kinn zum Ohr
     zk = kurve(Y, (-7, -11.0), (-1.6, -11.15), (1, -11.0), (4, -9.9), (6.8, -8.5), (8.4, -6.6), (10, -5.2), (19, -4.6)) + .10 * np.clip(X - 1.5, 0, 4)
     f.dazu(smax(s, zk - Z, .45))
@@ -64,8 +64,8 @@ def kopf(schritt=.11):
         return rohr(f, list(zip(xs, ys, zs)), [.09, dicke, dicke, dicke, .09])
     f.dazu(lidrand(LID_O + .02, .24), .08).dazu(lidrand(-LID_U - .02, .17), .08)
     # ---- Lippen als weiche Wuelste (Amorbogen), Ohren
-    f.dazu(rohr(f, [(0, -2.42, -6.33), (.55, -2.52, -6.17), (1.5, -2.02, -6.55), (2.55, -1.3, -6.93)], [.31, .33, .25, .05]), .28)
-    f.dazu(rohr(f, [(0, -2.15, -7.55), (1.0, -2.05, -7.52), (1.8, -1.65, -7.3), (2.45, -1.25, -7.05)], [.46, .43, .28, .05]), .28)
+    f.dazu(rohr(f, [(0, -2.42, -6.33), (.55, -2.52, -6.17), (1.5, -2.02, -6.55), (2.55, -1.3, -6.93)], [.25, .27, .21, .04]), .28)
+    f.dazu(rohr(f, [(0, -2.15, -7.55), (1.0, -2.05, -7.52), (1.8, -1.65, -7.3), (2.45, -1.25, -7.05)], [.36, .34, .22, .04]), .28)
     u = (Y - 10.0) * .96 + (X - 6.4) * .28; v = Z + 1.75 - .0; t = (X - 6.35) * .96 - (Y - 10.0) * .28 - .16 * (Y - 10.0)
     ue = u - .16 * v                                                                                           # Ohr leicht nach hinten geneigt
     ohr = (np.sqrt((ue / 1.55) ** 2 + (v / 2.55) ** 2 + (t / .62) ** 2) - 1).astype('f') * .62
@@ -97,10 +97,10 @@ def werkzeuge(V, T):
     zieh((0, -2.4, -8.6), (1.3, 1.2, .45), -.08, (0, -1, 0))      # unter der Lippe
     # Mundlinie: keine Kerbe im Netz, nur eine weiche Falte; sein linker Winkel etwas hoeher
     x = V[:, 0]; zm = -6.93 + .10 * np.clip(np.abs(x) / 2.5, 0, 1) ** 2 - .22 * np.clip(np.abs(x) / 2.5, 0, 1) + .06 * np.exp(-((np.abs(x) - .6) / .4) ** 2)
-    zm = zm + .17 * np.clip(x / 2.5, 0, 1) ** 2
+    zm = zm + .10 * np.clip(x / 2.5, 0, 1) ** 2
     h = np.exp(-((V[:, 2] - zm) / .12) ** 2) * stufe(2.75, 2.2, ax) * (V[:, 1] < -.2)
     V = V + A(0, 1, 0) * (.30 * h)[:, None]
-    heb = .17 * np.exp(-(((x - 2.4) / .8) ** 2 + ((V[:, 2] + 6.9) / .8) ** 2)) * (V[:, 1] < 0)
+    heb = .02 * np.exp(-(((x - 2.4) / .8) ** 2 + ((V[:, 2] + 6.9) / .8) ** 2)) * (V[:, 1] < 0)
     V = V + A(0, 0, 1) * (heb * .7)[:, None]
     return glatt(V, T, 3)
 
