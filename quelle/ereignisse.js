@@ -100,9 +100,7 @@ export class Ereignisse {
 
   starte(e) {
     const W = this.w;
-    if (e.was === 'film') {
-      if (W.film) W.film(e);   // a short camera moment (main.js)
-    } else if (e.was === 'leute') {
+    if (e.was === 'leute') {
       const [x, z] = e.ort, n = e.n || 8, r = e.r || 5.5;
       const bleiben = this.leute.filter((f) => f.userData.aus);   // passengers leaving the bus are not the crowd
       for (const f of this.leute) { if (f.userData.aus) continue; W.scene.remove(f); const k = this.netze.indexOf(f); if (k >= 0) this.netze.splice(k, 1); }
