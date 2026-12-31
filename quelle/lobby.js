@@ -99,7 +99,7 @@ export class Lobby {
     let alt = performance.now();
     const los = (jetzt) => {
       this._rf = null;
-      if (!this.laeuft || !this.hatModell) return;
+      if (!this.laeuft || !this.hatModell || !this.figur) return;   // no figur: the models are there, the scene is not yet (held() starts the loop again)
       const dt = Math.min(0.05, (jetzt - alt) / 1000); alt = jetzt; this.t += dt;
       this._zeichne(dt);
       this._rf = requestAnimationFrame(los);

@@ -15,6 +15,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
 31.12.: Stadt lebt mit Station 9 auf (Justin): in main, `quelle/stadt_erwacht*.js`, [Stand](../doku/missions/station9.md). Offen: Sätze und Zuordnung bestätigen, von Hand spielen.
 
+31.12.: Station-9-Fehler vor Fassung 11 behoben (Missionsfeld, Karte, Übergabe, Hinweis über Untertitel; `claude/project-thread-xd5d1t`). Danach: Absturz am Endbildschirm, erster Download unter 15 MB.
+
 ## Reihenfolge
 Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
 
