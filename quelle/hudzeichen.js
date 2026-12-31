@@ -5,8 +5,6 @@ const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</
 const L = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor"';
 
-export const MAUS_RECHTS = `<svg viewBox="0 0 16 20" aria-label="right mouse button"><rect x="1.2" y="1.2" width="13.6" height="17.6" rx="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.500h1a5.8 5.8 0 0 1 5.8 5.8V9H8z" fill="currentColor"/></svg>`;
-
 // Funke's signs (Justin's HUD design, section 5): white shape, hero colour as accent
 const Z = (i) => `<svg viewBox="0 0 48 48" aria-hidden="true">${i}</svg>`, AKZ = 'fill="var(--akzent, #ff7628)"', DUNKEL = 'fill="#101627"';
 export const SYMBOL = {
@@ -73,30 +71,6 @@ export const SYMBOL = {
   halligan: SVG(`<path d="M5 20L17.5 7.5" ${L} stroke-width="3"/><path d="M13 5.5l3-2.5 5 1.5-2.5 2.5 2 5-3-1z" ${F}/><path d="M3.5 21.5l3-1.5" ${L} stroke-width="2"/>`),
 };
 
-// Waffen-Umrisse: Blick von der Seite, Mündung links, 120 × 40.
-const BILD = (inhalt) => `<svg viewBox="0 0 120 40" aria-hidden="true">${inhalt}</svg>`;
-export const WAFFENBILD = {
-  // Ballast's piston fists and Patch's FIX-IT 9000; the mech's minigun
-  button: BILD(`<path d="M2 14Q14 8 30 12L34 32Q14 36 2 30Z" ${F}/><path d="M30 10Q52 2 64 14T60 34Q46 42 32 34Z" ${F}/><path d="M34 12q-4 10 0 21" stroke="#101627" stroke-width="2" stroke-dasharray="3 3" fill="none"/><circle cx="68" cy="8" r="6" ${F}/><circle cx="76" cy="18" r="6" ${F}/><circle cx="72" cy="30" r="6" ${F}/>`),
-  ballast: BILD(`<path d="M2 10H28V30H2Z" ${F}/><path d="M28 15H52V25H28Z" ${F}/><path d="M52 7H64V33H52Z" ${F}/><path d="M66 9Q68 4 75 4H96Q104 5 104 13V28Q103 36 95 36H76Q67 36 66 30Z" ${F}/><path d="M8 10v20M16 10v20M34 15v10M42 15v10M84 12H104M84 20H104M84 28H104M70 26L82 17" stroke="#101627" stroke-width="2.6"/><path d="M108 10l9-5M109 20h10M108 30l9 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`),
-  patch: BILD(`<path d="M2 14H14V26H2Z" ${F}/><path d="M14 11H22V29H14Z" ${F}/><path d="M24 8H80Q92 8 96 14L112 12Q118 13 118 20 118 27 112 28L96 26Q92 31 80 31H24Z" ${F}/><path d="M44 1H70V7H44Z" ${F}/><path d="M32 13H72V20H32Z" fill="#101627"/><path d="M36 15h4v3h-4zM44 15h4v3h-4zM52 15h4v3h-4zM60 15h4v3h-4z" ${F}/><path d="M34 32H48L46 40H36ZM74 32H86L92 40H80Z" ${F}/><circle cx="84" cy="16" r="4" fill="#101627"/>`),
-  minigun: BILD(`<path d="M2 8H60V13H2ZM2 16H64V22H2ZM2 25H60V30H2Z" ${F}/><path d="M8 5H14V33H8ZM40 5H46V33H40Z" ${F}/><path d="M62 5H96L104 12V28L96 34H62Z" ${F}/><path d="M104 15H118V25H104Z" ${F}/><path d="M70 11H90V17H70Z" fill="#101627"/><path d="M70 34H84L82 40H72Z" ${F}/>`),
-  // Funke's Ember Rifle: muzzle brake, vented barrel, open sight, six cells, magazine, stock
-  funke: BILD(`<path d="M2 12H12V10H15V22H12V20H2Z" ${F}/><path d="M16 13H26V11H58L60 9H84L88 12H118V27L106 29 100 22H88L86 25H40L38 21H16Z" ${F}/><path d="M29 14h4l-3 4h-4ZM36 14h4l-3 4h-4ZM43 14h4l-3 4h-4ZM50 14h4l-3 4h-4Z" fill="#101627"/><path d="M58 0H72V9H69V3H61V9H58Z" ${F}/><path d="M42 26.500H84V29H42Z" ${F}/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${43 + i * 7}" y="30" width="5" height="7" rx="1" fill="#42d9e8"/>`).join('')}<path d="M88 24H97L102 39H92Z" ${F}/><path d="M62 13H82V16H62Z" fill="#101627"/>`.replace('26.500', '26.5')),
-  // Feuerwehraxt: Klinge links, Dorn hinten, langer Stiel mit Griffband
-  axt: BILD(`<path d="M15 17L11 3Q23-1 35 3L31 17z" ${F}/><rect x="13" y="16" width="20" height="10" rx="1.5" ${F}/><path d="M17 26l6 13 6-13z" ${F}/>
-    <rect x="33" y="18" width="82" height="6" rx="3" ${F}/><path d="M94 17.5v7M100 17.5v7M106 17.5v7" fill="none" stroke="#10131b" stroke-width="2"/>`),
-  // Granits Steinfäuste: Handschuh mit Knöchelplatten
-  granit: BILD(`<path d="M24 9h34l6 4v15l-6 5H26l-8-6V15z" ${F}/><path d="M64 13h30l8 2v14l-8 2H64z" ${F}/><rect x="104" y="12" width="9" height="20" rx="2" ${F}/>
-    <path d="M30 9v8M39 9v9M48 9v9M26 23h30" fill="none" stroke="#10131b" stroke-width="2.2" stroke-linecap="round"/><path d="M6 14l8 3M4 21h9M6 28l8-3" ${L} stroke-width="2.4"/>`),
-  // Voltas Kettenblitz: Spule am Handgelenk, Blitz nach vorn
-  volta: BILD(`<path d="M2 21l22-9-5 8 17-5-6 9 16-5v6l-24 9 6-9-17 5 5-8z" ${F}/><rect x="52" y="9" width="6" height="22" rx="2" ${F}/><rect x="61" y="7" width="6" height="26" rx="2" ${F}/><rect x="70" y="9" width="6" height="22" rx="2" ${F}/>
-    <path d="M78 13h26l10 4v6l-10 4H78z" ${F}/>`),
-  haken: BILD(`<rect x="4" y="11" width="62" height="4" ${F}/><rect x="4" y="17" width="54" height="4" ${F}/><rect x="34" y="20" width="22" height="7" rx="2" ${F}/><path d="M62 9h26l4 4 24 3v12l-22-4h-6l-4 12h-8l2-12H62z" ${F}/>`),
-  frost: BILD(`<path d="M3 20l14-9v18z" ${F}/><rect x="19" y="14" width="22" height="12" ${F}/><path d="M43 10h44l6 4h20v12H93l-4 4H43z" ${F}/><rect x="54" y="30" width="20" height="8" rx="4" ${F}/><path d="M92 26l8 0 3 12h-8z" ${F}/><path d="M24 5v6M21 8h6M33 4v6M30 7h6" ${L} stroke-width="1.8"/>`),
-  kurbel: BILD(`<rect x="6" y="13" width="26" height="6" ${F}/><path d="M32 7h46l6 5v14H32z" ${F}/><rect x="40" y="26" width="16" height="12" rx="1.5" ${F}/><path d="M66 26l12 0 5 12H72z" ${F}/><circle cx="96" cy="16" r="9" ${L} stroke-width="3"/><path d="M96 16l10-8" ${L} stroke-width="3"/>`),
-  schatten: BILD(`<rect x="2" y="15" width="48" height="3.4" ${F}/><rect x="2" y="13" width="8" height="7.4" ${F}/><path d="M50 12h34l6 3 26 2v10l-20-3H88l-3 11h-8l2-11H50z" ${F}/><rect x="52" y="3.5" width="30" height="6" rx="3" ${F}/><rect x="58" y="9" width="3" height="4" ${F}/><rect x="74" y="9" width="3" height="4" ${F}/>`),
-};
 
 // Mission signs, top left
 const MZ = (i) => `<svg viewBox="0 0 32 32" aria-hidden="true">${i}</svg>`;

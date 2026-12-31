@@ -6,7 +6,11 @@ import { figurNetz } from './leute.js';
 import { aegisFigur, LEUCHT } from './aegisfigur.js';
 import { feuerwehr } from './feuerwehr.js';
 import { alsObjekt } from './modelle.js';
-import { auto } from './szenenteile.js';
+import { unfallauto } from './unfallauto.js';
+import { Feuer } from './feuer.js';
+import { Form } from './brooklynform.js';
+import { bauStoff } from './brooklynstoff.js';
+import { limousine } from './brooklynplatz.js';
 import { zeichne } from './offenzeichen.js';
 
 const DRINNEN = [[45, 49.5], [50.8, 49.6], [43, 52.5], [50.5, 53.6], [45, 56], [52.4, 57], [41.6, 49.8], [48.8, 56.6]];   // clear of the truck in the left bay and of the columns
@@ -22,11 +26,13 @@ const wolke = () => { if (_wolke) return _wolke; const c = document.createElemen
 export const stoff = (f, r = 0.85, m = 0) => new THREE.MeshStandardMaterial({ color: f, roughness: r, metalness: m }), kiste = (w, h, d, s) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), s); q.castShadow = q.receiveShadow = true; return q; };
 export const maltafel = (w, h, mal) => { const c = document.createElement('canvas'); c.width = w; c.height = h; mal(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
+// fire strength per car state: 1 crash, 2 catches, 3 on fire, 4 critical, 5 put out, 6 burnt out
+const BRAND = [0, 0.25, 0.65, 1, 0, 0];
 export class Offenbild {
-  constructor(scene, { leute, helden, figurStoff, boden, funken = () => {} }) { Object.assign(this, { leute, helden, figurStoff, boden, funken, t: 0, dinge: [], zu: new Map(), schilder: new Map() }); this.g = new THREE.Group(); this.g.name = 'offenewelt'; scene.add(this.g); }
+  constructor(scene, { leute, helden, figurStoff, boden, funken = () => {}, stufe = () => 'mittel', kamera = null, wirkung = null }) { Object.assign(this, { leute, helden, figurStoff, boden, funken, stufe, kamera, wirkung, t: 0, dinge: [], zu: new Map(), schilder: new Map() }); this.g = new THREE.Group(); this.g.name = 'offenewelt'; scene.add(this.g); }
   ort(o, x, z, gier = 0, hoch = 0) { o.position.set(x, this.boden(x, z) + hoch, z); o.rotation.y = gier; return o; }
   _dazu(o, lauf = null, gruppe = null) { const d = { o, lauf, gruppe, t: 0 }; this.g.add(o); this.dinge.push(d); return d; }
-  weg(d) { const i = this.dinge.indexOf(d); if (i >= 0) this.dinge.splice(i, 1); this.g.remove(d.o); if (d.eigen) d.o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); }
+  weg(d) { const i = this.dinge.indexOf(d); if (i >= 0) this.dinge.splice(i, 1); this.g.remove(d.o); d.ende?.(); if (d.eigen) d.o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); }
   raeume(gruppe) { for (const d of this.dinge.filter((q) => q.gruppe === gruppe)) this.weg(d); for (const [id, d] of this.zu) if (d.gruppe === gruppe) this.zu.delete(id); }
 
   // painted flames with a column of smoke; stark 1..0 shrinks them
@@ -121,6 +127,7 @@ export class Offenbild {
     stiel.position.z = -0.26; kopf.position.set(0, -0.07, -0.56); schneide.position.set(0, -0.23, -0.56); o.add(stiel, kopf, schneide); o.position.set(0, -0.6, 0); o.name = 'axt'; arm.add(o);
   }
   fertig(h, nach = null) {
+    if (h.was === 'tuer' && this.wagen) this.wagen.tuer(1.15);
     const d = this.zu.get(h.id); if (!d) return; this.zu.delete(h.id); d.gruppe = 'nach';
     if (d.fig && nach === 'wache') { this.inDieWache(d, h.was === 'kind' ? 2.8 : 2.1); }
     else if (d.fig) { if (h.was === 'schweber') { d.fig.rotation.set(0, d.fig.rotation.y, 0); this.ort(d.fig, h.x, h.z, d.fig.rotation.y); } this.geht(d, nach || [h.x + 14 * Math.sin(h.id), h.z + 14 * Math.cos(h.id)], h.was === 'kind' ? 2.8 : 2.1); }
@@ -128,7 +135,17 @@ export class Offenbild {
     else if (h.was === 'truemmer') { const o = d.o, y0 = o.position.y; d.t = 0; d.lauf = (q, dt) => { q.t += dt; o.position.y = y0 - weich(klemm(q.t / 0.7)) * 1.4; if (q.t > 0.7) this.weg(d); }; }
     else { const u = d.o; d.t = 0; const alt = d.lauf; d.lauf = (q, dt) => { q.t += dt; q.stand = 1; if (alt) alt(q, dt); if (q.t > 0.6) this.weg(d); }; u.visible = true; }
   }
-  auto(x, z, gier, gruppe, farbe = '#c9453a', taxi = false) { const o = new THREE.Group(); auto({ gruppe: o }, farbe, taxi); this.ort(o, x, z, gier); return this._dazu(o, null, gruppe); }
+  auto(x, z, gier, gruppe, farbe = '#c9453a', taxi = false) { const o = new THREE.Group(); const f = new Form(); limousine(f, farbe, taxi); const m = new THREE.Mesh(f.geometrie(), bauStoff()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; o.add(m); this.ort(o, x, z, gier); return this._dazu(o, null, gruppe); }
+  // the crashed car (unfallauto.js); zustand 1 crash .. 6 burnt out. The door opens when the 'tuer' handle is done.
+  // its fire (feuer.js) follows the state: engine bay first, at "critical" up to the windscreen; put out it sinks away smoothly
+  unfall(x, z, gier, gruppe, zustand = 1) {
+    const u = unfallauto(); u.zustand(zustand); this.ort(u.o, x, z, gier); this.wagen = u; u.o.updateMatrixWorld(true);
+    const ort = (n, r, ab) => ({ ...u.ansatz[n].getWorldPosition(new THREE.Vector3()), r, ab });
+    const f = u.feuer = new Feuer(this.g, { stufe: this.stufe(), boden: u.o.position.y, staerke: BRAND[zustand - 1] || 0, orte: [ort('motorraum', 0.6, 0), ort('haube', 0.35, 0.4), ort('windschutzscheibe', 0.45, 0.75)] });
+    f.gruppe.visible = false; u.geladen.then(() => { f.gruppe.visible = true; });   // no fire before the car is there
+    const zeige = u.zustand; u.zustand = (n) => { zeige(n); f.setStaerke(BRAND[n - 1] || 0); };
+    const d = this._dazu(u.o, (q, dt) => { u.schritt(dt); f.stufe = this.stufe(); f.schritt(dt, this.kamera, this.wirkung); }, gruppe); d.ende = () => f.weg(); return d;
+  }
   // the sign over a place: small, in the world, only near by
   schild(id, art, wer, x, z, hoch) {
     let s = this.schilder.get(id); if (!s) { const c = document.createElement('canvas'); c.width = c.height = 128; zeichne(c.getContext('2d'), art, 64, 64, 50, { wer }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 8; this.g.add(s); this.schilder.set(id, s); s.userData.y = this.boden(x, z) + hoch; }

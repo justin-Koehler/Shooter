@@ -28,6 +28,13 @@ function weitGenug(raum, x, y, z, extra) {
   }
   return false;
 }
+// Kann man da wirklich hindurchgehen? Nicht bei einer Nische, nicht hoch oben in der Wand und nicht, wo dahinter der Hang höher liegt (dann liefe er unter die Welt)
+export function sauber(raum, L, extra = null) {
+  if (L.zu) return false;
+  for (let a = 0; a <= L.l + 0.8; a += 0.4) if (raum.grund(L.x - L.nx * a, L.z - L.nz * a) > L.y0 + 0.5) return false;
+  // davor und dahinter: ein Boden, den er ohne Sprung erreicht (hinten darf es eine Stufe hinab gehen), und Platz für ihn
+  return [[-0.6, 0.5], [L.l + 0.7, 1.2]].every(([a, tief]) => { const x = L.x - L.nx * a, z = L.z - L.nz * a, u = raum.strahl(x, L.y0 + 0.7, z, 0, -1, 0, 3, extra), boden = u ? L.y0 + 0.7 - u.t : raum.grund(x, z); return boden < L.y0 + 0.55 && boden > L.y0 - tief && !raum.innen(x, boden + 0.6, z, extra) && !raum.innen(x, boden + 1.6, z, extra); });
+}
 export const schacht = (p) => ({ boden: true, x: p.x, y: p.y, z: p.z, r: CHALK.radierer.boden.radius, rest: CHALK.radierer.dauer, t: 0 });
 // Steckt der Körper k gerade im Gang?
 export function drin(L, k) { const x = k.x - L.x, z = k.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx; return a > -k.r * 0.5 && a < L.l + k.r * 0.5 && Math.abs(q) < L.w + 0.3 && k.y < L.y1 && k.y + k.h > L.y0; }

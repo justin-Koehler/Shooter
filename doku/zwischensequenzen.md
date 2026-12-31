@@ -5,71 +5,7 @@ Es gilt überall: Funke ist Jonas Keller, Fire Station 9 in Brooklyn. Im Spiel w
 
 ## Stand
 
-| Nr. | Szene | Art | Stand |
-|---|---|---|---|
-| 01 | The City That Broke | Comic, dann 3D | gebaut: `quelle/szene_stadt.js`, 93 s und sieben Sekunden Schwarz, dritte Fassung (neuer Anfang, 08:42 Uhr), läuft beim allerersten Start |
-| 02 | Der verweigerte Befehl | 3D mit Übergabe an den Spieler | gebaut: `quelle/szene_befehl.js`, 38 s, zweite Fassung, Mission 01 und Lockdown |
-| 03 | Der letzte Zug | Comic | offen |
-| 04 | Ein Ersatzteil | 3D | offen |
-| 05 | Die erste Begegnung mit Ballast | 3D | offen |
-| 06 | Goliath | im laufenden Spiel, 3D, gezeichnetes Standbild | gebaut: `quelle/szene_goliath.js`, 14 s, zweite Fassung nach Justins Sekundenplan, Mission Lockdown |
-| 07 | Eine andere Realität | 3D | offen |
-| 08 | Die Feuerwache | 3D | offen |
-| – | Infinity-Kurzszenen (Tabelle in Abschnitt 5) | kurz | offen |
-| – | Letzter Bossangriff als Bild auf der persönlichen Comicseite | Standbild | offen; das Standbild selbst gibt es (`bild.wirkung.zeichnung`) |
-
-Musikmarken für 01, von Justin: 0:12 Hochbahn, 0:25 Funke (seit dem neuen Anfang das Café), 0:40 Gesicht, 0:55 erste goldene Risse (jetzt bleibt die Uhr stehen), 1:09 Himmel zerbricht, 1:16 Autos und Trümmer schweben, 1:25 Stille, 1:26 Logo.
-Danach übernimmt das Menü, die Musik läuft durch.
-
-### Der neue Anfang von 01 (30.12.), nach Justins rotem Faden
-
-Vorlage: [Drehbuch](story/drehbuch-erste-zehn-minuten.md), Szenen 1 und 2, gekürzt auf die Zeitachse der Musik.
-
-| Zeit | Bild |
-|---|---|
-| 0:00 | Brooklyn am Morgen, die Hochbahn |
-| 0:15 | Ballast verabschiedet Mia am Bahnsteig, die Bahnhofsuhr zeigt 8:42; danach ihre Zeichnung |
-| 0:25 | Café, Basketball, Chalk sprüht die halbe Sonne, Patch repariert den Fahrkartenautomaten |
-| 0:40 | Jonas frühstückt in der Feuerwache, ab 0:50 METRO 9 mit dem Satz über HELIOS |
-| 0:55 | 8:42: Fernseher steht, Ball und Tauben hängen in der Luft, der Becher schwebt |
-| 1:05 | Jonas schaut auf, die Seite reißt, der Himmel bricht |
-| 1:15 | **Sieben Sekunden Schwarz ohne Ton.** Uhr der Szene und Musik warten so lange (`schwarz: [{ t, d }]` an der Szene, `_dunkel` in `szenenregie.js`) |
-| 1:16 | Druckwelle, Autos fliegen, die Hochbahn entgleist |
-| 1:25 | Titel wie bisher, Funke mit Axt |
-
-Abweichungen vom Drehbuch (Vorschlag, von Justin nicht beurteilt): Der Titel steht am Ende des Films, nicht erst nach Mission 01. Die Musik bricht erst mit dem Schwarzbild ab. Der Spieler steuert in diesem Film nicht; Ruiz und die platzenden Fenster fehlen.
-
-### Szenen in 01 und 02 (30.12.), Auftrag „alle Zwischenszenen in den ersten 20 Minuten“
-
-| Szene | Wo | Datei | Was man sieht |
-|---|---|---|---|
-| `einsatz` | Anfang 01 | `szene_einsatz.js` | Rauch über den Dächern, Ruiz ruft, Jonas lässt den Kaffee stehen und rennt, das brennende Auto |
-| `sekunden` | Ende 01 | `szene_sekunden.js` | Tauben und Laub bleiben stehen, Bahnsteiguhr, der Himmel bricht, sieben Sekunden nichts, Druckwelle |
-| `druckwelle` | Anfang 02 | `szene_druckwelle.js` | Augen gehen auf, die Hochbahn hängt über der Straße und sackt ab, Jonas steht auf, Ruiz ruft |
-| `erwachen` | Mitte 02 | `szene_erwachen.js` | Jonas greift ins Feuer, es zieht in ihn hinein, die Axt glüht |
-
-Eingesetzt über das Feld `szene` am Filmschritt in `offenmissionen.js`; `schnitte` bleibt die Ersatzfassung, falls die Szene noch nicht geladen ist. Das brennende Auto und die Trümmer sind die der Mission. Ansehen ohne Mission: `?szene=einsatz` usw. (dort fehlt das Auto). Den Umschwung der HELIOS-Roboter erzählt der Story Designer spielbar, dazu gibt es hier keine Szene. **Funke trägt in allen Szenen seine Atemschutzmaske** (Justin, 30.12., 19:51); die Kaffeetasse hält er deshalb nur in der Hand. Offen: nach `druckwelle` hängt im Spiel kein Waggon mehr über der Straße.
-
-### Zweite Fassung (30.12.), was aus Justins Urteil geworden ist
-
-- **Comicseite** (`szenencomic.js`): Papier mit Fasern und Falz, Druckraster, Schraffur, gezeichnete Rahmen, gelbe Erzählerkästen, Bewegungslinien, Laub vor der Seite, Tiefe beim Schwenk. Ein Panel mit `raus` schneidet seine Figuren aus dem letzten Bild (`vorne(t)` der Szene nennt sie) und stellt sie über den Rahmen.
-- **Flug ins letzte Panel**: `platzt` an der Seite. Das Papier reißt um das offene Panel weg, das lebende Bild wächst auf den ganzen Schirm, die Zeichnung löst sich in Flocken auf (`bild.js`, `uZeichnung`). Kein Schnitt bis zur Spiegelung in der Schutzbrille.
-- **Goliath**: Stille und zitternde Steine, Fuß neben dem Soldaten, Fahrt nach oben, Visier, rot-schwarzes Standbild, Faustschlag, Spieler.
-- **Rauch** (`szenenteile.js`): vier gemalte Wolkenformen statt Kugeln, vier Schichten; dazu `strahlen`, `beton`, `einschlag`, `voegel`.
-- **Titelmoment**: goldene Splitter setzen den Namen in der Stille zusammen, danach geht die Kamera an Funkes Schulter vorbei in seine Augen.
-- **Gesicht**: `blick`, `blinzeln`, `sprechen` in `szene.js` (Mund folgt dem Text), dazu bewegt `Gesicht` in `szenenfigur.js` die modellierten Augen, Brauen, Lider und den Kiefer des neuen Funke-Modells. Die Maske ist abnehmbar (`maske(an)`): im Alltag ab, im Einsatz auf.
-
-## Eine neue Szene bauen
-
-1. Eine Datei `quelle/szene_name.js` mit einem Objekt: `id`, `dauer`, `marken` (benannte Zeitpunkte), `kamera` (Einstellungen: `t` Beginn, `d` Dauer, `p`→`q` Ort, `b`→`c` Blickziel, `f`→`g` Bildwinkel, `hand` Handkamera), `worte` (Untertitel), `taten` (einmalige Ereignisse; `immer` heißt: auch beim Überspringen), `seiten` (Comicseiten) und `baue(c)`.
-2. `baue` legt Figuren in `c.gruppe` und gibt zurück, was je Bild passiert: `schritt(t, dt)`, `kamera(t, K)`, `beben(t)`, `male(t, comic)`, `anfang(t)`, `ende()`. Fertige Teile (Helden mit Mimik, Passanten, Rauch, Züge, Steine, Laub) liegen in `quelle/szenenteile.js` und `quelle/szenenfigur.js`.
-3. In `quelle/szenen.js` eintragen. `tests/szene.test.mjs` prüft dann Lücken, Lesezeit der Untertitel und Marken von selbst.
-4. Früh `regie.lade(szene)`, zum Moment `szene('name')` in `main.js` oder in einer Mission der Schritt `{ typ: 'film', szene: 'name', schnitte: [einfache Fassung] }`.
-5. Ansehen: `?szene=stadt`, `?szene=befehl`, `?szene=goliath`.
-
-Regeln: `frei` = bis dahin behält der Spieler die Kontrolle. `kurz` = Einstieg bei Wiederholung. Was eine Szene am Spiel verändert, läuft über den `Merker` und kommt beim Ende, beim Überspringen und bei einem Fehler zurück.
-Überspringen: Leertaste halten. Wer im System reduzierte Bewegung eingestellt hat, bekommt den Film beim Start nicht.
-Ist eine Szene noch nicht geladen, spielt die einfache Fassung aus `schnitte`; Goliath tritt dann auf wie zuvor. Im Koop spielt die Goliath-Szene nicht.
+**Entfernt (Justin, 31.12.: „zweischensequennzen komplett raus“).** Startfilm, Vorspann, alle Szenen, ihre Regie und die Kamerafahrten der Missionen sind nicht mehr im Spiel. Die Missionen beginnen direkt im Spiel, was in den Fahrten gesprochen wurde, kommt jetzt als Funk. Der alte Stand steht in Git. Unten bleiben Justins Texte.
 
 ## Justins Urteil zur ersten Fassung (30.12.2026, 10:34, im Wortlaut)
 

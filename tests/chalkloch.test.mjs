@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Raum, schraegerKasten } from '../quelle/kollision.js';
-import { bohre, drin, hinaus } from '../quelle/chalkloch.js';
+import { bohre, sauber, drin, hinaus } from '../quelle/chalkloch.js';
 import { CHALK } from '../quelle/chalk.js';
 
 const koerper = (x, z) => ({ x, y: 0, z, vy: 0, r: 0.36, h: 1.78, boden: true });
@@ -39,4 +39,11 @@ test('Loch: auch eine dünne Trennwand schließt einen Raum ab', () => {
 test('Loch führt nie durch eine Randmauer der Karte', () => {
   const rand = { x0: 1.2, x1: 2.2, z0: -10, z1: 10, y0: 0, y1: 12, rand: true }, R = new Raum([{ x0: 0, x1: 1.4, z0: -10, z1: 10, y0: 0, y1: 12 }, rand]), p = { x: 0, y: 1.5, z: 0 }, n = { x: -1, y: 0, z: 0 };
   assert.ok(bohre(R, p, n).zu); R.raus(rand); assert.ok(!bohre(R, p, n).zu);
+});
+test('Loch: nur ein sauberes zählt, also keine Nische, nicht hoch oben und nicht in den Hang', () => {
+  const wand = [{ x0: 0, x1: 2, z0: -10, z1: 10, y0: 0, y1: 12 }], n = { x: -1, y: 0, z: 0 }, R = new Raum(wand);
+  assert.ok(sauber(R, bohre(R, { x: 0, y: 1.5, z: 0 }, n)));
+  assert.ok(!sauber(R, bohre(R, { x: 0, y: 6, z: 0 }, n)), 'hoch oben');
+  R.gelaende = (x) => (x > 1 ? 1.5 : 0); assert.ok(!sauber(R, bohre(R, { x: 0, y: 1.5, z: 0 }, n)), 'dahinter liegt der Hang höher');
+  const dick = new Raum([{ x0: 0, x1: 40, z0: -10, z1: 10, y0: 0, y1: 12 }]); assert.ok(!sauber(dick, bohre(dick, { x: 0, y: 1.5, z: 0 }, n)), 'Nische');
 });
