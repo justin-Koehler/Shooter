@@ -38,7 +38,7 @@ test('Hochbahn: hinauf, warten, einsteigen, wieder aussteigen', () => {
 });
 
 test('vor einem schnellen Auto springen sie zur Seite, am Bordstein warten sie, die Autos sehen sie', () => {
-  const L = stadt(), v = L.v.find((v) => v.unterwegs);
+  const L = stadt(), v = L.v.find((v) => v.unterwegs && !v.partner);
   v.weg = false; v.fort = false; v.y = undefined; v.x = 0; v.z = -80; v.az = 'geht'; v.route = [{ x: 0, z: -70 }]; v.angst = 0;
   L.autos = [{ x: 0.2, z: -86, v: 9, k: { a: Math.PI / 2 } }]; L.schritt(1 / 20, null); assert.ok(v.sprung > 0); assert.ok(L.aufStrasse(v.x, v.z, 0.5));
   lauf(L, 0.5); assert.ok(Math.abs(v.x) > 0.8);
@@ -64,4 +64,30 @@ test('Menschen kann man treffen: zucken, stürzen, humpeln, die anderen fliehen;
   lauf(L, 8); assert.ok(v.sturz <= 0 && v.hinkt > 0 && v.x > 0.5, `limps away ${v.x}`);
   lauf(L, 30); assert.ok(rufe > 0);
   const kind = L.v.find((q) => q.rolle.tut === 'spielen'); assert.ok(!L.umkreis(kind.x, 1, kind.z, 2).includes(kind));
+});
+
+test('Paare und Kinder bleiben zusammen, das Kind ist nie treffbar', () => {
+  const L = stadt(), mit = L.v.filter((v) => v.mit), kinder = mit.filter((v) => v.kind);
+  assert.ok(mit.length >= 5 && kinder.length >= 2);
+  let nah = 0, alle = 0; lauf(L, 240, (t) => { if (t > 20) for (const v of mit) if (!v.weg && !v.mit.weg) { alle++; if (Math.hypot(v.x - v.mit.x, v.z - v.mit.z) < 3) nah++; } });
+  assert.ok(nah / alle > 0.9, `${nah}/${alle}`);
+  for (const k of kinder) { assert.ok(!L.umkreis(k.x, L.boden(k.x, k.z) + 1, k.z, 3).includes(k)); }
+  L.nacht(0.25); for (const v of mit) assert.equal(v.fort, v.mit.fort); for (const k of kinder) assert.ok(k.fort);
+});
+
+test('kurze Schlange am Kiosk: der Nächste rückt auf', () => {
+  const L = stadt(), [a, b] = L.ziele.filter((z) => z.tut === 'anstehen'), [v, w] = L.v.filter((v) => v.unterwegs && !v.partner);
+  for (const z of L.ziele) if (z.wer) z.wer = null;
+  for (const [q, z] of [[v, a], [w, b]]) { q.x = z.x; q.z = z.z; q.y = undefined; q.weg = false; q.angst = 0; L._belege(q, z); L._da(q); }
+  v.t = 0.1; w.t = 60; lauf(L, 3); assert.equal(w.ziel, a);
+});
+
+test('Blicke, Stolpern und Schaulustige', () => {
+  const L = stadt(), v = L.v.find((v) => v.unterwegs && !v.partner);
+  v.weg = false; v.y = undefined; v.az = 'sitzen'; v.t = 9; v.w = 0;
+  L.schritt(0.2, { x: v.x + 3, z: v.z }); assert.ok(v.kopf > 0.5, String(v.kopf));
+  let gestolpert = false; L.melde('explosion', { x: v.x + 4, z: v.z }); lauf(L, 8, () => { if (L.v.some((q) => q.stolper > 0 || q.vorn)) gestolpert = true; });
+  assert.ok(gestolpert);
+  let gaffer = 0; lauf(L, 40, () => { gaffer = Math.max(gaffer, L.v.filter((q) => q.gafft === L.vorfall).length); });
+  assert.ok(gaffer >= 1 && gaffer <= 5, String(gaffer));
 });
