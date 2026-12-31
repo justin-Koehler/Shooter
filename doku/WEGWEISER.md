@@ -66,6 +66,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „The Last Withdrawal“ (bei Moth; `?raub=besuche\|team\|bank\|wahl`) | `quelle/raubzug.js`, `raubzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | Ruf bei den Gruppen der Stadt (Taten, Folgen) | `quelle/ansehen.js`, `ansehenspiel.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
