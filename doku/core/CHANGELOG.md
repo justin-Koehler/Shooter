@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Station 9: Figuren in Mission 3** (31.12.): Chalk mustert Funke an der Treppe, der Sprung aufs Dach hat Anlauf und Landung, die Verfolger bremsen vor der gemalten Tür, die Balkonlandung läuft nach Justins Zeitablauf (Blumentopf, leichte und schwere Landung, Gießkanne) und am Tisch sitzt dein Partner auf dem Sofa.
 - **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel. In Mission 2 läuft der Diebstahl als eigene Szene (Rempler, Noras Kaffee, Griff an die leere Tasche), die Diebin landet, schaut sich um und bremst.
 - **Kein Absturz mehr am Endbildschirm kurz nach dem Start** (31.12.): „Something went wrong“, wenn die Heldenmodelle noch luden. `quelle/lobby.js`
 - **Station 9, vier Fehler behoben** (31.12.): Missionsfelder nennen Auftraggeber und Ort statt „undefined“; die Stadtkarte stürzt nicht mehr ab; bei der Kapselübergabe wartet Ruiz am Kiosk und der Mann im Anzug steht auf dem Gehweg; Hinweise liegen nicht mehr unter den Untertiteln.
