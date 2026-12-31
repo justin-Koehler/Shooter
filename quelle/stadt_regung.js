@@ -12,6 +12,7 @@ import { HAUS_GA } from './stadt_grandavenue.js';
 import { SPUREN } from './stadt_spuren_plan.js';
 import { MASTEN_L, boden } from './stadt_spuren.js';
 import { sonderHaus, fensterMitte } from './stadt_geschichten.js';
+import { WAESCHE, waescheP, KUECHE, TROPF } from './stadt_hof.js';
 import { wunderBewegt } from './stadt_wunder.js';
 
 const FELD = 90, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 110 };
@@ -47,6 +48,14 @@ function haengendes(dazu) {
   }
   // flags and hanging shop signs
   for (const [x, y, z, c] of [[-10.8, 4.9, -123, '#d8372c', 0], [-164, 5.2, 108.3, '#2f8f6a', 0], [112, 4.2, 20.5, '#ffc63e', 0]]) dazu(x, z, (f) => { const by = x > 57 ? UFER_B : boden(x, z); f.zyl(x, z, by, by + y - 0.1, 0.035, 0.03, 6, F('#c4ccd4'), S.metall); f.weg(B.fahne, x, 0.16, 4.5, [x, by + y - 0.4, z], () => { for (let i = 0; i < 6; i++) for (const n of [1, -1]) f.quad([x + i * 0.22, by + y - 0.7, z + n * 0.004], [x + (i + 1) * 0.22, by + y - 0.7, z + n * 0.004], [x + (i + 1) * 0.22, by + y, z + n * 0.004], [x + i * 0.22, by + y, z + n * 0.004], F(i % 2 ? '#f4ead2' : c), S.stoff, [0, 0, n]); }); });
+}
+
+// ---- the yard behind the kiosk: washing, the kitchen curtain, the leaking pipe
+function hof(dazu) {
+  WAESCHE.forEach(([a, b], n) => { for (let i = 1; i < 9; i += 2) { const v = waescheP(a, b, i / 10), q = waescheP(a, b, (i + 1) / 10), c = F(['#e0452f', '#fff0d2', '#2f8fd0', '#ffc63e', '#7a4fc0'][(i + n * 2) % 5]); dazu(v[0], v[2], (f) => f.weg(B.hang, i * 1.3 + n * 2, 0.5, 0, v, () => { for (const s of [1, -1]) f.quad([v[0], v[1], v[2]], [q[0], q[1], q[2]], [q[0], q[1] - 0.7, q[2]], [v[0], v[1] - 0.7, v[2]], c, S.tuch, [0, 0, s]); })); } });
+  const [x, y0, y1] = KUECHE, z = 16.9;
+  dazu(x, z, (f) => f.weg(B.hang, 2.7, 0.3, 0, [x + 0.45, y1, z], () => { for (let i = 0; i < 5; i++) { const u = x + 0.6 - i * 0.11, t = i % 2 * 0.05; for (const s of [1, -1]) f.quad([u - 0.11, y0 + 0.1, z - t], [u, y0 + 0.1, z - 0.05 + t], [u, y1, z - 0.05 + t], [u - 0.11, y1, z - t], F('#e86a9a', i % 2 ? 1 : 0.85), S.stoff, [0, 0, s]); } }));
+  const [tx, ty, tz] = TROPF; for (let j = 0; j < 2; j++) dazu(tx, tz, (f) => f.weg(B.tropfen, j * 0.5, 0.55, ty - 0.2, [tx, ty, tz], () => f.kugel(tx, ty, tz, 0.022, 5, F('#bfe8ff'), S.lack, 1.6)));
 }
 
 // ---- the works of the houses: fans, dripping air conditioners, one steaming manhole, lamps that are not quite right
@@ -134,7 +143,7 @@ function tiere(welt, stoff) {
 export function baueRegung(welt, stoff) {
   const felder = new Map(), dazu = (x, z, fn) => { const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Bewegt()); fn(f); };
   const dunst = new Dunst();
-  baeume(dazu); laubwehen(dazu); haengendes(dazu); technik(dazu, dunst); wunderBewegt(dazu, B);
+  baeume(dazu); laubwehen(dazu); haengendes(dazu); technik(dazu, dunst); hof(dazu); wunderBewegt(dazu, B);
   let mat = null; const meshes = [...felder].map(([k, f]) => { const me = f.netz(); if (mat) me.material = mat; else mat = me.material; me.name = 'st_regung_' + k; me.geometry.computeBoundingSphere(); me.geometry.boundingSphere.radius += 6; me.geometry.computeBoundingBox(); me.frustumCulled = true; me.visible = false; welt.add(me); return me; });
   welt.add(dunst.netz());
   // a few birds far above the roofs, gulls over the river
