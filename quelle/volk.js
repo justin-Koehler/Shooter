@@ -116,7 +116,7 @@ export class Leben {
     for (const v of this.v) {
       const d = Math.hypot(v.x - o.x, v.z - o.z); if (d > weit || v.weg || v.sturz > 0) continue;
       if (art === 'landung') { v.schaut = 1.5; v.blick = Math.atan2(o.x - v.x, o.z - v.z); continue; }
-      if (v.angst <= 0) { v.az = 'flieht'; v.lauf = 1.2 + this.r() * 1.6; v.gerufen = false; }
+      if (v.angst <= 0) { v.az = 'flieht'; v.lauf = 1.2 + this.r() * 1.6; v.gerufen = false; v.schreck = 0.2 + this.r() * 0.7; }   // nobody starts at the same moment
       v.angst = VOLK.ruhe + this.r() * 3; v.von = [o.x, o.z];
     }
   }
@@ -257,6 +257,7 @@ export class Leben {
   // run from v.von, then duck; also for who gets out of a car (fahrer.js)
   flucht(v, dt) {
     if (v.sturz > 0) { v.sturz -= dt; v.az = 'liegt'; if (v.sturz <= 0) { v.az = 'flieht'; v.angst = 4; v.lauf = 4; } return; }
+    if (v.schreck > 0) { v.schreck -= dt; return; }
     v.angst -= dt; v.lauf -= dt; v.gruss = false;
     if (v.lauf > 0) {
       // away from it; if something is in the way, try to the sides

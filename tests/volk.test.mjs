@@ -16,7 +16,7 @@ test('everybody has something to do, walkers move, commuters take the train and 
 test('a blast sends the near ones running, they duck, then go back', () => {
   const L = new Leben(FEST.hoch); lauf(L, 2);
   const v = L.v[0], a = [v.x, v.z], o = { x: v.x + 3, z: v.z };
-  L.melde('explosion', o); lauf(L, 3);
+  L.melde('explosion', o); lauf(L, 4);
   assert.ok(Math.hypot(v.x - o.x, v.z - o.z) > 6); assert.equal(v.az, 'duckt');
   lauf(L, VOLK.ruhe + 3 + 30); assert.notEqual(v.az, 'duckt');
   assert.ok(Math.hypot(v.x - a[0], v.z - a[1]) < 0.5, 'back at the stall');
