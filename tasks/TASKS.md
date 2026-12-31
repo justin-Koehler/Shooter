@@ -9,7 +9,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
-31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz und Nora warten auf Justins Urteil, noch nicht im Spiel.
+31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar warten auf Justins Urteil, noch nicht im Spiel.
 31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
 
 ## Reihenfolge

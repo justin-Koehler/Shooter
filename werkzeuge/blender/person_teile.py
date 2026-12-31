@@ -56,3 +56,39 @@ def bilder(teile, o, titel, grau=False):
         d.text((20, y + 10), t, fill='white', font=f)
         for i, n in enumerate(ANSICHTEN): b.paste(Image.open(os.path.join(o, n + s + '.png')).convert('RGB'), (i * 640, y + 60))
     b.save(os.path.join(o, 'tafel.jpg'), quality=92); print('Dreiecke', sum(len(q[1]) for q in teile.values()))
+
+
+def kappe(f, grund, dick, linie, toene, strich=6, gl=.5):
+    """Haarkappe auf dem Schädelfeld grund. linie = ([Winkel 0 vorn .. 180 hinten], [unterste Höhe])."""
+    th = np.degrees(np.arctan2(np.abs(f.X), -(f.Y - 4.5))); v, t = f.netz(smax(grund - dick, (np.interp(th, *linie) - f.Z) * .8, .25), 8)
+    az = np.arctan2(v[:, 0], -(v[:, 1] - 4)); return v, t, haarfarbe(np.clip((v[:, 1] + 3) / 12, 0, 1), az * strich + v[:, 2] * .4, 3., toene, gl), 'haar'
+
+
+def ring(n, fn, offen=0, k=180):
+    """Raster für stoff(): fn(s, ph), s 0..1 von oben nach unten. offen: Grad, die vorn frei bleiben (sonst Naht hinten)."""
+    ph = np.radians(np.linspace(offen, 360 - offen, k)) if offen else np.linspace(np.pi, 3 * np.pi, k)
+    return np.stack([fn(s, ph) for s in np.linspace(0, 1, n)])
+
+
+def rumpf(oben, weit, z, y=6.0, falte=.2):
+    """Schultern: Radius oben, Zuwachs nach unten, Höhe des Halsausschnitts."""
+    return lambda s, p: np.c_[(oben + weit * s ** .65) * np.sin(p), y - (oben + .2 + 4.8 * s ** .8) * np.cos(p), z - 2.0 * (np.cos(p) * .5 + .5) - 9.5 * s ** 1.9 + falte * np.sin(p * 9 + s * 5) * s]
+
+
+def kragen(radius, z, hoch, um=0., y=6.0):
+    return lambda s, p: np.c_[(radius + 1.8 * s) * np.sin(p), y - (radius + .2 + 1.9 * s) * np.cos(p), z - 2.0 * (np.cos(p) * .5 + .5) + hoch * np.sin(s * np.pi * .62) - um * s ** 3]
+
+
+def hals(f, breit, tief=0):
+    b = breit
+    f.dazu(f.koerper([(0, .6 + tief, -8), (b * .75, 2, -8), (b, 5, -6), (b * .95, 8, -2), (0, 9.4, -2), (0, .8 + tief, -22), (b, 2.6, -22), (b * 1.25, 7, -22), (0, 11.5, -22)], .7, True), 1.2)
+
+
+def schlaefe(f, x, k=.8):
+    """Füllt die Grube zwischen Braue, Wange und Ohr (sonst sieht man von der Seite durch)."""
+    f.dazu(f.koerper([(x - 1.8, -1.0, 2.4), (x - .3, 0, 2.4), (x, 2, 1), (x - .1, 2, -2.6), (x - 1.5, -1, -2.6), (x - 2.8, 4, 0), (x - 2.8, 4, 3)], .6), k)
+
+
+def nacken(f, x, k=1.0):
+    """Verbindet Kiefer und Hals hinter der Wange."""
+    f.dazu(f.koerper([(0, -1, -7), (x * .72, -.5, -7.5), (x * .97, 2, -5), (x, 4, -1), (x * .95, 7, -1), (x * .75, 8.5, -6), (0, 9, -7), (x * .66, 4, -11), (0, 0, -12), (0, 7, -11)], .8, True), k)
