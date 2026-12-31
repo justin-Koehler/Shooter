@@ -24,7 +24,26 @@ function wohnung(q) {
 const stufen = (kauf, raum, einrichten, was) => [{ name: 'The place', preis: kauf, text: raum }, { name: 'Furnished', preis: einrichten, text: was },
   { name: 'Trophy shelf', preis: 400, text: 'Race medals, finished missions and collectables on show.' }, { name: 'Workbench', preis: 800, text: 'Take your loot apart at home, at RESTWERT prices.' }];
 
+// The Basement (Justin, 31.12., "Living Spaces" 01): a former caretaker's flat half under the pavement, beneath the book shop
+// under the El. A pit in the ground of the city (boden: world height of its floor), its two small windows at pavement height show
+// the real street. s: the front of that house (brooklynplan.js 'q3') as a side, so rules and light need no map.
+// Places: x along the front, z < 0 inwards; heights over the floor.
+const KELLER = {
+  name: 'The Basement', schild: 'BASEMENT', haus: 'q3', keller: true, boden: -1.9, s: { a: [-62, -29], dx: -1, dz: 0, nx: 0, nz: -1, w: Math.PI },
+  qm: 28, raum: [8.7, 14.5, -4.95, -0.1], decke: 2.5, tuer: [14.35, 0.9], innen: [13.75, -1.0],
+  fenster: [[9.2, 10.8, 2.1, 2.45], [11.4, 13.0, 2.1, 2.45]],
+  bett: [10.55, -3.45, 0.7], plan: [12.3, -2.15, 0.9],   // plan: where the old caretaker waits during a viewing
+  orte: { fernseher: [11.3, -1.1], sofa: [11.75, -3.6], kuehlschrank: [13.4, -3.95], schrank: [9.8, -2.55], werkbank: [9.8, -1.3], fenster: [12.55, -0.6] },
+  moebel: {
+    bett: [8.7, 10.1, -4.95, -2.95, 0.55], sofa: [10.9, 12.6, -4.95, -4.1, 0.55], kueche: [12.65, 14.5, -4.95, -4.35, 0.92], kuehlschrank: [13.85, 14.5, -4.3, -3.65, 1.55],
+    tisch: [11.25, 12.15, -3.1, -2.55, 0.42], fernseher: [10.8, 11.8, -0.6, -0.1, 0.95], schrank: [8.7, 9.3, -2.9, -2.2, 1.95], werkbank: [8.7, 9.35, -2.1, -0.5, 0.95],
+    badwand_hinten: [13.0, 14.5, -3.35, -3.27, 2.5], badwand_vorn: [13.0, 14.5, -1.93, -1.85, 2.5], badwand: [13.0, 13.08, -2.45, -1.93, 2.5], klo: [13.95, 14.5, -3.27, -2.75, 0.45],
+  },
+  stufen: [{ name: 'The keys', preis: 1200, text: '28 m² under the El, furnished the way the caretaker left it.' }],
+};
+
 export const WOHNUNGEN = {
+  keller: KELLER,
   zimmer: wohnung({
     name: 'Room over the Barber', haus: 'friseur', hoch: 4.5, raum: [0.35, 5.65, -7.5, -0.35], decke: 3.0, tuer: [4.55, 0.7],
     stufen: stufen(1500, 'A mattress, a table, a roof that holds. Sleep and save here.', 600, 'A real bed, sofa, kitchen, rug, plants and warm light.'),
@@ -50,8 +69,17 @@ export function baueAus(s, id) {
   s.besitz[id] = n + 1; return 'ok';
 }
 // a house of Grand Avenue with a room in it; a house of the inner block with one on its roof
-export const amHaus = (haus) => Object.values(WOHNUNGEN).find((w) => w.haus === haus && !w.kern) || null;
+export const amHaus = (haus) => Object.values(WOHNUNGEN).find((w) => w.haus === haus && !w.kern && !w.keller) || null;
 export const amKern = (haus) => Object.values(WOHNUNGEN).find((w) => w.haus === haus && w.kern) || null;
+export const amKeller = (haus) => Object.values(WOHNUNGEN).find((w) => w.haus === haus && w.keller) || null;
+// the room of a basement flat in the world: [x0, x1, z0, z1] of its pit (front of the house looking north)
+export const grube = (w) => { const [x0, x1, z0] = w.raum, [a, c] = w.s.a; return [a - x1 - 0.25, a - x0 + 0.25, c, c - z0 + 0.25]; };
+// its boxes: walls down in the pit and the furniture; k(x0, x1, z0, z1, y0, y1, options) in the frame of the house, y in the world
+export function planKeller(w, k) {
+  const [x0, x1, z0] = w.raum, u = w.boden, o = u + w.decke, wand = { haus: true, art: 'ziegel', unter: true };   // unter: below the street, no painted shadows on the ground
+  k(x0 - 0.25, x0, z0 - 0.25, 0, u, o, wand); k(x1, x1 + 0.25, z0 - 0.25, 0, u, o, wand); k(x0, x1, z0 - 0.25, z0, u, o, wand); k(x0, x1, w.raum[3], 0, u, o, wand);
+  for (const [a, b, c, d, h] of Object.values(w.moebel)) k(a, b, c, d, u, u + h, { art: 'holz', deckung: true, unter: true });
+}
 export const WAND_DACH = 0.2;   // thickness of the walls of a room on a roof, outside its floor
 // boxes of one room; k(x0, x1, z0, z1, y0, y1, options), heights over the foot of the house's side (inside) or the roof (dach);
 // breit: width of the house

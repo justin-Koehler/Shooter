@@ -5,12 +5,18 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Die sieben Sekunden** (Justin, 31.12.): am Ende von „First Response“ bleibt die Welt stehen; Taube und Kaffeebecher in der Luft, eine zweite, zerbrochene Straße, ein Mädchen hinter einer Scheibe, rote und goldene Risse, Papierkranich, der Riss und Jonas gegenüber; dann kehrt alles auf einmal zurück. Man kann sich dabei umsehen, nicht laufen.
+- **Meridian Bank innen neu** (Justin, 31.12.): eigenes Licht (Sonne durch die hohen Fenster, Kronleuchter, kalter Tresor, nachts blaue Fenster), Steinwände, geäderter Marmor, grüne Kassettendecke, offenes Galeriegeländer, Fahnen, Plakate, Standuhr, Tresor des Gründers, Werkzeug auf den Schaltern, Karteischränke, offenes Schließfach.
+- **The Basement** (Justin, 31.12.): Kellerwohnung für 1.200 ₵ unter der Hochbahn, vor dem Kauf frei zu besichtigen, dauerhafter Besitz; Fenster auf Gehweghöhe, Fernseher, Kühlschrank, Sofa, Schrank, Werkbank, Spuren der Helden.
+- **Straßenereignisse** (Justin, 31.12.): beim Herumlaufen liegt eine verlorene Brieftasche, ein Getränkeautomat ist kaputt, jemand ist gestürzt oder ein Taschendieb rennt los; 20–150 ₵, ohne Menü und Kartenmarke.
+- **Bewohner mit gemalten Gesichtern und Haltung** (Grafik-Umbau Phase 3, erster Schritt, 31.12.): sechs neue Köpfe, Ellbogen, sieben Arten zu stehen, Atmen und Umschauen.
+
 - **Werkstatt innen neu** (Justin, 31.12.): ein Wagen auf der Hebebühne mit abgenommenem Vorderrad, Motorrad im Aufbau, Werkzeugwagen, Werkbank mit Lochwand, Familienfotos und Auftragsbrett, Wand aus beschrifteten Schubladen, ausgebaute Teile, Ölflecken; eigenes Licht (Arbeitslampe unter dem Wagen, Nachmittagssonne durch Tor und Fenster).
 - **Fehler behoben, Station 9:** ohne laufende Mission blieb im Story-Modus das Bild stehen (seit den Geldaufträgen, mit DASH erneut).
 - **Spielanfang** (Justin, 31.12.): New Game beginnt „First Response“ sofort in der Wache.
 - **Redaktion des Daily Pulse neu** (Justin, 31.12.): Maras voller Schreibtisch und eine Ermittlungswand als Blickfänge, dazu Empfang, Schreibtische, Kaffeeecke, Besprechungstisch, Aktenarchiv, Foto- und Aufnahmeecke und die Leiter zum Dach; Tageslicht durch Jalousien, Bürolampen, Backstein und Dunkelblau mit Senfgelb. Die Wand ist noch nicht bedienbar.
 - **Lieferdienst DASH** (Justin, 31.12.): am Posten zwischen Feuerwache 9 und Rosas Wagen Bestellungen annehmen, bei vier Lokalen abholen und ausliefern, auch aufs Dach. 40–90 ₵ mit Trinkgeld, Sternebewertung; manchmal eine falsche Adresse oder ein Stammkunde.
 - **Pixel & Pappe innen** (Justin, 31.12.): Comicregale mit den sieben PANTHEON-Ausgaben, Sammlervitrine, Spieltisch mit kleinem Brooklyn und zwei Spielern, drei Automaten (noch nicht spielbar), eigenes Licht.
+- **Weniger Dreiecke** (Grafik-Umbau Phase 1, 31.12.): große Stücke der Stadt sind in Felder geteilt, beim freien Spielen standen die Karussellpferde doppelt übereinander. Aussehen unverändert.
 - **Funke: neue Einsatzjacke** (Justin, 31.12.): länger und gerader, Schultern und Ellbogen mit Leder verstärkt, zwei große Taschen, weniger Falten und Abzeichen.
 - **Frau Aydins Wohnung neu** (Justin, 31.12.): Wohnzimmer mit durchgesessenem Sofa, Teppich, Familienfotos, Pendeluhr, Bücherregal und wehenden Vorhängen; durch einen Perlenvorhang die Wohnküche mit Teekanne, Gewürzen, Kinderzeichnung und einem zweiten, unbenutzten Gedeck. Eigenes warmes Raumlicht.
 - **Referenzbilder und Messwerkzeug** (Grafik-Umbau Phase 1, 31.12.): 60 feste Blicke auf allen vier Stufen, mit Zeichenaufrufen und Dreiecken; die Referenzszene lässt sich wieder aufnehmen. Im Spiel ändert sich nichts.

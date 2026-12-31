@@ -19,6 +19,26 @@ export function sortiere(g) {
   g.setIndex(new THREE.BufferAttribute(neu.subarray(0, m * 3).slice(), 1)); return hoehe.subarray(0, m);
 }
 
+// One big mesh is drawn whole as soon as any corner of it is in sight. Cut into square fields of `feld` metres (by where a
+// triangle's middle stands), the camera leaves out the fields behind it and each field thins out by its own distance.
+export function zerlege(g, feld, ab = 20000) {
+  const I = g.index.array, p = g.attributes.position, n = I.length / 3; if (n < ab) return [g];
+  const felder = new Map();
+  for (let i = 0; i < n; i++) {
+    const a = I[i * 3], b = I[i * 3 + 1], c = I[i * 3 + 2], k = Math.floor((p.getX(a) + p.getX(b) + p.getX(c)) / 3 / feld) + ',' + Math.floor((p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3 / feld);
+    (felder.get(k) || felder.set(k, []).get(k)).push(a, b, c);
+  }
+  return [...felder.values()].map((ecken) => {
+    const neu = new Map(), index = new Uint32Array(ecken.length), teil = new THREE.BufferGeometry();
+    ecken.forEach((e, i) => { let q = neu.get(e); if (q === undefined) neu.set(e, (q = neu.size)); index[i] = q; });
+    for (const [name, A] of Object.entries(g.attributes)) {
+      const w = A.itemSize, aus = new A.array.constructor(neu.size * w); for (const [alt, q] of neu) for (let j = 0; j < w; j++) aus[q * w + j] = A.array[alt * w + j];
+      teil.setAttribute(name, new THREE.BufferAttribute(aus, w, A.normalized));
+    }
+    teil.setIndex(new THREE.BufferAttribute(index, 1)); teil.computeBoundingBox(); teil.computeBoundingSphere(); return teil;
+  });
+}
+
 export class Ferne {
   constructor() { this.liste = []; this.wald = []; this.streu = [];   // streu: scattered things, fewer on weak levels
     this.x = Infinity; this.z = 0; this.stufe = ''; beimBlick((o, s) => this.waldSchritt(o, s)); }

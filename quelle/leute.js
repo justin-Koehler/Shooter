@@ -22,8 +22,10 @@ export function koerperStoff() {
   if (_koerper) return _koerper;
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.05, emissive: 0xffffff });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glueht;\nattribute vec2 stoff;\nvarying float vGlueht;\nvarying vec2 vStoff;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlueht = glueht;\nvStoff = stoff;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glueht;\nattribute float toene;\nattribute vec2 stoff;\nvarying float vGlueht;\nvarying vec2 vStoff;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlueht = glueht;\nvStoff = stoff;')
+      // crowd figures are instances: the coat (toene > 0) takes the instance's colour, everything else keeps its own
+      .replace('#include <color_vertex>', '#ifdef USE_INSTANCING_COLOR\nvColor = vec4(1.0);\nvColor.rgb = toene > 0.0 ? min(instanceColor * toene, vec3(1.0)) : color.rgb;\n#else\n#include <color_vertex>\n#endif');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlueht;\nvarying vec2 vStoff;')
       .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vGlueht;')
       .replace('float roughnessFactor = roughness;', 'float roughnessFactor = vStoff.x;')
@@ -32,20 +34,21 @@ export function koerperStoff() {
   return (_koerper = m);
 }
 
-// all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe
+// all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe, or with menge the instance colour
 const _c = new THREE.Color(), LAGER = new Map();
-function verschmelze(teile, farbe) {
+function verschmelze(teile, farbe, menge) {
   const liste = teile.map(({ art, geo }) => {
     const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
     g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
     let col = geo.attributes.color;
-    if (TON[art] && farbe !== undefined) {
+    if (TON[art] && farbe !== undefined && !menge) {
       _c.setHex(farbe); const t = TON[art], a = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { a[i * 3] = Math.min(1, _c.r * t); a[i * 3 + 1] = Math.min(1, _c.g * t); a[i * 3 + 2] = Math.min(1, _c.b * t); }
       col = new THREE.BufferAttribute(a, 3);
     }
     g.setAttribute('color', col);
     g.setAttribute('glueht', new THREE.BufferAttribute(new Float32Array(n).fill(GLUEHT[art] || 0), 1));
+    g.setAttribute('toene', new THREE.BufferAttribute(new Float32Array(n).fill(menge ? TON[art] || 0 : 0), 1));
     const st = new Float32Array(n * 2), rau = RAUH[art] ?? 0.72, met = art === 'metall' ? 0.6 : 0.02;
     for (let i = 0; i < n; i++) { st[i * 2] = rau; st[i * 2 + 1] = met; }
     g.setAttribute('stoff', new THREE.BufferAttribute(st, 2));
@@ -55,7 +58,52 @@ function verschmelze(teile, farbe) {
   g.computeBoundingSphere();
   return g;
 }
-function geoVon(k, teile, farbe) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe))); return g; }
+function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge))); return g; }
+
+// Elbows: the model's arm is one piece hanging from the shoulder; it is cut at the elbow so that it can bend
+// (crossed arms, hands in pockets, a phone at the ear). A ball in the joint closes the gap. -> { oben, unten, e, hand }
+const ELLE = 0.46;                                   // share of the arm (shoulder to finger tips) above the elbow
+const GELENK = new Map();
+function ellbogen(k, geo) {
+  let r = GELENK.get(k); if (r) return r;
+  const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, namen = Object.keys(g.attributes);
+  let tief = 0; for (let i = 0; i < p.count; i++) tief = Math.min(tief, p.getY(i));
+  const y = tief * ELLE, seite = [[], []];
+  for (let i = 0; i < p.count; i += 3) seite[(p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 > y ? 0 : 1].push(i, i + 1, i + 2);
+  const mitte = (von, bis) => { const s = new THREE.Vector3(), v = new THREE.Vector3(); let n = 0; for (let i = 0; i < p.count; i++) if (p.getY(i) >= von && p.getY(i) <= bis) { s.add(v.fromBufferAttribute(p, i)); n++; } return s.multiplyScalar(1 / (n || 1)); };
+  const e = mitte(y - 0.035, y + 0.035); e.y = y;
+  const hand = mitte(tief, tief + 0.09);
+  const stueck = (idx, dx) => {
+    const h = new THREE.BufferGeometry();
+    for (const n of namen) {
+      const a = g.attributes[n], s = a.itemSize, f = new Float32Array(idx.length * s);
+      for (let i = 0; i < idx.length; i++) for (let c = 0; c < s; c++) f[i * s + c] = a.getComponent(idx[i], c) - (n === 'position' ? dx.getComponent(c) : 0);
+      h.setAttribute(n, new THREE.BufferAttribute(f, s));
+    }
+    return h;
+  };
+  // the joint ball wears the sleeve: colour and stuff of the vertex nearest to the elbow
+  let nah = 0, wie = 1e9; const v = new THREE.Vector3();
+  for (const i of seite[0]) { const d = v.fromBufferAttribute(p, i).distanceTo(e); if (d < wie) { wie = d; nah = i; } }
+  let radius = 0, n = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.04) { v.fromBufferAttribute(p, i); radius += Math.hypot(v.x - e.x, v.z - e.z); n++; }
+  // a ball of this radius at o, coloured and finished like the vertex i
+  const ball = (r, i, o) => {
+    const h = new THREE.IcosahedronGeometry(r, 1).translate(o.x, o.y, o.z); h.deleteAttribute('uv');
+    for (const name of namen) {
+      if (name === 'position' || name === 'normal') continue;
+      const a = g.attributes[name], s = a.itemSize, f = new Float32Array(h.attributes.position.count * s);
+      for (let k = 0; k < f.length; k++) f[k] = a.getComponent(i, k % s);
+      h.setAttribute(name, new THREE.BufferAttribute(f, s));
+    }
+    return h;
+  };
+  // elbow and shoulder: a raised or bent arm would show the open end of the sleeve
+  const r2 = Math.min(0.055, (radius / (n || 1)) * 0.96), oben = mergeGeometries([stueck(seite[0], new THREE.Vector3()), ball(r2 * 1.12, nah, new THREE.Vector3(0, -0.015, 0))]);
+  const unten = mergeGeometries([stueck(seite[1], e), ball(r2, nah, new THREE.Vector3())]);
+  oben.computeBoundingSphere(); unten.computeBoundingSphere(); unten.computeBoundingBox();
+  GELENK.set(k, (r = { oben, unten, e, hand: hand.sub(e) }));
+  return r;
+}
 
 // torso and head of a node as one list of parts (one mesh, one draw call)
 const GANZ = new WeakMap();
@@ -65,14 +113,28 @@ function mitKopf(m) {
   return l;
 }
 
-// model tree from leute.glb: one mesh per node (the police light gets its own, it blinks); o.teil[name] = node
-function bau(M, name, farbe, schatten, eigenerKopf = false) {
+// model tree from leute.glb: one mesh per node (the police light gets its own, it blinks); o.teil[name] = node.
+// eigenerKopf: the head is a node of its own; gelenke: arms with elbows; menge: coat colour per instance (see verschmelze)
+function bau(M, name, farbe, schatten, eigenerKopf = false, gelenke = false, menge = false) {
   const T = {};
   const geh = (m, k) => {
     const o = new THREE.Group(); o.name = k;
     const teile = m.kinder.kopf && !eigenerKopf ? mitKopf(m) : m.teile;   // the head is a node of its own only where it gets swapped
     const leucht = k === 'licht' ? teile.filter((t) => t.art === 'leucht') : [], rest = teile.filter((t) => !leucht.includes(t));
-    if (rest.length) { const me = new THREE.Mesh(geoVon(`${name}:${k}:${farbe}:${eigenerKopf}`, rest, farbe), koerperStoff()); me.castShadow = schatten; o.add(me); }
+    const gefaerbt = menge || !rest.some((t) => TON[t.art]) ? 'x' : farbe;   // same geometry whatever the coat colour
+    const key = `${name}:${k}:${gefaerbt}:${menge}:${eigenerKopf}`;
+    if (rest.length) {
+      let geo = geoVon(key, rest, farbe, menge);
+      const g = gelenke && /^arm_/.test(k) ? ellbogen(key, geo) : null;
+      const me = new THREE.Mesh(g ? g.oben : geo, koerperStoff()); me.castShadow = schatten; o.add(me);
+      if (menge) me.userData.ton = farbe;
+      if (g) {
+        const u = new THREE.Group(); u.name = 'unter' + k; u.position.copy(g.e); o.add(u); T[u.name] = u;
+        const mu = new THREE.Mesh(g.unten, koerperStoff()); mu.castShadow = schatten; u.add(mu);
+        if (menge) mu.userData.ton = farbe;
+        u.userData.hand = g.hand; o.userData.ell = g.e; u.rotation.x = 0.22;          // nobody lets the arms hang like sticks
+      }
+    }
     if (leucht.length) { T.leucht = new THREE.Mesh(geoVon(`${name}:${k}:leucht`, leucht), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); o.add(T.leucht); }
     for (const n in m.kinder) { if (n === 'kopf' && !eigenerKopf) continue; const c = geh(m.kinder[n], n); c.position.copy(m.kinder[n].pos); c.quaternion.copy(m.kinder[n].quat); o.add(c); T[n] = c; }
     return o;
@@ -82,12 +144,14 @@ function bau(M, name, farbe, schatten, eigenerKopf = false) {
 }
 
 // a bystander: variant i (0–5) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
-export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = null) {
+// fein: painted head and elbows (off for the crowd on the two low levels); menge: drawn as instances (volk.js)
+export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = null, { fein = false, menge = false } = {}) {
   const name = M && GEMALT.includes(wer) && M[wer] ? wer : ARTEN[art] || BUERGER[i % BUERGER.length];   // story people have their own clothes
   if (!M || !M[name]) return altFigur(farbe);
-  const gemalt = GEMALT.includes(wer), innen = bau(M, name, farbe, false, gemalt), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
+  const gemalt = GEMALT.includes(wer), kopf = gemalt || (fein && BUERGER.includes(name));
+  const innen = bau(M, name, farbe, false, kopf, fein, menge), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   innen.rotation.y = Math.PI;                          // the models look along −z, bystanders along +z
-  if (gemalt) { setzeKopf(T.kopf, wer); statur(innen, T.kopf, wer); }
+  if (gemalt) { setzeKopf(T.kopf, wer); statur(innen, T.kopf, wer); } else if (kopf) setzeKopf(T.kopf, name);
   const g = new THREE.Group(); g.add(innen);
   if (hock) hock.visible = T.hockarme.visible = false;
   g.userData.hocke = (an) => {
