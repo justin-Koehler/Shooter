@@ -5,6 +5,12 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Checkpoints im Spielanfang** (Justin, 31.12.): CP01 bis CP05 (Wache, Unfallort, Fahrer befreit, Ende First Response, nach den sieben Sekunden). Laden stellt Waffen, Wrack, Daniel und Sanitäter wieder her.
+- **Die sieben Sekunden, zweiter Teil** (Justin, 31.12.): der Zug über der Straße bleibt ruckartig stehen und springt am Ende halb aus dem Gleis; im Schaufenster bewegt sich das Spiegelbild weiter; Jonas sieht auf seine Hand; in der sechsten Sekunde reden mehrere Menschen durcheinander.
+- **Die Unterwelt** (Justin, 31.12.): sieben Kontakte mit eigener Geschichte und Vertrauensstufe, Moths Pakete mit Wahl des Empfängers, Rooks Teile, Mints Ankauf, Junes Lauf gegen die Uhr, Echos Tipps, Mother Mercy; neue Smartphone-App GHOST.
+- **Bewohner miteinander** (Justin, 31.12.): Paare und Eltern mit Kind gehen zusammen, warten aufeinander und helfen sich auf; Köpfe drehen sich zu Held, Begleitung, Passanten und Lärm; auf der Flucht wird gestolpert; kurze Schlange an Noras Kiosk; nach einem Vorfall kommen Schaulustige; bei Regen eiligere Leute, nachts keine Kinder.
+- **Funke: Gewehr als Rettungswerkzeug** (Justin, 31.12.): Brechklaue unter der Mündung, dunkler Stahl, der über Dunkelrot und Orange hell glüht, 09 am Schaft.
+- **Skyline, Grün und Fahrzeuge** (Grafik-Umbau Phase 6, 31.12.): die Ferne ist nicht mehr rosa, sondern kühl blau mit dunklen Dächern; hinter dem Kartenrand stehen Kirchen, Werke mit Schornsteinen, Parks und unterschiedlich hohe Häuser; die Brücke hat Backsteintürme, türkisen Stahl und eine helle Kante; Gras in hohen und kurzen Flecken mit ausgetretenen Stellen und kurzen Rändern, Baumkronen in eigenen Tönen; ruhigere Autoscheiben, manche Wagen ausgeblichen und schmutziger.
+
 - **First Response ausgebaut** (Justin, 31.12.): Ausrüstung am Spind holen, freiwillige Blicke in der Wache (Kaffee, FIZZ!-Dose, Mannschaftsfoto, Einsatzkarte, Diaz), Zurufe, die Nachbarin mit der kaputten Lampe, Passanten am Rauch; nach der Rettung die FIZZ!-Dose, HELIOS im Radio, Junge mit rotem Papierkranich und ein atmendes Wandbild.
 - **Bewohner: gemalte Kleidung** (Grafik-Umbau Phase 3, 31.12.): Kragen, Nähte, Taschen, Reißverschlüsse, Falten und Stoffe (Strick, Cord, Denim, Wolle) sind aufgemalt, auf Hoch und Mittel.
 - **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.

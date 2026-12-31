@@ -34,6 +34,9 @@ Spontane Straßenereignisse (Abschnitt 9 derselben Vorgabe): beim freien Herumla
 ## Ruf bei den Gruppen
 Sieben Gruppen (Bevölkerung, Helios, AEGIS, Unterwelt, Händler, Künstler, Rissforscher), ein Stand für alle Helden, keine Anzeige und keine Gut-Böse-Leiste (Justin, 31.12.). Taten, Werte und Schwellen (**Vorschlag**): `quelle/ansehen.js`; im Spiel: `quelle/ansehenspiel.js`. Sichtbar: Bewohner grüßen oder weichen aus, Sätze im Vorbeigehen, Kreidebilder auf dem Gehweg, Preise, Ankauf bei RESTWERT, ein Kaffee von Nora, scannende Roboter. Zum Ausprobieren lokal: `?ansehen=volk:60,aegis:-60`.
 
+## Unterwelt
+Sieben Kontakte an ihren Ecken (Justin, 31.12.): Moth, Rook, Mint, June, Bishop, Echo, Mother Mercy. Jeder hat ein eigenes Interesse, drei Vertrauensstufen und je Stufe einen Satz seiner Geschichte. Moth gibt DEAD-LETTER-Pakete mit Frist, die man beim Kunden oder bei jemand anderem abgibt; Rook kauft bestimmte Teile, Mint die Beute teurer als RESTWERT; June stoppt einen Lauf; Echo verkauft Tipps und verwischt die Fahndung; Mercy nimmt Spenden und gibt Suppe. GHOST im Smartphone zeigt Kontakte und Laufendes. Nur in der freien Stadt. Geschichten, Orte und Zahlen (**Vorschlag**): `quelle/unterwelt.js`; im Spiel: `quelle/unterweltspiel.js`. Noch nicht gebaut: Rooks Fahrzeugaufträge, Junes Fahrzeugrennen, Bishops Arena (THE PIT).
+
 ## Wohnungen
 Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem Lagerhaus und das Penthouse mit Dachterrasse auf dem hohen Haus mit dem Plattenladen nördlich der Meridian Bank (beide im Block um Station 9). Am Schild vor der Tür kaufen, unten an der Tür betreten (kurze Blende), am Bett ruhen und speichern, am Brett ausbauen: einrichten, Trophäenregal (Rennmedaillen, erledigte Missionen, Sammelstücke), Werkbank (Beute zum RESTWERT-Preis zerlegen). Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`.
 

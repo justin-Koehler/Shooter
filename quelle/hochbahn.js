@@ -104,7 +104,7 @@ export class Hochbahn {
   vorspulen(name, richtung, rest = 7) { for (let i = 0; i < 5000 && this.wartet(name, richtung) > rest; i++) this.schritt(0.1, null); }
 
   schritt(dt, k) {
-    if (!this.dienst) return; this.uhr += dt;
+    if (!this.dienst || this.steht) return; this.uhr += dt;   // steht: the current is gone (risssequenzbild.js)
     let sk0 = -1, sk1 = -1; if (k && k.y > Y - 0.6 && k.y < Y + 2.6 && !(this.auf && this.auf.art === 'bahn')) { for (let i = 0; i < 2; i++) { this.gleise[i].nah(k.x, k.z, _q); if (_q.d < 1.4 + k.r + 0.25) { if (i) sk1 = _q.s; else sk0 = _q.s; } } }
     for (let i = 0; i < this.zuege.length; i++) { const z = this.zuege[i]; this._fahre(z, dt, z.i ? sk1 : sk0, k); this._setze(z, dt, false, k); }
     this._mobil(); this._gaeste(k);
