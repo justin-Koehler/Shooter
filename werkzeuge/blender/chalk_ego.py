@@ -52,7 +52,15 @@ def dose():
         ri = am_mantel(x, 0, 1); f(dreh('schraube', [(0, .0030), (.0014, .0028), (.0020, .0018)], am_mantel(x, y, r + .0028), ri, 14), STAHL, .3, .85, 5); c, s_ = math.cos(q * 1.3) * .0022, math.sin(q * 1.3) * .0022; f(rohr('schlitz', [am_mantel(x - c / r, y - s_, r + .0048), am_mantel(x + c / r, y + s_, r + .0048)], .0005, 6), DUNKEL, .6, 0, 13)
     f(blech('klebeband', [(-1.75, .045), (-1.2, .054), (-1.02, .0585)], .0105, r + .0036, .0008), CREME, .9, 0, 12); f(blech('klebeband2', [(1.0, .088), (1.35, .0835), (1.9, .086)], .0095, r + .0036, .0008), P_, .8, 0, 12); f(blech('flicken', [(-1.52, .078), (-1.16, .0815)], .0125, r + .0036, .0012), T, .5, .2, 4)
     f(rohr('draht', [am_mantel(t, .1300 + .0014 * math.sin(t * 5), r + .0044) for t in np.linspace(-3.1, 3.2, 60)], .0009, 6), STAHL, .4, .8, 5)
-    return verbinde('dose', L)
+    f(rohr('metallkante', [am_mantel(t, .0008, r + .0016) for t in np.linspace(-math.pi, math.pi, 73)], .0028, 10), STAHL, .28, .9, 5)
+    for q, (x, y, gr_) in enumerate(((.9, .0065, .006), (-1.9, .0075, .005))): f(rohr('farbrest', [am_mantel(x - .08, y + .002, r + .003), am_mantel(x + .05, y - .002, r + .0032)], gr_ * .25, 8), (P_, G)[q], .35, 0, 3)
+    for q, w in enumerate(np.linspace(.3, 5.6, 6)): f(rohr('spritzer', [(.0085 * math.cos(w), .0085 * math.sin(w), .1583), (.0125 * math.cos(w + .25), .0125 * math.sin(w + .25), .1575)], .0009 + .0004 * (q % 2), 6), (P_, T, G)[q % 3], .35, 0, 3)
+    o = verbinde('dose', L)
+    for v in o.data.vertices:   # zwei Dellen im Blech
+        for x, y, tief, weit in ((1.55, .128, .0022, .012), (-2.2, .020, .0018, .010)):
+            d_ = (v.co - Vector(am_mantel(x, y, r))).length
+            if d_ < weit: q = 1 - tief / r * (1 - (d_ / weit) ** 2); v.co.x *= q; v.co.y *= q
+    return o
 
 
 def knopf():
@@ -130,10 +138,12 @@ def arm(h):
         o = band(*args); lege(o, Matrix.Diagonal((1.12, 1, .90, 1)))
     f = lambda o, *a: L.append(farbe(o, *a)); qx = norm(np.cross(d, A(0, 0, 1))); qz = np.cross(qx, d); um = lambda t, w, r: tuple(al(t) + qx * math.cos(w) * r * 1.07 + qz * math.sin(w) * r * .94)
     f(lege(profil('schnalle', [(-.009, -.0015), (-.009, .004), (.009, .004), (.009, -.0015)], .016, .0015), Matrix.Translation(al(.026)) @ Matrix.Translation((.012, 0, .0325))), G, .35, .4, 5)
-    # Geflochtene Armbänder und das gelbe Festivalband
-    for t0, F3 in ((.0540, (T, P_, CREME)), (.0640, (P_, VIOLETT, G))):
-        for q, c in enumerate(F3): f(rohr('geflecht', [um(t0 + .0030 * math.sin(9 * w + q * 2.094), w, .0372 + .0014 * math.sin(18 * w + q * 4.19)) for w in np.linspace(0, 2 * math.pi, 145)], .0021, 6), c, .85, 0, 13)
-    fb = band('festival', .0705, .0800, .0382, .0388, .0008, G, .7, 13); lege(fb, Matrix.Diagonal((1.05, 1, .95, 1)))
+    # Genau drei Armbänder (Justin, 31.12.): ein buntes geflochtenes, ein schmales gelbes aus Silikon, ein dunkles mit einer kleinen Krone als Anhänger
+    for q, c in enumerate((T, P_, CREME)): f(rohr('geflecht', [um(.0550 + .0030 * math.sin(9 * w + q * 2.094), w, .0372 + .0014 * math.sin(18 * w + q * 4.19)) for w in np.linspace(0, 2 * math.pi, 145)], .0022, 6), c, .85, 0, 13)
+    f(rohr('silikon', [um(.0655, w, .0376) for w in np.linspace(0, 2 * math.pi, 73)], .0019, 8), 'ffc81e', .42, 0, 4)
+    f(rohr('dunkelband', [um(.0760 + .0012 * math.sin(2 * w), w, .0380) for w in np.linspace(0, 2 * math.pi, 73)], .0030, 8), DUNKEL, .8, 0, 13)
+    haengt = Vector(um(.0760, 1.9, .0405)); f(rohr('oese', [tuple(haengt), tuple(haengt + Vector((0, 0, .0045)))], .0010, 6), STAHL, .3, .8, 5)
+    f(lege(profil('anhaenger', [(-.0058, -.004), (-.0064, .0052), (-.0028, .0014), (0, .0065), (.0028, .0014), (.0064, .0052), (.0058, -.004)], .0030, .0005), Matrix.Translation(haengt + Vector((0, 0, .0085)))), G, .35, .7, 5)
     # Bündchen und Ärmel der türkisen Jacke, an beiden Armen gleich
     bu = faltenrohr('buendchen', [al(.080), al(.093), al(.106)], lambda t: .0435 + .0025 * math.sin(t * math.pi), [(.5, i * 9, 3.2, .62, .0015, 0) for i in range(40)], 240, 30, innen=.008); f(bu, DUNKEL, .85, 0, 13)
     kn = A(0, 0, -.008); aer = faltenrohr('aermel', [al(.098), al(.17) + kn, al(.27) + kn, al(.40)], lambda t: .045 + .019 * min(1, t / .16) ** .6 + .006 * t, [(.10, 60, 130, .085, .012, .02), (.13, 240, 110, .09, .013, -.03), (.25, 110, 95, .085, .011, .05), (.28, 290, 120, .10, .012, -.03), (.40, 30, 85, .09, .011, .06), (.43, 190, 100, .10, .012, -.05), (.57, 100, 100, .11, .009, .04), (.60, 280, 95, .11, .010, -.05), (.76, 10, 120, .13, .009, .03), (.80, 180, 100, .13, .008, .04)], 170, 190, saat=4 if links else 9)
@@ -276,6 +286,8 @@ def baue(was):
         o, _, _ = arm_r(True); P = lambda o: np.array(o['P']).reshape(-1, 3); zu = P(o); bpy.data.objects.remove(o); o, d, M = arm_r(); auf = P(o); R = np.array(M); weg = (zu - auf) @ R[:3, :3].T; auf = auf @ R[:3, :3].T + R[:3, 3]; del o['P']
         from mathutils.kdtree import KDTree
         kd = KDTree(len(auf)); [kd.insert(Vector(p), i) for i, p in enumerate(auf)]; kd.balance(); t = fertig('arm_r', o, 9000, 1024, M.inverted(), 3, achse=d, kuppen=kuppen(o), daumen=aufgemalt(o, M)); L = np.array([v.co[:] for v in t.data.vertices]); t.shape_key_add(name='Basis'); s = t.shape_key_add(name='druck'); s.value = 0; i = [kd.find(Vector(p))[1] for p in L]; s.data.foreach_set('co', (L + weg[i]).reshape(-1)); return [t]
+    if was == 'arm_l':   # linke Hand mit der Kreide; die Kreidespitze ist der Ursprung
+        o, d = arm('kreide'); J_ = {'J': {x: list(v) for x, v in o['J'].items()}}; q, sp = kreide_in(o); o = verbinde('hoch', [o, q]); v = A(.50, .66, -.56); v /= np.linalg.norm(v); n = A(.80, .20, .42); n -= v * v.dot(n); n /= np.linalg.norm(n); M = abbild(-np.cross(v, n), v, n, sp, (0, 0, 0)); lege(o, M); return [fertig('arm_l', o, 9500, 1024, M.inverted(), 4, achse=d, kreide_hand=True, kuppen=kuppen(J_))]
 
 
 def zeig(objs, ort, name, richtungen, gr=(560, 480)):

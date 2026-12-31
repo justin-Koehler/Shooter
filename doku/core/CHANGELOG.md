@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk ist eine Frau** (Justin, 31.12.): neuer gemalter Kopf mit Locken, Mimik und Kopfhörern, neues Spielmodell.
+- **Chalks Ich-Sicht lebt** (Justin, 31.12.): Atmen, Gehen, Sprinten, Springen; nach längerer Ruhe dreht, schüttelt, prüft und wirft sie die Dose. Tropfen an der Düse, neues Nachladen (1,4 s), kleines Gesicht auf der Dose, drei Armbänder, Metallkante und Dellen.
 - **Lebende Graffitis dezenter und seltener** (Justin, 31.12.): was sich bei Chalk von selbst bewegt, ist blasser und kleiner und kommt nur noch alle 30 bis 50 Sekunden. Ori und Funke unverändert.
 - **9th Precinct** (Justin, 31.12.): kleines Polizeirevier an Fulton Avenue / Water Street mit Empfang, Zellen, Verhörraum, Büros, Einsatzzentrale, Serverraum, Innenhof mit Garagen und begehbarem Dach. Vor dem Riss gehört es der Polizei, danach AEGIS (Banner, Kontrolle, Roboter, gepanzerte Transporter, Fahndungsbilder der Helden; die AEGIS-Platte sitzt über dem alten Wappen).
 - **Sieben Körperformen** (31.12.): Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar sind nach Justins Tabelle verschieden groß und breit (`quelle/koepfe.js`).
