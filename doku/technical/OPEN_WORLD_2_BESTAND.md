@@ -1,6 +1,6 @@
 # Open World 2.0: Bestand (Phase 1)
 
-Stand 31.12.2026, `main` fa8df49 (bis PR 206). Auftrag: [vorgaben/open-world-2.md](../vorgaben/open-world-2.md). Aus dem Code gelesen, nicht durchgespielt. „Vollständig“ heißt: tut, was es heute soll, nicht, dass der Masterprompt erfüllt ist. Dateien liegen in `quelle/`.
+Stand 31.12.2026, `main` dc4a33a (bis PR 208; PR 207 und 208 nur in den Ereigniswegen nachgezogen). Auftrag: [vorgaben/open-world-2.md](../vorgaben/open-world-2.md). Aus dem Code gelesen, nicht durchgespielt. „Vollständig“ heißt: tut, was es heute soll, nicht, dass der Masterprompt erfüllt ist. Dateien liegen in `quelle/`.
 
 ## Bestand (Abschnitt 2)
 
@@ -41,6 +41,7 @@ Fehlerhafte Funktionen: [KNOWN_BUGS](../../tasks/KNOWN_BUGS.md).
 | Rückgabelisten `{ typ }` | Regelmodule (`gefecht`, `kampagne`, `Alarm`, `Einsaetze`) → Aufrufer | Treffer, Tod, Stufe, Trupp, Ruf |
 | Direkte Aufrufe | `main.js` → `offen.abschuss/schritt/missionFertig`; `offenspiel` → `handel.lohn`, `w.vertraue`, `alarm.tat`, `radio.push` | Belohnung, Ruf, Fahndung, Nachrichten |
 | Rückruf `V.notruf` | Bewohner → nur eine Sprechzeile | Notruf erhöht die Fahndung nicht |
+| `gefecht.zivil` → `volk.leben.verletze` | Schüsse und Schläge → Bewohner (PR 207) | Treffer an Menschen; der Haken `opfer(v)` für Fahndung und Ruf ist noch nicht belegt |
 | Abfragen je Bild | `spiel.lage`, `alarm.stufe`, `lauf.art` | Zustand |
 
 `ereignisse.js` ist **nicht** der Bus, sondern kleine Szenen in Missionen. Den Bus anders benennen (Vorschlag: `weltbus.js`).

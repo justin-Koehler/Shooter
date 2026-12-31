@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { figurNetz, koerperStoff } from './leute.js';
+import { koerperlage } from './volk.js';
 
 // drawn at once at most; drivers first
 export const PLATZ = { hoch: 40, mittel: 24, niedrig: 14, kartoffel: 6 };
@@ -30,13 +31,13 @@ export class Insassen {
     const max = PLATZ[V.stufe] || PLATZ.mittel, arten = GESICHTER[V.stufe] || 4; for (const m of this.netze) if (m) m.count = 0;
     let n = 0; for (let gast = 0; gast < 2; gast++) for (const q of V.fahrer) { if (n >= max || +q.gast !== gast) continue; const m = this._netz(q.saat % arten); if (!m) continue; m.setMatrixAt(m.count++, q.m); n++; }
     for (const m of this.netze) if (m) { m.instanceMatrix.needsUpdate = true; m.visible = m.count > 0; }
-    this._zuFuss(V.zuFuss);
+    this._zuFuss(V.zuFuss, dt);
   }
-  _zuFuss(Z) {
+  _zuFuss(Z, dt) {
     for (const [p, g] of this.draussen) if (!Z.includes(p)) { this.scene.remove(g); this.draussen.delete(p); }
     for (const p of Z) {
       let g = this.draussen.get(p); if (!g) { const i = p.saat % GESICHTER.hoch; g = figurNetz(FARBEN[i], this.M, null, i); g.name = 'ausgestiegen'; this.scene.add(g); this.draussen.set(p, g); }
-      const u = g.userData, tief = p.az === 'duckt', rennt = p.az === 'flieht'; g.position.set(p.x, this.boden(p.x, p.z), p.z); g.rotation.y = p.w;
+      const u = g.userData, tief = p.az === 'duckt', rennt = p.az === 'flieht'; g.position.set(p.x, this.boden(p.x, p.z), p.z); g.rotation.set(0, p.w, 0, 'YXZ'); p.zuck -= dt; p.hinkt -= dt; koerperlage(g, p, this.uhr);
       if (u.tief !== tief) u.hocke((u.tief = tief));
       u.gehe(Math.sin(this.uhr * (rennt ? 13 : 7) + p.saat) * p.sw * (rennt ? 0.8 : 0.45));
       const T = g.children[0] && g.children[0].teil; if (!T || !T.arm_r || tief) continue;

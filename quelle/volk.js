@@ -68,7 +68,7 @@ export class Leben {
   // frei(x1, z1, x2, z2): is the way clear; wege: baueWege() of volk_wege.js (without it only those with a fixed place)
   constructor(n, frei = () => true, r = zufall(31), wege = null, fest = n) {
     this.frei = frei; this.r = r; this.uhr = 0; this.gemerkt = {}; this.W = wege; this.treffUhr = 0;
-    this.autos = []; this.tueren = () => []; this.notruf = null;   // set by unterwegs.js: the traffic, open train doors, a call to the police
+    this.autos = []; this.tueren = () => []; this.notruf = null; this.andere = () => []; this.opfer = null;   // opfer(v): somebody was hit (wanted level, reputation)   // set by unterwegs.js: the traffic, open train doors, a call to the police
     this.ruf = 0;                                                  // the hero's name in town: -1 feared … 1 loved (for the reputation system)
     this.v = rollen().slice(0, wege ? Math.min(fest, n) : n).map((q, i) => {
       const a = q.weg ? { x: q.weg[i % q.weg.length][0], z: q.weg[i % q.weg.length][1], w: 0 } : q.orte[0];
@@ -114,11 +114,37 @@ export class Leben {
   melde(art, o) {
     const weit = art === 'explosion' ? VOLK.schreck : art === 'kampf' ? VOLK.schreck * 0.8 : art === 'gegner' ? VOLK.gegner : art === 'landung' ? 8 : 0;
     for (const v of this.v) {
-      const d = Math.hypot(v.x - o.x, v.z - o.z); if (d > weit || v.weg) continue;
+      const d = Math.hypot(v.x - o.x, v.z - o.z); if (d > weit || v.weg || v.sturz > 0) continue;
       if (art === 'landung') { v.schaut = 1.5; v.blick = Math.atan2(o.x - v.x, o.z - v.z); continue; }
-      if (v.angst <= 0) { v.az = 'flieht'; v.lauf = 1.2 + this.r() * 1.6; v.gerufen = false; }
+      if (v.angst <= 0) { v.az = 'flieht'; v.lauf = 1.2 + this.r() * 1.6; v.gerufen = false; v.schreck = 0.2 + this.r() * 0.7; }   // nobody starts at the same moment
       v.angst = VOLK.ruhe + this.r() * 3; v.von = [o.x, o.z];
     }
+  }
+  // Who can be hit (Justin, 31 Dec): the residents and whoever got out of a car; children and the people of the story (Volk.stelle) never
+  _treffbar() { return [...this.v, ...this.andere()].filter((v) => !v.weg && !v.fort && v.rolle?.tut !== 'spielen'); }
+  // a shot from o along d (normed): { v, t } of the first one within max metres, or null
+  strahl(o, d, max) {
+    let b = null; const h2 = d.x * d.x + d.z * d.z; if (h2 < 1e-6) return null;
+    for (const v of this._treffbar()) {
+      const liegt = v.sturz > 0, r = liegt ? 0.6 : 0.32, dx = v.x - o.x, dz = v.z - o.z, m = (dx * d.x + dz * d.z) / h2, q = (d.x * m - dx) ** 2 + (d.z * m - dz) ** 2; if (q > r * r) continue;
+      const t = m - Math.sqrt((r * r - q) / h2); if (t < 0 || t > max || (b && t >= b.t)) continue;
+      const y = o.y + d.y * t - (v.y ?? this.boden(v.x, v.z)) + (v.az === 'sitzen' ? 0.42 : 0); if (y > 0 && y < (liegt ? 0.45 : 1.8)) b = { v, t };
+    }
+    return b;
+  }
+  // everybody within R of (x, y, z); d, winkel: only in this cone (half opening angle)
+  umkreis(x, y, z, R, d = null, winkel = 0) {
+    return this._treffbar().filter((v) => { const dx = v.x - x, dy = (v.y ?? this.boden(v.x, v.z)) + 1 - y, dz = v.z - z, l = Math.hypot(dx, dy, dz); return l < R && (!d || l < 0.8 || (dx * d.x + dy * d.y + dz * d.z) / l > Math.cos(winkel)); });
+  }
+  // hit from (von.x, von.z): flinches, limps away; a hard one (or the third) throws them down. Nobody dies. → false: the same burst
+  verletze(v, von, schwer = false) {
+    if (this.uhr - v.hit < 0.35 && !(schwer && !(v.sturz > 0))) return false; v.hit = this.uhr;
+    v.wunden = (v.hinkt > 0 ? v.wunden || 0 : 0) + 1; v.hinkt = 45; v.zuck = 0.25; v.schaut = 0; v.gruss = false; v.sprung = 0;
+    if (!(v.sturz > 0) && (schwer || v.wunden >= 3 || this.r() < 0.2)) { v.sturz = v.liegen = 4 + this.r() * 4; v.az = 'liegt'; }
+    v.angst = VOLK.ruhe + this.r() * 3; v.lauf = 2.5; v.von = [von.x, von.z]; v.gerufen = false; if (v.az !== 'liegt') v.az = 'flieht'; if (v.art) v.art = 'flieht';
+    // the others run, and one who saw it calls the police
+    this.melde('kampf', v); const zeuge = this.v.find((q) => q !== v && q.unterwegs && !q.weg && !q.fort && !q.sturz && Math.hypot(q.x - v.x, q.z - v.z) < 20); if (zeuge) zeuge.zeuge = true;
+    this.opfer?.(v); return true;
   }
   // the one you can talk to: close, in front of nothing else
   ansprechbar(k) { let b = null, bw = 2.4; for (const v of this.v) { const d = Math.hypot(v.x - k.x, v.z - k.z); if (!v.weg && !v.fort && d < bw) { b = v; bw = d; } } return b; }
@@ -137,11 +163,11 @@ export class Leben {
     this.uhr += dt; const h = this.held, eile = held && h && dt > 0 ? Math.hypot(held.x - h.x, held.z - h.z) / dt : 0; this.held = held && { x: held.x, z: held.z };
     if (this.W && (this.treffUhr -= dt) <= 0) { this.treffUhr = 0.4; this._treffen(); }
     for (const v of this.v) {
-      v.sw *= Math.max(0, 1 - 8 * dt);
+      v.sw *= Math.max(0, 1 - 8 * dt); v.zuck -= dt; v.hinkt -= dt;
       if (v.fort) continue;
       v.strasse = !!this.W && !v.weg && v.y === undefined && this.W.strasse(v.x, v.z);
-      if (held && !v.weg) this._held(v, held, eile);
-      if (v.angst > 0) { if (v.y !== undefined) { v.angst -= dt; v.az = 'duckt'; if (v.angst <= 0) v.az = 'zurueck'; } else this.flucht(v, dt); this._notruf(v); continue; }
+      if (held && !v.weg && !(v.sturz > 0)) this._held(v, held, eile);
+      if (v.angst > 0 || v.sturz > 0) { if (v.y !== undefined && !(v.sturz > 0)) { v.angst -= dt; v.az = 'duckt'; if (v.angst <= 0) v.az = 'zurueck'; } else this.flucht(v, dt); this._notruf(v); continue; }
       if (v.sprung > 0) { this._spring(v, dt); continue; }
       if (v.strasse) this._autos(v);
       v.t -= dt;
@@ -193,7 +219,7 @@ export class Leben {
     }
     // at the kerb: look first
     if (p.quer && !v.drueber) { if (v.wartet < 6 && this._kommt((v.x + p.x) / 2, (v.z + p.z) / 2)) { v.wartet += dt; v.az = 'wartet'; this._dreh(v, Math.atan2(p.x - v.x, p.z - v.z), dt); return; } v.drueber = true; v.wartet = 0; }
-    v.az = 'geht'; const s = v.tempo * (p.quer ? 1.25 : 1);
+    v.az = 'geht'; const s = (v.hinkt > 0 ? 0.55 : v.tempo) * (p.quer ? 1.25 : 1);
     if (p.y !== undefined) { const t = Math.min(d, s * dt); v.y = (v.y ?? this.boden(v.x, v.z)) + (p.y - (v.y ?? this.boden(v.x, v.z))) * t / d; this._direkt(v, p, t, dt); return; }
     // round small things in the way; whoever is stuck for good slips past
     if (v.steck > 1.2 || (this._geh(v, p.x, p.z, s, dt) && d >= 0.3)) { v.steck += dt; this._direkt(v, p, Math.min(d, s * dt), dt); if (v.steck > 2.4) v.steck = 0; }
@@ -219,7 +245,7 @@ export class Leben {
     if (d < 0.7 && d > 0.01) { const x = held.x + dx / d * 0.7, z = held.z + dz / d * 0.7; if (this.frei(v.x, v.z, x, z)) { v.x = x; v.z = z; } }
   }
   // some of those who were just running call the police
-  _notruf(v) { if (v.az === 'zurueck' && v.unterwegs && v.nr % 4 === 1 && !v.gerufen) { v.gerufen = true; v.az = 'ruft'; v.t = 4; this.notruf?.(v); } }
+  _notruf(v) { if (v.az === 'zurueck' && v.unterwegs && (v.zeuge || v.nr % 4 === 1) && !v.gerufen) { v.gerufen = true; v.zeuge = false; v.az = 'ruft'; v.t = 4; this.notruf?.(v); } }
   // two who meet on the pavement sometimes stop for a word
   _treffen() {
     const L = this.v.filter((v) => v.unterwegs && !v.fort && !v.weg && v.az === 'geht' && v.y === undefined && !v.strasse && v.angst <= 0 && this.uhr > v.cool);
@@ -230,11 +256,13 @@ export class Leben {
   }
   // run from v.von, then duck; also for who gets out of a car (fahrer.js)
   flucht(v, dt) {
+    if (v.sturz > 0) { v.sturz -= dt; v.az = 'liegt'; if (v.sturz <= 0) { v.az = 'flieht'; v.angst = 4; v.lauf = 4; } return; }
+    if (v.schreck > 0) { v.schreck -= dt; return; }
     v.angst -= dt; v.lauf -= dt; v.gruss = false;
     if (v.lauf > 0) {
       // away from it; if something is in the way, try to the sides
       const w = Math.atan2(v.x - v.von[0], v.z - v.von[1]);
-      for (const k of [0, 0.9, -0.9, 1.9, -1.9]) { const x = v.x + Math.sin(w + k) * 2, z = v.z + Math.cos(w + k) * 2; if (this.frei(v.x, v.z, x, z)) { v.az = 'flieht'; this._geh(v, x, z, VOLK.rennen, dt); return; } }
+      for (const k of [0, 0.9, -0.9, 1.9, -1.9]) { const x = v.x + Math.sin(w + k) * 2, z = v.z + Math.cos(w + k) * 2; if (this.frei(v.x, v.z, x, z)) { v.az = 'flieht'; this._geh(v, x, z, v.hinkt > 0 ? 1.4 : VOLK.rennen, dt); return; } }
     }
     v.az = 'duckt';
     if (v.angst <= 0) { v.az = 'zurueck'; v.t = 0; v.pause = false; }
@@ -254,6 +282,12 @@ export class Leben {
 }
 
 const _weg = new THREE.Vector3();
+// lying after a fall, the flinch of a hit, the lurch of a limp; g stands at its feet, front +z
+export function koerperlage(g, v, uhr) {
+  if (v.sturz > 0) { const f = Math.min(1, (v.liegen - v.sturz) / 0.3, v.sturz / 0.5); g.rotation.x = -Math.PI / 2 * f; g.position.y += 0.14 * f; return; }
+  if (v.zuck > 0) g.rotation.x = -v.zuck * 1.2;
+  if (v.hinkt > 0 && v.sw) g.rotation.z = Math.abs(Math.sin(uhr * 4 + v.nr)) * 0.13;
+}
 export class Volk {
   // wege: baueWege() of volk_wege.js, so that they walk the city with a goal
   constructor(scene, raum, leute, stufe = 'hoch', wege = null) {
@@ -269,7 +303,7 @@ export class Volk {
     const anzahl = ANZAHL[n] || ANZAHL.hoch, da = this.wege ? anzahl : Math.min(anzahl, rollen().length); if (this.leben && this.leben.v.length === da) return;
     const alt = this.leben;
     this.leben = new Leben(anzahl, this.frei, zufall(31), this.wege, FEST[n] || FEST.hoch); this.leben.boden = this.boden;
-    if (alt) for (const k of ['autos', 'tueren', 'notruf', 'ruf']) this.leben[k] = alt[k];
+    if (alt) for (const k of ['autos', 'tueren', 'notruf', 'andere', 'opfer', 'ruf']) this.leben[k] = alt[k];
     // the figures are only posed here; schritt() draws them as instances
     const looks = AUSSEHEN[n] || AUSSEHEN.hoch;
     this.figuren = this.leben.v.map((v) => { const i = v.nr % looks, g = figurNetz(FARBEN[i % FARBEN.length], this.leute, null, v.unterwegs ? i : GESICHT[v.rolle.tut] ?? i); g.scale.setScalar(v.rolle.tut === 'spielen' ? 0.72 : 0.95 + (v.nr % 3) * 0.04); return g; });
@@ -300,10 +334,11 @@ export class Volk {
       const sitzt = v.az === 'sitzen', tief = v.az === 'duckt', rennt = v.az === 'flieht';
       // who sits is on the bench: the ground is the one in front of it
       const vor = sitzt ? 0.9 : 0;
-      g.position.set(v.x, (v.y ?? this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor)) - (sitzt ? 0.42 : 0), v.z); g.rotation.y = v.w;
+      g.position.set(v.x, (v.y ?? this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor)) - (sitzt ? 0.42 : 0), v.z); g.rotation.set(0, v.w, 0, 'YXZ'); koerperlage(g, v, this.uhr);
       if (u.tief !== tief) u.hocke((u.tief = tief));
       u.gehe(Math.sin(this.uhr * (rennt || v.tempo > 2 ? 13 : 7 * Math.min(1.3, v.tempo || 1)) + v.nr) * v.sw * (rennt || v.tempo > 2 ? 0.8 : 0.45));
       const T = g.children[0] && g.children[0].teil; if (T && T.arm_r && !tief) this._geste(v, T, sitzt);
+      if (v.hinkt > 0 && v.sw && T && T.bein_r) T.bein_r.rotation.x *= 0.25;
       g.updateMatrixWorld(true); g.traverseVisible((o) => this._lege(o));
     });
     for (const m of this.netze.values()) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
