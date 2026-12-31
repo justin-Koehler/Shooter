@@ -38,15 +38,35 @@ Einrichten: `pip install bpy scipy numpy pillow scikit-image`.
 - Falten als dichte Punktfolge anlegen (40 je Abschnitt), sonst werden sie gestrichelt.
 
 ## Ins Spiel bringen
-`funke_spielkopf.py teile.npz` macht aus der Bemalung das Spielmodell (etwa 20 Sekunden), danach `npm run bauen`:
-1. Jedes Teil einzeln vereinfachen (`ZIEL`), Funkes Kopf von 1,6 Millionen auf rund 9.700 Dreiecke. Die weichen Normalen kommen vom dichten Netz.
-2. Verdecktes weglassen, etwa die Haut unter der Haarkappe.
-3. Ein Texturblatt anlegen und die Punktfarben darauf übertragen.
-4. In die GLB einsetzen. Funkes Knoten `kopf` hat zwei Kinder: `einsatz` (Helm und Maske) und `offen` (Gesicht). `gesicht(figur, true)` in `quelle/modelle.js` schaltet um. Animationen drehen weiter `kopf`.
+`funke_spielkopf.py teile.npz` macht aus der Bemalung das Spielmodell (etwa 20 Sekunden), danach `npm run bauen`. Einmalig: `pip install bpy scipy numpy pillow scikit-image xatlas`.
 
-Der Charaktershader legt sonst Punkte und harte Lichtstufen über die Farbe. Für bemalte Teile schaltet `COMIC_GEMALT` (`quelle/comic.js`) beides ab.
+### 1. Vereinfachen
+- Verdecktes zuerst weglassen: Haut unter der Haarkappe, Rückseite der Augen, alles unter dem Kragen.
+- Jedes Teil einzeln vereinfachen (Blender, `DECIMATE`), nie den ganzen Kopf auf einmal, sonst verlieren Augen und Brauen zuerst ihre Form. Zielzahlen je Teil stehen in `ZIEL`. Funke: von 1,6 Millionen auf rund 9.700 Dreiecke.
+- Die Normalen vom dichten Netz übernehmen (Mittel der vier nächsten Punkte). Dadurch bleiben die Flächen des Gesichts trotz weniger Dreiecke sauber.
 
-Nach `helden.py` und `glb_klein.py` muss `funke_spielkopf.py` erneut laufen. Vorher `modelle/helden.glb` ohne den Kopf zurückholen, das Skript bricht sonst ab.
+### 2. Textur
+- Alle Teile teilen sich ein Blatt (1024 Pixel, JPEG), mit `xatlas` ausgelegt. Augen bekommen mehr Platz, die Haarkappe weniger.
+- Für jeden Bildpunkt den Ort auf der Figur ausrechnen und die Farbe der drei nächsten Punkte des dichten Netzes mischen. Leere Flächen mit der Nachbarfarbe füllen, sonst entstehen Nähte.
+- Dreiecke ohne Fläche im Blatt weglassen, sonst wird `tests/paket.test.mjs` rot.
+- Materialien heißen `<art>_<farbe>`, hier `haut_`, `haar_`, `auge_` mit `fffffb`. Je Knoten darf eine Art nur ein Bild haben, deshalb liegt der bemalte Kopf in einem eigenen Knoten.
+
+### 3. Rig
+Funke hat keine Knochen mit Gewichten, seine Teile hängen starr an Knoten. Der neue Kopf wird an den alten Augen ausgerichtet (Mitte und Blickachse) und mit `LAGE` fein verschoben. Der Knoten `kopf` hat danach zwei Kinder: `einsatz` (Helm und Maske) und `offen` (Gesicht). Animationen drehen weiter `kopf`, `gesicht(figur, true)` in `quelle/modelle.js` schaltet um.
+
+### 4. Shader
+Der Charaktershader legt sonst Punkte und harte Lichtstufen über die Farbe. `COMIC_GEMALT` (`quelle/comic.js`) schaltet beides ab. Bisher setzt `alsObjekt` in `quelle/modelle.js` das nur für einen Knoten namens `offen` und nur bei starren Figuren.
+
+### Was bei den anderen Figuren anders ist
+Die Schritte 1 und 2 passen überall. Rig und Shader sind nur an Funke erprobt; die rechte Spalte ist ein Vorschlag und ungetestet.
+
+| Figur | Heutiger Aufbau | Vorschlag |
+|---|---|---|
+| Ori, Chalk | Ein Netz mit Knochengewichten, dazu die einfachere Fassung `fern` | Schritt 4 von `funke_spielkopf.py` nicht verwenden. Kopf im eigenen Bauskript (`ori_kopf.py`, `chalk_kopf.py`) ersetzen, ganz an den Knochen `kopf` binden, am Hals weich zu `hals` übergehen, Augen an `auge_l` und `auge_r`. `fern` mit erneuern und `COMIC_GEMALT` auch auf dem Weg für Figuren mit Knochen setzen |
+| Bewohner (`leute.glb`) | Starre Teile, kein eigener Knoten `kopf`, der Kopf steckt in `rumpf` | Kopf in `leute_kopf.py` ersetzen. Deutlich weniger Dreiecke als bei Funke, weil viele zugleich zu sehen sind. Texturgröße gegen den ersten Download prüfen (Grenze in `tests/stufen.test.mjs`) |
+
+### Neu bauen
+Nach `helden.py` und `glb_klein.py` muss `funke_spielkopf.py` erneut laufen. Vorher `modelle/helden.glb` ohne den Kopf zurückholen, das Skript bricht sonst ab. `modelle.paket`, `helden.paket` und `heldenstadt.js` bei Konflikten nie von Hand zusammenführen, sondern neu bauen.
 
 ## Offen
 Mimik (Blinzeln, Sprechen) und eine einfachere Stufe für große Entfernung gibt es für den neuen Kopf noch nicht.
