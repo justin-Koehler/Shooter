@@ -64,8 +64,8 @@ def ring(a, b, r, m, ecken=10):
 
 
 def schultern(breit):
-    x = 0.205 * breit
-    return V(-x, 0.006, 1.40), V(x, 0.006, 1.40)
+    x = 0.190 * breit
+    return V(-x, 0.006, 1.39), V(x, 0.006, 1.39)
 
 
 def rock(F, m, unten, oben=0.86, weit=0.0, luecke=14, schlitz=8, dicke=0.010):
