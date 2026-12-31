@@ -84,6 +84,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
 | Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände, Überblenden), `volk_miteinander.js` (Paare, Kinder, Blicke, Stolpern, Schaulustige), `leute.js` (Figuren), `kleidmalerei.js` (gemalte Kleidung je Figur), `lider.js` (Blinzeln) | `world/BEWOHNER.md` |
 | Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
+| Gemalte Köpfe und Kleidung einzelner Personen (auch Mrs. Alvarez) | `werkzeuge/blender/leute_story.py`, `person_*.py`, `person_spielkopf.py`, `quelle/koepfe.js`, `kleidmalerei.js` | |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` (Master Shader, Pinselschicht), `farben.js` (Farbdramaturgie, `?farben=alt`) | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 

@@ -39,9 +39,9 @@ function kollege(B, wer, ort, gier, gruss) {
   return d;
 }
 
-// Mrs. Alvarez: the painted head of the old townswoman (grey bob), a little stooped, a stick in her right hand
+// Mrs. Alvarez: her own painted head and clothes (very old, white bun, shawl, long skirt), a little stooped, a stick in her right hand
 function alte(B, ort, gier) {
-  const f = figurNetz(0x8a5a86, B.leute, null, 3, null, { fein: true }), T = f.children[0].teil || {};
+  const f = figurNetz(0x8a5a86, B.leute, null, 3, 'alvarez', { fein: true }), T = f.children[0].teil || {};
   f.scale.setScalar(0.92);
   if (T.rumpf) T.rumpf.rotation.x = -0.2;
   if (T.kopf) T.kopf.rotation.x = 0.14;
