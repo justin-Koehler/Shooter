@@ -1,6 +1,6 @@
 # Bewohner mit KI
 
-Stand: eine Testperson, Nora vor dem Kiosk an der Grand Avenue. Ohne Dienst lebt sie nach festen Regeln
+Stand: eine Testperson, Nora hinter dem Tresen ihres Kiosks an der Grand Avenue. Ohne Dienst lebt sie nach festen Regeln
 (`quelle/npc/regeln.js`); mit Dienst und `?ki=1` entscheidet Ollama oder Claude. Das Spiel wartet nie auf die Antwort
 und prüft sie: nur Aktionen aus der Liste, die gerade möglich sind.
 
