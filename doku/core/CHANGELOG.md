@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Sieben Körperformen** (31.12.): Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar sind nach Justins Tabelle verschieden groß und breit (`quelle/koepfe.js`).
 - **Sieben Bewohnerköpfe überarbeitet** (31.12., von Justin mit „ja“ angenommen): je Person eigene Kopfform, Nase, Kiefer und Hals, ruhigere Haut, flachere Brauen.
 - **Friedliche Stadt** (Justin, 31.12.): Vor dem Riss schwebt nichts mehr (Hochhäuser am anderen Ufer stehen ganz, Ampel und Laternen hängen normal), mit Riss etwa 40 % weniger Kleinteile am Himmel. In der freien Stadt lassen AEGIS-Roboter den Helden in Ruhe, bis er einen trifft oder gesucht wird.
 - **Chalk radiert überall** (Justin, 31.12.): „No way through here“ ist weg. Der Gang geht durch bis zur anderen Seite, auch durch ganze Häuser; liegt sie höher, führt er hinauf. Am Kartenrand bleibt es eine Nische.
