@@ -209,6 +209,7 @@ export class Station9 extends Offenspiel {
     this._marke(dx, dz); let A = null, fertig = false;
     this._punkt(dx, dz, 'Fahrertür aufbrechen', () => {
       d.spieler.gesperrt = true; d.lauf.waffen = 'keine';
+      const s = this._fahrerseite(2.1); d.welt.marke(null); d.spieler.setzeOrt(s[0], s[1], blickt(s, this._fahrerseite(0.5)), this.boden(...s) + 0.1); d.spieler.nick = -0.22;   // to the door, eyes on Levin
       const L = this.levin = this._figur('levin', ...this._fahrerseite(0.55), { gier: zu([ux, uz], [dx, dz]) }); this.cache.levin = L; L.fig.userData.hocke && L.fig.userData.hocke(true); L.fig.visible = false;
       A = this._ablauf([
         [0.35, () => { u.tuer(0.25); d.klang.blech(0.6, false); }],
@@ -230,7 +231,7 @@ export class Station9 extends Offenspiel {
     this.tempoF = 0.6; d.lauf.waffen = 'keine'; d.welt.waffen('keine'); this._marke(...ORT.uebergabe); let gier = 0, schritt = 0;
     this._sag(['funke', 'Ich hab dich. Ein Fuß, dann der andere.'], ['ruiz', 'Funke, ich bin am Kiosk. Bring ihn her.']);
     return (dt) => {
-      const sp = d.spieler, k = sp.k, g = sp.gier, fx = -Math.sin(g), fz = -Math.cos(g), x = k.x + fz * 0.5 + fx * 0.45, z = k.z - fx * 0.5 + fz * 0.45, f = L.fig; L.lauf = null;
+      const sp = d.spieler, k = sp.k, g = sp.gier, fx = -Math.sin(g), fz = -Math.cos(g), x = k.x + fz * 0.68 + fx * 0.4, z = k.z - fx * 0.68 + fz * 0.4, f = L.fig; L.lauf = null;
       const v = Math.hypot(x - f.position.x, z - f.position.z) / Math.max(dt, 1e-3); f.position.set(x, k.y, z); gier = g + Math.PI + 0.25; f.rotation.y = gier; f.rotation.z = 0.12; schritt += dt * Math.min(5, v) * 2.2; f.userData.gehe && f.userData.gehe(Math.sin(schritt) * Math.min(0.35, v * 0.12));
       if (this._da(ORT.uebergabe, 2.6)) { this.tempoF = 1; f.rotation.z = 0; return true; }
       return false;
@@ -238,12 +239,12 @@ export class Station9 extends Offenspiel {
   }
   // 1.4 end: the hand-over, the capsule, the fire brigade
   _s_uebergabe() {
-    const d = this.d, [x, z] = ORT.uebergabe; this._wagenHer(); d.lauf.waffen = 'keine'; d.spieler.gesperrt = true;
+    const d = this.d, [x, z] = ORT.uebergabe; this._wagenHer(); d.lauf.waffen = 'keine'; d.spieler.gesperrt = true; d.welt.marke(null);
     const r = this._hol('ruiz', () => this._figur('ruiz', x - 0.4, z + 0.6, { gier: 1.5 })), L = this._hol('levin', () => this._figur('levin', x + 0.4, z, { gier: -1.5 }));
     const cop = this._hol('cop', () => this._figur('gegner', x + 3, z + 3, { gier: -2.4 })), k = d.spieler.k;
-    d.spieler.gier = blickt([k.x, k.z], [x, z]); d.spieler.nick = -0.12; let kap = null;
+    d.spieler.setzeOrt(x, z - 1.9, blickt([x, z - 1.9], [x, z + 0.4]), this.boden(x, z - 1.9) + 0.1); d.spieler.nick = -0.12; let kap = null;   // two steps back: all of the hand-over in the picture
     const A = this._ablauf([
-      [0, () => { this._pfad(r, [[x - 0.1, z + 0.4]], 1, () => this._schau(r, x + 0.4, z)); this._pfad(L, [[x + 0.15, z + 0.55]], 0.7); }],
+      [0, () => { this._pfad(r, [[x - 0.85, z + 0.2]], 1, () => this._schau(r, x + 0.4, z)); this._pfad(L, [[x + 0.15, z + 0.55]], 0.7); }],
       [0.6, () => this._schau(L, x + 3, z + 3)],
       [0.95, () => { this._schau(L, k.x, k.z); const fx = -Math.sin(d.spieler.gier), fz = -Math.cos(d.spieler.gier); kap = this._ding(B9.kapsel(), k.x + fx * 0.55, k.y + 1.3, k.z + fz * 0.55, d.spieler.gier); kap.o.scale.setScalar(1.7); d.anzeige.hinweis('Levin drückt dir eine Metallkapsel in die Hand und schließt deine Finger darüber.', 4); this.w.s.kapsel = 'funke'; }],
       [1.6, () => this._sag(['levin', 'Wenn die fragen, ich hatte nichts dabei.'])],
@@ -458,7 +459,8 @@ export class Station9 extends Offenspiel {
   _s_video() {
     const d = this.d, { tv, mara } = this._redaktionHer(), [x, z] = ORT.redaktionTisch; this._partner('chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
     let V = null, gesehen = 0, fertig = false; this._marke(x, z);
-    const spiel = () => { V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4 }); }); };
+    // in front of the screen (it is turned 0.75), not inside the desk
+    const spiel = () => { d.spieler.setzeOrt(x + 0.9, z + 0.95, blickt([x + 0.9, z + 0.95], [x, z]), this.boden(x, z) + 0.1); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4 }); }); };
     this._punkt(x, z, 'Kapsel übergeben und Video ansehen', () => { this.P = []; this.w.s.kapsel = 'mara'; this.w.s.variante || (this.w.s.variante = 'gefangen'); this._schau(mara, d.spieler.k.x, d.spieler.k.z); spiel(); }, { weit: 2.4 });
     return (dt) => { if (V) V(dt); if (gesehen && !V && this._gesagt()) fertig = true; if (fertig) this.P = []; return fertig; };
   }
@@ -529,7 +531,7 @@ export class Station9 extends Offenspiel {
     return (dt) => { if (A) A(dt); if (fertig && this._gesagt()) { d.spieler.gesperrt = false; return true; } return false; };
   }
   _s_schluessel() {
-    const d = this.d, c = this._partner('chalk', ORT.haupttor[0], 40.5); this._schau(c, ORT.haupttor[0], 50); this._marke(ORT.haupttor[0], 40.5); let sprich = false;
+    const d = this.d, c = this._partner('chalk', ORT.haupttor[0], 39.2); this._schau(c, ORT.haupttor[0], 50); this._marke(ORT.haupttor[0], 40.8); let sprich = false;   // an arm's length, not in her face
     this._punkt(ORT.haupttor[0], 40.8, 'Zu Chalk', () => { this.P = []; sprich = true; this._schau(c, d.spieler.k.x, d.spieler.k.z); this._sag(['chalk', 'Schlüssel?']); this._spaeter(2.2, () => { d.anzeige.hinweis('Du zeigst deine leere Hand. Sie reicht dir wortlos ihre Spraydose.', 3.6); this._ton('dose'); }); }, { weit: 2.6 });
     let t = 0; return (dt) => { if (sprich) t += dt; return sprich && t > 5 && this._gesagt(); };
   }
