@@ -18,10 +18,14 @@ export const SEKUNDEN = {
     { typ: 'funk', wer: 'funke', text: 'That should have hurt. It went into me. The axe is glowing.', ziel: 'Look at the axe' },
     { typ: 'tue', orte: [['mensch', 4.4, 22.4]], nach: 'wache', text: 'Get the last one out' },
     { typ: 'sicher' },
-    { typ: 'geh', waffen: 'axt', ort: [26, 27], radius: 6, text: 'Back to the station', dabei: [{ wer: 'ruiz', text: 'Something is coming up the subway stairs. Those are not people, Jonas.' }] },
+    { typ: 'funk', wer: 'ruiz', text: 'Keller! Catch. We got rifles after the last anomaly. I never wanted you to need this.', ziel: 'Take the rifle', waffen: 'alle' },
+    { typ: 'sicher', cp: 'CP06' },   // before the first Hollow
+    { typ: 'geh', ort: [9, 25], radius: 3.5, text: 'A woman is calling someone at the bus stop', ereignis: [{ was: 'ben' }] },
+    { typ: 'szene', szene: 'ben', text: 'Check on the man behind the sign' },   // erstes_hollow.js
+    { typ: 'sicher' },
+    { typ: 'geh', ort: [26, 27], radius: 6, text: 'Back to the station', dabei: [{ wer: 'ruiz', text: 'Something is coming up the subway stairs. Those are not people, Jonas.' }] },
     { typ: 'kampf', ort: [29, 25], text: 'Keep them away from the station', zugleich: 3, aufstellung: [['crawler', 29, 27], ['crawler', 33, 22]], gegner: { crawler: 2 }, zuFuss: [12, 24], taste: { k: ['V'], t: 'Axe' },
       tipp: 'They come low and fast. Step aside, then strike.', dabei: [{ wer: 'funke', text: 'What are you? What were you?' }] },
-    { typ: 'funk', wer: 'ruiz', text: 'Keller! Catch. We got rifles after the last anomaly. I never wanted you to need this.', ziel: 'Take the rifle' },
     { typ: 'sicher' },
     { typ: 'kampf', waffen: 'alle', ort: [30, 30], text: 'Hold the forecourt', zugleich: 4, aufstellung: [['drifter', 18, 22]], gegner: { crawler: 4 }, zuFuss: [14, 28], taste: { k: ['LMB'], t: 'Rifle – R lets the heat out' },
       tipp: 'The Drifter steps through its own rift. Watch the far end, not the near one.' },

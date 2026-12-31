@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Das erste Hollow** (Justin, 31.12.): nach den sieben Sekunden steht ein Mann hinter einer HELIOS-Werbetafel, eine Frau nennt ihn Ben; er greift an, der Kampf zeigt Schießen, Bewegen, Rutschen, Axt und Hitze nacheinander, danach bleibt sein Mitarbeiterausweis liegen. Speicherpunkt CP06.
 - **Rettung am Auto: Greifen und Stützen** (Justin, 31.12.): Jonas' Hände greifen unter den Rahmen, die rechte klopft zweimal, beide ziehen den Fahrer heraus und halten ihn; Daniel legt den Arm über Jonas' Schulter, der Kopf hängt, ein Bein trägt kaum.
 - **Second Alarm** (Justin, 31.12.): am Funkposten vor Feuerwache 9 als Freiwillige melden; Küchenbrand, brennendes Auto, eingestürzte Halle, vermisster Bewohner; Lohn 120–350 ₵ und Sterne.
 - **Hunde und Ratten** (Justin, 31.12.): Bewohner gehen mit Hund an der Leine; der Hund schnüffelt, setzt sich, wedelt, wenn man nahe kommt, und wartet vor der Ladentür. Ratten huschen an Mülltonnen und am U-Bahn-Abgang und verschwinden vor Held, Schüssen und Explosionen. Zwei gemalte Hunde, eine Ratte.
