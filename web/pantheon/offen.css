@@ -1,22 +1,12 @@
 /* The open world (doku/artbible.md, sections 8 and 17): navy ground, ivory writing, gold only for the chosen thing; cut, slightly
    leaning shapes; little on screen while nothing happens. Colours: --o-* */
 :root { --o-navy: #111525; --o-ivory: #f5e9d3; --o-gold: #ffbc48; --o-orange: #f06b38; --o-rot: #f1434f; --o-cyan: #42dccb; --o-schatten: #49345f; --o-schrift: "Barlow Condensed", "Arial Narrow", sans-serif; --o-lese: "Inter", system-ui, sans-serif; --o-hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; }
-#of-karte, #of-kompass, #of-alarm, #of-tafel, #of-griff, #of-leine, #of-weiss, #of-hand, #of-plan, #of-wer { display: none; }
-body.offen :is(#of-karte, #of-kompass) { display: block; position: absolute; pointer-events: none; transition: opacity 0.35s; }
-#of-karte { left: 30px; bottom: 30px; width: clamp(130px, 21vh, 210px); height: auto; aspect-ratio: 1; filter: drop-shadow(3px 5px 0 rgba(17, 21, 37, 0.4)); }
-#of-kompass { left: 50%; top: 12px; width: min(720px, 56vw); height: auto; aspect-ratio: 1240 / 132; transform: translateX(-50%); }
+#of-tafel, #of-griff, #of-leine, #of-weiss, #of-hand, #of-plan, #of-wer { display: none; }
 /* the life bar moves beside the small map; while nothing happens it is not there at all */
 body.offen #figur { left: calc(var(--rand) + 215px); } body.offen #funk { bottom: 292px; }
-body.offen[data-hud="kampf"] #of-kompass { opacity: 0.6; } body.offen[data-hud="gespraech"] :is(#of-karte, #of-kompass) { opacity: 0; }   /* a fight dims the way, a talk needs none of it */
- body.offen.of-still #hud > *:not(#pult):not(#banner), body.offen.of-still #pult > *:not(#funk):not(#rede) { opacity: 0 !important; }
-.modus-offen .still-leben #figur, .modus-offen .still-leben #ulti { opacity: 0; } .modus-offen .still-faehig.still-waffe #rechts { opacity: 0; }
+ body.offen.of-still #hud > *:not(#pult), body.offen.of-still #pult > *:not(#funk):not(#rede) { opacity: 0 !important; }
 .modus-offen #mission-kopf, .modus-offen #mission-zeichen, .modus-offen #mission-weg { display: none; } body.offen #mission { top: 34px; }
 
-/* AEGIS alert: five shields */
-body.offen #of-alarm.an { display: flex; align-items: center; gap: 5px; position: absolute; left: 50%; top: calc(20px + min(77px, 6vw)); transform: translateX(-50%) skewX(-6deg); padding: 5px 16px 5px 12px; background: rgba(17, 21, 37, 0.84); clip-path: polygon(8px 0, 100% 6%, calc(100% - 7px) 100%, 0 92%); }
-#of-alarm svg { width: 20px; height: 22px; } #of-alarm .k { fill: #2b3145; stroke: #69718c; stroke-width: 1.4; } #of-alarm .a { fill: #69718c; } #of-alarm .voll .k { fill: var(--o-ivory); stroke: var(--o-rot); } #of-alarm .voll .a { fill: var(--o-rot); }
-#of-alarm span { margin-left: 7px; font: italic 800 17px/1 var(--o-schrift); letter-spacing: 0.04em; text-transform: uppercase; color: var(--o-ivory); } #of-alarm.neu { animation: ofRuck 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); } #of-alarm[data-s="5"] span { color: #ff8d95; }
-@keyframes ofRuck { 0% { transform: translateX(-50%) skewX(-6deg) scale(1.35); } 100% { transform: translateX(-50%) skewX(-6deg) scale(1); } }
 
 /* the card of a mission: beside the person, never over them */
 #of-tafel.an { display: flex; gap: 16px; position: absolute; left: 57%; top: 50%; width: max-content; max-width: 390px; padding: 18px 30px 18px 18px; color: var(--o-ivory); background: linear-gradient(97deg, rgba(17, 21, 37, 0.95) 60%, rgba(34, 27, 58, 0.93)); clip-path: polygon(0 5%, 97% 0, 100% 94%, 3% 100%); animation: ofRein 0.22s ease-out; }
@@ -58,10 +48,9 @@ body.film :is(#of-weiss) { visibility: visible !important; }
 
 /* phone */
 body.offen.handy :is(#of-hand, #of-plan, #of-wer) { display: block; position: absolute; z-index: 5; width: 62px; height: 62px; padding: 0; border: none; background: rgba(17, 21, 37, 0.72); color: var(--o-ivory); clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%); pointer-events: auto; } body.handy #of-hand { left: 50%; bottom: 18px; margin-left: -31px; } body.offen.handy :is(#of-plan, #of-wer) { left: 112px; top: 62px; width: 52px; height: 40px; } body.offen.handy #of-wer { top: 106px; } body.offen.handy #of-hand { opacity: 0.35; } body.offen.handy #of-hand.jetzt { opacity: 1; background: var(--o-gold); color: var(--o-navy); } body.handy :is(#of-griff, #of-tafel) kbd { display: none; } body.handy #of-rad.an { pointer-events: auto; touch-action: none; } :is(#of-hand, #of-plan, #of-wer) b { font: italic 800 17px/1 var(--o-schrift); }
-body.offen.handy #of-kompass { left: 58%; width: 40vw; top: 8px; } body.offen.handy #of-alarm.an { left: 58%; top: 48px; } body.handy #figur::before { content: none; }
-body.handy #of-karte { left: 14px; top: 62px; bottom: auto; width: 86px; } body.offen.handy #figur { left: 20px; } body.handy #of-tafel { left: 50%; top: 34%; } body.offen.handy #funk { bottom: 14px; }
+ body.handy #figur::before { content: none; }
+ body.offen.handy #figur { left: 20px; } body.handy #of-tafel { left: 50%; top: 34%; } body.offen.handy #funk { bottom: 14px; }
 #m-haupt > button#b-offen small { display: block; font: 500 clamp(14px, 2.2vh, 19px)/1.2 var(--o-lese); color: #e8dcc6; text-shadow: 0 1px 4px #1d0d44; }
-@media (prefers-reduced-motion: reduce) { #of-alarm.neu, #of-tafel.an, #of-weiss.an { animation: none; } }
-.modus-offen.leer #rechts { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #of-tafel.an, #of-weiss.an { animation: none; } }
 /* the train: a window, rounded, with a bar across; the city moves past behind it */
 body.of-zug::after { content: ''; position: fixed; inset: 0; z-index: 3; pointer-events: none; border: solid #17232f; border-width: 5vh 6vw 13vh; border-image: none; box-shadow: inset 0 0 0 1vh #a3423d, inset 0 0 9vh rgba(17, 21, 37, 0.7); }
