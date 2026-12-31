@@ -1,5 +1,8 @@
-// The things of stadt_lebenplan.js as drawn: local space, origin on the ground at the middle, front to +z.
+// Street life before the houses (where each thing stands: stadtdaten.js). Local space, origin on the ground at the middle, front to +z.
 import { F, S } from './brooklynform.js';
+
+// size on the ground [width, depth, height]; only solid ones get a box
+export const MASS = { stand: [2.4, 1.1, 1.1], cafe: [1.9, 1.1, 0.8], bank: [1.7, 0.6, 0.5], kuebel: [1, 0.6, 0.7], kisten: [1.3, 0.9, 1.1], fass: [1.4, 0.8, 1], post: [0.6, 0.6, 1.3], muell: [1.2, 0.8, 0.7], rad: [1.7, 0.4, 1] };
 
 const HOLZ = '#8a5a36', EISEN = '#26333a', ERDE = '#4a2f22';
 const busch = (f, x, y, z, rad, c) => f.kugel(x, y, z, rad, 7, F(c), S.gras, 0.85);

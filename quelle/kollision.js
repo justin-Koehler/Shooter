@@ -67,7 +67,7 @@ export class Raum {
     const sx = dx / n, sz = dz / n, h = dt / n;
     for (let s = 0; s < n; s++) {
       k.x += sx; k.z += sz;
-      k.vy -= G * h * (k.schwere === undefined ? 1 : k.schwere);   // schwere: lighter near the anomaly (anomalie.js)
+      k.vy -= G * h;
       k.y += k.vy * h;
       let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0, auf = null;
       if (k.faellt) boden = -60;   // falls through the ground (a hole under a robot)
@@ -88,7 +88,7 @@ export class Raum {
       }
       if (k.y <= boden) { k.y = boden; if (k.vy < 0) k.vy = 0; k.boden = true; k.traeger = auf; } else k.boden = false;
     }
-    if (grenze) {
+    if (grenze && !(k.y > grenze.deck)) {   // deck (optional): from this height on only walls hold
       if (k.x < grenze.x0) k.x = grenze.x0; else if (k.x > grenze.x1) k.x = grenze.x1;
       if (k.z < grenze.z0) k.z = grenze.z0; else if (k.z > grenze.z1) k.z = grenze.z1;
     }
