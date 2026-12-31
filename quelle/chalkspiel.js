@@ -25,6 +25,8 @@ export function baueChalk(c) {
   const S = () => gefecht.schlacht;
   let farbNr = 0, malt = null, radUhr = 0, wischt = 0, erklaert = {}, spruch = 0, klebt = new Set(), zaeh = new Set(), rutschen = new Map(), loecher = [], kampf = { tote: 0, ruhe: 0, ort: null }, zischt = false;
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
+  // Gewicht (nur Gefühl, gefuehlbild.js): s 0..1, mit ort nimmt es über 35 m ab; staub: Wolke am Boden
+  const wumms = (s, ort, staub = 0) => { const G = gefecht.gefuehl; if (ort) s *= klemm(1.2 - Math.hypot(ort.x - k.x, ort.z - k.z) / 35); if (G) G.wumms(s); if (ort && staub) gefecht.bild.rauch.staub(ort.x, ort.z, staub); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); };
   const kratzen = (an, laut = 0) => { if (klang.ctx) klang._dauer('chalkKreide', 3100, 1.6, 0.16 * laut, an && laut > 0.02, 'bandpass', 0.03); };
   const blick = () => { kamera.getWorldPosition(_o); kamera.getWorldDirection(_d); };
@@ -191,24 +193,24 @@ export function baueChalk(c) {
   function handSchritt(b, dt) {
     handGefahr(b, dt); b.weh = Math.max(0, (b.weh || 0) - dt); if (b.weg) return;
     const H = B.hand; b.phase = 'offen'; b.schau = b.schau || k;
-    if (b.alter < H.knack) { b.phase = 'knack'; const n = Math.floor(b.alter / H.knack * 4); if (n > (b.knackt || 0)) { b.knackt = n; stoss(0.05, 1500 + n * 300, 0.4, 'bandpass', 3); ton('square', 240 + n * 40, 90, 0.04, 0.1); } return; }
+    if (b.alter < H.knack) { b.phase = 'knack'; const n = Math.floor(b.alter / H.knack * 4); if (n > (b.knackt || 0)) { b.knackt = n; stoss(0.05, 1500 + n * 300, 0.4, 'bandpass', 3); ton('square', 240 + n * 40, 90, 0.04, 0.1); wumms(0.2 + n * 0.15, b, n > 2 ? 1.8 : 0.7); } return; }
     if (b.wurf) {   // Stern in der Hand
       const W = b.wurf, N = H.wurf; W.t += dt; b.phase = W.t < N.greifen ? 'greifen' : W.t < N.ausholen - N.schwung ? 'halten' : 'wurf';
       const z = b.phase === 'wurf' ? wurfZiel(b) : null; b.schau = z ? z.k : k;   // beim Halten zeigt sie Chalk den Stern
       if (W.t >= N.ausholen) {
-        sterne.push({ x: b.x, y: b.y + 2.5 * b.w, z: b.z, t: 0, g: z, frei: true, tempo: N.tempo, schaden: B.stern.schaden * W.s, radius: B.stern.radius * Math.sqrt(W.s) }); b.wurf = null; b.warf = 0.3; klang.schwung(true); ton('triangle', 300, 1400, 0.25, 0.2); beben(0.15);
+        sterne.push({ x: b.x, y: b.y + 2.5 * b.w, z: b.z, t: 0, g: z, frei: true, tempo: N.tempo, schaden: B.stern.schaden * W.s, radius: B.stern.radius * Math.sqrt(W.s) }); b.wurf = null; b.warf = 0.3; klang.schwung(true); ton('triangle', 300, 1400, 0.25, 0.2); wumms(0.6, b, 1.2);
       }
     } else if (b.schnipp) {   // Dreieck auf der Hand
       const F = b.schnipp, N = H.schnipp, r = N.radius * b.w; b.phase = 'schnipp'; if (F.t < 0 && (b.greift.length || greifbar(b, r).length)) F.t = 0;
       if (F.t >= 0 && (F.t += dt) >= N.zeit) {
         const L = [...b.greift.map((h) => h.g), ...greifbar(b, r)], fx = -Math.sin(F.gier), fz = -Math.cos(F.gier); for (const h of b.greift) lass(h.g); b.greift = []; let tot = false;
         for (const g of new Set(L)) { const st = N.stoss * (gross(g) ? 0.25 : 1); S().treffe(g, N.schaden * F.s, false, false, 4, { x: fx * st, z: fz * st, y: N.hoch }); if (g.stoss && g.leben > 0 && !gross(g)) { g.stoss = { x: fx * st, z: fz * st, t: 0.7 }; g.k.vy = N.hoch; g.geworfen = 0.9; g.mit = null; } bild.klecksAn(g, 2); tot = tot || g.leben <= 0; }
-        anzeige.treffer(false, tot); klang.marker(tot); klang.faust(true); ton('sine', 150, 900, 0.3, 0.3); beben(0.35); c.halt(0.05); bild.comic.los('FLICK', b.x + fx, b.y + 2.6, b.z + fz, 2.2); blatt.zuende(b, 'verbraucht'); return;
+        anzeige.treffer(false, tot); klang.marker(tot); klang.faust(true); ton('sine', 150, 900, 0.3, 0.3); wumms(0.85, b, 2); c.halt(0.05); bild.comic.los('FLICK', b.x + fx, b.y + 2.6, b.z + fz, 2.2); blatt.zuende(b, 'verbraucht'); return;
       }
     }
     if (b.warf > 0) { b.warf -= dt; b.phase = 'geworfen'; }
     if (!b.schnipp && b.greift.length < b.zahl && !(b.warf > 0) && !(b.wurf && b.wurf.ziel)) for (const g of greifbar(b, b.radius).slice(0, b.zahl - b.greift.length)) {
-      if (!b.greift.length) { b.halt0 = b.halt; b.rest = Math.max(b.rest, b.halt + 0.2); } b.greift.push({ g, t: 0, takt: 0, x: g.k.x, y: g.k.y, z: g.k.z }); g.inHand = b; g.stoss = null; g.zug = null; stoss(0.14, 420, 0.5, 'lowpass', 0.8); ton('sine', 320, 110, 0.18, 0.25); beben(0.15); bild.klecksAn(g, 0); if (nass.treffer(g, true)) markiert(g);
+      if (!b.greift.length) { b.halt0 = b.halt; b.rest = Math.max(b.rest, b.halt + 0.2); } b.greift.push({ g, t: 0, takt: 0, x: g.k.x, y: g.k.y, z: g.k.z }); g.inHand = b; g.stoss = null; g.zug = null; stoss(0.14, 420, 0.5, 'lowpass', 0.8); ton('sine', 320, 110, 0.18, 0.25); wumms(0.75, b, 1.6); bild.klecksAn(g, 0); if (nass.treffer(g, true)) markiert(g);
     }
     if (b.greift.length && b.phase === 'offen') b.phase = 'griff';
     for (let i = b.greift.length - 1; i >= 0; i--) {
@@ -219,7 +221,7 @@ export function baueChalk(c) {
       if ((h.takt += dt) >= 0.25) { h.takt -= 0.25; S().treffe(g, b.schaden * 0.25 * (G ? 0.5 : 1), false, false, 1); stoss(0.05, 700, 0.12, 'bandpass', 2); }
     }
   }
-  function zerdruecke(b, g) { const x = b.x, y = b.y + B.hand.hoch * b.w, z = b.z; b.druck = 0.4; farbknall(x, y, z, 1.8); bild.comic.los('CRUNCH', x, y + 1.6, z, 2.2); klang.faust(true); stoss(0.3, 260, 0.6, 'lowpass', 0.6); for (let i = 0; i < 4; i++) stoss(0.04, 1800 - i * 250, 0.3, 'bandpass', 3, { bei: i * 0.03 }); beben(0.4); c.halt(0.06); gefecht.bild.rauch.puff(x, y, z, 0.9, 1.2); if (g.starr !== undefined) g.starr = 0; }
+  function zerdruecke(b, g) { const x = b.x, y = b.y + B.hand.hoch * b.w, z = b.z; b.druck = 0.4; farbknall(x, y, z, 1.8); bild.comic.los('CRUNCH', x, y + 1.6, z, 2.2); klang.faust(true); stoss(0.3, 260, 0.6, 'lowpass', 0.6); for (let i = 0; i < 4; i++) stoss(0.04, 1800 - i * 250, 0.3, 'bandpass', 3, { bei: i * 0.03 }); wumms(1, b, 2); c.halt(0.06); gefecht.bild.rauch.puff(x, y, z, 0.9, 1.2); if (g.starr !== undefined) g.starr = 0; }
 
   // ---------- MASTERPIECE: Doodle
   let doodle = null, voll = 0, summe = 0, sterne = [], brummt = 0;
@@ -250,12 +252,12 @@ export function baueChalk(c) {
   const ziel_ = { h: 3.2, r: 1.1, vx: 0, vz: 0, boden: true, falsch: true }, lockziel = (D) => Object.assign(ziel_, { x: D.x, y: D.y, z: D.z });
   const getroffen = (L, x, y, z) => { if (!L.length) return; const tot = L.some((g) => g.leben <= 0); anzeige.treffer(false, tot); klang.marker(tot); for (const g of L) if (g.leben > 0) { bild.klecksAn(g, 1); if (nass.treffer(g, true)) markiert(g); } };
   const DO = {
-    bruell: (e, D) => { brumm(1.1, 1.2, 0.6); ton('sawtooth', 210, 120, 0.9, 0.2); ton('sawtooth', 316, 170, 0.8, 0.12, { bei: 0.05 }); stoss(0.8, 900, 0.3, 'bandpass', 0.7); anzeige.funk({ name: 'DOODLE', farbe: '#ff5fa8' }, 'CHAAAAALK!'); beben(klemm(0.7 - weitWeg(D) / 30)); },
-    da: (e, D) => { beben(klemm(0.9 - weitWeg(D) / 30)); bild.knall(D.x, D.y + 1.5, D.z, 5); for (const [i, f] of FARBEN.entries()) schuss.funkenWurf(_p.set(D.x, D.y + 1 + i, D.z), OBEN, 40, f, 11); FARBEN.forEach((f, i) => heldenbild.ring(D.x, D.z, 4 - i * 0.7, f, 0.5 + i * 0.08, 0.3, D.y)); farbspritzer(D.x, D.y, D.z, 3); },
-    schlag: (e, D) => { klang.schwung(true); const F = DOODLE.schlag; for (const g of e.getroffen) S().treffe(g, F.schaden, false, false, 3, { x: e.fx * F.stoss, z: e.fz * F.stoss, y: 5 }); if (e.getroffen.length) { c.halt(0.05); klang.faust(false); stoss(0.25, 300, 0.5, 'lowpass', 0.6); beben(klemm(0.6 - weitWeg(D) / 40)); schuss.funkenWurf(_p.set(e.x, e.y, e.z), OBEN, 30, FARBEN[0], 9); bild.comic.los('BAM', e.x + e.fx * 0.9, e.y + 1.9, e.z + e.fz * 0.9, 2.3); } getroffen(e.getroffen); if (gefecht.physik) gefecht.physik.stoss(e.x, e.y, e.z, 2.2, 11, 60); },
-    stampf: (e, D) => { const F = DOODLE.stampf, L = gefecht.wucht(e.x, e.y + 0.4, e.z, F.radius, F.schaden * (e.sprung ? 1.4 : 1), F.stoss, 3); getroffen(L); klang.erdstoss(true); brumm(0.8, 0.5, 0.4); beben(klemm(1.1 - weitWeg(D) / 30)); FARBEN.forEach((f, i) => heldenbild.ring(e.x, e.z, F.radius * (1 - i * 0.2), f, 0.45 + i * 0.08, 0.3, e.y)); farbspritzer(e.x, e.y, e.z, F.radius); bild.knall(e.x, e.y + 0.5, e.z, 3); for (let i = 0; i < 14; i++) { const w = i * 0.449; bild.klecks(_q.set(e.x + Math.cos(w) * F.radius * 0.8, boden(e.x + Math.cos(w) * F.radius * 0.8, e.y + 0.6, e.z + Math.sin(w) * F.radius * 0.8) + 0.024, e.z + Math.sin(w) * F.radius * 0.8), OBEN, i % 3, 0.45); } if (L.length) { c.halt(0.05); bild.comic.los('SMASH', e.x, e.y + 2.4, e.z, 2.2); } },
+    bruell: (e, D) => { brumm(1.1, 1.2, 0.6); ton('sawtooth', 210, 120, 0.9, 0.2); ton('sawtooth', 316, 170, 0.8, 0.12, { bei: 0.05 }); stoss(0.8, 900, 0.3, 'bandpass', 0.7); anzeige.funk({ name: 'DOODLE', farbe: '#ff5fa8' }, 'CHAAAAALK!'); wumms(0.75, D); },
+    da: (e, D) => { wumms(1, D, 5); bild.knall(D.x, D.y + 1.5, D.z, 5); for (const [i, f] of FARBEN.entries()) schuss.funkenWurf(_p.set(D.x, D.y + 1 + i, D.z), OBEN, 40, f, 11); FARBEN.forEach((f, i) => heldenbild.ring(D.x, D.z, 4 - i * 0.7, f, 0.5 + i * 0.08, 0.3, D.y)); farbspritzer(D.x, D.y, D.z, 3); },
+    schlag: (e, D) => { klang.schwung(true); const F = DOODLE.schlag; for (const g of e.getroffen) S().treffe(g, F.schaden, false, false, 3, { x: e.fx * F.stoss, z: e.fz * F.stoss, y: 5 }); if (e.getroffen.length) { c.halt(0.05); klang.faust(false); stoss(0.25, 300, 0.5, 'lowpass', 0.6); wumms(0.85, D); schuss.funkenWurf(_p.set(e.x, e.y, e.z), OBEN, 30, FARBEN[0], 9); bild.comic.los('BAM', e.x + e.fx * 0.9, e.y + 1.9, e.z + e.fz * 0.9, 2.3); } getroffen(e.getroffen); if (gefecht.physik) gefecht.physik.stoss(e.x, e.y, e.z, 2.2, 11, 60); },
+    stampf: (e, D) => { const F = DOODLE.stampf, L = gefecht.wucht(e.x, e.y + 0.4, e.z, F.radius, F.schaden * (e.sprung ? 1.4 : 1), F.stoss, 3); getroffen(L); klang.erdstoss(true); brumm(0.8, 0.5, 0.4); wumms(1, D, F.radius); FARBEN.forEach((f, i) => heldenbild.ring(e.x, e.z, F.radius * (1 - i * 0.2), f, 0.45 + i * 0.08, 0.3, e.y)); farbspritzer(e.x, e.y, e.z, F.radius); bild.knall(e.x, e.y + 0.5, e.z, 3); for (let i = 0; i < 14; i++) { const w = i * 0.449; bild.klecks(_q.set(e.x + Math.cos(w) * F.radius * 0.8, boden(e.x + Math.cos(w) * F.radius * 0.8, e.y + 0.6, e.z + Math.sin(w) * F.radius * 0.8) + 0.024, e.z + Math.sin(w) * F.radius * 0.8), OBEN, i % 3, 0.45); } if (L.length) { c.halt(0.05); bild.comic.los('SMASH', e.x, e.y + 2.4, e.z, 2.2); } },
     brett: (e) => { blatt.benutzt(e.b); bild.feder(e.b); ton('sine', 110, 560, 0.4, 0.35); },
-    schritt: (e, D) => { bild.klecks(_q.set(e.x, boden(e.x, e.y + 0.5, e.z) + 0.021, e.z), OBEN, e.fuss > 0 ? 0 : 1, 0.42 + Math.random() * 0.2, 6); stoss(0.09, 190, 0.22 * klemm(1 - weitWeg(D) / 30), 'lowpass', 0.8); },
+    schritt: (e, D) => { bild.klecks(_q.set(e.x, boden(e.x, e.y + 0.5, e.z) + 0.021, e.z), OBEN, e.fuss > 0 ? 0 : 1, 0.42 + Math.random() * 0.2, 6); const nah = klemm(1 - weitWeg(D) / 30); stoss(0.14, 190, 0.45 * nah, 'lowpass', 0.8); ton('sine', 68, 30, 0.22, 0.4 * nah); beben(0.55 * nah, 0.6 * nah); gefecht.bild.rauch.staub(e.x, e.z, 1.3); },
     tritt: (e, D) => { const b = e.b, z = D.ziel, v = B.kreis.tempo * DOODLE.tritt.tempo; if (b.weg || !b.ball) return; const x = z ? z.k.x - b.x : -Math.sin(D.gier), y = z ? z.k.z - b.z : -Math.cos(D.gier), l = Math.hypot(x, y) || 1; b.vx = x / l * v; b.vz = y / l * v; b.f = DOODLE.tritt.kraft; b.getreten = true; b.rest = Math.max(b.rest, 3); b.getroffen.clear(); klang.faust(true); ton('sine', 120, 520, 0.3, 0.3); beben(0.3); bild.comic.los('KICK', b.x, b.y + 2.4, b.z, 2.2); },
     greift: (e) => { blatt.zuende(e.b, 'knall'); ton('square', 420, 640, 0.08, 0.1); },
     sog: (e, D) => { if (e.erst) { brumm(0.6, 1, 0.4); ton('sine', 90, 420, 1.1, 0.3); bild.comic.los('SLURP', D.x, D.y + 4.6, D.z, 1.9); } const F = DOODLE.sog; for (const g of e.liste) { if (!g.boss) S().ziehe(g, D.x, D.z, F.tempo * (g.a.schwer ? 0.5 : 1), F.nah + g.a.r); if (Math.random() < 0.35) schuss.funkenWurf(_p.set(g.k.x, g.k.y + g.a.h * 0.5, g.k.z), _n.set(D.x - g.k.x, 0.4, D.z - g.k.z).normalize(), 3, FARBEN[Math.floor(Math.random() * 3)], 9); } },
