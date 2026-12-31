@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Polizeirevier innen neu beleuchtet** (Justin, 31.12.): jeder Raum mit eigenem Licht und bemaltem Boden und Wänden, Gitterschatten in den Zellen, Pendelleuchte im Verhör, Bildschirme mit Inhalt, im Empfang eine Vermisstenwand mit Hanas Bild.
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.
 - **Funke: Materialien** (Justin, 31.12.): Canvas, Leder und Stahl lesen sich verschieden (ausgeblichener Stoff, glänzendes Leder, hart spiegelnder Stahl), dazu Ruß an Saum und Ärmeln, Hitzeschaden an der linken Schulter, Flicken am Ärmel, durchgescheuerte Knie, Lederhandschuhe.
 - **Meridian Bank innen neu** (Justin, 31.12.): eigenes Licht (Sonne durch die hohen Fenster, Kronleuchter, kalter Tresor, nachts blaue Fenster), Steinwände, geäderter Marmor, grüne Kassettendecke, offenes Galeriegeländer, Fahnen, Plakate, Standuhr, Tresor des Gründers, Werkzeug auf den Schaltern, Karteischränke, offenes Schließfach.
