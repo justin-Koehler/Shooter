@@ -21,10 +21,9 @@ export class Patrouille {
   beginne(ab = 0) { this.P = { nr: Math.min(RUNDEN.length, Math.max(1, ab)) - 1 }; this._runde('erkundung'); return this.P; }
   weg() { this.P = null; }
   nochmal() { this.d.gefecht.raeume(); this._runde('vorbereitung'); }
-  _runde(phase) { const P = this.P, k = this.d.spieler.k; P.dir = new Direktor(RUNDEN[P.nr].plan, this.d.gefecht.r, { phase }); P.x = k.x; P.z = k.z; P.leben = this.d.held.leben; P.neu = true; this._phase(phase); }
+  _runde(phase) { const P = this.P, k = this.d.spieler.k; P.dir = new Direktor(RUNDEN[P.nr].plan, this.d.gefecht.r, { phase }); P.x = k.x; P.z = k.z; P.leben = this.d.held.leben; this._phase(phase); }
   _phase(ph) {
     const d = this.d, T = TEXT[ph], R = RUNDEN[this.P.nr];
-    if (this.P.neu) { this.P.neu = false; d.anzeige.banner(R.name, T[1], 3.5); } else d.anzeige.banner(T[0], T[1], 2.4, ph === 'hoehepunkt' ? 'rot' : ph === 'erholung' ? 'blau' : '');
     d.anzeige.ziel(T[1] || 'Clear the street');
     if (ph === 'vorbereitung' || ph === 'hoehepunkt') d.klang.fanfare();
     if (ph === 'hoehepunkt' && R.heer) d.gefecht.heer(R.heer);   // a whole column far behind them (armee.js)
@@ -50,7 +49,7 @@ export class Patrouille {
       if (e.typ === 'phase') this._phase(e.phase);
       else if (e.typ === 'gruppe') { if (!this._gruppe(e.arten)) P.dir.zurueck(e.arten); }
       else if (e.typ === 'hilfe') { this._herz(1); d.anzeige.hinweis('A heart, ahead of you', 1.6); }
-      else if (e.typ === 'fertig') { if (++P.nr >= RUNDEN.length) { d.anzeige.banner('Patrol complete', '', 4, 'blau'); d.fertig(); return; } this._runde('erkundung'); return; }
+      else if (e.typ === 'fertig') { if (++P.nr >= RUNDEN.length) { d.fertig(); return; } this._runde('erkundung'); return; }
     }
     d.anzeige.welle(`${P.nr + 1} / ${RUNDEN.length} · ${R.name}`, aktiv.length ? (aktiv.length === 1 ? '1 enemy left' : `${aktiv.length} enemies left`) : TEXT[P.dir.phase][0]);
   }
