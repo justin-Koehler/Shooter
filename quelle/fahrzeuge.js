@@ -62,7 +62,7 @@ const UNFALL_FARBE = `{ vec3 p = vRuhe; float r = fzR( p.xz * 3.1 + p.y * 4.7 ),
       // charred: nearly black, rust where the paint burnt through on the upper sheet, a little pale ash on what looks up
       float g = fzR( p.xz * 1.3 + p.y * 0.9 ); vec3 kohle = mix( vec3( 0.014, 0.011, 0.012 ), vec3( 0.07, 0.028, 0.016 ), smoothstep( 0.66, 0.78, g + 0.14 * r2 ) * smoothstep( 0.45, 0.8, p.y ) );
       kohle = mix( kohle, vec3( 0.13, 0.115, 0.11 ), smoothstep( 0.55, 0.9, normalize( vRuheN ).y ) * smoothstep( 0.6, 0.8, r ) * 0.7 );
-      diffuseColor.rgb = mix( diffuseColor.rgb, kohle, uUnfall.z ); fzRau += uUnfall.z * 0.6; diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.75, 0.8, 1.0 ), uUnfall.z );
+      diffuseColor.rgb = mix( diffuseColor.rgb, kohle, uUnfall.z ); fzRau += uUnfall.z * 0.6; diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.3, 0.34, 0.45 ), uUnfall.z );
       diffuseColor.rgb *= 1.0 - 0.22 * uUnfall.y; fzRau -= uUnfall.y * ( 0.32 + 0.1 * r );
     }
     if ( uUnfall.z > 0.5 && ( fz == 3 || fz == 4 || fz == 5 || fz == 11 ) ) discard;
