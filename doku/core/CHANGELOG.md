@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **AEGIS-Propaganda** (Justin, 31.12.): hält AEGIS die Stadt, hängen Plakate über den alten, Banner an den Laternen, zwei Bildschirme an der Kreuzung wechseln Sprüche und eine Stimme macht Durchsagen. Davor nur freundliche Werbung für Heimschutz. `quelle/stadt_propaganda.js`
 - **Missionszeichen und Rennabschluss** (Justin, 31.12.): Story, Rennen und Rettung haben eigene Zeichen mit Wort und Lichtsäule, nah dran stehen Name und Taste daran. Im Ziel kommt eine Tafel mit Zeit, Bestzeit und Medaille.
 - **Menschen im Verkehr, Reaktionen wie in GTA** (Justin, 31.12.): in den Autos sitzen Menschen. Sie bremsen und rufen, wenn man im Weg steht, ducken sich und geben Gas bei Schüssen, steigen aus und fliehen oder schimpfen, und schütteln einen vom Dach.
 - **Marken und Sortimente** (Justin, 31.12., Vorschlag): 16 Marken und je Laden Waren mit Preis und Wirkung als Daten. Im Spiel noch nicht zu kaufen. `quelle/waren.js`, `doku/world/marken-und-waren.md`
