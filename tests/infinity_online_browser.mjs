@@ -55,9 +55,9 @@ const lauf = (s, n, wer) => s.evaluate(([n, wer]) => {
     if (!window.__sterblich && H.leben < H.max * 0.5) H.leben = H.max;
     let ziel = null, nd = 1e9; for (const g of S.gefecht.schlacht.gegner) { if (g.leben <= 0) continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; ziel = { x: g.k.x, y: g.k.y + g.a.h * 0.6, z: g.k.z }; } }
     let dn = 1e9; for (const o of S.gefecht.dinge.liste) if (o.ziel && !o.eigen) { const d = Math.hypot(o.x - k.x, o.z - k.z); if (d < dn && (nd > 8 || M.i % 200 < 120)) { dn = d; ziel = { x: o.x, y: 1.2, z: o.z }; nd = d; } }
-    const R = P.raum, stueck = S.gefecht.dinge.liste.find((o) => o.art === 'aether'), ort = R && R.x !== undefined ? R : stueck || (S.lauf.marke && !ziel ? { x: S.lauf.marke[0], z: S.lauf.marke[1] } : null);
+    const ort = S.lauf.marke && !ziel ? { x: S.lauf.marke[0], z: S.lauf.marke[1] } : null;
     const NAH = { ballast: 2.4, ori: 10, chalk: 10, patch: 11 }[S.heldId] || 16;
-    if (!H.tot && M.i % 45 === 0) { const w = ort && !(R && R.x !== undefined && M.i % 90) ? [ort, 0.4] : ziel && nd > NAH ? [ziel, NAH * 0.6] : null; if (w) { const a = M.i * 0.7; k.x = w[0].x + Math.cos(a) * w[1]; k.z = w[0].z + Math.sin(a) * w[1]; k.y = 0.2; k.vy = 0; } }
+    if (!H.tot && M.i % 45 === 0) { const w = ort ? [ort, 0.4] : ziel && nd > NAH ? [ziel, NAH * 0.6] : null; if (w) { const a = M.i * 0.7; k.x = w[0].x + Math.cos(a) * w[1]; k.z = w[0].z + Math.sin(a) * w[1]; k.y = 0.2; k.vy = 0; } }
     if (ziel) { const dx = ziel.x - k.x, dz = ziel.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = Math.atan2(ziel.y - (sp.augeY || k.y + 1.66), Math.hypot(dx, dz)); }
     S.eingabe.feuer = !!ziel && nd < 40;
   }
