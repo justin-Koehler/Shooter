@@ -3,6 +3,7 @@
 import { S, F } from './brooklynform.js';
 import { schrift } from './schrift.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
+import { innen, innenPolizei, innenAegis } from './stadt_revier_innen.js';
 import { EG, OG, DACH, HAUS, HOF, REVIER, BAU_HAUS, BAU_HOF, planRevier } from './stadt_revier.js';
 
 const PI = Math.PI, CREME = '#efe0c2', EISEN = '#2a2e36', BLAU = '#27456e', GOLD = '#e8b04a', HOLZ = '#8a5a34', ROT = '#ff2a3a', AEGISD = '#2b2f3b';
@@ -36,36 +37,7 @@ function wappen(f, x, y, z, s) {
   const R = Array.from({ length: 10 }, (_, i) => { const a = PI / 2 + i * PI / 5, r = (i % 2 ? 0.14 : 0.34) * s; return [x + Math.cos(a) * r, y + 0.55 * s + Math.sin(a) * r, z + 0.04]; });
   R.forEach((p, i) => f.dreieck([x, y + 0.55 * s, z + 0.06], p, R[(i + 1) % 10], c, S.messing, [0, 0, 1]));
 }
-function lampe(f, x, y, z, c = '#ffdf9f') { f.k(x - 0.35, x + 0.35, y, y + 0.08, z - 0.35, z + 0.35, F(EISEN), S.metall); f.k(x - 0.28, x + 0.28, y - 0.05, y, z - 0.28, z + 0.28, F(c), S.leucht, 'o'); }
-function stuhl(f, x, y, z, a, c = BLAU) { f.in(x, y, z, a, () => { f.k(-0.25, 0.25, 0.44, 0.52, -0.23, 0.23, F(c), S.stoff, '', 0.04); f.k(-0.23, 0.23, 0.55, 1.05, -0.26, -0.19, F(c), S.stoff, '', 0.04); f.stab([0, 0, 0], [0, 0.45, 0], 0.07, F(EISEN), S.metall); f.k(-0.22, 0.22, 0, 0.05, -0.22, 0.22, F(EISEN), S.metall); }); }
-function schirm(f, x, y, z, b, h, c = '#7fe0d8') { f.k(x - b / 2, x + b / 2, y, y + h, z - 0.04, z, F(EISEN), S.lack); f.k(x - b / 2 + 0.05, x + b / 2 - 0.05, y + 0.05, y + h - 0.05, z, z + 0.012, F(c), S.leucht, 'h'); }
 function kamera(f, x, y, z, a) { f.in(x, y, z, a, () => { f.stab([0, 0, 0], [0, -0.1, 0.25], 0.06, F(EISEN), S.metall); f.k(-0.11, 0.11, -0.28, -0.08, 0.15, 0.6, F('#d8d4cc'), S.lack, '', 0.04); f.kugel(0, -0.18, 0.62, 0.07, 6, F('#22303a'), S.glas); }); }
-
-function innen(f) {
-  // ground floor: the floor in two tones, the lamps, what is on the walls
-  for (let x = 11.4; x < 32.6; x += 1.2) for (let z = -60; z < -51.5; z += 1.2) if ((Math.round((x - 11.4) / 1.2) + Math.round((z + 60) / 1.2)) % 2) f.k(x, Math.min(32.6, x + 1.2), EG, EG + 0.008, z, Math.min(-51.4, z + 1.2), F('#7c6f66'), S.stein, 'u');
-  for (const [x, z] of [[15, -55.5], [22, -55.5], [29, -55.5], [13, -63.5], [19.5, -63.5], [25, -62], [30, -62.5]]) lampe(f, x, OG - 0.34, z);
-  for (const [x, z] of [[14, -54], [22, -54], [29.5, -54], [15, -63], [22.5, -61.5], [29, -61]]) lampe(f, x, DACH - 0.34, z);
-  // monitors behind the desk, the emblem above the way to the back
-  for (let i = 0; i < 3; i++) schirm(f, 14 + i * 1.5, 1.9, -59.98, 1.3, 0.85, i === 1 ? '#3f8fa8' : '#7fe0d8');
-  wappen(f, 20.6, 1.8, -59.96, 0.95);
-  for (const x of [14.2, 18]) { stuhl(f, x, EG, -58, 0); schirm(f, x + 0.6, 1.36, -56.5, 0.55, 0.36); }
-  // the missing-persons board on the west wall (what hangs on it belongs to the state)
-  f.k(11.4, 11.46, 1.0, 2.6, -57.6, -53.2, F(HOLZ), S.holz, 'l', 0.02);
-  // chairs in the interrogation room, the one-way glass
-  for (const [z, a] of [[-65.75, 0], [-63.65, PI]]) stuhl(f, 19.5, EG, z, a, '#5a6270');
-  f.k(17.26, 17.29, 1.2, 2.3, -65.8, -63.4, F('#2a3a48'), S.glas); lampe(f, 19.5, 2.6, -64.8, '#fff4d0');
-  for (const x of [11.6, 14.5]) f.k(x + 0.1, x + 0.6, 0.65, 0.78, -66.4, -65.9, F('#d8d4cc'), S.stoff, 'u', 0.04);
-  // upper floor: chairs, screens, papers on the desks
-  for (const [x, z] of [[19.4, -55.6], [23.2, -55.6], [19.4, -53], [23.2, -53]]) { schirm(f, x + 1.45, OG + 0.92, z + 0.25, 0.6, 0.4); f.k(x + 1.42, x + 1.48, OG + 0.8, OG + 0.94, z + 0.18, z + 0.24, F(EISEN), S.metall); for (let i = 0; i < 3; i++) f.k(x + 0.25 + i * 0.3, x + 0.5 + i * 0.3, OG + 0.8, OG + 0.806 + i * 0.01, z + 0.3, z + 0.65, F('#f4ecd8'), S.stoff, 'u'); stuhl(f, x + 1.1, OG, z + 1.25, PI); }
-  stuhl(f, 13.7, OG, -55.3, 0, '#6a3f32'); schirm(f, 14.3, OG + 0.92, -54.2, 0.55, 0.36); f.k(12.8, 13.3, OG + 0.8, OG + 0.83, -54.1, -53.7, F('#f4ecd8'), S.stoff, 'u');
-  // operations room: the city on the table, a wall of screens
-  f.k(13.55, 17.25, OG + 0.9, OG + 0.915, -63.85, -62.15, F('#3fb8c0'), S.leucht, 'u');
-  for (let i = 0; i < 5; i++) f.k(13.8 + i * 0.75, 13.86 + i * 0.75, OG + 0.916, OG + 0.92, -63.8, -62.2, F('#20343c'), S.lack, 'u');
-  f.k(13.6, 17.2, OG + 0.916, OG + 0.92, -63.03, -62.97, F('#20343c'), S.lack, 'u');
-  f.in(11.42, 0, -63, PI / 2, () => { for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) schirm(f, -1.6 + i * 1.6, OG + 1 + j * 0.95, 0.03, 1.5, 0.88, (i + j) % 2 ? '#3f8fa8' : '#7fe0d8'); });
-  for (let x = 27; x < 30.4; x += 1.1) for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) f.k(x + 0.12 + i * 0.22, x + 0.2 + i * 0.22, OG + 0.3 + j * 0.27, OG + 0.34 + j * 0.27, -52.62, -52.6, F(['#6af0e0', '#8fe86a', '#ffc24a'][(i + j * 2 + Math.round(x)) % 3]), S.leucht, 'v');
-}
 
 function dach(f) {
   for (const P of REVIER.plattformen) {   // the drone pad: a yellow frame, two contact rings, the charging column
@@ -123,14 +95,6 @@ function hofzeug(f) {
   });
 }
 
-// inside: a painted dado along the walls, a clock, the water cooler, filing cabinets
-function moebel(f) {
-  for (const [x0, x1, z0, z1] of [[11.4, 11.43, -59.9, -51.4], [32.57, 32.6, -59.9, -51.4], [11.4, 20.5, -51.43, -51.4], [23.5, 32.6, -51.43, -51.4], [11.4, 23.9, -60, -59.97], [25.9, 32.6, -60, -59.97]]) { f.k(x0, x1, EG, 1.1, z0, z1, F('#3a5a7a'), S.putz, 'u'); f.k(x0 - 0.01, x1 + 0.01, 1.1, 1.18, z0 - 0.01, z1 + 0.01, F(CREME), S.holz); }
-  f.in(27.5, 2.7, -59.97, 0, () => { for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, b = (i + 1) / 16 * 2 * PI, P = (w, r) => [Math.sin(w) * r, Math.cos(w) * r, 0.03]; f.dreieck([0, 0, 0.03], P(b, 0.3), P(a, 0.3), F('#f4ecd8'), S.lack, [0, 0, 1]); f.stab(P(a, 0.31), P(b, 0.31), 0.05, F(EISEN), S.metall); } f.stab([0, 0, 0.05], [0, 0.22, 0.05], 0.025, F(EISEN), S.metall); f.stab([0, 0, 0.05], [0.14, 0.05, 0.05], 0.035, F(EISEN), S.metall); });
-  f.k(31.7, 32.2, EG, 1.1, -59.6, -59.1, F('#e6e8ea'), S.lack, 'u', 0.05); f.zyl(31.95, -59.35, 1.1, 1.55, 0.2, 0.2, 10, F('#8fd0e8'), S.glas);
-  for (let x = 20.4; x < 24; x += 0.7) { f.k(x, x + 0.62, OG, OG + 1.4, -56.95, -56.45, F('#6a7482'), S.metall, 'u', 0.03); for (let k = 0; k < 3; k++) f.k(x + 0.2, x + 0.42, OG + 0.3 + k * 0.45, OG + 0.35 + k * 0.45, -56.45, -56.42, F(GOLD), S.messing); }
-}
-
 function haus(f) {
   for (const [x0, x1, y0, y1, z0, z1, c, st] of [...BAU_HAUS, ...BAU_HOF]) if (c) f.k(x0, x1, y0, y1, z0, z1, F(c), st, y0 <= EG ? 'u' : '');
   FENSTER.forEach(([unten, oben], i) => seite(f, i, (l) => {
@@ -160,7 +124,7 @@ function haus(f) {
   // upstairs the outer walls are plastered inside (behind the panes of the windows)
   seite(f, 0, (l) => f.k(0.4, l - 0.4, OG, DACH - 0.25, -0.41, -0.4, F('#c9c2ae'), S.putz, 'v')); seite(f, 2, (l) => f.k(0.4, l - 0.4, OG, DACH - 0.25, -0.41, -0.4, F('#c9c2ae'), S.putz, 'v'));
   seite(f, 1, (l) => f.k(0.4, l - 0.4, OG, DACH - 0.25, -0.41, -0.4, F('#c9c2ae'), S.putz, 'v')); seite(f, 3, (l) => f.k(0.4, l - 0.4, OG, DACH - 0.25, -0.41, -0.4, F('#c9c2ae'), S.putz, 'v'));
-  innen(f); dach(f); schmuck(f); dachzeug(f); hofzeug(f); moebel(f);
+  innen(f); dach(f); schmuck(f); dachzeug(f); hofzeug(f);
   for (const [x, z, a] of [[11.1, -51, -PI / 4], [32.9, -51, PI / 4], [11, -66.8, -PI * 3 / 4], [32.9, -67, PI * 3 / 4]]) kamera(f, x, DACH - 0.75, z, a);
   // the yard: parking lines, the drum of the gate, hazard stripes before the garage doors, the lamp over them
   for (const z of [-79.9, -75.4, -70.9]) f.k(18.4, 25.6, EG, EG + 0.008, z - 0.06, z + 0.06, F('#e8dfc8'), S.lack, 'u');
@@ -182,6 +146,7 @@ const brett = (f, held) => f.in(11.47, 0, -55.4, PI / 2, () => { for (let i = 0;
 
 function polizei(f) {
   brett(f, false);
+  innenPolizei(f);
   seite(f, 0, () => {
     for (const u of [8.6, 13.4]) { f.stab([u, 2.0, 0], [u, 2.3, 0.35], 0.06, F(EISEN), S.metall); f.k(u - 0.14, u + 0.14, 2.3, 2.34, 0.21, 0.49, F(EISEN), S.metall); f.kugel(u, 2.52, 0.35, 0.18, 9, F('#8affb0'), S.leucht, 0.2); f.k(u - 0.1, u + 0.1, 2.72, 2.78, 0.25, 0.45, F(EISEN), S.metall); }
     // the flag on its pole
@@ -194,6 +159,7 @@ function polizei(f) {
 // ---- after: AEGIS. Its plate is screwed over the old emblem, which still shows round it
 function aegis(f) {
   brett(f, true);
+  innenAegis(f);
   seite(f, 0, () => {
     f.k(10.45, 11.55, 3.95, 4.5, 0.26, 0.34, F(AEGISD), S.metall, '', 0.04); for (const [u, y] of [[10.54, 4.03], [11.46, 4.03], [10.54, 4.42], [11.46, 4.42]]) f.kugel(u, y, 0.35, 0.045, 6, F('#c8ced6'), S.metall);
     schrift(f, 'AEGIS', 11, 4.1, 0.37, 0.042, F(ROT), S.leucht, 0.06);
@@ -212,8 +178,6 @@ function aegis(f) {
   for (let i = 1; i < 4; i++) seite(f, i, (l) => { for (const u of [1.2, l - 1.2]) { f.k(u - 0.16, u + 0.16, 3.2, 3.5, 0, 0.22, F(AEGISD), S.metall, 'h', 0.03); f.k(u - 0.1, u + 0.1, 3.14, 3.2, 0.04, 0.2, F(ROT), S.leucht); } });
   for (const z of [-80, -74.75, -69]) f.k(44.8, 45, 3.75, 3.95, z - 0.14, z + 0.14, F(ROT), S.leucht);
   for (const z of [-77.3, -71.7]) f.k(11.35, 11.55, 3.34, 3.56, z - 0.12, z + 0.12, F(ROT), S.leucht);
-  // screens turn red
-  for (let i = 0; i < 3; i++) schirm(f, 14 + i * 1.5, 1.9, -59.96, 1.28, 0.83, '#c42838');
   // the landing stands the carriers rest on
   for (const C of REVIER.carrier) for (const z of [-2.6, 2.6]) for (const s of [-1, 1]) { const x = C.x + s * 0.75; f.stab([x + s * 0.55, DACH + 0.06, C.z + z], [x, DACH + 1.3, C.z + z], 0.17, F(AEGISD), S.metall); f.k(x + s * 0.55 - 0.32, x + s * 0.55 + 0.32, DACH, DACH + 0.1, C.z + z - 0.32, C.z + z + 0.32, F('#4a5262'), S.metall, 'u', 0.03); }
   // the dish of their own network on the roof

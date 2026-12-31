@@ -1378,9 +1378,9 @@ async function start() {
       const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0);   // burns, doesn't push
       for (const g of t) S.zuende(g, W_.brand);
       schuss.muendungsOrt(kamera, _m);
-      // Bild tiefer und schmaler als die Wirkung: Fadenkreuz und Gegner bleiben frei
-      _u.set(0, 1, 0).applyQuaternion(kamera.quaternion); _r.copy(_d).addScaledVector(_u, -0.3).normalize();
-      feuerbild.flamme(_m, _r, dt, W_.reichweite, 0.55);
+      // von der Mündung auf den Punkt unter dem Fadenkreuz; schmaler als die Wirkung. 1.3: die Zungen werden gebremst und kämen sonst nur auf 70 %
+      _r.copy(kamera.position).addScaledVector(_d, W_.reichweite).sub(_m).normalize();
+      feuerbild.flamme(_m, _r, dt, W_.reichweite * 1.3, 0.55);
       // the heat window and the vents along the barrel spit flame too
       for (const [ox, oy, oz] of SCHLITZE) {
         _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);

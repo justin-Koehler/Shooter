@@ -33,6 +33,10 @@ test('Steckende Klingen wandern mit dem Roboter und verschwinden irgendwann', ()
   const K = new Klingen(), g = G(), k = K.wirf({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }); K.steckt(k, { x: 0, y: 1, z: 0.4 }, g); g.k.x = 3; K.schritt(0.1); assert.ok(Math.abs(k.x - 3) < 1e-9);
   g.gier = Math.PI / 2; K.schritt(0.1); assert.ok(Math.abs(k.x - 3.4) < 1e-6 && Math.abs(k.z) < 1e-6); K.schritt(20); assert.equal(K.liste.length, 0);
 });
+test('Kombi: im Flug gefaltet fliegt er sofort weiter, abgeschossen reißt die Kette', () => {
+  const f = new Flieger(); f.starte(); assert.equal(f.starte(), false); f.schritt(1); assert.equal(f.bereit(), true); assert.equal(f.bereit(), false); assert.ok(f.starte()); assert.equal(f.rest, ORI.flug.dauer); f.bereit(); f.lande(); assert.equal(f.kuehl, 0);
+  f.starte(); f.bereit(); f.getroffen(ORI.flug.haelt - 1); assert.equal(f.kaputt, false); f.getroffen(1); assert.ok(f.kaputt); f.stuerze(); assert.equal(f.kuehl, ORI.flug.abklingen); assert.equal(f.bereit(), false); assert.equal(f.starte(), false); f.schritt(ORI.flug.abklingen); assert.ok(f.starte()); assert.equal(f.wucht, 0);
+});
 test('Papierflieger: 2,5 s, danach 9 s Pause', () => { const f = new Flieger(); assert.ok(f.starte()); assert.equal(f.schritt(2.4), false); assert.equal(f.schritt(0.2), true); f.lande(); assert.equal(f.starte(), false); f.schritt(8.9); assert.equal(f.starte(), false); f.schritt(0.2); assert.ok(f.starte()); });
 test('Kraniche nehmen den nächsten freien Gegner, den sie sehen', () => { const a = G(0, -5), b = G(0, -20), p = { x: 0, y: 2, z: 0 }; assert.equal(kranichZiel(p, [b, a], () => true), a); assert.equal(kranichZiel(p, [a, b], () => true, new Set([a])), b); assert.equal(kranichZiel(p, [a], () => false), null); });
 test('Senbazuru: 6 s, Schaden je Sekunde und Grenze je Ziel aus ORI.drache', () => {
