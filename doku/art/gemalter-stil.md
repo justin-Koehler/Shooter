@@ -12,6 +12,7 @@ Alles Übrige hier ist das Verfahren dahinter, kein Wortlaut von Justin.
 | `funke_grau_farbe.py` | Funkes Bemalung: Farbfeld, Strichrichtungen, Bart, Haare, Kragen. Beste Vorlage für die Werte |
 | `funke_grau_kamera.py` | Kameraabgleich mit einem Vorlagenbild. Nur nötig, wenn eine Figur einem bestimmten Bild gleichen soll |
 | `funke_grau_bild.py`, `funke_grau_licht.py` | Funkes Bilder, grau und bemalt |
+| `funke_spielkopf.py` | Vereinfachen, Textur, Einsetzen ins Spiel |
 
 `funke_stil*.py` ist der verworfene Weg (Runden 1 bis 3), nicht übernehmen.
 
@@ -37,5 +38,16 @@ Einrichten: `pip install bpy scipy numpy pillow scikit-image`.
 - Globales Glätten löscht die Flächen. Sechs Durchgänge reichen.
 - Falten als dichte Punktfolge anlegen (40 je Abschnitt), sonst werden sie gestrichelt.
 
+## Ins Spiel bringen
+`funke_spielkopf.py teile.npz` macht aus der Bemalung das Spielmodell (etwa 20 Sekunden), danach `npm run bauen`:
+1. Jedes Teil einzeln vereinfachen (`ZIEL`), Funkes Kopf von 1,6 Millionen auf rund 9.700 Dreiecke. Die weichen Normalen kommen vom dichten Netz.
+2. Verdecktes weglassen, etwa die Haut unter der Haarkappe.
+3. Ein Texturblatt anlegen und die Punktfarben darauf übertragen.
+4. In die GLB einsetzen. Funkes Knoten `kopf` hat zwei Kinder: `einsatz` (Helm und Maske) und `offen` (Gesicht). `gesicht(figur, true)` in `quelle/modelle.js` schaltet um. Animationen drehen weiter `kopf`.
+
+Der Charaktershader legt sonst Punkte und harte Lichtstufen über die Farbe. Für bemalte Teile schaltet `COMIC_GEMALT` (`quelle/comic.js`) beides ab.
+
+Nach `helden.py` und `glb_klein.py` muss `funke_spielkopf.py` erneut laufen. Vorher `modelle/helden.glb` ohne den Kopf zurückholen, das Skript bricht sonst ab.
+
 ## Offen
-Die Netze haben 0,8 bis 1,6 Millionen Dreiecke. Vereinfachen, Übertragen der Farben auf eine Textur und Anbinden ans Rig entstehen gerade an Funke. Andere Figuren sollten bis zur fertigen Bemalung arbeiten und diesen Schritt danach übernehmen.
+Mimik (Blinzeln, Sprechen) und eine einfachere Stufe für große Entfernung gibt es für den neuen Kopf noch nicht.

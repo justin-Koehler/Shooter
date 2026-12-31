@@ -5,7 +5,7 @@ import { ZUNGE_F } from './feuerbild.js';
 import { figurNetz } from './leute.js';
 import { aegisFigur, LEUCHT } from './aegisfigur.js';
 import { feuerwehr } from './feuerwehr.js';
-import { alsObjekt } from './modelle.js';
+import { alsObjekt, gesicht } from './modelle.js';
 import { unfallauto } from './unfallauto.js';
 import { Form } from './brooklynform.js';
 import { bauStoff } from './brooklynstoff.js';
@@ -177,7 +177,7 @@ export class Offenbild {
     const h = kiste(0.32, 0.03, 0.42, stoff('#ad3946', 0.8)), h2 = kiste(0.3, 0.03, 0.4, stoff('#e2c79a', 0.8)); h.position.set(0.9, 0.95, 0.36); h.rotation.y = 0.25; h2.position.set(0.88, 0.98, 0.37); h2.rotation.y = 0.05; o.add(h, h2); const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.5, 8), messing), s = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.16, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#278d91', side: THREE.DoubleSide, roughness: 0.4 })), l = new THREE.PointLight(0xffd68a, 3, 4, 2); arm.position.set(-0.95, 1.18, -0.45); s.position.set(-0.86, 1.45, -0.4); l.position.set(-0.8, 1.36, -0.34); o.add(arm, s, l);
     this.ort(o, x, z, 0); const d = this._dazu(o, null, gruppe); d.eigen = true; return d;
   }
-  held(id) { const m = this.helden && this.helden['held_' + id]; if (!m) return null; const f = alsObjekt(m, this.figurStoff); f.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.frustumCulled = false; } }); return f; }
+  held(id) { const m = this.helden && this.helden['held_' + id]; if (!m) return null; const f = gesicht(alsObjekt(m, this.figurStoff), true); f.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.frustumCulled = false; } }); return f; }
   // the small scene around a hero; → { fig, lauf(t) }
   szene(h, g = 'heldszene') {
     const [x, z] = h.ort, o = this.held(h.held); this.raeume(g); if (!o) return null; const T = o.teil || {}, a = this._dazu(o, null, g); this.ort(o, x, z, 0); const y = o.position.y, arm = (l, r, k = 0) => { if (o.leben) return; if (T.arm_l) T.arm_l.rotation.x = l; if (T.arm_r) { T.arm_r.rotation.x = r; T.arm_r.rotation.z = k; } };

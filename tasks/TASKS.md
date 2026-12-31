@@ -198,4 +198,4 @@ Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `broo
 | `claude/project-thread-xqi9ec` | Button, PR 31 |
 | `claude/project-thread-4862i5` | Zwischensequenzen, PR 27 |
 
-Gemalter Figurenstil, Funke-Kopf (31.12.): Aussehen von Justin bestätigt, Ablauf in `doku/art/gemalter-stil.md`, Werkzeuge `werkzeuge/blender/stil_figur.py` und `funke_grau_*.py`. Umbau fürs Spiel läuft auf `claude/project-thread-aie3bp`.
+Gemalter Figurenstil, Funke-Kopf (31.12.): Aussehen von Justin bestätigt, Ablauf in `doku/art/gemalter-stil.md`, Werkzeuge `werkzeuge/blender/stil_figur.py` und `funke_grau_*.py`. Funkes Kopf ist auf `claude/project-thread-aie3bp` im Spiel (Menü, Heldenauswahl, Station), Pull Request offen.
