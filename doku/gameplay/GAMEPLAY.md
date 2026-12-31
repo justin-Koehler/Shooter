@@ -25,6 +25,8 @@ Bezahlte Aufträge in der offenen Stadt: Paket für Nora (Angebot an ihrer Theke
 
 Lieferdienst DASH ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): am Posten bei Rosas Wagen bestellen, beim Lokal abholen, zu Fuß oder über die Dächer bringen. Lohn, Trinkgeld nach Zeit und Sterne: `quelle/dash.js`; im Spiel: `quelle/dashspiel.js`. Gespeichert wird nur die Bewertung.
 
+Spontane Straßenereignisse (Abschnitt 9 derselben Vorgabe): beim freien Herumlaufen, eines zur Zeit, ohne Menü und Kartenmarke; ein Zeichen erst in der Nähe. Arten, Orte, Beträge und Abstände: `quelle/strasse.js`.
+
 **Lesart:** Solange es kein Smartphone gibt, ist der Posten die App. Vorschlag: die vier Lokale, die Kunden und die Zeiten.
 
 ## Wohnungen

@@ -4,11 +4,9 @@ import { S, F, lcg } from './brooklynform.js';
 import { hoeheBei } from './stadtplan.js';
 import { TAFELN, satz, grund, tafelNetz } from './stadt_ga_tafeln.js';
 import { B } from './stadt_heightsform.js';
+import { werkInnen, werkInnenPlan } from './stadt_werkstatt_innen.js';
 
 const PI = Math.PI, W = -PI / 2, EISEN = '#23262b', GELB = '#ffc63e', ROT = '#d8382c', CHROM = '#c9d0da', NACHT = '#1a1624', HOLZ = '#9a6238', CREME = '#fff0d2';
-const RAUM = [-79.65, -70.35, 37.35, 52.65];                    // inside of the workshop
-const AUTO = [-73.8, 45.8];                                     // the car on the lift, seen from the gate
-const REIFEN = [[-78.6, 51.9, 5, 0.42], [-77.6, 52, 3, 0.36], [-78.3, 51, 2, 0.46], [-72.9, 52, 4, 0.38], [-80.55, 50.6, 3, 0.4], [-80.5, 51.6, 2, 0.34]];
 const SIGNALE = [[-85.5, 30.5, 0], [-94.5, 41.7, PI]], POLLER = [[-85.4, 32.3, 0], [-85.4, 33.6, 0.28]], HYDRANT = [-85.6, 28.6], KASTEN = [-80.6, 34.6], TONNE = [-84.6, 35.6];
 export const TOR_UNTEN = 2.35;                                  // the roller door hangs half way down
 
@@ -27,75 +25,13 @@ const tafel = (T, f, name, x, y, z, b, h) => T.push({ name, m: f.m.clone(), x, y
 
 // ---- what one bumps into
 export function werkstattPlan(b) {
-  const [ax, az] = AUTO;
   b(-79.95, -79.6, 43, 47, TOR_UNTEN, 3.7);                                                             // the door, half way down
-  b(ax - 0.95, ax + 0.95, az - 2.35, az + 2.35, B + 0.75, B + 2); b(ax - 0.3, ax + 0.3, az - 0.3, az + 0.3, 0, B + 0.75);   // the car and its ram
-  b(-77.1, -76.1, 47.6, 48.25, 0, B + 1); b(-71.6, -70.7, 51.2, 52.4, 0, B + 1); b(-76.1, -75, 51.1, 52.3, 0, B + 0.8);   // tool cart, compressor, engine
+  werkInnenPlan(b);
   b(-80.75, -80, 48.4, 49.3, 0, B + 1.95);                                                              // drinks machine
-  for (const [x, z, n, r] of REIFEN) b(x - r, x + r, z - r, z + r, 0, B + n * 0.23);
   for (const [x, z] of SIGNALE) b(x - 0.08, x + 0.08, z - 0.08, z + 0.08, 0, B + 2.9);
   for (const [x, z] of POLLER) b(x - 0.12, x + 0.12, z - 0.12, z + 0.12, 0, B + 0.9);
   b(HYDRANT[0] - 0.22, HYDRANT[0] + 0.22, HYDRANT[1] - 0.22, HYDRANT[1] + 0.22, 0, B + 0.85);
   b(KASTEN[0] - 0.3, KASTEN[0] + 0.3, KASTEN[1] - 0.5, KASTEN[1] + 0.5, 0, B + 1.25); b(TONNE[0] - 0.33, TONNE[0] + 0.33, TONNE[1] - 0.33, TONNE[1] + 0.33, 0, B + 1.05);
-}
-
-// ---- the workshop
-const reifen = (f, x, y, z, r, i) => { f.zyl(x, z, y, y + 0.21, r, r, 16, F(i % 2 ? '#2a2630' : '#1d1a22'), S.stoff, 'o'); f.zyl(x, z, y + 0.06, y + 0.09, r * 1.02, r * 1.02, 16, F('#3e3a46'), S.stoff, ''); if (i % 2) f.zyl(x, z, y + 0.13, y + 0.16, r * 1.02, r * 1.02, 16, F('#3e3a46'), S.stoff, ''); f.zyl(x, z, y + 0.205, y + 0.215, r * 0.52, r * 0.52, 12, F('#6a6e7a'), S.metall, 'o'); };
-const kanne = (f, x, y, z, c) => { f.k(x - 0.13, x + 0.13, y, y + 0.3, z - 0.08, z + 0.08, F(c), S.lack, 'u', 0.03); f.stab([x - 0.06, y + 0.34, z], [x + 0.07, y + 0.34, z], 0.025, F(EISEN), S.metall); f.stab([x + 0.1, y + 0.3, z], [x + 0.17, y + 0.4, z], 0.035, F(c), S.lack); };
-function mechaniker(f) {   // legs that look out from under the car, on a creeper; turned so that one sees them side on from the gate
-  const [ax, az] = AUTO, y = 0.1, jeans = F('#2f5a9a'), schuh = F('#7a4a28');
-  f.in(ax - 0.55, B, az - 1.2, -0.85, () => {   // local: the hip at 0, feet towards -x
-    f.k(-0.85, 0.55, y, y + 0.06, -0.34, 0.34, F('#c4322c'), S.lack, '', 0.02); for (const [u, v] of [[-0.75, -0.3], [-0.75, 0.3], [0.45, -0.3], [0.45, 0.3]]) f.kugel(u, y - 0.04, v, 0.055, 7, F(EISEN), S.metall);
-    f.k(-0.1, 0.6, y + 0.06, y + 0.36, -0.25, 0.25, F('#6a7a4a'), S.stoff, 'u', 0.1);
-    f.stab([-0.1, 0.22, -0.13], [-0.62, 0.58, -0.16], 0.19, jeans, S.stoff); f.stab([-0.62, 0.58, -0.16], [-1.05, 0.1, -0.18], 0.16, jeans, S.stoff);   // one knee up
-    f.stab([-0.1, 0.22, 0.14], [-0.82, 0.19, 0.2], 0.19, jeans, S.stoff); f.stab([-0.82, 0.19, 0.2], [-1.45, 0.13, 0.26], 0.16, jeans, S.stoff);
-    for (const [x, v] of [[-1.1, -0.18], [-1.5, 0.27]]) { f.k(x - 0.16, x + 0.08, 0, 0.15, v - 0.1, v + 0.1, schuh, S.stoff, 'u', 0.05); f.k(x - 0.17, x - 0.09, 0, 0.23, v - 0.08, v + 0.08, schuh, S.stoff, 'u', 0.03); }
-    f.stab([-0.9, 0.03, -0.55], [-0.45, 0.03, -0.62], 0.035, F(CHROM), S.metall); f.kugel(-0.42, 0.03, -0.625, 0.055, 7, F(CHROM), S.metall);   // the spanner he dropped
-  });
-}
-function innen(f, T) {
-  const [ax, az] = AUTO;
-  // one ram under the car, two yellow runways
-  f.zyl(ax, az, B, B + 0.08, 0.55, 0.55, 14, F('#4a5058'), S.metall, 'u'); f.zyl(ax, az, B + 0.08, B + 0.78, 0.16, 0.16, 12, F(CHROM), S.metall, ''); f.zyl(ax, az, B + 0.08, B + 0.42, 0.22, 0.22, 12, F(GELB), S.lack, 'o');
-  for (const x of [ax - 0.55, ax + 0.55]) f.k(x - 0.13, x + 0.13, B + 0.72, B + 0.8, az - 1.9, az + 1.9, F(GELB), S.lack, '', 0.02); f.k(ax - 0.55, ax + 0.55, B + 0.68, B + 0.76, az - 0.25, az + 0.25, F(GELB), S.lack);
-  mechaniker(f);
-  // work lamp in its cage, hooked under the car
-  f.stab([ax - 0.7, B + 0.8, az + 1.0], [ax - 0.85, B + 0.55, az + 1.0], 0.012, F(EISEN), S.stoff); f.kugel(ax - 0.85, B + 0.48, az + 1.0, 0.075, 8, F('#ffe2a0'), S.leucht); for (let i = 0; i < 4; i++) { const a = i * PI / 2; f.stab([ax - 0.85 + Math.cos(a) * 0.1, B + 0.4, az + 1.0 + Math.sin(a) * 0.1], [ax - 0.85, B + 0.6, az + 1.0], 0.012, F(GELB), S.metall); }
-  // red tool cart, two drawers open
-  f.in(-76.6, B, 47.9, 0, () => { f.k(-0.48, 0.48, 0.12, 0.92, -0.26, 0.26, F(ROT), S.lack, '', 0.04); for (const x of [-0.4, 0.4]) for (const z of [-0.2, 0.2]) f.kugel(x, 0.07, z, 0.07, 7, F(EISEN), S.stoff); for (let i = 0; i < 4; i++) { const y = 0.19 + i * 0.18, auf = i === 2 ? 0.2 : i === 3 ? 0.12 : 0; f.k(-0.44, 0.44, y, y + 0.14, -0.28 - auf, -0.25, F('#b82a22'), S.lack); f.k(-0.3, 0.3, y + 0.09, y + 0.115, -0.31 - auf, -0.28 - auf, F(CHROM), S.metall); if (auf) for (let k = 0; k < 5; k++) f.stab([-0.34 + k * 0.17, y + 0.14, -0.26 - auf], [-0.3 + k * 0.17, y + 0.14, -0.27], 0.03, F(k % 2 ? CHROM : GELB), S.metall); } f.k(-0.5, 0.5, 0.92, 0.95, -0.28, 0.28, F(EISEN), S.metall); for (let k = 0; k < 4; k++) f.stab([-0.35 + k * 0.2, 0.97, -0.15], [-0.25 + k * 0.2, 0.97, 0.15], 0.035, F(CHROM), S.metall); });
-  // on the bench along the back wall: radio, coffee machine, a cup; the chair in front of it
-  f.k(-71.1, -70.75, B + 0.94, B + 1.2, 43.7, 44.3, F('#8a5a38'), S.holz, 'u', 0.05); f.k(-71.12, -71.1, B + 1.0, B + 1.13, 43.78, 44.02, F('#c8a46a'), S.stoff); f.kugel(-71.13, B + 1.08, 44.17, 0.045, 7, F(CHROM), S.metall); f.stab([-70.9, B + 1.2, 44.25], [-70.9, B + 1.55, 44.5], 0.012, F(CHROM), S.metall);
-  f.k(-71.1, -70.7, B + 0.94, B + 1.36, 47.85, 48.25, F('#2a2630'), S.lack, 'u', 0.04); f.k(-71.12, -71.1, B + 1.24, B + 1.3, 47.95, 48.15, F('#7fe0d8'), S.leucht); f.zyl(-71.0, 48.05, B + 0.96, B + 1.13, 0.07, 0.08, 8, F('#cfe6ea'), S.glas, ''); f.zyl(-71.0, 48.05, B + 0.96, B + 1.06, 0.065, 0.07, 8, F('#4a2a18'), S.lack, 'o'); f.zyl(-71.0, 47.6, B + 0.94, B + 1.05, 0.05, 0.055, 9, F(CREME), S.lack, 'o');
-  f.in(-72.2, B, 48.9, 0.7, () => { for (let i = 0; i < 5; i++) { const a = i * 1.257; f.stab([0, 0.12, 0], [Math.cos(a) * 0.32, 0.05, Math.sin(a) * 0.32], 0.045, F(EISEN), S.metall); } f.zyl(0, 0, 0.1, 0.46, 0.035, 0.035, 6, F(CHROM), S.metall, ''); f.zyl(0, 0, 0.46, 0.55, 0.26, 0.25, 12, F('#5a3a28'), S.stoff, 'ou'); f.k(-0.22, 0.22, 0.62, 1.02, -0.28, -0.22, F('#5a3a28'), S.stoff, '', 0.05); f.k(0.02, 0.14, 0.545, 0.556, -0.04, 0.1, F('#c9a27c'), S.stoff, 'u'); });   // worn chair, the foam shows
-  // oil cans and a drum by the bench, rags
-  for (const [x, z, c] of [[-71.6, 42.7, GELB], [-71.25, 42.55, '#2f9a9c'], [-71.55, 42.2, ROT]]) kanne(f, x, B, z, c); f.zyl(-71.0, 41.6, B, B + 0.85, 0.3, 0.3, 12, F('#2f5f9a'), S.lack, 'o'); for (const y of [0.25, 0.58]) f.zyl(-71.0, 41.6, B + y, B + y + 0.05, 0.32, 0.32, 12, F('#1f4068'), S.lack, ''); f.k(-71.15, -70.85, B + 0.85, B + 0.89, 41.45, 41.75, F('#d8b84a'), S.stoff, 'u', 0.01);
-  // compressor with its hose, half rolled out to the car
-  f.in(-71.15, B, 51.8, 0, () => { f.stab([0, 0.42, -0.55], [0, 0.42, 0.45], 0.46, F(ROT), S.lack); f.k(-0.18, 0.18, 0.65, 0.95, -0.3, 0.15, F('#4a5058'), S.metall, '', 0.05); f.zyl(0, 0.3, 0.66, 0.9, 0.12, 0.12, 10, F(EISEN), S.metall, 'o'); for (const s of [-0.22, 0.22]) f.kugel(s, 0.14, -0.4, 0.13, 8, F(EISEN), S.stoff); f.kugel(-0.2, 0.75, -0.45, 0.07, 8, F(CREME), S.glas); });
-  const P = [[-71.2, B + 0.5, 51.1]]; for (let i = 0; i <= 40; i++) { const a = i / 40 * PI * 6, r = 0.45 - i * 0.003; P.push([-72.1 + Math.cos(a) * r, B + 0.03 + i * 0.0015, 50.6 + Math.sin(a) * r]); } P.push([-72.4, B + 0.03, 49.6], [-72.9, B + 0.03, 48.7], [-72.75, B + 0.03, 48.1]); for (let i = 0; i + 1 < P.length; i++) f.stab(P[i], P[i + 1], 0.04, F(GELB), S.stoff);
-  // spare parts: an engine on a pallet, a car door and a bumper
-  for (let i = 0; i < 4; i++) f.k(-76.1, -75, B + 0.08, B + 0.13, 51.15 + i * 0.3, 51.35 + i * 0.3, F('#b98a5a'), S.holz); for (const x of [-76, -75.1]) f.k(x - 0.06, x + 0.06, B, B + 0.08, 51.15, 52.25, F('#8a5a38'), S.holz);
-  f.k(-75.9, -75.2, B + 0.13, B + 0.55, 51.35, 52, F('#6a707c'), S.metall, 'u', 0.08); for (let i = 0; i < 4; i++) f.zyl(-75.78 + i * 0.16, 51.68, B + 0.55, B + 0.72, 0.06, 0.06, 9, F(CHROM), S.metall, 'o'); f.stab([-75.9, B + 0.4, 51.4], [-75.2, B + 0.62, 51.4], 0.05, F(EISEN), S.stoff);
-  f.in(-74.2, B, 52.3, 0.04, () => { f.k(-0.6, 0.6, 0.02, 0.62, -0.03, 0.05, F('#2f8f9a'), S.lack, '', 0.08); f.k(-0.48, 0.3, 0.64, 1.02, -0.01, 0.02, F('#9fd0e8'), S.glas); for (const [a, b] of [[-0.55, 0.62], [-0.45, 1.06], [0.35, 1.06], [0.58, 0.62]].map((p, i, L) => [p, L[i + 1]]).slice(0, 3)) f.stab([a[0], a[1], 0], [b[0], b[1], 0], 0.05, F('#2f8f9a'), S.lack); f.k(0.25, 0.42, 0.45, 0.5, 0.05, 0.08, F(CHROM), S.metall); });
-  f.stab([-77.6, B + 0.08, 49.9], [-76.2, B + 0.08, 50.35], 0.13, F(CHROM), S.metall);
-  // tyres of different treads
-  for (const [x, z, n, r] of REIFEN) for (let i = 0; i < n; i++) reifen(f, x + (i % 2) * 0.03, B + i * 0.23, z - (i % 3) * 0.02, r, i + n);
-  // back wall: calendar, old plates, a wall fan
-  f.in(-70.42, 0, 48.4, W, () => { tafel(T, f, 'w_kalender', 6, B + 1.9, 0.04, 0.5, 0.66); tafel(T, f, 'w_plate1', -0.75, B + 2.3, 0.04, 0.6, 0.3); tafel(T, f, 'w_plate2', -0.75, B + 1.9, 0.04, 0.6, 0.3); tafel(T, f, 'w_plate2', 2.2, B + 2.85, 0.04, 0.6, 0.3); tafel(T, f, 'w_plate1', 3, B + 2.9, 0.04, 0.6, 0.3);
-    f.in(2.6 + 1.7, 3.55, 0.2, 0, () => { f.stab([0, 0, -0.2], [0, 0, 0], 0.07, F(EISEN), S.metall); for (let i = 0; i < 16; i++) { const P = (k) => [Math.cos(k / 8 * PI) * 0.34, Math.sin(k / 8 * PI) * 0.34, 0.07]; f.stab(P(i), P(i + 1), 0.022, F(CHROM), S.metall); if (i % 2) f.stab([0, 0, 0.09], P(i), 0.01, F(CHROM), S.metall); } for (let i = 0; i < 3; i++) { const a = i * 2.1; f.dreieck([0, 0, 0.03], [Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0.03], [Math.cos(a + 0.9) * 0.28, Math.sin(a + 0.9) * 0.28, 0.03], F('#2f9a9c'), S.lack, [0, 0, 1]); } f.kugel(0, 0, 0.09, 0.07, 7, F(ROT), S.lack); }); });
-  // north wall: plates over the small door
-  f.in(-70.4, 0, 37.42, 0, () => { for (const [x, y, n] of [[-8.5, 1.9, 1], [-8.4, 2.3, 2], [-7.7, 2.1, 1], [-5.6, 3.3, 2], [-4.9, 3.2, 1]]) tafel(T, f, 'w_plate' + n, x, y, 0.03, 0.55, 0.28); });
-  // oil under the car, the tools and the machine; tyre prints from the gate to the lift
-  const fleck = (x, z, r, c, s) => { for (let i = 0; i < 11; i++) { const P = (k) => { const a = k / 11 * 2 * PI, q = r * (0.7 + 0.4 * Math.abs(Math.sin(k * 2.7 + s))); return [x + Math.cos(a) * q, B + 0.022 + s * 0.0004, z + Math.sin(a) * q]; }; f.dreieck([x, B + 0.022 + s * 0.0004, z], P(i), P((i + 1) % 11), F(c), S.lack, [0, 1, 0]); } };
-  [[-73.9, 46.4, 0.55], [-74.6, 45.4, 0.22], [-73.3, 44.2, 0.3], [-71.9, 42.6, 0.35], [-71.8, 51.2, 0.4], [-75.4, 50.8, 0.28], [-76.9, 47.2, 0.18]].forEach(([x, z, r], i) => fleck(x, z, r, i % 3 ? '#4a3c4c' : '#3a3042', i + 1));
-  for (const z of [44.1, 45.9]) for (let x = -79.6; x < -75.2; x += 0.22) f.k(x, x + 0.1, B + 0.016, B + 0.019, z - 0.17, z + 0.17, F('#6a5660'), S.stoff, 'uhv');
-  // warm lamps from the beams
-  for (const [x, z] of LAMPEN) { f.stab([x, 5.1, z], [x, 3.75, z], 0.02, F(EISEN), S.metall); f.zyl(x, z, 3.45, 3.78, 0.36, 0.08, 12, F('#2f6a58'), S.lack, 'o'); f.zyl(x, z, 3.43, 3.47, 0.28, 0.28, 12, F('#ffe6b0'), S.leucht, 'ou'); }
-}
-const LAMPEN = [[-76.6, 43.4], [-74, 45.8], [-72, 49.8], [-77, 49.6], [-72, 40.5]];
-// the lamps' light painted into the colours (as in the shops of Grand Avenue): warm near a lamp, and the violet of the shade taken back
-function licht(f) {
-  const L = [...LAMPEN.map(([x, z]) => [x, 3.3, z, 1]), [AUTO[0] - 0.85, B + 0.5, AUTO[1] + 1, 0.6]], leer = [1.75, 1.5, 0.92];
-  for (let i = 0; i < f.s.length; i++) { const px = f.p[i * 3], py = f.p[i * 3 + 1], pz = f.p[i * 3 + 2]; if (f.s[i] === S.leucht || px < RAUM[0] || px > RAUM[1] || pz < RAUM[2] || pz > RAUM[3] || py > 5.3) continue; let e = 0; for (const [x, y, z, k] of L) e += k / (1 + ((px - x) ** 2 + ((py - y) * 0.8) ** 2 + (pz - z) ** 2) * 0.32); e = Math.min(1.4, e); for (let q = 0; q < 3; q++) f.c[i * 3 + q] *= leer[q] * (0.6 + e * [1, 0.76, 0.42][q]); }
 }
 
 // ---- the street side of the workshop and of the garages
@@ -156,6 +92,6 @@ function strasse(f, T) {
 
 // returns the meshes of the painted boards (one mesh); in the far picture and in tests f stays without them
 export function werkstattBild(f) {
-  const T = []; innen(f, T); licht(f); fassade(f, T); strasse(f, T);
-  return typeof document === 'undefined' ? [] : [tafelNetz(T)];
+  const T = [], wagen = werkInnen(f, T); fassade(f, T); strasse(f, T);
+  return typeof document === 'undefined' ? [] : [tafelNetz(T), ...wagen];
 }
