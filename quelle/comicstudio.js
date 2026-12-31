@@ -4,8 +4,7 @@
 //   studio.plane(moments); studio.schritt() once a frame before the picture is drawn, true while there is work; studio.rest() all at once
 // Every moment gets m.foto = { bild: canvas, figur: canvas with only the figures (transparent) } or stays without.
 import * as THREE from 'three';
-import { Heldfigur } from './szenenfigur.js';
-import { heldStoff } from './szenenteile.js';
+import { Heldfigur, heldStoff } from './szenenfigur.js';
 import { blickNeu, blickSchritt } from './sicht.js';
 import { note, spur, gleich, zeichnung, ausschnitt } from './comicfilter.js';
 

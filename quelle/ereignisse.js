@@ -399,8 +399,6 @@ export class Ereignisse {
         d.mitte = k < n || !fern.length ? e.ort : fern[(k - n) % fern.length];
         if (k >= n && fern.length) { d.fern = true; d.tempo = 30; }
       });
-    } else if (e.was === 'film') {
-      if (W.film) W.film(e);   // a short camera moment (main.js)
     } else if (e.was === 'rueckzug') {
       // the fight is over: the robots still standing hold their fire and fall back toward the sea; ships drop nothing more
       if (W.abziehen) W.abziehen();

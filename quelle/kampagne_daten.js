@@ -69,14 +69,7 @@ export const MISSIONEN = [
     // no robots at all while you learn – old Station 9 training dummies instead. Every line talks about what is on screen
     // right then. The robots first turn up in Malfunctions, with the duel taught there in slow motion.
     schritte: [
-      // opening shot: the sea and the harbour (title only), then down Plaza Street to the site while Benno talks about it
-      { typ: 'film', waffen: 'keine', ereignis: [{ was: 'baustelle', ort: [0, 105], ohneRoboter: true }, { was: 'mischer', an: false }],
-        schnitte: [
-          { von: [60, 34, 360], nach: [30, 26, 280], blick: [0, 12, 120], blick2: [0, 8, 100], dauer: 4.5, titel: ['LIGHTHAVEN', 'Six years after the harbour fire'] },
-          { von: [0, 24, 10], nach: [0, 14, 58], blick: [0, 5, 105], dauer: 7.5,
-            funk: { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' } },
-          { von: [0, 9, 60], nach: [0, 1.75, 70.5], blick: [0, 3, 110], blick2: [0, 1.7, 130], dauer: 3.5, titel: ['DAY SHIFT', 'Jonas Funke · site worker'] }] },
-      { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'The mixer is jamming – get over there',
+      { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'The mixer is jamming – get over there', ereignis: [{ was: 'baustelle', ort: [0, 105], ohneRoboter: true }, { was: 'mischer', an: false }],
         taste: [{ k: ['W', 'A', 'S', 'D'], t: 'Move' }, { k: ['Shift'], t: 'Slide' }],
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
       { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], nah: 3.5, wirkung: [{ was: 'mischer', an: true }], text: 'Kick the mixer back on – the green button', sekunden: 25,
@@ -292,7 +285,7 @@ export const MISSIONEN = [
           { wer: 'mara', text: 'Forty-five seconds, Jonas. Then the whole west side has light again.' },
           { wer: 'oskar', text: "Whoever wired this in 1987 owes me a beer. And an apology.", bei: 27 },
           { wer: 'oskar', text: 'Last one. Cover your eyes, Funke – when she comes back, she comes back bright.', bei: 9 }] },
-      { typ: 'setze', zeit: 'nacht', schirme: 'an', ereignis: [{ was: 'rueckzug' }, { was: 'abzug' }, { was: 'film', ziel: [60, 140], hoch: 30, dauer: 4.2, dunkel: 1.2 }] },
+      { typ: 'setze', zeit: 'nacht', schirme: 'an', ereignis: [{ was: 'rueckzug' }, { was: 'abzug' }] },
       { typ: 'funk', wer: 'mara', text: 'There it is. Lighthaven is back on the grid – street by street, all the way to the harbour.' },
       // bible: who sits in the control room – Nour Haddad, later Volta (first meeting, not playable yet)
       // Nour stands at the switchgear (a real figure now); blue sparks jump to her hands – the first hint of Volta

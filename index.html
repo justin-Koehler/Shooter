@@ -408,11 +408,8 @@ body.handy #k-fps { display: none; }
   body.handy #taste { top: 58%; }
   body.handy #taste kbd { min-width: 26px; height: 26px; font-size: 12px; }
   body.film #taste { visibility: hidden; }
-  /* cutscenes: black fade between shots, a quiet skip hint, title cards bigger and lower */
+  /* black fade (sleeping, travelling), title cards bigger */
   #blende { position: fixed; inset: 0; background: #05070a; opacity: 0; pointer-events: none; z-index: 8; }
-  #film-weiter { position: fixed; right: 3vw; bottom: calc(9vh + 14px); z-index: 10; opacity: 0; transition: opacity 0.6s; font: italic 700 13px/1 var(--schrift); letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.7); text-transform: uppercase; pointer-events: none; }
-  #film-weiter.an { opacity: 1; }
-  #film-weiter kbd { background: rgba(255, 255, 255, 0.85); color: #0b0d12; border-radius: 4px; padding: 3px 7px; margin-right: 6px; font: 900 11px/1 var(--schrift); }
   body.film #hud > #banner { visibility: visible; }
   #banner.film #banner-gross { letter-spacing: 0.3em; }
   /* --- HUD --- */
@@ -573,7 +570,7 @@ body.handy #k-fps { display: none; }
     <button data-a="helden"><b>Heroes</b></button>
     <button data-a="sammlung"><b>Collection</b></button>
     <button data-a="training"><b>Training</b></button>
-    <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="spielen">Arcade</button><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button data-a="film">Intro film</button><button class="leise" data-a="neues">Patch Notes</button></div>
+    <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="spielen">Arcade</button><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button class="leise" data-a="neues">Patch Notes</button></div>
   </nav>
   <nav class="tafel" id="m-spielen">
     <h2>Arcade</h2>
@@ -701,7 +698,7 @@ body.handy #k-fps { display: none; }
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>
   <div id="taste"></div>
-  <div id="blende"></div><div id="film-weiter"><kbd>Enter</kbd> skip</div>
+  <div id="blende"></div>
   <div id="inf-lauf"><div id="inf-zeilen"></div><div id="inf-karten"></div></div>
   <div id="punkte"></div><div id="combo"><span id="combo-x"></span><span id="combo-n"></span><i id="combo-balken"></i></div>
   <div id="zielmarke"><i></i><b></b></div>

@@ -1,9 +1,15 @@
-// Figures for cutscenes. The hero models have one stiff piece per arm and leg and a still face; here they get elbows and
+// The posed hero of the comic page (comicstudio.js). The hero models have one stiff piece per arm and leg and a still face; here they get elbows and
 // knees (bent by hand and foot targets) and a face that blinks, frowns, looks and speaks. The models themselves stay as they are.
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
-import { klemm } from './szene.js';
 
+const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const stoffe = {};
+export function heldStoff(art) {
+  if (stoffe[art]) return stoffe[art]; const w = { lack: [0.32, 0.1], panzer: [0.42, 0.15], metall: [0.3, 0.75], glas: [0.08, 0.2], gummi: [0.8, 0], stoff: [0.9, 0], matt: [0.85, 0] }[art.split('_')[0]] || [0.6, 0.05];
+  if (/^(leucht|licht|glimm)/.test(art)) return (stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const m = stoffe[art] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_GLATT = 1; return m;
+}
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _f = new THREE.Color();
 // joint and end of each limb of held_funke, in the limb's own space (worked out from the pose STAND in werkzeuge/blender/helden_funke.py)
 const FUNKE = { arm_l: [[0.188, -0.202, -0.059], [0.085, -0.451, 0.119]], arm_r: [[-0.125, -0.247, 0.052], [-0.129, -0.283, 0.255]], bein_l: [[0.105, -0.369, 0.133], [0.151, -0.766, 0.086]], bein_r: [[0, -0.397, 0.085], [0.008, -0.79, 0.001]] };

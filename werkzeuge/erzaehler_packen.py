@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Puts the finished Qwen clips (narrator: werkzeuge/erzaehler/, doku/erzaehler.md; characters: werkzeuge/figurenstimmen/,
+"""Puts the finished Qwen clips (characters: werkzeuge/figurenstimmen/,
 werkzeuge/figuren_stimmen.py) into stimmen.mp3 + stimmen.json.
 
   python3 werkzeuge/erzaehler_packen.py      (needs ffprobe; run again after a clip was added, changed or removed)
 
-Every other (Kokoro) voice stays byte for byte as it is. A clip is named like its key in the game: erzaehler_<hash>.mp3 (stimmKey in
+Every other (Kokoro) voice stays byte for byte as it is. A clip is named like its key in the game: <speaker>_<hash>.mp3 (stimmKey in
 quelle/stimme.js). Afterwards raise STIMMEN_V there, or browsers keep the old file.
 """
 import glob, json, os, subprocess
@@ -20,8 +20,7 @@ def packe():
 
     def dazu(stueck):
         o = len(daten); daten.extend(stueck); return o
-    # narrator folder (erzaehler_*, reyes_*) first, then the characters: for a line in both, the character clip wins
-    clips = sorted(glob.glob(os.path.join(HIER, 'erzaehler', '*_*.mp3'))) + sorted(
+    clips = sorted(
         f for f in glob.glob(os.path.join(HIER, 'figurenstimmen', '*.mp3')) if not os.path.basename(f).startswith('vorlage_'))
     neu = {os.path.basename(f)[:-4].replace('_', ':'): f for f in clips}
     for key, e in alt.items():
