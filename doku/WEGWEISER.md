@@ -59,6 +59,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
 | Spontane Straßenereignisse (Brieftasche, Automat, Dieb, Sturz) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Ruf bei den Gruppen der Stadt (Taten, Folgen) | `quelle/ansehen.js`, `ansehenspiel.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
