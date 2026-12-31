@@ -8,7 +8,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 from embreex import rtcore_scene as rtcs
 from embreex.mesh_construction import TriangleMesh
-from funke_form import norm, stufe, rausch, fbm, eckennormalen, hartnormalen
+from funke_form import norm, stufe, rausch, fbm, eckennormalen, hartnormalen, rahmen
 
 hexf = lambda h: np.array([int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 mix = lambda a, b, t: a * (1 - np.asarray(t)[..., None]) + b * np.asarray(t)[..., None]
@@ -106,6 +106,33 @@ def punktraster(Q, N, weite):
 EIGEN = False               # True (Funke 3.0): nur Eigenfarbe, Pinselstriche und leichte Verdeckung; Licht, Lichtkanten, Raster und Schraffur macht der Shader
 
 
+def stofflich(T, pi, c):
+    """Was Leder, Metall, Stoff und Gummi im Nahbereich unterscheidet; nach den Pinselstrichen, damit es scharf bleibt."""
+    P = T.P; n = len(c)
+    spiegel = T.NF @ norm(LICHT + np.array([0, -1.0, .1])) + .05 * fbm(P, 28, 99, 2)          # wo ein glatter Stoff die Sonne zurückwirft
+    if pi == 'stoff':                                              # Canvas: Köpergrat und ausgeblichene Stellen
+        grat = np.abs(((P[:, 0] + P[:, 1] + P[:, 2] * 1.6) / .0075) % 1 - .5) * 2
+        c = c * (1 + .075 * (stufe(.25, .75, grat) - .5))[:, None]
+        blass = stufe(.12, .42, fbm(P, 9, 91, 3)) * stufe(-.1, .8, T.N[:, 2])
+        return mix(c, c * .6 + .4 * c.mean(1, keepdims=True) + .10, .80 * blass)
+    if pi == 'leder':                                              # Narben, Knickfalten, blank gescheuerte Kanten
+        c = c * (1 - .16 * stufe(.15, .45, rausch(P, 330, 92)))[:, None]
+        knick = (np.abs(rausch(P * [1, 1, 2.4], 75, 93)) < .035) & (rausch(P, 30, 94) > .1)
+        c = np.where(knick[:, None], c * .62, c)
+        blank = stufe(35, 140, T.K + 40 * fbm(P, 60, 95, 2))
+        c = mix(c, np.clip(c * 1.35 + [.12, .08, .05], 0, 1), .7 * blank)
+        c = c * (.86 + 0 * spiegel)[:, None]                                                       # satter als Stoff, mit hartem Glanz
+        return mix(c, np.clip(c * 1.3 + [.30, .20, .13], 0, 1), .75 * stufe(.86, .91, spiegel))
+    if pi in ('metall', 'stahl'):                                   # gebürstet, Schrammen, helle Kanten
+        zug = rausch(P * [.12, .12, 1], 420, 96); c = c * (1 + .13 * zug)[:, None]
+        kr = (np.abs(rausch(P @ rahmen((1, .4, .2), (0, 0, 1)).T * [.07, 1, 1], 190, 97)) < .022) & (rausch(P, 35, 98) > .15)
+        c = np.where(kr[:, None], np.clip(c * 1.5 + .14, 0, 1), c)
+        c = mix(c, np.clip(c * 1.3 + .12, 0, 1), .45 * stufe(90, 300, T.K))
+        c = c * (.62 + .50 * stufe(.30, .55, spiegel))[:, None]                                     # harte Hell-Dunkel-Sprünge lesen sich als Metall
+        return mix(c, np.array([1.0, .93, .84]) + 0 * c, .7 * stufe(.90, .93, spiegel))
+    return c
+
+
 def gemalt(T, m):
     """Wie in Öl: Grundton mit gemaltem Licht in Stufen, darüber einzelne Pinselstriche, zuletzt Tuschkehlen, Kantenlicht, Raster.
     -> Farbe, Höhe des Farbauftrags"""
@@ -140,6 +167,7 @@ def gemalt(T, m):
         aus, hoch = neu, hn
     # Feines der Malfunktion nach den Strichen
     if getattr(m, 'nach', None) is not None: aus = m.nach(T, aus)
+    aus = stofflich(T, pi, aus)
     if EIGEN: return np.clip(aus, .012, 1), hoch
     # Tusche in Kehlen, wechselnd stark; Glanzkanten, vom Gegenlicht warm
     un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(*((-45, -150) if stoff else (-110, -420)), T.K + (45 if stoff else 130) * fbm(P, 30 if stoff else 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.45 if haut else 0 if m.art == 'haar' else .92))
@@ -148,8 +176,8 @@ def gemalt(T, m):
     s = np.clip(dunkel * 1.15 - .25, 0, 1); gross = m.flaeche > .12; punkt = stufe(.10, -.10, punktraster(P, N, .0056 if gross else .0032) - np.sqrt(s) * .70) * stufe(.05, .25, s) * stufe(.62, .42, s)
     weg = (P @ np.array([.52, .36, .78]) + .0016 * fbm(P, 40, 15, 2)) / (.0092 if gross else .0050); strich = stufe(.30, .22, np.abs(weg % 1 - .5) + .16 * (fbm(P, 28, 16, 2) + .25)) * stufe(.42, .70, s)      # Schraffur im tiefen Schatten
     aus = aus * (1 - (1 - np.array([.62, .54, .84])) * ((.50 * punkt + .55 * strich) * (1 - .7 * zu))[:, None])
-    if pi in ('lack', 'kunst', 'metall', 'leder'):                               # gemaltes Glanzlicht: harte, gebrochene Form statt Spiegelung
-        gl = N @ norm(LICHT + np.array([0, -.55, .35])); g = stufe(.972, .980, gl + .020 * fbm(P, 38, 17, 2) + .012 * np.sin(weg * 5)) * (1 - zu); aus = mix(aus, np.clip(aus * 1.15 + .30 * np.array([1, .72, .55]), 0, 1), g * {'lack': .75, 'metall': .8, 'kunst': .30, 'leder': .30}[pi])
+    if pi in ('lack', 'kunst', 'metall', 'stahl', 'leder'):                               # gemaltes Glanzlicht: harte, gebrochene Form statt Spiegelung
+        gl = N @ norm(LICHT + np.array([0, -.55, .35])); g = stufe(.972, .980, gl + .020 * fbm(P, 38, 17, 2) + .012 * np.sin(weg * 5)) * (1 - zu); aus = mix(aus, np.clip(aus * 1.15 + .30 * np.array([1, .72, .55]), 0, 1), g * {'lack': .75, 'metall': .8, 'stahl': .7, 'kunst': .30, 'leder': .55}[pi])
     return np.clip(aus, .012, 1) ** .84, hoch                                    # etwas heller: das Spiel legt seinen Comic-Schatten noch darüber
 
 
@@ -289,7 +317,7 @@ def objekt(name, netze, pivot, bild, normal=None):
     V, F, U, EN, mi, mats, off = [], [], [], [], [], [], 0
     for m in netze:
         le = m.art.startswith(LEUCHT)
-        mt = material(m.art, m.farbe if le else 'fffffe' if normal is None else 'fffffd', None if le else bild, None if le else normal)
+        mt = material({'stahl': 'panzer', 'kunst': 'schale'}.get(m.art, m.art), m.farbe if le else 'fffffe' if normal is None else 'fffffd', None if le else bild, None if le else normal)
         if mt not in mats: mats.append(mt)
         V.append(m.V); F.append(m.F + off); off += len(m.V)
         U.append(np.zeros((len(m.F), 3, 2)) if le else m.UV[m.Fv]); EN.append(m.EN if m.EN is not None else m.N[m.F])
