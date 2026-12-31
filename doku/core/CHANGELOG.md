@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Papier folgt Ori nicht mehr** (Justin, 31.12.): einzelne Blätter liegen am Weg; läuft er daran vorbei, werden zwei oder drei zu Kranichen und fliegen davon. Seltener und kleiner als vorher. `quelle/resonanzspiel.js`
 - **Werkstatt, Kreuzung und RESTWERT, Häuserblock Phase 2** (Justin, 31.12.): Familienwerkstatt an der Station Street mit halb offenem Tor, Auto auf der Hebebühne, Mechanikerbeinen und Werkzeug; Kreuzung mit Flickstellen, Deckeln, Abläufen, Laub, Fußgängerampeln, Hydrant und Plakaten; RESTWERT mit neuem Schild und zwei Schaufenstern.
 - **Fahndungsdrohne** (Justin, 31.12.): gemalte HELIOS-Drohne mit orangem Sensor und drehenden Rotoren kreist jetzt bei der Fahndung.
 - **Treffer und Fähigkeiten haben Gewicht** (Justin, 31.12.): getroffene Gegner rucken zurück und sacken ein (auch bei Funkes Gewehr), Kameraruck, Sichtfeld-Stoß, tiefer Körperschlag und kurzes Haltebild bei Abschuss und Panzerbruch; Oris Falten und Senbazuru, Chalks Hand und Doodle mit Beben, Staub und Grollen. Schadenswerte unverändert.
