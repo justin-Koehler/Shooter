@@ -188,3 +188,16 @@ test('Trefferart: die wichtigste Nachricht gewinnt, Dauerfeuer treibt die Kombo 
   const k = new Kombo(); let hoch = 0; for (let i = 0; i < 60; i++) { if (k.treffer('normal')) hoch++; k.schritt(1 / 60); } assert.ok(k.punkte <= 8, String(k.punkte)); assert.equal(hoch, 0);
   for (let i = 0; i < 3; i++) if (k.treffer('tot')) hoch++; assert.equal(hoch, 1); assert.equal(k.stufe, 1); k.schritt(KOMBO.pause + 0.1); assert.equal(k.stufe, 0); assert.equal(k.punkte, 0);
 });
+
+import { trefferWucht, wuchtWerte } from '../quelle/gefuehl.js';
+test('Gewicht: Abschuss wiegt mehr als ein Streifschuss, nur Schweres hält das Bild an', () => {
+  assert.equal(trefferWucht([]), 0);
+  assert.ok(trefferWucht([{ tot: true, w: 40 }]) > trefferWucht([{ art: 'kopf', w: 20 }]));
+  assert.ok(trefferWucht([{ art: 'kopf', w: 20 }]) > trefferWucht([{ art: 'normal', w: 10 }]));
+  assert.ok(trefferWucht([{ tot: true, w: 999 }]) <= 1);
+  assert.equal(wuchtWerte(trefferWucht([{ art: 'normal', w: 999 }])).halt, 0);   // Dauerschaden hält nie das Bild an
+  assert.equal(wuchtWerte(trefferWucht([{ schild: true, w: 999 }])).halt, 0);
+  assert.equal(wuchtWerte(trefferWucht([{ art: 'kopf', w: 999 }])).halt, 0);
+  assert.ok(wuchtWerte(trefferWucht([{ tot: true, w: 40 }])).halt > 0);
+  assert.ok(wuchtWerte(1).halt <= 0.1);
+});
