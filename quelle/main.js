@@ -77,6 +77,7 @@ import { Wetter } from './wetter.js';
 import { Luft } from './luft.js';
 import { Blaster } from './blaster.js';
 import { Schuss, bolzenNetz } from './schuss.js';
+import { Rettungshaende } from './rettunghand.js';
 import { Klang } from './klang.js';
 import { FunkeKlang, bodenArt } from './funkeklang.js';
 import { GegnerAudio } from './gegneraudio.js';
@@ -227,7 +228,7 @@ async function start() {
   klang.duck = (t, d) => musik.duck(t, d);
   klang.herzTakt = (schnell) => musik.puls(schnell);
   nachMenue.then(() => stimme.lade());   // fetched as soon as the menu stands, so the first line of a mission already has one
-  const schuss = new Schuss(scene, mWaffe, M), funkeAnzeige = new Funkeanzeige(schuss);
+  const schuss = new Schuss(scene, mWaffe, M), funkeAnzeige = new Funkeanzeige(schuss), rettungshaende = new Rettungshaende(schuss);
   bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
   bild.setze(stufe, scene, kamera);
   const wetter = new Wetter(zufall(Date.now() % 100000));
@@ -1829,6 +1830,7 @@ async function start() {
     heldenbild.schritt(dt);
     const waffeAn = !spieler.flug && !imMenue && !(offen && offen.an && offen.ohneHaende);
     bild.vorn.sichtbar = waffeAn; schuss.halter.visible = waffeAn;
+    rettungshaende.schritt(dt, offen && offen.an ? offen.handPose : null);
     const spalt = istFunke ? 7 + Math.min(10, spieler.tempo * 0.9) + blaster.streuung * 520 : hA ? hA.spalt : 6;
     kreuz.style.setProperty('--spalt', spalt.toFixed(1) + 'px');
     kreuz.classList.toggle('perfekt', istFunke && blaster.imFenster(FUNKE.gewehr.perfekt));   // jetzt nochmal R

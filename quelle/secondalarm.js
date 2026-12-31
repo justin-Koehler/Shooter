@@ -1,0 +1,111 @@
+// SECOND ALARM, the volunteer fire calls (Justin, 31.12., doku/vorgaben/wirtschaft-und-lieferdienst.md, section 3): sign up at
+// the radio of the old firehouse, get to the address, look around, free the people, put the fires out, get paid and rated.
+// Pure rules, no picture; secondalarmspiel.js puts them into the game, tests/secondalarm.test.mjs checks them.
+// Built: four of Justin's eight kinds. The rift fire stays out (rifts only in the story), the rest needs things the game has not.
+
+export const POSTEN = [29.9, 42.6];   // the volunteer radio in front of Fire Station 9
+export const PAUSE = 45;              // seconds between two calls
+export const LOHN_GRENZEN = [120, 350];
+export const HIEBE = 3;               // axe blows for Funke where others pull with their hands
+export const AUFGEBEN = 600, ZU_WEIT = 140;   // seconds; metres away once one had arrived
+
+// stufen: one after the other; a task is [kind of handle, x, z, label]. `axt`: Funke chops it. `eins`: only one of them is real.
+// autos, feuer: what stands and burns there from the start ([x, z, size]).
+export const EINSAETZE = [
+  {
+    id: 'kueche', titel: 'Kitchen Fire', viertel: 'heights', ort: [-182, -74], grund: 180, soll: 150,
+    funk: 'Kitchen fire on Willow Street. A neighbor says somebody is still inside.',
+    stufen: [
+      [['reden', -181, -69, 'Ask the neighbor']],
+      [['truemmer', -182.5, -72, 'Force the way in', 'axt']],
+      [['mensch', -185, -74, 'Get them out']],
+      [['feuer', -184, -78, 'Put out the stove fire'], ['feuer', -180.5, -71, 'Put out the fire']],
+    ],
+    feuer: [[-184, -78, 0.7], [-180.5, -71, 0.55]], nachbar: [-180, -69.5],
+  },
+  {
+    id: 'wagen', titel: 'Burning Car', viertel: 'station', ort: [-6, -84], grund: 150, soll: 120,
+    funk: 'A car is burning on Station Street. The driver cannot get the door open.',
+    stufen: [
+      [['reden', -6.8, -82.6, 'Check on the driver']],
+      [['truemmer', -4.4, -85.4, 'Pry the door open', 'axt']],
+      [['mensch', -3, -84.6, 'Pull the driver out']],
+      [['feuer', -2.2, -87, 'Put out the car']],
+    ],
+    autos: [[-3, -87.4, 0.5]], feuer: [[-3, -87.4, 0.8]],
+  },
+  {
+    id: 'einsturz', titel: 'Collapsed Workshop', viertel: 'station', ort: [70, -108], grund: 260, soll: 180,
+    funk: 'A roof came down at the north end of the promenade. Somebody is knocking.',
+    stufen: [
+      [['reden', 70, -103.5, 'Listen for the knocking']],
+      [['truemmer', 68, -107, 'Lift the rubble', 'axt'], ['truemmer', 72, -106.5, 'Lift the rubble', 'axt']],
+      [['nimm', 70, -108.6, 'Take the weight of the beam', 'balken']],
+      [['mensch', 70, -105, 'Get them out']],
+    ],
+    truemmer: [[68.3, -110.4, 1.7], [71.8, -110.2, 1.9], [70, -109.6, 1.2]],
+  },
+  {
+    id: 'vermisst', titel: 'Missing Resident', viertel: 'station', ort: [66, -96], grund: 120, soll: 150,
+    funk: 'An old man left home this morning and never came back. Last seen by the playground.',
+    stufen: [
+      [['reden', 66, -91, 'Ask who saw him']],
+      [['nimm', 61, -99, 'Search here', 'eins'], ['nimm', 72, -97, 'Search here', 'eins'], ['nimm', 66, -103, 'Search here', 'eins']],
+      [['mensch', 0, 0, 'Help him up']],   // stands where he was found
+    ],
+    nachbar: [66, -90],
+  },
+];
+
+const klemm = (n, a, b) => Math.max(a, Math.min(b, n));
+export const sterne = (zeit, soll) => (zeit <= soll ? 5 : zeit <= soll * 1.5 ? 4 : 3);
+// the pay: the kind of call, a bonus for speed, one for a marked way out → 120–350 ₵
+export function lohn(e, zeit, markiert = false) {
+  const s = sterne(zeit, e.soll);
+  return klemm(e.grund + (s - 3) * 30 + (markiert ? 30 : 0), ...LOHN_GRENZEN);
+}
+
+export class SecondAlarm {
+  // s: { n, sterne } – what is kept
+  constructor(s = {}, r = Math.random) { this.n = s.n > 0 ? Math.floor(s.n) : 0; this.sterne = s.sterne > 0 ? s.sterne : 0; this.r = r; this.lauf = null; this.pause = 0; this.nr = this.n; }
+  stand() { return { n: this.n, sterne: this.sterne }; }
+  bewertung() { return this.n ? Math.round(this.sterne / this.n * 10) / 10 : null; }
+  angebot() { return this.lauf || this.pause > 0 ? null : EINSAETZE[this.nr % EINSAETZE.length]; }
+  nimm() {
+    const e = this.angebot(); if (!e) return null;
+    this.lauf = { e, stufe: 0, zeit: 0, da: false, markiert: false, fund: null, echt: Math.floor(this.r() * 3), fertig: new Set() };
+    return this.lauf;
+  }
+  // the tasks of the stage one is in
+  aufgaben() {
+    const q = this.lauf; if (!q) return [];
+    return q.e.stufen[q.stufe].map(([was, x, z, knopf, art], i) => ({ i, was, knopf, art, x: was === 'mensch' && q.fund ? q.fund[0] : x, z: was === 'mensch' && q.fund ? q.fund[1] : z }));
+  }
+  // task i of this stage is done → 'weiter' (more here) | 'stufe' (next stage) | 'ende' | 'leer' (searched in vain)
+  getan(i) {
+    const q = this.lauf, a = q && this.aufgaben()[i]; if (!a || q.fertig.has(i)) return null;
+    q.fertig.add(i);
+    if (a.art === 'eins') {
+      if (q.fertig.size - 1 !== q.echt && q.fertig.size < q.e.stufen[q.stufe].length) return 'leer';   // the n-th place searched has him
+      q.fund = [a.x, a.z];
+    } else if (q.fertig.size < q.e.stufen[q.stufe].length) return 'weiter';
+    q.fertig.clear(); return ++q.stufe < q.e.stufen.length ? 'stufe' : 'ende';
+  }
+  markiere() { if (this.lauf) this.lauf.markiert = true; }
+  // → the result, once all stages are done
+  zahle() {
+    const q = this.lauf; if (!q || q.stufe < q.e.stufen.length) return null;
+    const s = sterne(q.zeit, q.e.soll), r = { e: q.e, sterne: s, lohn: lohn(q.e, q.zeit, q.markiert) };
+    this.n++; this.sterne += s; this._weiter(); return r;
+  }
+  lass() { if (this.lauf) this._weiter(); }
+  _weiter() { this.lauf = null; this.nr++; this.pause = PAUSE; }
+  // ort: where the player is → 'weg' when the call is lost
+  schritt(dt, ort) {
+    if (this.pause > 0) this.pause -= dt;
+    const q = this.lauf; if (!q) return null;
+    q.zeit += dt; const d = Math.hypot(ort[0] - q.e.ort[0], ort[1] - q.e.ort[1]); if (d < 30) q.da = true;
+    if (q.zeit > AUFGEBEN || (q.da && d > ZU_WEIT)) { this._weiter(); return 'weg'; }
+    return null;
+  }
+}
