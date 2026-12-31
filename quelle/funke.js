@@ -20,7 +20,7 @@ export const FUNKE = {
   gewehr: { schaden: 17, krit: 1.75, takt: 0.1, magazin: 36, ladezeit: 1.4, ladezeitHeiss: 0.9, luftLaden: 0.8, prall: { max: 1, f: 1, weit: 60 },
     perfekt: { ab: 0.45, fenster: 0.18, bonus: 0.35 } },   // ab: Anteil der Nachladezeit, ab dem das Fenster offen ist; fenster, bonus in Sekunden
   ueberhitzen: { jeStufe: 0.03, stufen: 10, jeSchuss: 0.07, kuehlNach: 4, kuehl: 0.4 },   // rund vier Magazine bis zum Flammenwerfer (eigener Wert)
-  weissglut: { dauer: 7, fallAuf: 0, reichweite: 12, kegel: 0.5, dps: 420, brand: 3, tempo: 1.15, rutschen: 1.15 },
+  weissglut: { dauer: 7, fallAuf: 0, reichweite: 14, kegel: 0.5, dps: 420, brand: 3, tempo: 1.15, rutschen: 1.15 },
   taten: { heizt: 0.5, pause: 6 },   // ein Kunststück heizt das Gewehr; dasselbe zählt erst nach so vielen Sekunden wieder
   // Breach: 9 m in 0,32 s (Justins Text, 17:18). wand: so dick darf eine Mauer sein, durch die er bricht; prallt: Zusatzschaden, wenn der Gegner gegen eine Wand fliegt
   rutschen: { breach: true, tempo: 28, max: 32, danach: 9, rempeln: { schaden: 35, prallt: 25, stoss: 16, weit: 1.5 }, dauer: 0.32, ladungen: 2, laden: 6, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25 },
