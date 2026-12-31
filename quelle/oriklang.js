@@ -30,7 +30,7 @@ export function oriKlang(klang, zufall = Math.random) {
     // a shape or a young dragon falls apart
     zerfaellt() { if (!an()) return; for (let i = 0; i < 3; i++) raschel(i * 0.05, 0.08, 3400 - i * 700, 1600 - i * 300, 0.2 - i * 0.04); },
     // an enemy is folded into a crane: many small creases that speed up, then the first flap
-    kranichAusGegner() { if (!an()) return; let t = 0; for (let i = 0; i < 9; i++) { knack(t, 1800 + i * 420, 0.2 + i * 0.015); raschel(t, 0.04, 2000 + i * 300, 2600 + i * 300, 0.12); t += 0.085 - i * 0.007; } raschel(t + 0.03, 0.1, 1200, 800, 0.3, 0.8); knack(t + 0.03, 5600, 0.3); },
+    kranichAusGegner() { if (!an()) return; let t = 0; for (let i = 0; i < 9; i++) { knack(t, 1800 + i * 420, 0.2 + i * 0.015); raschel(t, 0.04, 2000 + i * 300, 2600 + i * 300, 0.12); t += 0.15 - i * 0.0123; } raschel(t + 0.03, 0.1, 1200, 800, 0.3, 0.8); knack(t + 0.03, 5600, 0.3); },
     // a thousand leaves: n small rustles spread over `dauer` seconds (lowest of Ori's priorities)
     blaetter(n, dauer, laut = 0.1) {
       if (!an()) return;
