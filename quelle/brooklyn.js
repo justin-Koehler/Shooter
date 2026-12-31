@@ -31,6 +31,7 @@ import { baueAnomalie, taxiSteht } from './brooklynanomalie.js';
 import { baueOben } from './brooklynobenbild.js';
 import { baueUnten } from './brooklynunten.js';
 import { loch } from './brooklynuntenplan.js';
+import { WOHNUNGEN, grube } from './wohnung.js';
 import { ohne } from './kollision.js';
 import { baueHof } from './brooklynhofbild.js';
 import { baueArena } from './brooklynarenabild.js';
@@ -52,7 +53,8 @@ function grund() {
   const f = new Form(), B = STRASSE_B, ASPHALT = F('#4a4c55'), GEH = F('#d2c0ab'), KANTE = F('#bdb8c4'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c');
   // the big city brings its own ground: here only what lies inside this block
   const eben = (x0, x1, z0, z1, y, c, st) => { if (!KARTE.gross) { eben0(x0, x1, z0, z1, y, c, st); return; } const u = Math.max(x0, KERN.x0 + 11), v = Math.max(z0, KERN.z0); eben0(u, Math.min(x1, 6.3), v, Math.min(z1, KERN.z1), y, c, st); eben0(Math.max(u, 6.3), Math.min(x1, KERN.x1), v, Math.min(z1, KERN.suedOst), y, c, st); };
-  const eben0 = (x0, x1, z0, z1, y, c, st) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x0, b), y, b], [biege(x1, b), y, b], [biege(x1, a), y, a], [biege(x0, a), y, a], c, st, [0, 1, 0]); };
+  const loecher = KARTE.gross ? [grube(WOHNUNGEN.keller)] : [];   // the ground is open over a basement flat
+  const eben0 = (x0, x1, z0, z1, y, c, st) => { for (const [u, v, w0, w1] of ohne([x0, x1, z0, z1], loecher)) { if (v - u < 0.01 || w1 - w0 < 0.01) continue; for (const [a, b] of stuecke(w0, w1)) f.quad([biege(u, b), y, b], [biege(v, b), y, b], [biege(v, a), y, a], [biege(u, a), y, a], c, st, [0, 1, 0]); } };
   // cut along z on a common grid where the road bends
   const stuecke = (z0, z1) => { const e = [z0]; for (let i = 0; i <= 48; i++) { const z = -29 + i * 73 / 48; if (z > z0 + 1e-6 && z < z1 - 1e-6) e.push(z); } e.push(z1); return e.slice(1).map((q, i) => [e[i], q]); };
   const kante = (x, z0, z1, n) => { if (KARTE.gross) { z0 = Math.max(z0, KERN.z0); z1 = Math.min(z1, KERN.z1); if (z1 <= z0) return; } for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x, a), 0, a], [biege(x, b), 0, b], [biege(x, b), BORD, b], [biege(x, a), BORD, a], KANTE, 5, [n, 0, 0]); };

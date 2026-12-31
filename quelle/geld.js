@@ -15,7 +15,7 @@ const liste = (o, gibt) => Object.fromEntries(Object.entries(o || {}).filter(([i
 export function lies(json) {
   try {
     const s = JSON.parse(json);
-    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true) };
+    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
   } catch { return leer(); }
 }
 
@@ -40,6 +40,11 @@ export function bank(s, betrag) { const n = betrag > 0 ? Math.min(betrag, s.bar)
 export function benutze(s, id, ruhe = true) {
   const w = WARE[id]; if (!s.tasche[id] || (w.wirkung.nurRuhe && !ruhe)) return null;
   if (!--s.tasche[id]) delete s.tasche[id]; return w.wirkung;
+}
+// one piece between the bag and the fridge at home (hinein: into it) → false: none there
+export function lagere(s, id, hinein) {
+  const k = (s.kuehl ||= {}), von = hinein ? s.tasche : k, nach = hinein ? k : s.tasche; if (!von[id]) return false;
+  if (!--von[id]) delete von[id]; nach[id] = (nach[id] || 0) + 1; return true;
 }
 // what a beaten AEGIS machine leaves behind; r: a random number 0..1
 export const fundBeiRoboter = (r, boss = false) => (boss ? 'heliosteil' : r < 0.2 ? 'schrott' : r < 0.3 ? 'elektro' : r < 0.34 ? 'heliosteil' : null);
