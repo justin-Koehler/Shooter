@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Die Rettung am Unfallauto** (Justin, 31.12.): die Fahrertür mit der Axt in vier Hieben aufbrechen, die Last vom Kollegen übernehmen und zweimal klopfen, Daniel herausziehen und zur Sanitäterin stützen.
 - **Polizeirevier innen neu beleuchtet** (Justin, 31.12.): jeder Raum mit eigenem Licht und bemaltem Boden und Wänden, Gitterschatten in den Zellen, Pendelleuchte im Verhör, Bildschirme mit Inhalt, im Empfang eine Vermisstenwand mit Hanas Bild.
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.
 - **Funke: Materialien** (Justin, 31.12.): Canvas, Leder und Stahl lesen sich verschieden (ausgeblichener Stoff, glänzendes Leder, hart spiegelnder Stahl), dazu Ruß an Saum und Ärmeln, Hitzeschaden an der linken Schulter, Flicken am Ärmel, durchgescheuerte Knie, Lederhandschuhe.
