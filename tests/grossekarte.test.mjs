@@ -5,16 +5,17 @@ import assert from 'node:assert/strict';
 import { setzeGross, planeBrooklyn } from '../quelle/brooklynplan.js';
 import { Raum } from '../quelle/kollision.js';
 setzeGross(); const P = planeBrooklyn(), { RING } = await import('../quelle/stadt_bahn.js'), { stadtplan, STRASSEN } = await import('../quelle/stadtplan.js'), { TEILE } = await import('../quelle/stadtteile.js');
-const raum = new Raum(P.kaesten.map((b) => ({ ...b })));
 // walks straight to (x, z); true if it gets there
-const geh = (b, x, z) => { for (let i = 0; i < 400; i++) { const d = Math.hypot(x - b.x, z - b.z); if (d < 0.2) return true; const s = Math.min(0.2, d); raum.bewege(b, (x - b.x) / d * s, (z - b.z) / d * s, 0.03, null, P.grenze); } return false; };
+const geh = (b, x, z, raum) => { for (let i = 0; i < 400; i++) { const d = Math.hypot(x - b.x, z - b.z); if (d < 0.2) return true; const s = Math.min(0.2, d); raum.bewege(b, (x - b.x) / d * s, (z - b.z) / d * s, 0.03); } return false; };
 
 test('große Karte: jeder Block und jedes Wahrzeichen hat einen Platz in der Liste der nahen Dinge (128, der letzte bleibt frei)', () => {
   assert.ok(stadtplan().anzahl + TEILE.length < 127); assert.equal(new Set(TEILE.map((t) => t.id)).size, TEILE.length);
 });
 test('große Karte: man läuft auf der Hochbahn die ganze Runde, ohne hinunterzufallen', () => {
+  // the structure of the line alone: a player on foot stops at the edge of the map (stadtrand.test.mjs), the trains go on
+  const raum = new Raum(P.kaesten.filter((b) => !b.rand).map((b) => ({ ...b })));
   const b = { x: RING[0].x, y: 7.9, z: RING[0].z, vy: 0, r: 0.35, h: 1.8, boden: true };
-  for (const q of RING) { assert.ok(geh(b, q.x, q.z), `stuck at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`); assert.ok(b.y > 7.7 && b.y < 8, `height ${b.y} at ${q.x}, ${q.z}`); }
+  for (const q of RING) { assert.ok(geh(b, q.x, q.z, raum), `stuck at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`); assert.ok(b.y > 7.7 && b.y < 8, `height ${b.y} at ${q.x}, ${q.z}`); }
 });
 test('große Karte: keine Stütze der Rundstrecke steht auf einer Fahrbahn', () => {
   for (const k of P.kaesten) if (k.stuetze && (k.cx < -262 || k.cz < -120 || k.cx > 60)) for (const [ax, pos, halb, von, bis] of STRASSEN) { const [q, t] = ax === 'x' ? [k.cx, k.cz] : [k.cz, k.cx]; assert.ok(Math.abs(q - pos) > halb || t < von || t > bis, `${k.cx}, ${k.cz}`); }

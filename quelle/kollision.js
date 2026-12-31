@@ -91,7 +91,7 @@ export class Raum {
       }
       if (k.y <= boden) { k.y = boden; if (k.vy < 0) k.vy = 0; k.boden = true; k.traeger = auf; } else k.boden = false;
     }
-    if (grenze && !(k.y > grenze.deck)) {   // deck (optional): from this height on only walls hold
+    if (grenze && !(k.faehrt && k.y > grenze.deck)) {   // the edge of the map holds at every height; only who rides a train leaves it, above deck
       if (k.x < grenze.x0) k.x = grenze.x0; else if (k.x > grenze.x1) k.x = grenze.x1;
       if (k.z < grenze.z0) k.z = grenze.z0; else if (k.z > grenze.z1) k.z = grenze.z1;
     }

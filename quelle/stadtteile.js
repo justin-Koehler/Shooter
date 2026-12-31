@@ -9,5 +9,6 @@ import { UFER } from './stadt_ufer.js';
 import { GRANDAVENUE } from './stadt_grandavenue.js';
 
 import { FORM } from './stadt_form.js';
+import { RAND } from './stadt_rand.js';
 
-export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM];
+export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM, ...RAND];
