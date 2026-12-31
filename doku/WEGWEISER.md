@@ -36,13 +36,13 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
-| Ganze Karte | `quelle/stadtplan.js`, `brooklyn.js` | `world/WORLD_BIBLE.md` |
+| Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
-| Viertel | `quelle/stadt_<viertel>.js` (`heights`, `downtown`, `riverside`, `iron`, `zero`, `kraft`, `depot`, `hafen`) | `world/<viertel>.md` |
+| Höfe, Spielplatz, Garagen | `quelle/stadt_heights*.js` (die anderen Viertel: Branch `archiv/grosse-stadt`) | `world/heights.md` |
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
-| Bahn, Gleise | `quelle/stadt_bahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
+| Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
 | Bewohner | `quelle/leute.js` | `world/BEWOHNER.md` |
