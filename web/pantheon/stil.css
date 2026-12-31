@@ -261,14 +261,6 @@ body.buehne #m-held .bild { visibility: hidden; }
 #kreuz.b-dran .b-klammer::before { border-color: #ffb21f; transform: translateX(8px); } #kreuz.b-dran .b-klammer::after { border-color: #ffb21f; transform: translateX(-8px); }
 body.handy #hud.held-ballast #t-laden, body.handy #hud.held-ballast #t-wechsel, body.handy:has(#hud.held-ballast) #t-laden, body.handy:has(#hud.held-ballast) #t-wechsel { display: none; }   /* no magazine, no axe */
 
-/* ---------- Patch: build choice, round visor crosshair (patchbild.js); device slots: hud.css ---------- */
-.p-visier { display: none; } #hud.held-patch #kreuz i { display: none; } #hud.held-patch #kreuz b { width: 4px; height: 4px; left: -2px; top: -2px; border-radius: 50%; }
-#hud.held-patch .p-visier { display: block; position: absolute; box-sizing: border-box; width: calc(2 * var(--spalt)); height: calc(2 * var(--spalt)); left: calc(-1 * var(--spalt)); top: calc(-1 * var(--spalt)); border-radius: 50%; border: 2.5px solid #fff; filter: drop-shadow(0 0 1px rgba(5, 10, 20, 0.9)); -webkit-mask: conic-gradient(#000 0 40deg, transparent 0 50deg, #000 0 130deg, transparent 0 140deg, #000 0 220deg, transparent 0 230deg, #000 0 310deg, transparent 0 320deg, #000 0); mask: conic-gradient(#000 0 40deg, transparent 0 50deg, #000 0 130deg, transparent 0 140deg, #000 0 220deg, transparent 0 230deg, #000 0 310deg, transparent 0 320deg, #000 0); }
-#kreuz.p-heil .p-visier { border-color: #42f5be; } #hud.held-patch #kreuz.p-heil b { background: #42f5be; width: 14px; height: 4px; left: -7px; border-radius: 1px; box-shadow: none; } #hud.held-patch #kreuz.p-heil b::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: #42f5be; }
-#kreuz.p-mechkreuz .p-visier { border-color: #ff7a1f; border-radius: 4px; }
-body.handy #hud.held-patch #t-wechsel, body.handy:has(#hud.held-patch) #t-wechsel { display: none; }
-body.handy #hud.held-button #t-wechsel, body.handy:has(#hud.held-button) #t-wechsel { display: none; }
-
 /* ---------- Chalk: Zeichenfläche, Farbvorrat, Schnellauswahl (chalkbild.js) ---------- */
 #hud.held-chalk #super { display: none; }   /* dafür Doodles Gesicht neben dem Farbbalken */
 /* Solange Doodle da ist: sein Gesicht lebt mit, der Ring zeigt die Restzeit */
