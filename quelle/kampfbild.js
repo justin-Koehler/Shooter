@@ -354,6 +354,8 @@ export class Kampfbild {
       const landet = g.zustand === 'landet' && !g.ausSchiff ? Math.max(0, g.uhr) : 0;
       o.position.set(k.x, k.y + landet * landet * 14, k.z);
       o.rotation.y = g.gier + Math.PI / 2;
+      // den Treffer-Ausschlag vom letzten Bild abziehen, bevor die Haltung neu rechnet (sonst schaukelt er sich je nach Bildrate auf)
+      if (b.zuck) for (const [j, x, z] of b.zuck.drauf.splice(0)) { j.rotation.x -= x; j.rotation.z -= z; }
       b.feuer = Math.max(0, b.feuer - dt);
       if (g.art === 'spaeher') {
         const dreh = g.frost ? 0 : 40 * dt;
@@ -379,14 +381,18 @@ export class Kampfbild {
       }
       // Treffer: der Oberkörper federt in Schussrichtung weg und zurück, der Kopf schlägt nach
       if (!g.boss && (T.rumpf || g.art === 'spaeher')) {
-        const z = b.zuck || (b.zuck = { vor: new Feder(170, 11), seit: new Feder(170, 11), alt: 0 });
-        if (g.getroffen > z.alt + 0.001 && g.stoss) {
-          const l = Math.hypot(g.stoss.x, g.stoss.z) || 1, sx = g.stoss.x / l, sz = g.stoss.z / l, sg = Math.sin(g.gier), cg = Math.cos(g.gier), w = Math.min(7, 2.6 + l * 0.5) * (g.art === 'brecher' || g.art === 'koloss' ? 0.4 : 1);
+        const z = b.zuck || (b.zuck = { vor: new Feder(170, 11), seit: new Feder(170, 11), ruck: new Feder(130, 14), dx: 0, dz: 0, alt: 0, drauf: [] });
+        if (g.getroffen > z.alt + 0.001 && g.getroffen > 0.06) {   // echter Treffer (Brand zählt nicht); ohne Rückstoß der Waffe (Funkes Gewehr) weg vom Helden
+          const q = g.stoss || { x: k.x - kamera.position.x, z: k.z - kamera.position.z }, l = Math.hypot(q.x, q.z) || 1, sx = q.x / l, sz = q.z / l, sg = Math.sin(g.gier), cg = Math.cos(g.gier), w = Math.min(7, 2.6 + (g.stoss ? l : 0) * 0.5) * (g.art === 'brecher' || g.art === 'koloss' ? 0.4 : 1);
           z.vor.v += (-sg * sx - cg * sz) * w; z.seit.v += (cg * sx - sg * sz) * w;
+          // Gewicht: der ganze Körper rutscht in Schussrichtung weg und sackt ein (nur Bild, die Trefferzone bleibt)
+          z.dx = sx; z.dz = sz; z.ruck.v += 4.5 * Math.max(0.45, g.zuck ? g.zuck.f : 0.6) * (g.art === 'brecher' || g.art === 'koloss' ? 0.3 : 1);
         }
-        z.alt = g.getroffen; z.vor.schritt(dt); z.seit.schritt(dt);
-        const R = T.rumpf || o; R.rotation.z -= Math.max(-0.5, Math.min(0.5, z.vor.x)); R.rotation.x = Math.max(-0.5, Math.min(0.5, z.seit.x));
-        if (T.kopf) T.kopf.rotation.z = -Math.max(-0.4, Math.min(0.4, z.vor.x * 0.8));
+        z.alt = g.getroffen; z.vor.schritt(dt); z.seit.schritt(dt); z.ruck.schritt(dt);
+        { const r = Math.max(-0.1, Math.min(0.28, z.ruck.x)); o.position.x += z.dx * r; o.position.z += z.dz * r; o.position.y -= Math.max(0, r) * 0.45; }
+        const R = T.rumpf || o, neig = (j, x, w) => { j.rotation.x += x; j.rotation.z += w; z.drauf.push([j, x, w]); }, kl = (v, m) => Math.max(-m, Math.min(m, v));
+        neig(R, kl(z.seit.x * 2.2, 0.5), -kl(z.vor.x * 2.2, 0.5));
+        if (T.kopf) neig(T.kopf, 0, -kl(z.vor.x * 1.8, 0.4));
       }
       if (g.typ === 'reparateur' && g.heilZiel && g.heilZiel.leben > 0 && Math.random() < dt * 14) {
         const z = g.heilZiel, f = Math.random();

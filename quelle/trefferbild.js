@@ -5,7 +5,7 @@
 //   Bruch     Platten springen ab           Abschluss gezeichneter Stern in der Farbe des Helden
 //   Kombo     Tempolinien am Bildrand und eine steigende Tonfolge
 import * as THREE from 'three';
-import { trefferArt, wichtigster, Kombo } from './gefuehl.js';
+import { trefferArt, wichtigster, trefferWucht, Kombo } from './gefuehl.js';
 
 const V = () => new THREE.Vector3(), _p = V(), _r = V(), STERNE = 6, MAX = 4, STAHL = [0.72, 0.84, 1.0], GOLD = '#ffd84a', OBEN = { x: 0, y: 1, z: 0 };
 // ein Kranz aus gezeichneten Strichen, ungleich lang und dick wie mit dem Pinsel; voll: mit Tuscherand (Abschluss)
@@ -32,6 +32,7 @@ export class Trefferbild {
   runde(L, { kamera, held, farbe = '#fff', eigen }) {
     if (!L.length || !eigen) return; const t = wichtigster(L), art = trefferArt(t), A = this.anzeige, G = this.gefuehl, funke = held === 'funke';
     if (this.kombo.treffer(art)) { G.ton('kombo', this.kombo.stufe); G.kick(0.5); }
+    { const s = trefferWucht(L), frei = this.zeit - (this.haltZeit ?? -1) > 0.15; if (frei && s >= 0.4) this.haltZeit = this.zeit; G.wumms(s, frei); }
     if (!funke) {
       if (art === 'panzer' || art === 'schild' || art === 'bruch') A.treffer(false, false, art); else if (art === 'kritisch') A.treffer(true, false);
       const ton = art === 'kritisch' ? 'schwach' : art === 'bruch' && t.g.a.schild && t.g.schild <= 0 && !t.g.ruestung ? 'schildbruch' : art; if (ton !== 'normal' && ton !== 'tot') G.ton(ton);
