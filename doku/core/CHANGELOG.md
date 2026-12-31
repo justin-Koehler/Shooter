@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Kartenrand mit Baustellen** (Justin, 31.12.): an allen Ausgängen Bauzaun, Sperren, Gitter, „ROAD CLOSED“ und Kräne; kein Held kommt mehr hinüber, auch nicht fliegend oder über das Hochbahngleis.
+- **Sieben Bewohnerköpfe überarbeitet** (31.12., von Justin mit „ja“ angenommen): je Person eigene Kopfform, Nase, Kiefer und Hals, ruhigere Haut, flachere Brauen.
 - **Friedliche Stadt** (Justin, 31.12.): Vor dem Riss schwebt nichts mehr (Hochhäuser am anderen Ufer stehen ganz, Ampel und Laternen hängen normal), mit Riss etwa 40 % weniger Kleinteile am Himmel. In der freien Stadt lassen AEGIS-Roboter den Helden in Ruhe, bis er einen trifft oder gesucht wird.
 - **Chalk radiert überall** (Justin, 31.12.): „No way through here“ ist weg. Der Gang geht durch bis zur anderen Seite, auch durch ganze Häuser; liegt sie höher, führt er hinauf. Am Kartenrand bleibt es eine Nische.
 - **Ori: Ultimate und Falten dauern länger** (Justin, 31.12.): SENBAZURU braucht anderthalbmal so viel Schaden, das Falten eines Gegners mit E dauert doppelt so lange. Zahlen: `quelle/ori.js`.
