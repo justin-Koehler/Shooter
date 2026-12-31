@@ -30,8 +30,8 @@ export class Stadtverkehr {
   // raum: Raum with the city; park: Parkplatz that draws (optional); zufall: () => 0..1
   constructor({ raum, park = null, stufe = 'hoch', klang = null, zufall = lcg(90210), netz = null } = {}) {
     Object.assign(this, { raum, park, stufe, klang, r: zufall }); this.uhr = 0; this.nr = 0; this.liste = []; this.lager = []; this.fahrer = []; this._sitz = []; this.an = true; this.radler = false; this.einsatzUhr = 45; this.einsatz = null; this.ort = null;
-    this.zuFuss = []; this.dienst = []; this.leben = null; this.sag = null; this.rufBis = 0;   // who is out of the car, the residents' rules (volk.js), the line on screen
-    this.hindernis = (x, z, r) => this.zuFuss.some((p) => Math.hypot(p.x - x, p.z - z) < r + 0.3) || this.dienst.some((w) => Math.hypot(w.x - x, w.z - z) < r + 3);   // (x, z, r) → somebody stands there
+    this.zuFuss = []; this.dienst = []; this.sperren = []; this.leben = null; this.sag = null; this.rufBis = 0;   // who is out of the car, the residents' rules (volk.js), the line on screen
+    this.hindernis = (x, z, r) => this.zuFuss.some((p) => Math.hypot(p.x - x, p.z - z) < r + 0.3) || this.dienst.some((w) => Math.hypot(w.x - x, w.z - z) < r + 3) || this.sperren.some((s) => s.bild && Math.abs(s.ax === 'x' ? z - s.z : x - s.x) < 1.5 && Math.abs(s.ax === 'x' ? x - s.x : z - s.z) < s.h);   // (x, z, r) → somebody stands there
     this.netz = netz || baueNetz(verkehrsnetz(), { frei: (x, z, r, y) => this._frei(x, z, r, y), ampeln: STRASSE_GA.ampeln }); this.stellen = [];
     for (const k of this.netz.kanten) for (let s = 6; s < k.l - 4; s += 9) { k.bei(s, o1); this.stellen.push([k, s, o1.x, o1.z]); }
     this._nah = []; if (park) park.mobil = this.liste;

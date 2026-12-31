@@ -128,7 +128,7 @@ export const ALARM = [
   { name: 'Identified', ab: 25, trupp: ['trooper', 'trooper', 'hound'], takt: 30, suche: 20, radius: 50 },
   { name: 'Contained', drohnen: 2, nachschub: 14, ab: 45, trupp: ['trooper', 'trooper', 'bulwark', 'marksman'], takt: 28, suche: 30, radius: 65 },
   { name: 'High risk', drohnen: 4, nachschub: 11, ab: 65, trupp: ['trooper', 'bulwark', 'hound', 'hound', 'engineer'], takt: 26, suche: 40, radius: 80 },
-  { name: 'Extermination protocol', drohnen: 6, nachschub: 9, ab: 85, trupp: ['bulwark', 'bulwark', 'trooper', 'trooper', 'marksman', 'engineer'], takt: 26, suche: 50, radius: 95 },
+  { name: 'Extermination protocol', drohnen: 6, nachschub: 9, ab: 85, trupp: ['commander', 'bulwark', 'bulwark', 'trooper', 'marksman', 'engineer'], takt: 26, suche: 50, radius: 95 },
 ];
 // Trust per quarter (section 10)
 export const VERTRAUEN = [
