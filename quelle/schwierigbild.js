@@ -1,9 +1,9 @@
-// The difficulty screen (Justin, 30 Dec, doku/schwierigkeit.md, section 3): five slanted comic cards, the chosen one steps forward,
+// The difficulty screen (Justin, 30 Dec, doku/schwierigkeit.md, section 3): three slanted comic cards, the chosen one steps forward,
 // sky, light and music follow it. Below: CUSTOM and DIRECTOR. The rules are in schwierigkeit.js, the glue in schwierigspiel.js.
 import { REIHE, TEXTE, REGLER, LOHN } from './schwierigkeit.js';
 
 const $ = (id) => document.getElementById(id);
-export const HIMMEL_STUFE = { story: 'prolog', recruit: 'fulton', hero: 'invasion', legend: 'eskalation', godslayer: 'vorfinale', custom: 'risse', director: 'risse' };
+export const HIMMEL_STUFE = { story: 'prolog', hero: 'invasion', godslayer: 'vorfinale', custom: 'risse', director: 'risse' };
 const FARBE = { custom: '#39c6c6', director: '#b48cff' };
 const WORT = {
   custom: ['Your own rules', 'Every slider is yours. Records are kept in a list of their own.'],
@@ -30,7 +30,7 @@ export class SchwierigBild {
     M.addEventListener('dblclick', (e) => { if (e.target.closest('.sg') && this.ziel) d.starte(this.ziel.a, this.ziel.w); });
     M.addEventListener('keydown', (e) => {   // left and right walk through the cards
       const i = REIHE.indexOf(d.spiel.id), s = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!s || i < 0 || e.target.tagName === 'INPUT') return;
-      e.preventDefault(); const n = REIHE[Math.max(0, Math.min(4, i + s))]; d.menue.tu('stufe', n); $('sg-karten').children[REIHE.indexOf(n)].focus({ preventScroll: true });
+      e.preventDefault(); const n = REIHE[Math.max(0, Math.min(REIHE.length - 1, i + s))]; d.menue.tu('stufe', n); $('sg-karten').children[REIHE.indexOf(n)].focus({ preventScroll: true });
     });
   }
   // ziel: { a, w, name } what starts afterwards; null: only choosing (settings, pause)
@@ -55,7 +55,7 @@ const TITEL = { mission01: ['The Refused Order', 1], lockdown: ['Lockdown', 2], 
 export function lohnListe(S) {
   const an = S.look, L = Object.entries(LOHN).map(([id, l]) => {
     const hat = S.hat(id), tragbar = hat && id !== 'story' && id !== 'recruit';
-    const text = hat ? (id === 'recruit' ? `Press ${S.taste || 'B'} at a wall to spray your hero’s emblem` : l.text) : id === 'fracture10' ? 'For FRACTURE on instability 10, not in the game yet' : `Finish a story mission on ${TEXTE[id].name}`;
+    const text = hat ? (id === 'recruit' ? `Press ${S.taste || 'B'} at a wall to spray your hero’s emblem` : l.text) : id === 'fracture10' ? 'For FRACTURE on instability 10, not in the game yet' : `Finish a story mission on ${TEXTE[l.stufe].name}`;
     return `<button class="${hat ? 'hat' : ''}${an === l.id ? ' an' : ''}" ${tragbar ? `data-a="look" data-w="${l.id}"` : 'disabled'}>${zeichen(id)}<b>${l.name}</b><small>${text}</small>${tragbar ? `<em>${an === l.id ? 'Wearing it' : 'Wear'}</em>` : ''}</button>`;
   }).join('');
   const C = S.covers().map(({ was, stufe }) => { const [t, nr] = TITEL[was] || [was, 1]; return `<figure class="cover" style="--ton:${TEXTE[stufe].farbe};background-image:url(zeichen/karten/sg-${stufe}-o.webp)"><i style="background-image:url(zeichen/karten/sg-${stufe}.webp)"></i><b>PANTHEON</b><small>No. ${nr}</small><figcaption>${t}<span>${TEXTE[stufe].name}</span></figcaption></figure>`; }).join('');

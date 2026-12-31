@@ -16,7 +16,7 @@
 
 [Eintrag]
 
-## Betroffene Rollen und Dokumente
+## Betroffene Dokumente
 
 [Eintrag]
 

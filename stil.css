@@ -349,6 +349,7 @@ body.handy #hud.held-ballast #t-laden, body.handy #hud.held-ballast #t-wechsel, 
 #kreuz.p-heil .p-visier { border-color: #42f5be; } #hud.held-patch #kreuz.p-heil b { background: #42f5be; width: 14px; height: 4px; left: -7px; border-radius: 1px; box-shadow: none; } #hud.held-patch #kreuz.p-heil b::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: #42f5be; }
 #kreuz.p-mechkreuz .p-visier { border-color: #ff7a1f; border-radius: 4px; }
 body.handy #hud.held-patch #t-wechsel, body.handy:has(#hud.held-patch) #t-wechsel { display: none; }
+body.handy #hud.held-button #t-wechsel, body.handy:has(#hud.held-button) #t-wechsel { display: none; }
 
 /* ---- cutscenes (quelle/szenenregie.js) */
 #szene { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
@@ -450,7 +451,7 @@ body.handy #hud.held-ori #t-wechsel { display: none; }
 .cover figcaption { position: absolute; inset: auto 0 0; padding: 26px 8px 8px; background: linear-gradient(transparent, rgba(20, 10, 44, 0.92) 45%); font: italic 900 20px/1 var(--schrift); text-transform: uppercase; color: #fff; } .cover figcaption span { display: block; margin-top: 4px; font-size: 14px; color: var(--ton); }
 #s-eigen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } #s-eigen[hidden] { display: none; }
 @media (max-width: 760px) and (orientation: portrait) { #m-schwierig { overflow-y: auto; } #m-schwierig > * { flex: none; } #m-schwierig h2 { font-size: 34px; } #m-schwierig[data-stufe="custom"] #sg-karten { min-height: 0; height: 40vh; } #m-schwierig[data-stufe="custom"] .sg em { display: none; } #sg-regler .eng { display: flex; flex-wrap: wrap; } #sg-start { position: sticky; bottom: 8px; z-index: 5; } #sg-karten { flex-direction: column; min-height: 62vh; padding: 0; } .sg { margin: -0.5vh 0; } .sg i, .sg span { clip-path: polygon(0 2vh, 100% 0, 100% calc(100% - 2vh), 0 100%); } .sg .vorn, .sg .hinten { background-size: cover; background-position: 50% 30%; } .sg b, .sg.an b { font-size: 4.4vh; } .sg::after { display: none; } .sg.an { transform: none; } .sg u { left: auto; right: 4vw; top: 1.6vh; transform: rotate(3deg); } #sg-text { grid-template-columns: 1fr; } #sg-regler { grid-template-columns: 1fr; } }
-@media (max-height: 520px) and (orientation: landscape) { #m-schwierig h2 { font-size: 26px; } #sg-text { min-height: 0; padding: 6px 14px; } #sg-text p, .sg-lohn { display: none; } #sg-text { grid-template-columns: 1fr 1.4fr; } #sg-karten { min-height: 38vh; } #sg-regler { grid-template-columns: 1fr 1fr; } }
+@media (max-height: 520px) and (orientation: landscape) { #m-schwierig h2 { font-size: 26px; } #sg-text { min-height: 0; padding: 6px 14px; } #sg-text p, .sg-lohn { display: none; } #sg-text { grid-template-columns: 1fr 1.4fr; } #sg-karten { min-height: 38vh; } #sg-regler { grid-template-columns: 1fr 1fr; } #sg-text { flex: none; } #sg-text q { font-size: 17px; } #sg-text ul { font-size: 12px; line-height: 1.35; } #sg-extra small { display: none; } #m-schwierig .sg u { font-size: 11px; padding: 4px 10px; } }
 @media (prefers-reduced-motion: reduce) { .sg { transition: none; } }
 
 /* reference scene (?modus=referenz): only the picture */

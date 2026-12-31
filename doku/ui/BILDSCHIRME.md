@@ -1,6 +1,6 @@
 # Bildschirme und Zustände der Oberfläche
 
-Bestandsaufnahme am Code, Stand main 32a659a, 30.12.2026. Ansehen im Browser ist je Bildschirm noch nötig. Pflege: UI/UX Designer. Was fehlt, ist Planung, kein Auftrag.
+Bestandsaufnahme am Code, Stand main 32a659a, 30.12.2026. Ansehen im Browser ist je Bildschirm noch nötig. Was fehlt, ist Planung, kein Auftrag.
 
 ## Bildschirme aus Justins Liste
 | Bildschirm | Stand | Wo | Was fehlt |

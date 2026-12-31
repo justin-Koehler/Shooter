@@ -59,7 +59,6 @@ Vorgabe: Justin, 30.12.: „wäre bei ori cool wenn er jeden schuss faltet und d
 - **Gesten**: `falteHaende('kranich' | 'flieger' | 'drache', Sekunden)`, Abläufe in `GESTEN`.
 - **Sen** (`quelle/orisen.js`, an der Figur `quelle/orifigur.js`): schaut zur nächsten Gefahr, duckt sich bei Treffern, fliegt beim Drachen als Erste los.
 - **Falten auf Gegnern** (`quelle/orifalz.js`): nach Stand 1 bis 3 mehr und breitere Knicke, dann Papierflächen; wen Ori besiegt, der faltet sich zusammen (nicht Bosse und Gegner über 4 m). Sitzt auch auf Figuren mit Skelett.
-- **Prüfen**: `node werkzeuge/handschau.mjs` (Hände allein), `BUCH=werkzeuge/oribuch.js SICHT=ego node werkzeuge/drachenfilm.mjs <ordner> 0 405` (Film im Spiel).
 
 ## Drache SENBAZURU
 Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung, Klang und Umgebung sind neu. Schaden, Dauer, Breite, Tempo, Ladung und Steuerung in `quelle/ori.js` sind unverändert, auf jeder Grafikstufe (`tests/oridrache.test.mjs`).
@@ -68,13 +67,12 @@ Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung,
 - **Ablauf** (`quelle/oriulti.js`): Beschwörung nach Justins Zeitplan (Zahlen: `ABLAUF`), Leib entsteht aus dem Schwarm, Ende als Schwarm in den Himmel, ein roter Kranich setzt sich auf die linke Schulter. Mengen je Stufe: `MENGE`.
 - **Umgebung**: Zeitungen, Laub, Markisen und Bäume im Fahrtwind, Tonnen kippen, Schaufenster reißen, Spritzer über Wasser, Papierstreifen um getroffene Gegner, goldene Faltlinien am Boden.
 - **Lesarten**: Während der Beschwörung fliegt der Kopf schon, weil der Drache nach den Regeln sofort startet; er blickt dabei zu Ori zurück. Nahe an der Kamera fehlen einzelne Papierflächen, damit Ziele sichtbar bleiben. Beim Erscheinen ist der Kopf kurz bis zu 35 % größer, die Trefferbreite bleibt.
-- **Prüfen**: `node werkzeuge/drachenschau.mjs` (Figur allein), `node werkzeuge/drachenfilm.mjs` (ganze Ultimate Bild für Bild im Spiel).
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen lugt links am Bildrand herein.
+Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen fliegt am Bildrand um ihn herum und landet links neben dem Ärmel (`quelle/orisen.js`). Bei Q wird das Blatt in sieben Falzen zum Drachen (`quelle/orifaltdrache.js`).
 
 ## Skelett und Griffpunkte
 38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.
@@ -83,7 +81,7 @@ Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/oriha
 Ziel 50.000–75.000 Dreiecke. Heute 62.388 nah, 14.960 fern (gemessen, `modelle/ori.glb`).
 
 ## Unverzichtbare Merkmale
-Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Stapel im Ärmel, Flieger am Handrücken, rotes Blatt in der linken Hand, glimmende Klingen, Faltlinien auf faltbaren Gegnern, Sens goldene Federn; Code in `quelle/orianzeige.js`, `orisen.js`, `orifalz.js`, `oribild.js`.
+Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Blattstapel unter der Manschette links = Munition, Flieger am rechten Handrücken = Shift, Wunschpapier links = E, Sens Blattgold = Ultimate, goldene Mittellinie auf steckenden Klingen = Rückruf, Faltanleitung auf Gegnern, die E jetzt falten würde. Bereit ist ein kurzer Impuls, im Kampf fliegt Sen engere, seltenere Runden. Code in `quelle/orianzeige.js`, `orikunst.js`, `orisen.js`, `orifalz.js`.
 Weißer Mantel, dunkle Hochsteckfrisur, rote schwebende Formen.
 
 ## Referenzbilder, positiv und negativ

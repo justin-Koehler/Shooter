@@ -200,8 +200,10 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 
 /* Displays on the model (Justin 30.12.: Chalk's spray can, Funke's rifle and sleeve). Switch per hero: anFigur: true in heldenkonfig.js,
    set only once the model shows the values. Then nothing bottom right; life is a narrow bar, only when hurt. */
-:root[data-sicht="frei"] #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), :root[data-sicht="frei"] #hud.an-figur :is(#figur, #rechts)::before, :root[data-sicht="frei"] #hud.an-figur #figur.voll #lebensbalken { display: none; }
+:root[data-sicht="frei"] #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), :root[data-sicht="frei"] #hud.an-figur :is(#figur, #rechts)::before, :root[data-sicht="frei"] #hud.an-figur #figur.unverletzt #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud.an-figur #lebensbalken { height: 10px; width: 240px; }
+/* Patch: his cards live on forearm and nailer; speech moves above the forearm */
+:root[data-sicht="frei"] #hud.an-figur #geraete { display: none; } :root[data-sicht="frei"] body:not(.handy):not(.film) #hud.held-patch #funk { bottom: 330px; }
 
 /* Clean display (Justin 30.12.): no minimap, no compass; the task shows a moment and N brings it back. No switch back. */
 :root[data-sicht="frei"] :is(#of-karte, #of-kompass) { display: none; }
@@ -209,5 +211,23 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 :root[data-sicht="frei"] body.offen:not(.handy) #mission { transition: opacity 0.6s; } :root[data-sicht="frei"] body.offen:not(.handy) #mission.gesehen { opacity: 0; }
 
 /* Clean display, every hero (confirmed 30.12.): life is only a narrow bar, only when hurt. Ballast keeps his numbers until his plates show the armour. */
-:root[data-sicht="frei"] #hud:not(.held-ballast) :is(#held-name, #leben-zahl), :root[data-sicht="frei"] #hud:not(.held-ballast) #figur::before, :root[data-sicht="frei"] #hud:not(.held-ballast) #figur.voll #lebensbalken { display: none; }
+:root[data-sicht="frei"] #hud:not(.held-ballast) :is(#held-name, #leben-zahl), :root[data-sicht="frei"] #hud:not(.held-ballast) #figur::before, :root[data-sicht="frei"] #hud:not(.held-ballast) #figur.unverletzt #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud:not(.held-ballast) #lebensbalken { height: 10px; width: 240px; }
+
+/* Justin 30.12. 22:33: the score and both upper corners only while paused, also in Infinity. Radio messages keep their box. */
+#hud :is(#punkte, #combo, #mission, #inf-lauf) { visibility: hidden; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud :is(#punkte, #mission, #inf-lauf) { visibility: visible; opacity: 1 !important; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud #mission-kopf { height: auto; opacity: 1; }
+/* the pause menu's shade leaves the upper corners clear, so those values can be read there */
+body:not(.handy) #menue[data-seite="pause"] { -webkit-mask-image: linear-gradient(transparent 9vh, #000 22vh); mask-image: linear-gradient(transparent 9vh, #000 22vh); }
+/* …but a countdown, a distance to keep or a warning stays readable while playing, in the middle under the top edge, not in a corner */
+#hud #mission.dringend { visibility: visible; opacity: 1 !important; left: 50%; top: 110px; transform: translateX(-50%); white-space: nowrap; }
+#hud #mission.dringend :is(#mission-zeichen, #mission-kopf, #mission-weg) { display: none; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud #mission.dringend { left: calc(var(--rand) + var(--seite, 0px)); top: 40px; transform: none; }
+@media (max-height: 420px) { #taste { top: 56%; } }   /* on very low screens the key hint stays clear of the ability bar */
+.ht:disabled > * { filter: grayscale(1) brightness(0.55); } .ht:disabled span { filter: grayscale(1) brightness(0.8); } .ht:disabled { cursor: default; }   /* a locked hero */
+
+/* Justin 30.12.: the HUD goes in every mode. The room or wave shows only as it starts (and in the pause); the goal diamond gives way to the beam. */
+#hud #welle:not(.frisch) { visibility: hidden; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud #welle { visibility: visible; }
+#hud #zielmarke:not(.feind) { display: none; }

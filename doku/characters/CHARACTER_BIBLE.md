@@ -14,7 +14,7 @@ Justins Noten beruhen auf dem [Gruppenbild](../../references/characters/heldengr
 | Button | 225 cm | 45.000–80.000 | Fell und Stoff |
 | Patch | 115 cm | 30.000–50.000 | Mechanische Details |
 
-Weitere Detailstufen: 55–65 %, 25–35 %, 10–15 % und 3–6 % der Geometrie. Menschen haben 6,5 bis 7,5 Kopfhöhen. Vorschlag: Die Größe zählt bis zum Scheitel, ohne Haarknoten, Helm und Antenne. Bei neuen Größen müssen Kamerahöhe, Trefferzonen und Kollision mit (Gameplay Engineer).
+Weitere Detailstufen: 55–65 %, 25–35 %, 10–15 % und 3–6 % der Geometrie. Menschen haben 6,5 bis 7,5 Kopfhöhen. Vorschlag: Die Größe zählt bis zum Scheitel, ohne Haarknoten, Helm und Antenne. Bei neuen Größen müssen Kamerahöhe, Trefferzonen und Kollision mit (Gameplay).
 
 ## Stand
 | Figur | Wo | Fertig | Wichtigste Lücke |
@@ -36,10 +36,10 @@ Reihenfolge nach dem Upload: [TASKS](../../tasks/TASKS.md). Ballast, Patch und B
 3. die zwölf Ansichten aus der [Art Bible, Abschnitt 21](../artbible.md), vorliegen,
 4. sie auf allen vier Grafikstufen angesehen wurde,
 5. der erste Download unter 15 MB bleibt,
-6. QA und Art Director zugestimmt haben.
+6. eine unabhängige Prüfung von Funktion und Optik bestanden ist.
 
 ## Heldenakten
-[Funke](funke.md) · [Ballast](ballast.md) · [Chalk](chalk.md) · [Ori](ori.md) · [Button](button.md) · [Patch](patch.md) · [GL!TCH](glitch.md) (pausiert)
+[Funke](funke.md) · [Ballast](ballast.md) · [Chalk](chalk.md) · [Ori](ori.md) · [Button](button.md) · [Patch](patch.md) · [GL!TCH](glitch.md) (pausiert) · [Station 9](feuerwehr.md) (Ruiz und Mannschaft)
 
 Aufbau nach der [Vorlage](../../templates/heldenakte.md). Die Bildtafeln (Ansichten, Gesichter, Silhouette, Material, Posen, Ich-Sicht, Skelett) entstehen mit dem Heldenvergleich nach dem Upload.
 

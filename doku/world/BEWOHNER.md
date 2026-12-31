@@ -1,6 +1,6 @@
 # Bewohnerprofile
 
-Pflegt: AI Engineer. **Stand: geplant.** Es gibt weder neue Modelle noch `spiel.volk` im Code. Im Spiel stehen die alten Figuren aus `quelle/leute.js`.
+**Stand: geplant.** Es gibt weder neue Modelle noch `spiel.volk` im Code. Im Spiel stehen die alten Figuren aus `quelle/leute.js`.
 
 Verhalten und Reaktionen folgen Justins Umgebungs-Review (30.12., Abschnitt 12) und dem Map Redesign 2.0 (Abschnitt 9). Besetzung, Kleidung und alle Zahlen sind unser **Vorschlag**.
 
@@ -20,7 +20,7 @@ Verhalten und Reaktionen folgen Justins Umgebungs-Review (30.12., Abschnitt 12) 
 - Jeder Zustand hat eine Mindestdauer, damit niemand zwischen zwei Entscheidungen pendelt.
 - Reaktionszeit 0,2 bis 0,9 s, je Person verschieden, damit nicht alle gleichzeitig zucken.
 - Ist der Weg versperrt: ausweichen, sonst umkehren, sonst stehen bleiben und schauen.
-- Je nach Held (aus dem Rollenprompt): Neugier bei Button, Abstand bei Ballast mit Auto, Platz machen für Funke, Fotos bei Chalk, Staunen bei Oris Papierfiguren.
+- Je nach Held: Neugier bei Button, Abstand bei Ballast mit Auto, Platz machen für Funke, Fotos bei Chalk, Staunen bei Oris Papierfiguren.
 
 Bewegung: gehen 1,2 bis 1,6 m/s, Senioren 0,8 m/s, joggen 2,8 m/s, fliehen 4 bis 5 m/s. Wege kommen aus den `gehwege` von `verkehrsnetz()`, Sitzplätze aus `UFERBAENKE`.
 
@@ -50,12 +50,12 @@ Bewegung: gehen 1,2 bis 1,6 m/s, Senioren 0,8 m/s, joggen 2,8 m/s, fliehen 4 bis
 
 Zuerst: Captain Ruiz, Geschäftsfrau, jugendliche Person, Verkäufer, Kind mit Elternteil, Großvater.
 
-## Zusage an andere Rollen (Entwurf)
+## Zusage an andere Bereiche (Entwurf)
 - `melde(art, {x, y, z, stark})` mit `landung`, `flug`, `faehigkeit`, `kampf`, `explosion`, `besiegt`, `schaden`
 - `nah(x, z, r)` gibt die Zahl der Leute zurück, `vertrauen(viertel, 0…1)` ändert ihre Stimmung
 - `stelle({wer, x, y, z, a, tut})` für Missionen. Diese Figuren reagieren nicht von selbst.
 
 ## Offen
-- Der gemeinsame Figurenshader kommt vom Character Artist und Art Director. Bewohner bekommen keinen eigenen.
+- Der gemeinsame Figurenshader kommt aus der Figurenarbeit. Bewohner bekommen keinen eigenen.
 - Budget je Bewohner nach Art Bible, Anzahl je Grafikstufe erst nach einer Messung festlegen.
 - Ort von Ruiz: eigenes Polizeipräsidium in Station 9 (Justin, 15:54). Bis es steht, bleibt der Platz am Einsatztisch der Feuerwache.

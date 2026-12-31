@@ -200,7 +200,7 @@ export function abGebrochen(m) { m.material.uniforms.uStark = { get value() { re
 export function baueRiss(zelle, b, d) {
   const r = lcg(172);
   b.ab(1, () => d.ab(1, () => strasse(b, d, r)), [RISS_B.streifen[0], 0.02, RISS_B.streifen[1]]); brocken(b, r); ampel(zelle, b, d); RISS_B.lampen.forEach((q, i) => lampe(zelle, d, q, i ? -1 : 1));
-  b.ab(4, () => { wirbel(b, 3.6, 0.6, 46, 44, r, 0); wirbel(b, biege(-8.5, 21), 0.5, 21, 36, r, 0.11); wirbel(b, 45.4, 0.6, 5.4, 26, r, 0.23); });
+  b.ab(4, () => { wirbel(b, 3.6, 0.6, 46, 18, r, 0); wirbel(b, biege(-8.5, 21), 0.5, 21, 12, r, 0.11); wirbel(b, 45.4, 0.6, 5.4, 12, r, 0.23); });
   const wunden = [fassade(b, 'musik', 14.2, 14.5, r, 1.15), fassade(b, 'eckhaus', 15, 10.4, r)];
   // torn cables on the railway girder and over the road
   for (const [x, z, l, p] of [[9.2, 53, 2.4, 1], [biege(9.3, 21), 21, 2.2, 4], [biege(8.9, 3), 3, 2.6, 2.4]]) kabel(b, [x, 6.3, z], l, p);

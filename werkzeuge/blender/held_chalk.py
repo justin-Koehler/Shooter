@@ -41,8 +41,7 @@ def kram():
     for s in 'lr':
         i = J['middle_03_' + s] - J['middle_01_' + s]; po = sorted((t for t in ha if t.name == 'polster' and t.knochen == 'hand_' + s), key=lambda t: (t.P.mean(0) - J['hand_' + s]) @ i); po[0].mat = np.full_like(po[0].mat, 'gelb', dtype='<U12')
     # Spraydose: steht aufrecht in der rechten Hand, der Zeigefinger liegt auf dem Sprühkopf
-    k = [J[a + '_01_r'] for a in ('index', 'middle', 'ring', 'pinky')]; h = J['hand_r']; d = O.norm((k[1] - h) * A(1, 1, 0)); hand = -np.cross(d, A(0, 0, 1)); hand = hand * np.sign(hand @ (np.mean([J[a + '_03_r'] for a in ('middle', 'ring', 'pinky')], 0) - np.mean(k, 0))); g = .91
-    ort = h + d * .103 * g + hand * .0465 * g; ort[2] = (k[1][2] + k[2][2]) / 2 - .1165; wa, lage = O.spraydose(ort, np.stack([np.cross(d, A(0, 0, 1)), d, A(0, 0, 1)], 1), .96)
+    import chalk_ego as G, chalk_leib as L; m = np.linalg.norm(J['middle_01_r'] - J['hand_r']) / .129; print('Dose', m); R, fuss = G.dose_in_hand(L.DOSENSEITE); v = -L.DOSENSEITE / np.linalg.norm(L.DOSENSEITE); wa, lage = O.spraydose(J['hand_r'] + R @ fuss * m, np.stack([np.cross(v, A(0, 0, 1)), v, A(0, 0, 1)], 1), m)
     pickle.dump(dict(rucksack=c - O.A(0, .07, -.05), waffe=lage((0, 0, .10)), stand=lage((0, 0, .0245)), duese=lage((0, .021, .1685))), open(S + 'kram.pkl', 'wb')); sichere('kram', te + ha + wa)
 
 

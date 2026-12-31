@@ -44,7 +44,7 @@ Phase 8 braucht eine kurze Szene. Solange die Zwischensequenzen pausiert sind, r
 Gewählter Held, Patch, Captain Ruiz (Funk), fünf Eingeschlossene, die AEGIS-Durchsage. Arthur ist nur als Patchs Erinnerung zu hören.
 
 ## Gegner
-Phase 4: Crawler, wenige und einzeln. Phase 5: Trooper und Hounds in drei kurzen Wellen. Kein Boss, der kommt mit Goliath in Mission 05. Anzahl und Werte legt der Gameplay Engineer fest.
+Phase 4: Crawler, wenige und einzeln. Phase 5: Trooper und Hounds in drei kurzen Wellen. Kein Boss, der kommt mit Goliath in Mission 05. Anzahl und Werte sind im Gameplay festzulegen.
 
 ## Dialoge
 | Phase | Sprecher | Text | Auslöser |
@@ -64,7 +64,7 @@ Phase 4: Crawler, wenige und einzeln. Phase 5: Trooper und Hounds in drei kurzen
 Ob Arthur lebt, bleibt offen. Das gehört in Patchs Nebenmission WARRANTY VOID.
 
 ## Alternative Lösungswege je Held
-Phase 6, der blockierte Gang. Ob die Fähigkeiten das heute schon können, prüft der Gameplay Engineer.
+Phase 6, der blockierte Gang. Ob die Fähigkeiten das heute schon können, ist im Gameplay zu prüfen.
 
 | Held | Weg | Was man sieht |
 |---|---|---|
@@ -81,7 +81,7 @@ Nach Phase 2, 4, 5 und 7. Nach einem Neustart erklingen nur Sätze der laufenden
 Der Held geht zu Boden, oder Patchs Schutz fällt in Phase 5 auf null. Die Eingeschlossenen können nicht sterben, sie bleiben zurück und warten.
 
 ## Belohnungen
-Patch zieht in seine Werkstatt in der Feuerwache und wird spielbar. Das Vertrauen im Viertel Station 9 steigt. Der Zugang zu FRACTURE in der Werkstatt passt dazu, ist heute aber immer offen. Ob er bis hierhin gesperrt wird, entscheidet der Director.
+Patch zieht in seine Werkstatt in der Feuerwache und wird spielbar. Das Vertrauen im Viertel Station 9 steigt. Der Zugang zu FRACTURE in der Werkstatt passt dazu, ist heute aber immer offen. Ob er bis hierhin gesperrt wird, ist offen.
 
 ## Auswirkungen auf die Spielwelt
 - In der Station brennt Licht, der Getränkeautomat vor der Feuerwache geht wieder.
@@ -99,8 +99,8 @@ Patch zieht in seine Werkstatt in der Feuerwache und wird spielbar. Das Vertraue
 | Neustart in jeder Phase | kein Satz aus einer späteren Phase | ungetestet |
 
 ## Übergabe
-- **World Designer:** Bahnsteig unter dem Eingang mit Treppe, Zugwagen, Kiosk, vier Automaten und eingestürztem Gang. Ob es darunter schon Raum gibt, ist nicht geprüft.
-- **Gameplay Engineer:** Phase 5 (Patch als Schutzziel) und Phase 6 (ein Weg je Held).
-- **UI/UX Designer:** Zieltexte „Follow the knocking“, „Find three parts“, „Protect Patch“, „Open the way“, „Bring them up“.
-- **QA:** alle fünf Wege aus Phase 6.
+- **Stadt:** Bahnsteig unter dem Eingang mit Treppe, Zugwagen, Kiosk, vier Automaten und eingestürztem Gang. Ob es darunter schon Raum gibt, ist nicht geprüft.
+- **Gameplay:** Phase 5 (Patch als Schutzziel) und Phase 6 (ein Weg je Held).
+- **Oberfläche:** Zieltexte „Follow the knocking“, „Find three parts“, „Protect Patch“, „Open the way“, „Bring them up“.
+- **Prüfung:** alle fünf Wege aus Phase 6.
 - **Offen für Justin:** Patch erst ab dieser Mission spielbar machen?

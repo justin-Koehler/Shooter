@@ -3,9 +3,11 @@
 // Liest nur den Zustand b (chalkspiel.js: handSchritt), entscheidet nichts.
 import * as THREE from 'three';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
-import { stoff, KONTUR, u, F, feder, klemm, zug } from './chalkkunst.js';
+import { stoff, KONTUR, u, F, feder, klemm, zug, Monster } from './chalkkunst.js';
+import { CHALK } from './chalk.js';
 
 let VORLAGE = null, NETZ = null; export const setzeHand = (teile) => { VORLAGE = Object.values(teile)[0]; };
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 const FACH = 256, SPREIZ = [-0.1, -0.03, 0.05, 0.13];   // Bildgröße je Fassung; wie weit die Finger auseinandergehen
 // Handteller: Grinsen mit schiefen Augen, Handrücken: Krone. Je drei Fassungen, damit die Linien kochen
 function bemalung() {
@@ -39,18 +41,26 @@ export class Hand {
     this.finger = SPREIZ.map((_, i) => [0, 1, 2].map((j) => T[`f${i}${j}`])); this.g.add(W);
   }
   treffer() {}
+  // HAND + POP: der Stern sitzt zwischen Daumen und Fingern, bis sie ihn wirft
+  _stern(dt, t) {
+    const W = this.b.wurf; if (!W) { if (this.s) this.s.o.visible = false; return; }
+    if (!this.s) { const s = this.s = new Monster({ id: this.b.id, x: 0, y: 0, z: 0, n: { x: 0, y: 1, z: 0 }, gier: 0, alter: 3 }); s.kreis.visible = false; this.g.add(s.o); this.stoffe.push(...s.stoffe); this.eigen.push(...s.eigen); }
+    const s = this.s, r = klemm(W.t / CHALK.bau.hand.wurf.greifen); s.o.visible = true; s.schritt(dt, t, { auf: 1, ende: 0, knapp: 1, naehe: 0.6, zuender: 0.15 }); s.g.position.set(0, 0, 0); s.g.rotation.z = 0.06 * Math.sin(t * 3);
+    this.o.updateWorldMatrix(true, true); this.T.d1.getWorldPosition(_a); this.finger[0][2].getWorldPosition(_b); this.g.worldToLocal(_a.add(_b).multiplyScalar(0.5));
+    s.o.position.copy(_a); s.o.position.z += 0.16; s.o.scale.setScalar(0.3 + 0.55 * feder(r));
+  }
   schritt(dt, t, k) {
     const b = this.b, e = Math.min(1, dt * 14), P = b.phase || 'knack'; this.uhr += dt; this.U.uZeit.value += dt; const auf = k.auf, ende = k.ende, da = Math.max(0.01, feder(auf)) * (1 - ende); this.pf.scale.setScalar(Math.max(0.01, Math.min(1, auf * 2) * (1 - ende * 0.7)) * 0.95); this.g.position.y = -2.4 * (1 - Math.min(1, da)); this.g.scale.set(da, 0.4 + 0.6 * da, da);
     if (b.schau) { const w = Math.atan2(b.schau.x - b.x, b.schau.z - b.z), d = Math.atan2(Math.sin(w - this.o.rotation.y), Math.cos(w - this.o.rotation.y)); if (this.uhr < 0.05) this.o.rotation.y = w; else if (P !== 'griff') this.o.rotation.y += d * Math.min(1, dt * 7); }
-    const q = klemm(b.alter / 0.55); b.druck = Math.max(0, (b.druck || 0) - dt); const zu = b.druck > 0, wurf = b.wurf ? klemm(b.wurf.t / 0.35) : 0, sn = b.schnipp && b.schnipp.t >= 0 ? klemm(b.schnipp.t / 0.3) : 0;
+    const q = klemm(b.alter / 0.55); b.druck = Math.max(0, (b.druck || 0) - dt); const zu = b.druck > 0, N = CHALK.bau.hand.wurf, wurf = b.wurf ? klemm((b.wurf.t - N.ausholen + N.schwung) / N.schwung) : 0, sn = b.schnipp && b.schnipp.t >= 0 ? klemm(b.schnipp.t / 0.3) : 0;
     // Ziele: Krümmung je Finger, Kippen und Drehen des Handtellers
     let kipp = 0.12 * Math.sin(t * 2.1 + b.id), dreh = 0.1 * Math.sin(t * 1.4), roll = 0; const K = [0, 1, 2, 3].map((i) => {
-      if (zu) return 1.05; if (P === 'knack') return 0.35 + 0.75 * Math.max(0, Math.sin(q * 12.5 - i * 1.1)); if (P === 'griff') return 0.72 + 0.05 * Math.sin(t * 34 + i); if (P === 'wurf') return 0.55; if (P === 'geworfen') return 0.05; if (P === 'schnipp') return i === 0 ? (sn > 0.8 ? 0 : 0.95) : 0.25; return 0.12 + 0.1 * Math.sin(t * 3 + i * 0.9);
-    }); let dau = P === 'griff' || zu ? 0.8 : P === 'schnipp' && sn < 0.8 ? 0.95 : P === 'wurf' ? 0.5 : 0.15;
-    if (P === 'knack') { roll = 0.3 * Math.sin(q * 12.5); kipp = 0.35 * q; } if (P === 'griff') { kipp = 0.32; roll = 0.05 * Math.sin(t * 30); } if (P === 'wurf') { kipp = -0.75 * wurf; } if (P === 'geworfen') kipp = 0.95; if (P === 'schnipp') { kipp = sn > 0.8 ? 0.35 : -0.25; } if (zu) kipp = 0.45;
+      if (zu) return 1.05; if (P === 'knack') return 0.35 + 0.75 * Math.max(0, Math.sin(q * 12.5 - i * 1.1)); if (P === 'greifen') return 0.1; if (P === 'halten') return 0.5 + 0.03 * Math.sin(t * 20); if (P === 'griff') return 0.72 + 0.05 * Math.sin(t * 34 + i); if (P === 'wurf') return 0.55; if (P === 'geworfen') return 0.05; if (P === 'schnipp') return i === 0 ? (sn > 0.8 ? 0 : 0.95) : 0.25; return 0.12 + 0.1 * Math.sin(t * 3 + i * 0.9);
+    }); let dau = P === 'griff' || zu ? 0.8 : P === 'schnipp' && sn < 0.8 ? 0.95 : P === 'wurf' || P === 'halten' ? 0.55 : 0.15;
+    if (P === 'knack') { roll = 0.3 * Math.sin(q * 12.5); kipp = 0.35 * q; } if (P === 'griff') { kipp = 0.32; roll = 0.05 * Math.sin(t * 30); } if (P === 'halten') { kipp = 0.2; } if (P === 'wurf') { kipp = -0.75 * wurf; } if (P === 'geworfen') kipp = 0.95; if (P === 'schnipp') { kipp = sn > 0.8 ? 0.35 : -0.25; } if (zu) kipp = 0.45;
     const schnell = P === 'geworfen' || (P === 'schnipp' && sn > 0.8) || zu ? Math.min(1, dt * 34) : e; this.kipp = (this.kipp || 0) + (kipp - (this.kipp || 0)) * schnell; this.roll = (this.roll || 0) + (roll - (this.roll || 0)) * e; if (!this.T) { this._koerper(); if (!this.T) return; } this.T.teller.rotation.set(this.kipp, dreh, this.roll);
     this.finger.forEach((L, i) => { L.w = (L.w || 0) + (K[i] - (L.w || 0)) * schnell; const w = L.w; L[0].rotation.set(w * 1.3, 0, SPREIZ[i] * 1.6 * (1 - w)); L[1].rotation.x = w * 1.5; L[2].rotation.x = w * 1.1; });
     this.dw = (this.dw || 0) + (dau - (this.dw || 0)) * schnell; this.T.d0.rotation.set(this.dw * 0.7, -this.dw * 0.7, this.dw * 0.35); this.T.d1.rotation.set(this.dw * 0.35, -this.dw * 0.5, this.dw * 0.75);
-    this.U.uHell.value = zu ? 0.5 : P === 'griff' ? 0.12 + 0.1 * Math.sin(t * 16) : 0;
+    this._stern(dt, t); this.U.uHell.value = zu ? 0.5 : P === 'griff' ? 0.12 + 0.1 * Math.sin(t * 16) : 0; if (b.weh > 0) { this.U.uHell.value += 1.1 * b.weh / 0.16; this.T.teller.rotation.z += 0.12 * Math.sin(t * 70); }
   }
 }

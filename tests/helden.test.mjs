@@ -8,7 +8,7 @@ const lauf = (obj, sek, e, dt = 1 / 60) => { const alle = []; for (let t = 0; t 
 const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null, bodenStrahl: () => Infinity };
 
 test('die Helden mit eigenen Werten, alle Pflichtfelder da', () => {
-  assert.deepEqual(HELDEN_LISTE, ['funke', 'ballast', 'patch', 'chalk', 'ori', 'button']);
+  assert.deepEqual(HELDEN_LISTE, ['funke', 'chalk', 'ori']);   // Patch, Ballast, Button: put away (Justin 31.12.)
   for (const id of HELDEN_LISTE) {
     const h = HELDEN[id];
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'kraft', 'text', 'werte', 'tasten']) assert.ok(h[f] !== undefined, `${id}.${f}`);

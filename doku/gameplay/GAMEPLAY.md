@@ -3,9 +3,9 @@
 ## Helden
 | Held | Rolle im Spiel | Regeln | Vorgabe |
 |---|---|---|---|
-| Funke | Gewehr und Feuerwehraxt, Hitze, White Heat | `funke.js`, `axt.js` | [Helden](../helden.md) |
+| Funke | Gewehr und Feuerwehraxt; Hitze lädt den Flammenwerfer, der bei 100 % von selbst zündet; Breach durch Gegner und Wände; Brennende explodieren beim Axtschlag | `funke.js`, `funkebreach.js`, `axt.js` | [Helden](../helden.md) |
 | Ballast | Schwung wird Kraft, Stahlseil, Notbremsung | `ballast.js` | [Report](../../Report.md) |
-| Patch | Baut Geräte, Magnet, Mech | `patch.js` | [Report](../../Report.md) |
+| Patch | Bis zu drei Geschütze mit Kurzschluss-Strahl, Heildrohne, läuft auf jeder Fläche, Mech | `patch.js`, `patchhaft.js` | [Umbau der Helden](../vorgaben/helden-umbau.md), [Report](../../Report.md) |
 | Ori | Papierklingen, faltet Gegner zu Kranichen, fliegt als Papierflieger | `ori.js` | [Umbau der Helden](../vorgaben/helden-umbau.md), [Chalk und Ori](../vorgaben/chalk-und-ori.md) |
 | Chalk | Spraydose, fünf Zeichnungen (Wand, Farbball, Sprungfeld, Bombe, Hand), kleine Smileys aus Klecksen, radiert Löcher in die Welt | `chalk.js`, `chalkloch.js`, `doodle.js` | [Umbau der Helden](../vorgaben/helden-umbau.md), [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
 | Button | Beschützer aus Füllung, PR 31 | auf dem Branch | [Die Erwachten](../vorgaben/die-erwachten.md) |
@@ -18,7 +18,7 @@ Funkes Haltung richtet sich nach der Lage: beim Erkunden gesenkt, im Kampf berei
 ## Taste F
 Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt-Interaktion, dann Waffe ansehen. Jede neue Belegung hier eintragen.
 
-## Gegner (AI Engineer)
+## Gegner
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).
 
 ## Infinity Online (Koop für zwei)
@@ -35,3 +35,9 @@ Auftrag von Justin, 30.12., 16:48. **Lesart:** Koop für zwei, freie Heldenwahl,
 - Physik und Zerstörung: `physik.js`, `bruch.js`, [Zerstörbare Umgebung](../zerstoerung.md).
 - FRACTURE: [Konzept](../infinity-fracture.md). Alle fünf Helden sind spielbar. Helden-Echos und Instabilität 0 bis 10 sind **gestoppt**.
 - Training und F10: [README](../../README.md).
+
+## Trefferfeedback
+Vorgabe von Justin (30. Dezember, 21:02): normal, kritisch, Panzerung, Schild, Panzerbruch, Eliminierung und Kombo sind auf einen Blick und nach Gehör zu unterscheiden.
+- `trefferArt` in `quelle/gefuehl.js` bestimmt die Art aus der Trefferliste der Schlacht (`schlacht.zahlen`), gezeichnet wird in `quelle/trefferbild.js`, die Töne stehen in `quelle/gefuehlklang.js`. Das gilt für alle Helden; nur der Abschluss-Stern trägt die Heldenfarbe.
+- Kombo: Treffer sammeln Punkte, ab bestimmten Stufen kommen Tempolinien am Bildrand und ein höherer Ton (`KOMBO` in `gefuehl.js`). Die Kombo ist nur Anzeige und ändert keinen Schaden (eigene Entscheidung).
+- Funkes Gewehr zeigt seine Treffer schon selbst, bei ihm kommen nur Abschluss und Kombo dazu.

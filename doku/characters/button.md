@@ -1,6 +1,6 @@
 # Heldenakte · Button
 
-Stand: spielbar im aktuellen Hauptstand (PR 31 eingearbeitet, 30.12.2026), Prüfung durch QA und Art Director offen. Konzept: [Die Erwachten](../vorgaben/die-erwachten.md).
+Stand: spielbar im aktuellen Hauptstand (PR 31 eingearbeitet, 30.12.2026), Prüfung von Funktion und Optik offen. Konzept: [Die Erwachten](../vorgaben/die-erwachten.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -62,6 +62,8 @@ Gebaut: Sofas als Wattevorrat, schmale Spalten, Treppen, Hydrantenwasser. Offen:
 
 ## Darstellung in der Ich-Sicht
 Zwei Tatzen (`quelle/buttonbild.js`), mit kleineren Büscheln und hellerem Schatten als die Figur.
+
+Sein Körper ist die Anzeige (Justin): Füllung an der Form der Tatzen, gefangene Schüsse als Beulen, E an der Garnrolle, Ultimate an Mias Armband. Werte und Darstellung in `quelle/buttonanzeige.js` und `quelle/buttonpfote.js`.
 
 ## Skelett und Griffpunkte
 Durchgehende Haut, Knochen in `werkzeuge/figuren/button.py`: `huefte`, `rumpf`, `kopf`, `ohr_*`, `arm_*`, `unterarm_*`, `hand_*`, `finger_*`, `daumen_*`, `bein_*`, `fuss_*`, sechs Schalknochen. Die Arme sind in der Bindehaltung um 26 Grad abgespreizt, damit der Unterarm nicht mit der Seite verschmilzt. Der karierte Flicken hängt fest am Rumpf.

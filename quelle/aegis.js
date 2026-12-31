@@ -93,7 +93,7 @@ const amZug = (S, g) => (g.nr + Math.floor(S.zeit / 6)) % 2 === 0;
 const DENKEN = {
   trooper(S, g, dt, sp, extra, weit) {
     const a = g.a, k = g.k, m = { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) };
-    g.duckt = false; g.umgeht = g.umUhr2 > 0 ? 5 : klug(S, 4) ? (amZug(S, g) ? 6 : 0) : klug(S, 3) ? (g.nr % 2 ? 4 : 1.5) : 0;   // up to HERO only on order, then on their own
+    g.duckt = false; g.umgeht = g.umUhr2 > 0 ? 5 : klug(S, 4) ? (amZug(S, g) ? 6 : 0) : klug(S, 3) ? (g.nr % 2 ? 4 : 1.5) : 0;   // on STORY only on order, then on their own
     const paar = klug(S, 4) && S.gegner.some((o) => o !== g && o.art === 'trooper' && o.leben > 0), laeuft = paar && amZug(S, g);
     if (paar && g.haelfte !== laeuft) { g.haelfte = laeuft; if (laeuft && !zieltGerade(g)) { g.stelle = null; g.stelleUhr = 0; } else g.feuerUhr = Math.min(g.feuerUhr, 0.4); }
     const nackt = a.ruestung && !(g.ruestung > 0);   // without its armour it gets careful: longer pauses, farther away, close to the others
@@ -154,7 +154,7 @@ const DENKEN = {
     // walk: between the player and the squad it covers; alone it closes in, step by step
     g.feuerUhr -= dt;
     let n = 0, mx = 0, mz = 0; const reihe = S.gegner.filter((o) => o.art === 'bulwark' && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 14), q = (reihe.indexOf(g) - (reihe.length - 1) / 2) * 1.9;   // several of them stand shield to shield
-    // up to HERO it covers itself (others may still hide behind it), LEGEND puts it in front of the squad, GODSLAYER in front of whoever matters most
+    // on STORY it covers itself (others may still hide behind it), HERO puts it in front of the squad, GODSLAYER in front of whoever matters most
     const wert = klug(S, 4) ? { engineer: 1, marksman: 1 } : { trooper: 1, engineer: 1 };
     const zaehle = (W) => { for (const o of S.gegner) if (o !== g && o.leben > 0 && W[o.art] && Math.hypot(o.k.x - k.x, o.k.z - k.z) < (klug(S, 4) ? 24 : 16) && Math.abs(o.k.y - k.y) < 3) { n++; mx += o.k.x; mz += o.k.z; } };
     if (klug(S, 3)) { zaehle(wert); if (!n && klug(S, 4)) zaehle({ trooper: 1 }); } g.deckt = n;
@@ -201,7 +201,7 @@ const DENKEN = {
     // a car or a low wall in the way: over it
     if (g.klemmt > 0.12 && k.boden && g.sieht) { k.vy = a.huepfen; k.boden = false; g.klemmt = 0; ton(S, g, 'huepfen'); }
     if (!g.sieht || weit > 24) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
-    // up to HERO it comes from the front, LEGEND circles in from the side, GODSLAYER shares out the directions around you
+    // on STORY it comes from the front, HERO circles in from the side, GODSLAYER shares out the directions around you
     let w = Math.atan2(k.x - sp.x, k.z - sp.z) + g.seit * (klug(S, 3) ? 0.75 : 0.3);
     if (klug(S, 4)) { const R = S.gegner.filter((o) => o.art === 'hound' && o.leben > 0); if (R.length > 1) { const w0 = Math.atan2(R[0].k.x - sp.x, R[0].k.z - sp.z), soll = w0 + R.indexOf(g) / R.length * 6.283; w += Math.max(-0.9, Math.min(0.9, norm(soll - w))); } }
     const h = hinzu(k, sp.x + Math.sin(w) * a.kreis, sp.z + Math.cos(w) * a.kreis, a.tempo * (weit < 9 ? 0.72 : 1));

@@ -1,6 +1,6 @@
 # Bewohner oder Gegner · [Name]
 
-Für den AI Engineer. Bei Gegnern zusätzlich Kampfstil, Angriffsreichweite, Deckung, Rückzug, Gruppe und Schwierigkeitsgrad.
+Bei Gegnern zusätzlich Kampfstil, Angriffsreichweite, Deckung, Rückzug, Gruppe und Schwierigkeitsgrad.
 
 ## Identität
 
