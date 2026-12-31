@@ -79,6 +79,7 @@ import { FunkeKlang, bodenArt } from './funkeklang.js';
 import { GegnerAudio } from './gegneraudio.js';
 import { REGLER } from './audiomixer.js';
 import { Kulisse } from './brooklynklang.js';
+import './stadt_klang.js';
 import { stoffVon } from './kollision.js';
 import { Musikdirektor } from './musikdirektor.js';
 import { Stimme } from './stimme.js';
