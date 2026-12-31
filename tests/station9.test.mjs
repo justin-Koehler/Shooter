@@ -40,3 +40,7 @@ test('Wachen: unbemerkt, Verdacht, erkannt', () => {
   assert.equal(w.schritt(1, k, { x: 0, z: 5 }), 'erkannt');
   assert.equal(new Wahrnehmung().schritt(2, k, { x: 0, z: -5 }, true), 'verdacht');   // heard, not seen
 });
+
+test('every mission card has a giver and a place', () => {
+  for (const id of REIHE) assert.ok(MISSIONEN[id].geber && MISSIONEN[id].stelle, id);
+});

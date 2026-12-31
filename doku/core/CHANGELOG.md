@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Station 9, vier Fehler behoben** (31.12.): Missionsfelder nennen Auftraggeber und Ort statt „undefined“; die Stadtkarte stürzt nicht mehr ab; bei der Kapselübergabe wartet Ruiz am Kiosk und der Mann im Anzug steht auf dem Gehweg; Hinweise liegen nicht mehr unter den Untertiteln.
 - **Station 9 – Die Kapsel** (Justin, 31.12.): neue Geschichte mit fünf Missionen in der offenen Stadt, im Menü unter „Station 9“, mit eigenem Spielstand ([Stand und Lücken](../missions/station9.md)).
 - **Jede Ecke klingt anders, etwas mehr Licht** (Justin, 31.12., Etappe 5 von 5): Geräusche für Wohnstraßen, Hochbahn, Avenue, Höfe, Uferpark, Steg, Feuerwache und die besonderen Stellen (`quelle/stadt_klang.js`); Lichtbahnen auch unter der Water Street, kleine spiegelnde Pfützen, warmer Schein vor Läden, violetter Ton in Höfen. Wandernde Laubschatten auf Fassaden fehlen noch.
 - **Sieben besondere Stellen** (Justin, 31.12., Etappe 4 von 5): erstarrter Wasserstrahl, schwebender Schirm, kreisende Papiere, Pfütze mit anderer Stadt, aufsteigendes Laub, rückwärts laufende Uhr, reglos stehender Ballon. `quelle/stadt_wunder.js`

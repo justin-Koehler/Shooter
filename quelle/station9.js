@@ -39,7 +39,7 @@ export const MISSIONEN = {
     sz('uebergabe', 'Übergib Levin', ORT.uebergabe),
     SICHER,
     funk('ruiz', 'Die Feuerwehr übernimmt. Und Funke: Fass das Auto nicht noch mal an.', 'Atme durch'),
-  ]),
+  ], { geber: 'Ruiz', stelle: 'Fire Station 9' }),
   s9_2: M('s9_2', 2, 'Das war meiner!', [-93, 9.6], [
     SICHER,
     sz('oskar', 'Geh in den Kiosk', ORT.kioskDrin),
@@ -52,7 +52,7 @@ export const MISSIONEN = {
     sz('deckung', 'Kämpf oder flieh zur Ladenstraße', ORT.treppe),
     SICHER,
     funk('chalk', 'Hier lang. Schnell, bevor die mehr werden.', 'Folge Chalk'),
-  ], { folgt: 's9_3' }),
+  ], { geber: 'Nora', stelle: 'Grand Avenue kiosk', folgt: 's9_3' }),
   s9_3: M('s9_3', 3, 'Zwei Idioten, eine Kapsel', ORT.treppe, [
     SICHER,
     sz('treppe', 'Vor der abgebrochenen Treppe', ORT.treppe),
@@ -64,7 +64,7 @@ export const MISSIONEN = {
     sz('tee', 'Setz dich an den Tisch', ORT.tisch),
     SICHER,
     funk('aydin', 'Morgen ist auch noch ein Tag. Geht schlafen, ihr zwei.', 'Die Stadt gehört wieder dir'),
-  ]),
+  ], { geber: 'Chalk', stelle: 'Broken stairs' }),
   s9_4: M('s9_4', 4, 'Schlechte Presse', [-154, -34], [
     SICHER,
     sz('zeitung', 'Geh zur Redaktion des Daily Pulse', ORT.redaktion),
@@ -75,7 +75,7 @@ export const MISSIONEN = {
     SICHER,
     sz('ben', 'Sprich mit Ben', ORT.benEnde),
     funk('ruiz', 'Funke. Komm zur Wache. Sofort.', 'Zur Feuerwache 9'),
-  ], { zeit: 'tag' }),
+  ], { geber: 'Mara', stelle: 'Daily Pulse', zeit: 'tag' }),
   s9_5: M('s9_5', 5, 'Hausverbot', [43, 41], [
     SICHER,
     sz('suspendierung', 'Geh zu Ruiz an den Schreibtisch', ORT.schreibtisch),
@@ -87,7 +87,7 @@ export const MISSIONEN = {
     sz('stuhl', 'Ruiz', ORT.wand),
     sz('wandputzen', 'Geh, oder bleib und mach die Wand sauber', ORT.wand),
     funk('ruiz', 'Und jetzt raus hier, bevor ich es mir anders überlege.', 'Freie Erkundung'),
-  ]),
+  ], { geber: 'Ruiz', stelle: 'Fire Station 9' }),
 };
 export const REIHE = ['s9_1', 's9_2', 's9_3', 's9_4', 's9_5'];
 // where the next one is picked up in the free city (3 follows 2 at once)
