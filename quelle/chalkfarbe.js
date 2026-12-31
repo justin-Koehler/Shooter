@@ -23,17 +23,17 @@ function bild() {
   BILD = new THREE.CanvasTexture(c); BILD.flipY = false; BILD.anisotropy = 4; return BILD;
 }
 function stoff(tusche, zeit) {
-  const m = new THREE.MeshStandardMaterial({ transparent: true, roughness: tusche ? 1 : 0.22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: tusche ? -4 : -5, polygonOffsetUnits: tusche ? -4 : -6 });
+  const m = new THREE.MeshStandardMaterial({ transparent: true, roughness: tusche ? 1 : 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: tusche ? -4 : -5, polygonOffsetUnits: tusche ? -4 : -6 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uFarbe: u(bild()), uZeit: zeit });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aArt; varying vec2 vF,vO; varying float vAlt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=(vec2(uv.x,1.-uv.y)+vec2(mod(aArt.x,2.),floor(aArt.x/2.)))*.5; vAlt=aArt.y; vec4 oo=instanceMatrix*vec4(position,1.); vO=abs(instanceMatrix[2].y)>.5*length(instanceMatrix[2].xyz)?oo.xz:vec2(oo.x+oo.z,oo.y);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + RAUSCH + 'uniform sampler2D uFarbe; uniform float uZeit; varying vec2 vF,vO; varying float vAlt;')
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec2 ft=texture2D(uFarbe,vF).rg; float fk=fwidth(ft.r)+.004;\n' + (tusche
-        ? 'float fd=smoothstep(.2-fk,.2+fk,ft.r)*mix(1.,.45,vAlt); if(fd<.02) discard; diffuseColor=vec4(.035,.02,.08,fd);'
-        : `float fd=smoothstep(.5-fk,.5+fk,ft.r); if(fd<.02) discard; float nass=1.-vAlt; vec2 fw=vO+.35*vec2(cN(vO*1.7+uZeit*.12),cN(vO*1.7+9.-uZeit*.1)); float st=cN(fw*2.6),sl=smoothstep(.56,.6,st); vec3 fc=diffuseColor.rgb; fc=max(mix(vec3(dot(fc,vec3(.33))),fc,1.25),vec3(0.));
+        ? 'float fd=smoothstep(.2-fk,.2+fk,ft.r)*mix(.5,.22,vAlt); if(fd<.02) discard; diffuseColor=vec4(.035,.02,.08,fd);'
+        : `float fd=smoothstep(.5-fk,.5+fk,ft.r); fd*=mix(.68,.5,vAlt); if(fd<.02) discard; float nass=1.-vAlt; vec2 fw=vO+.35*vec2(cN(vO*1.7+uZeit*.12),cN(vO*1.7+9.-uZeit*.1)); float st=cN(fw*2.6),sl=smoothstep(.56,.6,st); vec3 fc=diffuseColor.rgb; fc=mix(vec3(dot(fc,vec3(.33))),fc,.8);
         fc=mix(fc,fc.gbr,sl*.55*nass); fc=mix(fc*.62,fc,smoothstep(.36,.42,st)); fc=mix(fc,min(fc*1.3+.08,vec3(1.)),smoothstep(.8,.86,cN(fw*6.+3.))*nass);
-        float pk=length(fract(mat2(.8,.6,-.6,.8)*vO*9.)-.5); fc=mix(fc,fc*.7,step(pk,.2)*(1.-smoothstep(.44,.52,st))*.8); float gl=smoothstep(.35,.65,ft.g)*nass; fc=mix(fc,vec3(1.,.98,.92),gl*.9); diffuseColor=vec4(fc,fd);`))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (tusche ? '' : 'totalEmissiveRadiance+=diffuseColor.rgb*(.22*(1.-vAlt)+.05);'));
+        float pk=length(fract(mat2(.8,.6,-.6,.8)*vO*9.)-.5); fc=mix(fc,fc*.7,step(pk,.2)*(1.-smoothstep(.44,.52,st))*.8); float gl=smoothstep(.35,.65,ft.g)*nass; fc=mix(fc,vec3(1.,.98,.92),gl*.3); diffuseColor=vec4(fc,fd);`))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (tusche ? '' : 'totalEmissiveRadiance+=diffuseColor.rgb*(.06*(1.-vAlt)+.02);'));
   };
   m.customProgramCacheKey = () => 'chalkfarbe' + (tusche ? 1 : 0); return m;
 }

@@ -322,3 +322,9 @@ body.handy #hud.held-ori #t-wechsel { display: none; }
 body.referenz > *:not(canvas) { display: none !important; }
 
 /* Chalk has no weapon panel (Justin, 30 Dec: a spray can, the paint shows on it). Until the can is in, a small paint line with the costs stays in the free corner */
+/* Chalks Graffiti-Menü (T) */
+#chalk-motive[hidden], #hud:not(.held-chalk) #chalk-motive, body.film #chalk-motive { display: none; }
+#chalk-motive { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; padding: 10px; background: rgba(20, 16, 34, 0.82); border: 2px solid #2fd6c8; border-radius: 8px; font: 700 14px/1.2 var(--schrift); color: #fff; pointer-events: none; }
+#chalk-motive div { width: 88px; text-align: center; } #chalk-motive canvas, #chalk-motive .zu::before { display: block; width: 72px; height: 72px; margin: 0 auto 4px; }
+#chalk-motive .zu { opacity: 0.45; } #chalk-motive .zu::before { content: '?'; font-size: 40px; line-height: 72px; }
+#chalk-motive p { flex-basis: 100%; margin: 0; text-align: center; font-weight: 400; font-size: 12px; opacity: 0.8; }

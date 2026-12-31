@@ -17,7 +17,7 @@ Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute,
 31.12.: Ikonische Stadt, Phase 1 und 2 (Justin; `claude/project-thread-kikcoj`; `quelle/stadt_form.js`, Haushöhen in `stadtdaten.js`): fertig. [Bestand und Dateien je Phase](../doku/world/ikonische-stadt-bestand.md). Phase 3 kann beginnen.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
-31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe im Spiel. Offen: Justins Liste von 14:07 (Anatomie, Gesichter, Kleidung, sieben Körperformen, danach Charakteranimationen); dieser Thread.
+31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe nach Justins Liste von 14:07 überarbeitet und angenommen. Offen: Kleidung, sieben Körperformen, Charakteranimationen (`leute*.py`, `quelle/koepfe.js`); dieser Thread.
 31.12.: Station 9, Bewegungen der Figuren, Mission 1 bis 5 (`claude/project-thread-pa0zk4`; `quelle/station9regung.js`); offen: Spielprobe von Hand.
 31.12.: Station 9 – Die Kapsel, fünf Missionen spielbar (`claude/project-thread-5z2j6v`; `quelle/station9*.js`): [Stand und Lücken](../doku/missions/station9.md). Offen: Prüfung von Hand, Bewegungen, neue Figuren.
 31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
@@ -159,6 +159,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher (ersetzt durch die Zeile darunter) | in Prüfung |
 | P0 | Chalk: Radierer geht überall bis zur anderen Seite, bei höherem Ausgang hinauf (Justin, 31.12.); Dateien `quelle/chalkloch.js`, `chalklochbild.js`, `kollision.js` | fertig (PR 168) |
+| P0 | Chalk: Graffitis dezenter, T-Menü mit freischaltbaren Motiven, erstes eine Krone (Justin, 31.12.); Dateien `quelle/chalkmotive.js`, `chalkfarbe.js` | gebaut, Justins Urteil offen |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
 | P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |

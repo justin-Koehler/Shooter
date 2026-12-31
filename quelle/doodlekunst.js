@@ -46,7 +46,7 @@ export class Zeichnung {
 }
 // ---------- Wandbild: ein einziges, kleines, mattes Graffiti von ihm, wie auf den Putz gesprüht; blinzelt selten. Wird er gerufen, löst es sich in einer halben Sekunde auf (Justin, 30. Dezember)
 export class Wandbild extends Zeichnung {
-  constructor() { super(1.9); this.zeit = 0; this.dann = null; this.U.mal.value = 1; this.U.licht.value = 0.8; this.U.vor.value = 0.7; this.U.matt.value = 1; }
+  constructor() { super(1.4); this.zeit = 0; this.dann = null; this.U.mal.value = 1; this.U.licht.value = 0.8; this.U.vor.value = 0.7; this.U.matt.value = 1; }
   haenge(p, n) { if (this.o.visible) { this.dann = [p.clone(), n.clone()]; this.loese(); return; } this.o.position.copy(p).addScaledVector(n, 0.02); this.o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); this.o.visible = true; this.geht = 0; this.U.weg.value = 0; this.zeit = 0; this.uhr = 6; }
   loese() { if (this.o.visible && !this.geht) this.geht = 2; }   // 2 = in einer halben Sekunde weg
   schritt(dt) {
