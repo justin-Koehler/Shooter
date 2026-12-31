@@ -13,12 +13,11 @@ export const FIRST = {
     { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
     ...RETTUNG,   // flames, door, driver (rettung.js)
     { typ: 'sicher' },
-    { typ: 'tue', waffen: 'keine', orte: [['nimm', 10.2, 16.6, 'Take your FIZZ!']], text: 'Catch your breath', ereignis: [{ was: 'ruhe' }], dabei: [
+    { typ: 'tue', waffen: 'keine', orte: [['nimm', 27, 31, 'Take your FIZZ!']], text: 'Catch your breath', ereignis: [{ was: 'ruhe' }], dabei: [
       { wer: 'medic', text: 'We have got him, Keller. He is breathing fine.' }, { wer: 'diaz', text: 'You left something on the truck.' }] },
     { typ: 'funk', wer: 'funke', text: 'You are saving my morning.', ziel: 'Catch your breath' },
-    { typ: 'geh', unterwegs: true, waffen: 'axt', ort: [23, 30], radius: 6, text: 'Head back to the station', ereignis: [{ was: 'morgen' }], dabei: [
-      { wer: 'reyes', text: 'This morning HELIOS presents what it calls the greatest breakthrough in human history. Live, in a few seconds.' },
-      { wer: 'ruiz', text: 'Unlimited energy. My electric bill will still go up.' }] },
+    { typ: 'funk', wer: 'reyes', text: 'This morning HELIOS presents what it calls the greatest breakthrough in human history. Live, in a few seconds.', ziel: 'Watch the city wake up', ereignis: [{ was: 'morgen' }] },
+    { typ: 'funk', wer: 'ruiz', text: 'Unlimited energy. My electric bill will still go up.', ziel: 'Watch the city wake up' },
     { typ: 'funk', wer: 'reyes', text: 'It is 8:41. Stay with us. We are going live to the HELIOS tower.', ziel: 'Watch the city wake up' },
     { typ: 'funk', wer: 'funke', text: 'Captain? Do you hear that? I do not hear anything.', ziel: 'Look up', ereignis: [{ was: 'sekunden' }] },
     { typ: 'funk', wer: 'ruiz', text: 'Keller! Get down!', ziel: 'Look up' },

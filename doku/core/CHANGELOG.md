@@ -4,6 +4,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **First Response ausgebaut** (Justin, 31.12.): Ausrüstung am Spind holen, freiwillige Blicke in der Wache (Kaffee, FIZZ!-Dose, Mannschaftsfoto, Einsatzkarte, Diaz), Zurufe, die Nachbarin mit der kaputten Lampe, Passanten am Rauch; nach der Rettung die FIZZ!-Dose, HELIOS im Radio, Junge mit rotem Papierkranich und ein atmendes Wandbild.
+- **Bewohner: Kleidung, Blinzeln, weiche Bewegungen** (Grafik-Umbau Phase 3, zweiter Schritt, 31.12.): rundere Schultern, Stoff staut sich an Ellbogen und Schuhen, Gürtel, gemaltes Licht und Abnutzung auf dem Stoff; Bewohner blinzeln, gehen an und bremsen, wechseln die Haltung ohne Sprung.
+- **Die Rettung am Unfallauto** (Justin, 31.12.): die Fahrertür mit der Axt in vier Hieben aufbrechen, die Last vom Kollegen übernehmen und zweimal klopfen, Daniel herausziehen und zur Sanitäterin stützen.
 - **Ruf bei den Gruppen** (Justin, 31.12.): sieben Gruppen merken sich deine Taten. Bewohner grüßen oder weichen aus, jemand zeichnet dir Kreidebilder auf den Gehweg, Preise ändern sich, bei schlechtem Ruf scannen dich AEGIS-Roboter.
 - **Polizeirevier innen neu beleuchtet** (Justin, 31.12.): jeder Raum mit eigenem Licht und bemaltem Boden und Wänden, Gitterschatten in den Zellen, Pendelleuchte im Verhör, Bildschirme mit Inhalt, im Empfang eine Vermisstenwand mit Hanas Bild.
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.

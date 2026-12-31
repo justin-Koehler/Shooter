@@ -31,6 +31,8 @@ ROLLEN = {
     'frau':     ('A frightened American mother in her thirties calling from behind a door. Urgent, breathless, loud.', NAH),
     'gast':     ('A scared older man stuck inside a coffee house, American, nervous and loud.', NAH),
     'fahrer':   ('A middle aged New York taxi driver who just escaped a burning car. Hoarse, shaken, coughing, grateful.', NAH),
+    'kollege':  ('A 40 year old American firefighter from Brooklyn, a big man. Rough, loud, steady voice, strained from holding something heavy.', NAH),
+    'daniel':   ('A middle aged New York delivery driver who was just pulled out of a burning car. Hoarse, weak, shaken, coughing.', NAH),
     'trooper':  ('A robot police officer. Flat, hard, loud male voice giving orders, no emotion.', ROBO),
     'aegis':    ('A calm synthetic public announcement voice, female, slow, perfectly polite and unsettling.', ROBO),
     'zentrale': ('A female fire department radio dispatcher from New York. Fast, clear, professional, focused.', FUNK),

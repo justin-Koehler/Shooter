@@ -17,7 +17,7 @@ export const UMSEHEN = [
   ['Talk to Diaz', 44.5, 50.5, [['diaz', 'Did you tell the Captain about the garage door?'], ['funke', 'It was like that when I got there.']]],
 ];
 export const ZURUFE = [[12, 'Keller, you coming?'], [35, 'We are leaving you here if you still want breakfast.']];
-export const NACHBARIN = [24, 30];
+export const NACHBARIN = [18, 32];
 export const GRUSS_NACHBARIN = [['alte', 'Jonas! My lamp is still broken!'], ['funke', 'Friday! This time for real!']];
 const BRAND = [2.4, 10];   // where the car burns (autobrand in erste_first.js)
 
@@ -65,12 +65,12 @@ export const WACHE_EREIGNISSE = {
     B.steht(B.mensch(...NACHBARIN, 4, { gruppe: 'dauer', farbe: '#8a5a86' }), zu(NACHBARIN, [36, 40]));
     [[13.5, 17], [14.6, 15.6], [13.2, 19.5]].forEach((o, i) => B.mensch(...o, i + 2, { gruppe: 'dauer', gier: zu(o, BRAND), kind: i === 1 }));
   },
-  // at the car once the driver is out: a colleague with the can Jonas left behind
+  // where the driver was taken: a colleague with the can Jonas left behind
   ruhe(S) {
-    const B = S.bild, o = [9.4, 15.6]; if (S.wache?.diaz) B.weg(S.wache.diaz);   // he came along
-    kollege(B, 'wehr2', o, zu(o, [7, 18]));
+    const B = S.bild, o = [28, 31]; if (S.wache?.diaz) B.weg(S.wache.diaz);   // he came along
+    kollege(B, 'wehr2', o, zu(o, [23, 30]));
   },
-  // back at the station: the boy with the red crane and the wall
+  // the city wakes up: the boy with the red crane and the wall
   morgen(S) {
     const B = S.bild, o = [22, 36], junge = B.mensch(...o, 6, { gruppe: 'dauer', kind: true, gier: zu(o, [23, 30]) });
     const vogel = kranich(); vogel.position.set(0, 1.15, 0.36); vogel.scale.setScalar(2); junge.fig.add(vogel);
