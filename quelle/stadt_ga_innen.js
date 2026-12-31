@@ -87,7 +87,7 @@ export function innen(f, h, ort) {
   const von = f.s.length; LAMPEN.length = 0; huelle(f, h); const s = h.S[0], r = lcg(h.id.length * 31 + 5);
   if (RAUM_S9[h.id]) f.in(0, h.y, 0, 0, () => RAUM_S9[h.id](f, r, ort, { haenge, roehre })); else f.in(s.a[0], h.y, s.a[1], s.w, () => (RAUM[h.id] || RAUM_LAEDEN[h.id])(f, MOEBEL[h.id], r, ort, { tresen, kasse, haenge, roehre }));
   if (h.id === 'lokal') { const q = h.S[7]; f.in(q.a[0] + q.dx * q.l - q.nx * 0.31, h.y, q.a[1] + q.dz * q.l - q.nz * 0.31, q.w + PI, () => ['zeitung1', 'zeitung2', 'zeitung3'].forEach((n, i) => { const x = 1 + i * 1.7; f.k(x - 0.55, x + 0.55, 1.45, 2.85, 0, 0.05, F(GOLD), S.metall, 'h', 0.02); ort.tafeln.push({ name: n, m: f.m.clone(), x, y: 2.15, z: 0.06, b: 0.92, h: 1.22 }); })); }
-  if (!RAEUME.some((q) => q.haus === h.id)) licht(f, von);   // rooms of raumlicht.js have their light in the shader
+  if (h.id !== 'zeitung' && !RAEUME.some((q) => q.haus === h.id)) licht(f, von);   // rooms of raumlicht.js and raumlicht_pulse.js have their light in the shader
 }
 // the lamps' light painted into the colours: warm near a lamp, falling off; it also takes back the violet of the shade outside
 export function licht(f, von) {

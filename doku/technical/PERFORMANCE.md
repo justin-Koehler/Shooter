@@ -28,12 +28,16 @@ Vor dem Grafik-Umbau (main b09e56b), `node werkzeuge/grafikpruefung.mjs <ordner>
 
 | Stufe | Aufrufe Median / max (Budget) | Dreiecke Median / max (Budget) | Blicke über Budget |
 |---|---|---|---|
-| Hoch | 182 / 395 (400) | 974.000 / 1.645.000 (1.000.000) | 28 von 60 |
-| Mittel | 166 / 380 (275) | 718.000 / 1.243.000 (600.000) | 49 von 60 |
-| Niedrig | 127 / 344 (150) | 595.000 / 1.008.000 (250.000) | 58 von 60 |
-| Kartoffel | 116 / 338 (80) | 499.000 / 866.000 (100.000) | 60 von 60 |
+| Hoch vorher | 182 / 395 (400) | 974.000 / 1.645.000 (1.000.000) | 28 von 60 |
+| Hoch nachher | 201 / 422 (400) | 764.000 / 1.321.000 (1.000.000) | 15 von 60 |
+| Mittel vorher | 166 / 380 (275) | 718.000 / 1.243.000 (600.000) | 49 von 60 |
+| Mittel nachher | 176 / 419 (275) | 648.000 / 958.000 (600.000) | 34 von 60 |
+| Niedrig vorher | 127 / 344 (150) | 595.000 / 1.008.000 (250.000) | 58 von 60 |
+| Niedrig nachher | 139 / 364 (150) | 480.000 / 704.000 (250.000) | 56 von 60 |
+| Kartoffel vorher | 116 / 338 (80) | 499.000 / 866.000 (100.000) | 60 von 60 |
+| Kartoffel nachher | 123 / 334 (80) | 406.000 / 580.000 (100.000) | 60 von 60 |
 
-Die größten Posten: Fernstadt (`st_fern`, bis 135.000), zerstörbare Dinge (`bruch_fest`, 85.000 in jedem Blick), Block Grand Avenue (`st_teil_grandavenue`, bis 360.000), Karussell (127.000), Uferpark (bis 156.000).
+„Nachher“: Große Netze sind in Felder geteilt (`zerlege`, `quelle/brooklynferne.js`), damit Sichtfeld und Entfernung je Feld wirken, und das Karussell zeichnet nur eine Fassung seiner Pferde. Das kostet im Median 7 bis 19 Zeichenaufrufe je Bild, auf Kartoffel liegen dadurch 51 statt 44 Blicke über den 80 Aufrufen. Weiter über dem Budget sind vor allem Niedrig und Kartoffel: dafür braucht es eigene, gröbere Fassungen der Häuser.
 
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
