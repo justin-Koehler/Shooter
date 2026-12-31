@@ -5,8 +5,8 @@ import { gefahr } from './orisen.js';
 import { alsObjekt } from './modelle.js';
 import { bolzenNetz } from './schuss.js';
 
-const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a, button: 0xf2a53c };
-const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI', button: 'BUTTON' };
+const FARBE = { funke: 0xff7a1f, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a, button: 0xf2a53c };
+const NAME = { funke: 'FUNKE', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI', button: 'BUTTON' };
 
 function schild(text, farbe) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -39,7 +39,6 @@ export class Partnerbild {
       fig.rotation.y = Math.PI;   // the models face +z, the player's yaw 0 looks down −z
       const T = fig.teil;
       for (const n of ['bein_l', 'bein_r', 'arm_l', 'arm_r', 'kopf', 'rumpf']) if (T[n]) T[n].userData.ruhe = T[n].rotation.clone();
-      if (held === 'volta' && T.waffe && T.bein_r) { fig.updateMatrixWorld(true); T.bein_r.attach(T.waffe); }   // her rod sits in the thigh holster
       if (T.rumpf) T.rumpf.userData.y0 = T.rumpf.position.y;
       const licht = new THREE.PointLight(f, 6, 9, 2); licht.position.y = 2.3;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 28), new THREE.MeshBasicMaterial({ color: f, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
@@ -86,7 +85,7 @@ export class Partnerbild {
   zeige(p, dt) {
     this._schuesse(p, dt);
     this.zeichen.visible = !!p; if (!p) { this.gruppe.visible = false; return; }
-    if (p.held !== this.held) this._baue(p.held || 'volta');
+    if (p.held !== this.held) this._baue(p.held || 'funke');
     const g = this.gruppe; g.visible = true; this.name.position.y = p.tot ? 1.35 : p.held === 'patch' ? 1.75 : p.held === 'ballast' ? 2.95 : 2.45; this._balken(p);
     g.position.set(p.x, p.y, p.z); this.zeichen.position.copy(g.position); g.rotation.y = p.gier || 0;
     this.schritt += dt * Math.min(12, (p.tempo || 0) * 1.6);
@@ -98,7 +97,7 @@ export class Partnerbild {
       this.arme[0].rotation.x = -w; this.arme[1].rotation.x = w;
       return;
     }
-    // model: legs walk; in the air (p.luft: Volta flying or gliding) the legs trail and the body bobs. The arms keep the
+    // model: legs walk; in the air (p.luft: flying or gliding) the legs trail and the body bobs. The arms keep the
     // hero's pose (they hold the weapon, a fist on the hip) and only breathe.
     if (this.figur.leben) { const L = this.figur.leben; if (L.schreck && p.leben < this.lebenWar - 0.01) L.schreck(); this.lebenWar = p.leben; L.schritt(dt, { tempo: p.tot ? 0 : p.tempo || 0, y: p.y, feuer: p.feuer && !p.tot, leben: p.leben, los: p.drache, gefahr: p.held === 'ori' && this.gegner ? gefahr(this.gegner(), p, p.gier || 0) : null }); return; }
     const T = this.figur.teil, ruhe = (n) => T[n] && T[n].userData.ruhe;

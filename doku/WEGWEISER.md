@@ -50,7 +50,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `quelle/offenmissionen.js`, `mission01.js` | `missions/erste-20-minuten.md` |
-| Alte Kampagne | `quelle/kampagne.js`, `kampagne_daten.js` | |
+| Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
 | Story | | `story/LORE_BIBLE.md`, `story/heldengeschichten.md` |
 | Zwischensequenzen | `quelle/szene.js`, `szenen.js`, `szenenregie.js` | `zwischensequenzen.md` |
 | Menü, Heldenauswahl | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |

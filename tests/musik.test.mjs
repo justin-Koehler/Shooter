@@ -36,8 +36,6 @@ test("Funke's motif is the rising fourth, two bars; chords one per bar", () => {
   const m = MOTIVE.funke;
   assert.equal(m[1][1] - m[0][1], 5);
   assert.ok(m.every(([a, , d]) => a + d <= 16));
-  const v = MOTIVE.volta.map((n) => n[1]);
-  assert.equal(new Set(v).size, v.length);   // Volta: never the same note twice
   assert.equal(AKKORDE.dur.length, 4);
 });
 

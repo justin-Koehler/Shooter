@@ -1,4 +1,4 @@
-// Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
+// Die Menüs: Hauptmenü, Einstellungen, Pause, Ende eines Laufs.
 import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
 import { zerbrich } from './infinityzeichen.js';
@@ -16,15 +16,6 @@ export const WAPPEN = {
     <path d="M62 4 C68 20 90 24 92 46 C98 42 99 34 98 28 C112 46 114 72 100 92 C90 108 76 114 60 114 C44 114 30 108 20 92 C8 72 14 52 28 38 C28 48 32 54 38 56 C36 34 54 26 62 4 Z" fill="#ff7a1f"/>
     <path d="M60 42 L88 54 V78 Q86 98 60 107 Q34 98 32 78 V54 Z" fill="#ffc857"/></g>
     <text x="60" y="94" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="50" fill="#1d0d44">9</text></svg>`,
-  granit: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
-    <path d="M60 6 L106 32 L106 84 L60 112 L14 84 L14 32 Z" fill="#3b3632"/>
-    <path d="M34 50 h52 v30 q0 14 -14 14 h-24 q-14 0 -14 -14 Z" fill="#5a524b"/>
-    <path d="M34 50 v-10 q0 -6 6 -6 h0 q6 0 6 6 v10 M46 50 v-12 q0 -6 6 -6 q6 0 6 6 v12 M58 50 v-12 q0 -6 6 -6 q6 0 6 6 v12 M70 50 v-10 q0 -6 6 -6 q6 0 6 6 v10" fill="#5a524b"/>
-    <path d="M44 62 l10 8 l-4 10 l12 6 M70 58 l-6 12 l10 6" fill="none" stroke="#ff8a2a" stroke-width="3.5"/></g></svg>`,
-  volta: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
-    <path d="M60 64 C40 40 22 34 6 36 C18 46 22 58 22 70 C34 62 46 62 60 64 Z" fill="#e8deff"/>
-    <path d="M60 64 C80 40 98 34 114 36 C102 46 98 58 98 70 C86 62 74 62 60 64 Z" fill="#e8deff"/>
-    <path d="M66 8 L44 62 L60 62 L50 112 L80 50 L64 50 L76 8 Z" fill="#b48cff"/></g></svg>`,
   haken: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     <path d="M60 8 v18" fill="none" stroke-width="9"/><circle cx="60" cy="12" r="8" fill="#fff3c0"/>
     <path d="M52 24 h16 v44 q0 18 18 18 q14 0 16 -16 l10 10 q-6 30 -30 30 q-30 0 -30 -34 Z" fill="#ffd23a"/>
@@ -94,35 +85,9 @@ export class Menue {
   // Texte im Hauptmenü
   haupt(d) {
     if ($('i-offen')) { $('i-offen').textContent = d.offen || ''; $('b-offen').style.display = d.offen ? '' : 'none'; $('b-offen-neu').classList.toggle('haupt', !d.offen); }
-    if ($('i-kampagne')) $('i-kampagne').textContent = d.kampagne;
     if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
     if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';
-    if (d.platz) $('i-platz').textContent = d.platz;
     if (d.infinity) $('i-infinity').textContent = d.infinity;
-  }
-
-  // Liste aller Aufträge, nach Kapiteln; stand = so viele sind geschafft
-  kampagne(missionen, kapitel, stand, sterne = {}) {
-    const fertig = stand >= missionen.length, m = missionen[Math.min(stand, missionen.length - 1)];
-    $('i-fort').textContent = fertig ? 'Completed' : stand > 0 ? 'Continue' : 'Begin';
-    $('i-fort-klein').textContent = fertig ? 'All missions done – pick one below' : `Mission ${stand + 1} of ${missionen.length}: ${m.titel}`;
-    this.el.querySelector('[data-a="fortsetzen"]').classList.toggle('zu', fertig);
-    const L = $('m-liste');
-    L.textContent = '';
-    let kap = 0;
-    missionen.forEach((mi, i) => {
-      if (mi.kapitel !== kap) {
-        kap = mi.kapitel;
-        const h = document.createElement('div'); h.className = 'kapitel'; h.textContent = `Chapter ${kap} · ${kapitel[kap - 1] || ''}`;
-        L.appendChild(h);
-      }
-      const b = document.createElement('button'), nr = document.createElement('i'), t = document.createElement('span');
-      nr.textContent = i + 1; t.textContent = i <= stand ? mi.titel : '– locked –';
-      b.append(nr, t);
-      if (i <= stand && sterne[mi.id] !== undefined) { const st = document.createElement('small'); st.className = 'sterne'; st.textContent = '★'.repeat(sterne[mi.id]) + '☆'.repeat(3 - sterne[mi.id]); b.append(st); }
-      if (i > stand) b.className = 'zu'; else { b.dataset.a = 'mission'; b.dataset.w = i; if (i === stand) b.className = 'naechste'; }
-      L.appendChild(b);
-    });
   }
 
   // Hero choice, first view: three slanted comic panels side by side. aktiv: the chosen hero; vorschau: not playable yet
@@ -194,8 +159,8 @@ export class Menue {
 
   // titel, wort: Infinity can end with 'Extracted' and counts levels
   ende(d) {
-    $('m-ende').classList.toggle('comic', !!d.ausgabe); this.el.classList.toggle('mit-comic', !!d.ausgabe); if (d.ausgabe && this.comic) this.comic(d.ausgabe); this.endeSeit = performance.now();
-    const wort = d.wort || 'Wave';
+    this.endeSeit = performance.now();
+    const wort = d.wort || 'Level';
     $('ende-titel').textContent = d.titel || 'Fallen'; $('z-wort').textContent = wort;
     $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('en-US'); $('z-roboter').textContent = d.roboter;
     $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: ${wort.toLowerCase()} ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
@@ -206,7 +171,7 @@ export class Menue {
     const orden = auszeichnungen({ roboter: d.roboter, welle: d.welle, rekord: d.rekord, ...d.werte }); if (orden.length && this.neueOrden) this.neueOrden(orden.map((o) => o.name));
     $('z-orden').innerHTML = orden.map((o) => `<div>${ORDEN[o.zeichen]}<b>${o.name}</b><small>${o.text}</small></div>`).join('');
     $('z-gaben').textContent = d.gaben && d.gaben.length ? 'Upgrades: ' + d.gaben.join(' · ') : '';
-    $('b-nochmal').dataset.a = d.nochmal || 'wellen'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
+    $('b-nochmal').dataset.a = d.nochmal || 'infinity'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
   }
 
   // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt?, rang?: { farbe },

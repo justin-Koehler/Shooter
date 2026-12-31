@@ -116,5 +116,5 @@ export const TRIO_IDS = Object.keys(TRIO);
 export const ARCHIV = ['patch', 'ballast', 'button'];
 export const spielbare = () => TRIO_IDS.filter((id) => TRIO[id].spielbar && !ARCHIV.includes(id));
 
-// Gespeicherte oder verlangte Wahl → gültige ID. wert: alter Speicherwert oder ?held=; erlaubt: weitere IDs (Koop-Gast: volta)
+// Gespeicherte oder verlangte Wahl → gültige ID. wert: alter Speicherwert oder ?held=; erlaubt: weitere IDs
 export function gueltigerHeld(wert, erlaubt = spielbare()) { return erlaubt.includes(wert) && !ARCHIV.includes(wert) ? wert : 'funke'; }
