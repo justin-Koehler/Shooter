@@ -23,6 +23,7 @@ import { Ereignisse } from './ereignisse.js';
 import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
+import { richteKoepfeEin } from './koepfe.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
@@ -93,8 +94,6 @@ import { Kampagne } from './kampagne.js';
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
 import { gueltigerHeld, KOERPER, TRIO, ARCHIV } from './heldenkonfig.js';
-import { ladeButton, buttonDa } from './buttonform.js';
-import { buttonModell } from './buttonfigur.js';
 import { baueHeldenspiel } from './heldenspiel.js';
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
@@ -120,14 +119,12 @@ import { SchwierigBild, HIMMEL_STUFE, lohnListe } from './schwierigbild.js';
 import { ORI } from './ori.js';
 import { CHALK } from './chalk.js';
 import { DOODLE } from './doodle.js';
-import { BUTTON } from './button.js';
-import { PATCH } from './patch.js';
 import { BALLAST } from './ballast.js';
 import { bildDerSchlacht, schuesse } from './koop.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
-const HELDEN_BALD = ['button'].filter((id) => !ARCHIV.includes(id)), ONLINE_VERSION = 2;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
+const ONLINE_VERSION = 2;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
 import { alsUrl, logoSvg } from './logo.js';
 const warte = () => new Promise((r) => setTimeout(r, 0));
 // Der Speicher des Browsers kann fehlen oder gesperrt sein (eingebettete Seiten): dann geht es ohne.
@@ -190,7 +187,7 @@ async function start() {
   weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed
-  const mHelden = await lade('helden'), mAxt = await lade('axt'), mAxthand = await lade('axthand'), mPatch = await lade('patch'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
+  const mHelden = await lade('helden'), mAxt = await lade('axt'), mAxthand = await lade('axthand'); if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
   // Brooklyn is the only city
@@ -274,9 +271,8 @@ async function start() {
   };
   const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
     musik, modelle: mLegion || {}, leute: mLeute, drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, abziehen: () => { for (const q of gefecht.landungen.schiffe) q.fracht.length = 0; }, film: (e) => filmStart(e), entferne: (g) => { const a = gefecht.schlacht.gegner, i = a.indexOf(g); if (i >= 0) a.splice(i, 1); gefecht.bild.weg(g); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
-  spiel.buttonDa = buttonDa;
   spiel.heldenbild = heldenbild;
-  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, stufe: () => spiel.stufe || stufe, brooklyn: true, modelle: { button: () => ladeButton(spaeter), helden: () => mHelden, patch: () => mPatch, ori: () => mOri || {}, oriHand: () => spaeter('ori_hand').then((d) => d && ladeGlb(d)), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
+  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, stufe: () => spiel.stufe || stufe, lage: () => spiel.lage, brooklyn: true, modelle: { helden: () => mHelden, ori: () => mOri || {}, oriHand: () => spaeter('ori_hand').then((d) => d && ladeGlb(d)), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
     halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), zuZweit: () => netz.offen, haken: (GB && GB.haken) || [] });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
@@ -356,7 +352,7 @@ async function start() {
   // Wie hart die Roboter treffen: Einstellung × Gerät × Fortschritt (frühe Missionen sind milder)
   const KAPITEL_STAERKE = [0.55, 0.7];
   // difficulty (schwierigspiel.js): the damage factor of a level sits in held.schaden, not here
-  const schw = spiel.schwierig = new SchwierigSpiel({ fest: url.get('schwer'), merk, gefecht, held, spieler, blaster, lauf, T: { FUNKE, ORI, CHALK, DOODLE, PATCH, BALLAST, BUTTON } });
+  const schw = spiel.schwierig = new SchwierigSpiel({ fest: url.get('schwer'), merk, gefecht, held, spieler, blaster, lauf, T: { FUNKE, ORI, CHALK, DOODLE, BALLAST } });
   gefecht.hilfe = () => schw.hilfe; gefecht.fracht = (L) => schw.fracht(L);
   const rekordMerk = { hol: (k) => merk.hol(eigenerRekord(k, schw.id, [INFINITY_SPEICHER])), setz: (k, v) => merk.setz(eigenerRekord(k, schw.id, [INFINITY_SPEICHER]), v) };   // CUSTOM keeps records of its own
   const staerke = () => {
@@ -633,7 +629,7 @@ async function start() {
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js)
   // cars, trains and traffic lights of the big map (unterwegs.js)
-  const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
+  const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), lage: () => ({ held: spiel.heldId, wetter: wetter.regen > 0.3 ? 'regen' : 'trocken', weg: !!(spiel.offen && spiel.offen.an && spiel.offen.story) }), ki: url.get('ki') === '1' ? 'http://127.0.0.1:8787' : null, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = url.get('karte') === 'gross' ? new (url.get('modus') === 'station9' ? Station9 : Offenspiel)({
     GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
@@ -773,13 +769,13 @@ async function start() {
   const menue = new Menue((a, w) => {
     klang.start(); stimme.lade();
     if (VORWAHL[a] && lauf.art === 'menue' && !gewaehlt) { schwBild.zeige({ a, w, name: VORWAHL[a] }); return; }
-    if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); menue.zeige('helden'); }
+    if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); menue.zeige('helden'); }
     else if (a === 'heldtausch') { if (w !== spiel.heldId) { waehleHeld(w); klang.sammeln(); menue.zeigeHeld(HELDEN, w); if (spiel.buehne) spiel.buehne.held(w); } }   // the switch under the hero's name
     else if (a === 'vorschau') { klang.sammeln(); menue.zeigeHeld(HELDEN, w, true); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'heldzeige') { klang.sammeln(); menue.heldBlatt(HELDEN, w); menue.zeigeHeld(HELDEN, w); if (spiel.buehne) spiel.buehne.held(w); menue.zeige('heldblatt'); }   // look at one, not chosen yet
     else if (a === 'kraftzeig') { const t = menue.zeigKraft(w); if (spiel.buehne) spiel.buehne.kraft(t); }
     else if (a === 'heldstory') menue.heldStory();
-    else if (a === 'held' || a === 'heldprobe') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); if (a === 'heldprobe') menue.tu('training'); else { menue.vorher.length = 0; menue.zeige('haupt', false); } }
+    else if (a === 'held' || a === 'heldprobe') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); if (a === 'heldprobe') menue.tu('training'); else { menue.vorher.length = 0; menue.zeige('haupt', false); } }
     else if (a === 'arcade') { hauptInfo(); menue.zeige('arcade'); }
     else if (a === 'infinity') beginne('infinity');
     else if (a === 'inf') { if (!infinity.antwort(w)) pause(false); }
@@ -859,9 +855,9 @@ async function start() {
   const schwBild = new SchwierigBild({ spiel: schw, menue, starte: () => { const z = schwBild.ziel; if (!z) { einstellInfo(); if (menue.vorher.length) menue.zurueck(); menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft', schw.name); return; } gewaehlt = true; try { menue.tu(z.a, z.w); } finally { gewaehlt = false; } } });
   const zeigeAlt = menue.zeige.bind(menue); menue.zeige = (...a) => { zeigeAlt(...a); stufenton(); };
   menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
-  menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, MODELLDATEN.patch || null, spaeter);
+  menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, spaeter);
   // the hero stands in the city itself; the lobby's own little picture is for the end screens
-  const buehne = new Menuebuehne(scene, MODELLDATEN.helden || null, { patch: MODELLDATEN.patch || null, ori: spaeter, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }); spiel.buehne = buehne;
+  const buehne = new Menuebuehne(scene, MODELLDATEN.helden || null, { ori: spaeter, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }); spiel.buehne = buehne;
   // earned looks: weapon and hands in view, the hero in the menu, the own figure from outside
   const lohnbild = spiel.lohnbild = new Lohnbild(), sprays = new Sprays(scene, raum), stadtStoffe = new Set(Object.values(M)), geteilt = (m) => stadtStoffe.has(m) || Object.values(figurStoffe).includes(m); lohnbild.setze(schw.look);
   spiel.maleWaffe = () => lohnbild.nimm(schuss.halter, geteilt); if (buehne) buehne.maler = (f) => lohnbild.nimm(f, null, true);
@@ -878,7 +874,7 @@ async function start() {
     addEventListener('wheel', (e) => { if (menue.seite === 'heldblatt') buehne.naeher(-e.deltaY * 0.0012); }, { passive: true });
     el.addEventListener('click', (e) => { if (weit > 5 || menue.seite === 'heldblatt') { e.stopPropagation(); e.preventDefault(); } }, true); }
   menue.lobby.an(menue.seite === 'haupt');
-  menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD);
+  menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId);
   $('lade').style.display = 'none';
   // Daumen-Stick sichtbar machen
   const stick = $('stick'), knauf = $('knauf');
@@ -1022,6 +1018,7 @@ async function start() {
   const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { metall: 0.3, lack: 0.35, stahl: 0.5, leder: 0.55, stoff: 0.9, gummi: 0.85, auge: 0.12 }[art] || 0.65, metalness: { metall: 0.8, gold: 0.7, stahl: 0.5 }[art] ?? 0.05 }));
   richteLaedenEin(mLeute);   // the shopkeepers on Grand Avenue
+  richteKoepfeEin({ stoff: figurStoff, hole: () => spaeter('koepfe').then((d) => d && ladeGlb(d)) });
   richteWehrEin({ leute: mLeute, stoff: figurStoff, hole: () => spaeter('feuerwehr').then((d) => d && ladeGlb(d)) });   // Captain Ruiz and his crew (feuerwehr.js)
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; }; spiel.axtfigur = axtModell;
   // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table
@@ -1034,7 +1031,7 @@ async function start() {
   };
   gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => kaffeeTasse() };
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m, mAxthand && mAxthand.axthand ? alsObjekt(mAxthand.axthand, schuss.handStoff) : null); } infBild.setzeAxt(() => axtModell());
-  partnerbild.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk' && n !== 'button') || !mHelden || (mHelden[f] && (mHelden[f].haut || mHelden[f].baue && n === 'button'))) return null; if (n === 'button') { if (!await ladeButton(spaeter)) return null; mHelden[f] = buttonModell(false, 0); return true; } const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
+  partnerbild.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk') || !mHelden || (mHelden[f] && mHelden[f].haut)) return null; const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
   partnerbild.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
   let selbstFigur = null, selbstAxt = null;
   if (mHelden && mHelden.held_funke) {

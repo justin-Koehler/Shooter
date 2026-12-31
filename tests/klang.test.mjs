@@ -63,7 +63,7 @@ test('every public sound runs, every source is stopped and reaches the speakers'
     ['funk'], ['fanfare'], ['geschafft'], ['sammeln'], ['gefallen'], ['bruellen', 50, true], ['taumeln'], ['schwung', true], ['faust', true], ['geblockt'], ['erdstoss', true],
     ['ansturm'], ['blitzTakt'], ['blitzSummen', true], ['blitzsprung'], ['donner', true], ['schweben', true], ['ausweichen'], ['superBereit'], ['superkraft'], ['superEnde'],
     ['flinte'], ['kette'], ['hakenFest'], ['zuendflamme'], ['flammen', true], ['froststrahl', true], ['gefriert'], ['klirr'], ['zapfen'], ['eisbahn'], ['eiswand'],
-    ['niete'], ['kanone'], ['aufbau'], ['abbau'], ['mine'], ['turmSchuss', 10], ['gewehr'], ['tarnung', true], ['tarnung', false], ['zeitlupe', true],
+    ['niete'], ['kanone'], ['abbau'], ['mine'], ['gewehr'], ['tarnung', true], ['tarnung', false], ['zeitlupe', true],
     ['schritt', 'stein', 1], ['schritt', 'holz', 1.2], ['schritt', 'nass', 0.85], ['landung', 0.8], ['roboSchritt', false, 8], ['roboSchritt', true, 20],
     ['sirene', true], ['sirene', false], ['polizei', true, 0.5], ['polizei', false], ['flak', 150], ['stromAn'], ['strom'], ['sieg'], ['musik', 1], ['musik', 2]];
   for (const [m, ...a] of auf) { assert.equal(typeof k[m], 'function', m); k[m](...a); c.currentTime += 0.2; }

@@ -247,6 +247,24 @@ export class Schlacht {
     return true;
   }
 
+  // A robot at peace (ruht, set by the open city while nobody has done anything): it walks its round and looks past you.
+  _ruhen(g, dt, extra) {
+    const k = g.k; g.sieht = false; g.salve = 0; g.misst = 0;
+    if (g.zustand === 'landet' && (g.uhr -= dt) <= 0) g.zustand = 'jagt';
+    let v = g.zustand === 'jagt' && !g.fest ? Math.min(1.3, g.a.tempo * 0.4) : 0, vx = 0, vz = 0;
+    if (v) {
+      if (!g.runde || (g.rundeUhr -= dt) <= 0) { g.runde = { x: k.x + (this.r() - 0.5) * 40, z: k.z + (this.r() - 0.5) * 40 }; g.rundeUhr = 9 + this.r() * 9; g.wegUhr = 0; }
+      if ((g.wegUhr -= dt) <= 0) { g.wegUhr = 0.6; g.ziel = naechsterWeg(this, k, g.runde); }
+      const zx = g.ziel.x - k.x, zz = g.ziel.z - k.z, l = Math.hypot(zx, zz);
+      if (l < 1 || Math.hypot(g.runde.x - k.x, g.runde.z - k.z) < 2) v = 0;   // there: stands and looks about until the next round
+      else { vx = zx / l * v; vz = zz / l * v; g.gier = Math.atan2(-vx, -vz); }
+    }
+    g.tempo = v; this.raum.bewege(k, vx * dt, vz * dt, g.a.flug ? 0.0001 : dt, extra, GRENZE);
+  }
+  // you touched one: it and every peaceful one close by stop being peaceful
+  reize(g) {
+    for (const n of [g, ...this.gegner]) if ((n === g || n.ruht) && Math.hypot(n.k.x - g.k.x, n.k.z - g.k.z) < 30) { n.ruht = false; n.gereizt = true; n.gemeldet = 5; n.wegUhr = 0; }
+  }
   // Betäuben: der Roboter tut t Sekunden nichts (Bosse nicht)
   betaeube(g, t) {
     if (g.leben <= 0 || g.art === 'koloss' || g.boss) return false;
@@ -434,6 +452,7 @@ export class Schlacht {
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
       if (g.zustand === 'tot') {
+        if (g.ruht) this.reize(g);   // down in one blow: the ones beside it still saw it
         this.gegner.splice(i, 1); e.push({ typ: 'tot', g });
         if (g.a.aegis) aegisTod(this, g);
         if (g.typ === 'anfuehrer') { let n = 0; for (const o of this.gegner) if (o !== g && Math.hypot(o.k.x - k.x, o.k.z - k.z) < g.a.fuehrtWeit) { o.verwirrt = g.a.verwirrt; n++; } if (n) e.push({ typ: 'verwirrt', g, n }); }
@@ -453,9 +472,11 @@ export class Schlacht {
           if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
         }
       }
+      if (g.ruht && (g.getroffen > 0 || g.starr > 0 || g.stoss || g.zug)) this.reize(g);   // whatever a hero did to it
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
       if (g.friedlich) { g.tempo = 0; g.sieht = false; raum.bewege(k, 0, 0, dt, extra, GRENZE); continue; }   // your own squad, before it turns
+      if (g.ruht) { this._ruhen(g, dt, extra); continue; }
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       if (g.stoss) {
         // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun

@@ -21,10 +21,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemeinsames aller Helden | `quelle/heldenkonfig.js`, `heldenspiel.js`, `heldenwechsel.js` | `characters/CHARACTER_BIBLE.md` |
 | Funke | `quelle/funke.js`, `axt*.js`, `schuss.js` | `characters/funke.md` |
 | Ballast | `quelle/ballast.js`, `ballastspiel.js`, `ballastbild.js` | `characters/ballast.md` |
-| Patch | `quelle/patch.js`, `patchspiel.js`, `patchbild.js` | `characters/patch.md` |
 | Ori | `quelle/ori.js`, `orispiel.js`, `oribild.js` | `characters/ori.md` |
 | Chalk | `quelle/chalk.js`, `chalkspiel.js`, `chalkbild.js` | `characters/chalk.md` |
-| Button | `quelle/button.js`, `buttonspiel.js`, `buttonbild.js` | `characters/button.md` |
 | Gefecht, Waffe | `quelle/gefecht.js`, `schuss.js`, `held.js` | `gameplay/GAMEPLAY.md` |
 | Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
 | Goliath | `quelle/goliath.js` | |
@@ -37,7 +35,9 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
+| Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
+| Hinterhof hinter Noras Kiosk (drei Wege, Mission 2) | `quelle/stadt_hof.js`, `stadt_hof_bild.js`, Fluchtweg in `station9spiel.js` `_jagdWeg` | `missions/station9.md` |
 | Höfe, Spielplatz, Garagen | `quelle/stadt_heights*.js` (die anderen Viertel: Branch `archiv/grosse-stadt`) | `world/heights.md` |
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
 | Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
@@ -48,10 +48,11 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
-| Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
+| Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
-| Bewohner | `quelle/leute.js` | `world/BEWOHNER.md` |
+| Bewohner | `quelle/leute.js`, `volk.js` | `world/BEWOHNER.md` |
+| Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 

@@ -1,5 +1,7 @@
 # PANTHEON – Stadtleben: Marken, Medien und versteckte Geschichten
 
+> `stadtleben_daten.js` und `stadtleben_geschichten.js`: Seit 31.12. aus dem Code entfernt (Justin: „verkehr alles was man nicht braucht weg“), Stand davor: Commit `bbee5db`.
+
 > **Hinweis (30.12.2026):** Dieses Dokument ist Justins Entwurf im Wortlaut. Seither gilt: Statt Ricochet ist der überarbeitete **Funke** spielbar, der Feuerwehrmann Jonas mit Sturmgewehr und Axt. **Ballast und Patch** sind als spielbare Helden vorerst pausiert, in der Geschichte bleiben sie erhalten. Wo der Text Ricochet nennt, gilt in den Spieldaten Funke. Die Inhalte für Brooklyn aus Abschnitt 12 stehen als Daten in [quelle/stadtleben_daten.js](../quelle/stadtleben_daten.js).
 
 Genau das würde PANTHEON noch fehlen: eine eigene Popkultur, Wirtschaft, Medienlandschaft und Alltagsgeschichte. Die Stadt sollte den Eindruck vermitteln, dass sie bereits Jahrzehnte vor der Fracture existiert hat.

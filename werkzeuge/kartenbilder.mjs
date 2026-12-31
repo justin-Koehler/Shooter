@@ -16,29 +16,24 @@ const [aus, nur = ''] = process.argv.slice(2), will = (n) => !nur || nur.split('
 const FIGUREN = {
   funke_tafel: { id: 'funke', dreh: 0.38, hoch: 0.75, blick: 1.16, weit: 2.5, fov: 40, pose: { rumpf: [0.02, 0.1, -0.04], kopf: [0.02, -0.28, 0.05], arm_l: [0.05, 0, 0.05] } },
   ballast_tafel: { id: 'ballast', dreh: 0.12, hoch: 0.8, blick: 1.3, weit: 3.1, fov: 42, geste: ['auftritt', 3.1] },
-  patch_tafel: { id: 'patch', dreh: 0.3, hoch: 0.42, blick: 0.72, weit: 1.95, fov: 42, gesicht: 'freude', pose: { rumpf: [0, 0.1, 0.07], kopf: [-0.04, -0.2, 0.12], arm_l: [-0.5, 0.2, 2.35], arm_r: [-0.7, 0, -0.1], bein_r: [-0.1, 0, -0.06] } },
   ori_tafel: { id: 'ori', dreh: -0.05, hoch: 0.95, blick: 1.45, weit: 2.95, fov: 40, leben: { menue: true } },
   chalk_tafel: { id: 'chalk', leben: { feuer: true }, dreh: 0.3, hoch: 0.72, blick: 1.08, weit: 2.5, fov: 40 },
-  button_tafel: { id: 'button', dreh: 0.24, hoch: 0.7, blick: 1.3, weit: 3.5, fov: 42, z: { tatze: 0.9, zorn: 0.4 } },
   funke_ruecken: { id: 'funke', dreh: 2.75, hoch: 0.4, blick: 1.15, weit: 3.1, fov: 40, pose: { kopf: [-0.26, 0.3, 0], rumpf: [-0.04, 0.1, 0] } },
   ballast_ruecken: { id: 'ballast', dreh: -2.7, hoch: 0.4, blick: 1.3, weit: 3.6, fov: 42, pose: { kopf: [-0.3, -0.2, 0] } },
-  patch_ruecken: { id: 'patch', dreh: 2.5, hoch: 0.3, blick: 0.72, weit: 2.4, fov: 40, pose: { kopf: [-0.3, 0.2, 0.05], arm_l: [-0.4, 0, 2.5] } },
   funke_sprung: { id: 'funke', dreh: 0.62, kipp: [0.1, -0.24], hoch: 0.1, blick: 0.85, weit: 3.3, fov: 44, pose: { bein_l: [-1.25, 0, 0.12], bein_r: [0.85, 0, -0.1], rumpf: [0.3, -0.25, 0], kopf: [-0.32, 0.1, 0], arm_r: [0.1, 0, -0.25] } },
   funke_kampf: { id: 'funke', dreh: 0.8, hoch: 0.5, blick: 1.0, weit: 3.2, fov: 40, pose: { rumpf: [0.14, 0.2, 0], kopf: [-0.06, 0.06, 0], bein_l: [-0.42, 0, 0.12], bein_r: [0.36, 0, -0.12] } },
   ballast_kampf: { id: 'ballast', dreh: -0.6, hoch: 0.6, blick: 1.15, weit: 4.3, fov: 42, pose: { rumpf: [0.2, -0.3, 0], arm_r: [-1.5, 0.1, -0.1], unterarm_r: [0.35, 0, 0], arm_l: [0.45, 0, 0.3], unterarm_l: [-1.0, 0, 0], bein_l: [-0.35, 0, 0.1], bein_r: [0.3, 0, -0.1] } },
-  patch_sprung: { id: 'patch', dreh: 0.2, kipp: [-0.1, 0.28], hoch: 0.2, blick: 0.62, weit: 2.1, fov: 42, gesicht: 'sterne', pose: { bein_l: [-1.1, 0, 0.3], bein_r: [-0.5, 0, -0.35], arm_l: [0, 0, 2.5], arm_r: [-1.3, 0, -0.2], kopf: [0.1, 0, -0.1] } },
   // difficulty cards (Justin, 30 Dec: doku/schwierigkeit.md)
   funke_morgen: { id: 'funke', dreh: -0.42, hoch: 0.5, blick: 1.05, weit: 3.0, fov: 40, pose: { rumpf: [-0.03, 0.06, 0.02], kopf: [-0.12, -0.35, 0.02], bein_l: [-0.08, 0, 0.09], bein_r: [0.06, 0, -0.09] } },
   funke_axt: { id: 'funke', axt: { p: [0.075, -0.44, 0.09], r: [2.25, 0.35, -0.45], an: 'arm_l' }, dreh: 0.35, hoch: 0.35, blick: 1.05, weit: 3.3, fov: 44, pose: { rumpf: [0.1, 0.45, 0], kopf: [-0.05, -0.3, 0], arm_r: [-0.1, 0, -0.1], arm_l: [-0.4, 0.3, 0], bein_l: [-0.5, 0, 0.14], bein_r: [0.42, 0, -0.14] } },
   trooper_feind: { gegner: 'trooper', dreh: -1.0, hoch: 0.9, blick: 1.0, weit: 3.6, fov: 42 }, hound_feind: { gegner: 'hound', dreh: 1.0, hoch: 0.5, blick: 0.6, weit: 3.2, fov: 42 },
   funke_wund: { id: 'funke', dreh: 0.35, hoch: 0.25, blick: 0.95, weit: 3.2, fov: 42, pose: { rumpf: [0.3, 0.1, -0.12], kopf: [0.12, 0.2, 0.1], arm_l: [0.25, 0, 0.12], bein_l: [-0.2, 0, 0.1], bein_r: [0.2, 0, -0.14] } },
-  patch_wund: { id: 'patch', gesicht: 'schaden', dreh: -0.35, hoch: 0.3, blick: 0.66, weit: 2.2, fov: 42, pose: { rumpf: [0.22, 0, 0.12], kopf: [0.2, -0.2, 0.12], arm_l: [0.1, 0, 0.2] } }, ballast_wund: { id: 'ballast', dreh: 0.3, hoch: 0.4, blick: 1.15, weit: 4.1, fov: 42, pose: { rumpf: [0.28, 0.1, 0.08], kopf: [0.2, 0, 0] } },
   wesen: { gegner: 'screamer', dreh: -1.57, hoch: 0.2, blick: 1.2, weit: 3.4, fov: 50 }, wesen2: { gegner: 'screamer', dreh: -1.1, hoch: 0.1, blick: 1.1, weit: 3.6, fov: 50 },
   goliath: { gegner: 'goliath', dreh: 1.2, hoch: 1.0, blick: 2.9, weit: 10.5, fov: 46 },
 };
 // places. p: camera, az/nick: where it looks (180 = down the street), fov; himmel: phase; b, h: size; menue: a hero's own scene without him
 const ORTE = {
-  funke: { menue: 'funke', b: 760, h: 1000 }, ballast: { menue: 'ballast', b: 760, h: 1000 }, patch: { menue: 'patch', b: 760, h: 1000 }, ori: { menue: 'ori', b: 760, h: 1000 }, button: { menue: 'button', b: 760, h: 1000 }, chalk: { menue: 'chalk', b: 760, h: 1000 },
+  funke: { menue: 'funke', b: 760, h: 1000 }, ballast: { menue: 'ballast', b: 760, h: 1000 }, ori: { menue: 'ori', b: 760, h: 1000 }, button: { menue: 'button', b: 760, h: 1000 }, chalk: { menue: 'chalk', b: 760, h: 1000 },
   story: { p: [1.4, 1.1, 62], az: 173, nick: 17, fov: 72, himmel: 'finale', b: 720, h: 980 },
   frei: { p: [21, 13.6, -1.5], az: 203, nick: -5, fov: 70, himmel: 'fulton', b: 720, h: 980 },
   infinity: { p: [1, 5, 60], az: 172, nick: 8, fov: 62, himmel: 'eskalation', b: 720, h: 720 }, infinity2: { p: [41, 3, 33], az: 331, nick: 6, fov: 70, himmel: 'fulton', b: 720, h: 720 }, infinity3: { p: [13, 13.5, 40], az: 196, nick: -10, fov: 66, himmel: 'vorfinale', b: 720, h: 720 },

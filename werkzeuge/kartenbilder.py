@@ -45,7 +45,7 @@ def sichern(b, n, q=84): b.save(f'{Z}/{n}.webp', quality=q, method=6); print(n, 
 
 G = (720, 980)
 def tafeln():
-    for n, farbe, h in [('funke', (255, 122, 31), 905), ('ballast', (255, 178, 31), 900), ('patch', (79, 224, 176), 800), ('chalk', (0, 212, 212), 880), ('ori', (232, 72, 58), 890), ('button', (242, 165, 60), 880)]:
+    for n, farbe, h in [('funke', (255, 122, 31), 905), ('ballast', (255, 178, 31), 900), ('chalk', (0, 212, 212), 880), ('ori', (232, 72, 58), 890), ('button', (242, 165, 60), 880)]:
         if not os.path.exists(f'{Q}/o_{n}.png'): continue   # renew only the ones that were taken
         o = verlauf(druck(ort(n, (720, 948)).crop((0, 0, 720, 948)).resize(G, Image.LANCZOS), 0.3, 0.35), NACHT, 0.75, True, 0.5); o = Image.alpha_composite(o.convert('RGBA'), strahlen(G, (360, 420), farbe, 40, 0.36, 120)).convert('RGB'); sichern(o, f'tafel-{n}-o', 80)
         f = rand(schein(druck(gross(figur(f'{n}_tafel'), h=h), 0.22, 0.4)), 5, 4); sichern(f, f'tafel-{n}')
@@ -54,7 +54,7 @@ def story():
     dunst = Image.new('RGBA', G, (255, 170, 120, 0)); m = Image.new('L', G); ImageDraw.Draw(m).ellipse([120, 240, 640, 800], fill=150); dunst.putalpha(m.filter(ImageFilter.GaussianBlur(70))); o = Image.alpha_composite(o, dunst); setz(o, s, 420 - s.width // 2, 175)
     a = ImageDraw.Draw(o); u = s.width; m = Image.new('RGBA', G, (255, 60, 40, 0)); q = Image.new('L', G); ImageDraw.Draw(q).ellipse([404, 232, 456, 249], fill=255); m.putalpha(q.filter(ImageFilter.GaussianBlur(5))); o = Image.alpha_composite(o, m)
     sichern(o.convert('RGB'), 'modus-story-o', 82); W = Image.new('RGBA', G)
-    for n, h, x, y in [('ballast_ruecken', 520, -30, 330), ('patch_ruecken', 300, 470, 520), ('funke_ruecken', 430, 235, 425)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.25, 0.4), GOLD, 4, -3, 0.9), 4, 3), x, y)
+    for n, h, x, y in [('ballast_ruecken', 520, -30, 330), ('funke_ruecken', 430, 235, 425)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.25, 0.4), GOLD, 4, -3, 0.9), 4, 3), x, y)
     sichern(W, 'modus-story')
 def frei():
     o = druck(ort('frei', G), 0.3, 0.35).convert('RGBA'); o = Image.alpha_composite(o, strahlen(G, (380, 400), CREME, 34, 0.42, 130, 5)); sichern(o.convert('RGB'), 'modus-frei-o', 82)
@@ -79,7 +79,7 @@ def infinity():   # the city in the portal, in it the next city with the next po
 def koop():
     o = verlauf(druck(ort('koop', G), 0.3, 0.4), (120, 40, 60), 0.4, True, 0.7).convert('RGBA'); o = Image.alpha_composite(o, strahlen(G, (360, 520), GOLD, 54, 0.3, 190, 4)); o = Image.alpha_composite(o, knall(G, (360, 500), 330, 210, 15, (255, 122, 31))); o = Image.alpha_composite(o, knall(G, (360, 500), 285, 180, 15, (255, 214, 107), 2)); sichern(o.convert('RGB'), 'modus-koop-o', 82)
     W = Image.new('RGBA', G)
-    for n, h, x, y in [('patch_sprung', 300, 262, 40), ('ballast_kampf', 540, 40, 275), ('funke_kampf', 450, 340, 365)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4)), 5, 4), x, y)
+    for n, h, x, y in [('ballast_kampf', 540, 40, 275), ('funke_kampf', 450, 340, 365)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4)), 5, 4), x, y)
     sichern(W, 'modus-koop')
 # --- the five difficulty cards (doku/schwierigkeit.md)
 def flammen(g, saat, hoehe, n=26, unten=None):   # painted fire along the lower edge: three flat tones, tongues of random height
@@ -124,14 +124,14 @@ def sg_hero():
     o = verlauf(druck(ort('sg_hero', G), 0.3, 0.4), (150, 60, 60), 0.35, True, 0.7).convert('RGBA'); o = Image.alpha_composite(o, strahlen(G, (360, 470), GOLD, 54, 0.28, 190, 4)); o = Image.alpha_composite(o, knall(G, (360, 430), 330, 215, 15, (255, 122, 31))); o = Image.alpha_composite(o, knall(G, (360, 430), 230, 150, 13, (255, 214, 96), 4))
     for n, h, x, y, dreh in [('trooper_feind', 250, 15, 250, 24), ('hound_feind', 175, 505, 215, -28)]: t = rand(gross(figur(n), h=h).rotate(dreh, Image.BICUBIC, expand=True), 4, 3); setz(o, t, x, y)
     sichern(o.convert('RGB'), 'sg-hero-o', 82); W = boden(boden(Image.new('RGBA', G), 180, 895, 170), 520, 895, 160)
-    for n, h, x, y in [('patch_sprung', 330, 210, 60), ('ballast_kampf', 640, -20, 260), ('funke_kampf', 545, 330, 360)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4), GOLD, 5, -3, 0.8), 5, 4), x, y)
+    for n, h, x, y in [('ballast_kampf', 640, -20, 260), ('funke_kampf', 545, 330, 360)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4), GOLD, 5, -3, 0.8), 5, 4), x, y)
     sichern(W, 'sg-hero')
 def sg_legend():
     o = verlauf(druck(ton(ort('sg_legend', G), (1.15, 0.72, 0.66)), 0.34, 0.45), (120, 22, 20), 0.55, True, 0.85).convert('RGBA')
     for box, k in [([-120, 330, 420, 860], 190), ([360, 260, 900, 820], 210)]: o = Image.alpha_composite(o, licht(G, box, (255, 104, 30), k, 80))
     o = Image.alpha_composite(o, flammen(G, 5, 300, 15, 690)); o = Image.alpha_composite(o, licht(G, [-60, 560, 780, 1000], (70, 14, 30), 210, 60)); o = Image.alpha_composite(o, glut(G, 3, 90, (255, 170, 70))); sichern(o.convert('RGB'), 'sg-legend-o', 82)
     W = boden(boden(Image.new('RGBA', G), 200, 900, 190), 520, 900, 150)
-    for i, (n, h, x, y) in enumerate([('ballast_wund', 660, 5, 235), ('patch_wund', 320, 485, 565), ('funke_wund', 575, 255, 335)]): setz(W, rand(schein(ruiniert(druck(gross(figur(n), h=h), 0.25, 0.4), i + 2), (255, 120, 40), 6, -4, 1), 5, 3, (255, 214, 160)), x, y)
+    for i, (n, h, x, y) in enumerate([('ballast_wund', 660, 5, 235), ('funke_wund', 575, 255, 335)]): setz(W, rand(schein(ruiniert(druck(gross(figur(n), h=h), 0.25, 0.4), i + 2), (255, 120, 40), 6, -4, 1), 5, 3, (255, 214, 160)), x, y)
     W = Image.alpha_composite(W, glut(G, 11, 26, (255, 196, 90), 3, 9)); sichern(W, 'sg-legend')
 def sg_godslayer():
     o = verlauf(druck(ton(ort('sg_godslayer', G), (0.72, 0.5, 0.95)), 0.36, 0.45), (20, 6, 50), 0.6, True, 0.6).convert('RGBA'); r = random.Random(4); c = (372, 370)

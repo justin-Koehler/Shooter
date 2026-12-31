@@ -16,6 +16,9 @@ const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), 
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
 // AEGIS only: Hollow do not report to anybody
 const vonAegis = (g) => !g.a.hollow && !g.friedlich;
+// In the free city AEGIS leaves you alone until you do something to it (Justin, 31 Dec): peaceful while nobody is wanted and you
+// have not touched that robot. Missions and arenas are not the free city.
+export function friede(gegner, an) { for (const g of gegner) g.ruht = an && !g.gereizt && !g.boss && vonAegis(g); }
 
 export class Offenspiel {
   // d: everything of the game it needs (see main.js)
@@ -58,7 +61,7 @@ export class Offenspiel {
     this.ruizDrin = this.w.fertig('ausnahme'); this.ruizOrt = this.ruizDrin ? RUIZTISCH.ort : [40.5, 40.4]; const rg = this.ruizDrin ? RUIZTISCH.gier : Math.PI, r = B.steht(B.wehrmann('ruiz', ...this.ruizOrt, { gruppe: 'ruiz', gier: rg, helm: '#f5f1e6' }), rg); if (this.ruizDrin) { const [x, z] = RUIZTISCH.tisch; B.einsatztisch(x, z, 'ruiz'); if (!this.tischfest) { this.tischfest = true; this.d.raum.dazu({ x0: x - 1.18, x1: x + 1.18, z0: z - 0.68, z1: z + 0.68, y0: 0, y1: 1.5 }); } } this.ruiz = r;
     [[38.6, 40.9, 'wehr1', 2.6], [42.5, 41, 'wehr2', 3.6]].forEach(([x, z, wer, g]) => { const f = B.steht(B.wehrmann(wer, x, z, { gruppe: 'ruiz', gier: g, axt: true }), g); this.wehr.push({ d: f, posten: [x, z], gier: g, uhr: 0 }); });
     B.steht(B.wehrmann('wehr3', 36.6, 41.3, { gruppe: 'ruiz', gier: 2.2 }), 2.2);   // the young one keeps an eye on the gate
-    const wer = this.d.spiel.heldId, alle = this.w.offen; this.leben.baue(); for (const [h, x, z, g] of this.leben.halle()) if (h !== wer && (alle || h === 'patch')) { const o = B.held(h); if (o) { B.ort(o, x, z, g); B._dazu(o, null, 'halle'); } }
+    const wer = this.d.spiel.heldId, alle = this.w.offen; this.leben.baue(); for (const [h, x, z, g] of this.leben.halle()) if (h !== wer && alle) { const o = B.held(h); if (o) { B.ort(o, x, z, g); B._dazu(o, null, 'halle'); } }
     if (this.w.fertig('ausnahme')) B.steht(B.mensch(284.4, -245, 6, { gruppe: 'ruiz', farbe: 0xe9eef2, gier: 0 }), 0);   // Dr. Lindgren at the laboratory (Weightless)
     // people dare to come out where they trust you
     if (this.w.offen) for (const p of SICHER) { const n = 1 + vertrauenStufe(this.w.s.vertrauen[p.v]); for (let i = 0; i < n; i++) { const a = i * 1.3 + 0.4, f = p.id === 'wache' ? [27 + i * 1.7, 37 + (i % 2) * 1.6] : [p.ort[0] + Math.cos(a) * 3.4, p.ort[1] + Math.sin(a) * 3.4]; B.steht(B.mensch(f[0], f[1], i + p.id.length, { gruppe: 'leute', kind: i % 4 === 3 })); } }
@@ -154,7 +157,7 @@ export class Offenspiel {
   // what kind of moment this is; the display and the weapon follow it (spiel.lage)
   lage(dt) {
     const d = this.d, k = d.spieler.k, L = d.lauf; if (!['offen', 'kampagne'].includes(L.art)) return undefined; const leben = d.held.leben; if (d.eingabe.feuer && !d.spieler.gesperrt || leben < (this.lebenAlt ?? leben) - 0.5) this.kampfUhr = 6; else this.kampfUhr = (this.kampfUhr || 0) - dt; this.lebenAlt = leben;
-    if ((this.lageUhr = (this.lageUhr || 0) - dt) <= 0) { this.lageUhr = 0.25; let n = Infinity; for (const g of d.gefecht.schlacht.gegner) if (g.leben > 0 && !g.friedlich) n = Math.min(n, Math.hypot(g.k.x - k.x, g.k.z - k.z) + (g.wacht ? 18 : 0)); this.feindNah = n; }
+    if ((this.lageUhr = (this.lageUhr || 0) - dt) <= 0) { this.lageUhr = 0.25; let n = Infinity; for (const g of d.gefecht.schlacht.gegner) if (g.leben > 0 && !g.friedlich && !g.ruht) n = Math.min(n, Math.hypot(g.k.x - k.x, g.k.z - k.z) + (g.wacht ? 18 : 0)); this.feindNah = n; }
     if (this.leben.sitz || this.redeUhr > 0) { this.redeUhr -= dt; if (this.kampfUhr <= 0) return 'gespraech'; } if (this.kampfUhr > 0 || this.feindNah < 26 || d.gefecht.bosse.length) return 'kampf'; if (this.griffe.liste.some((h) => h.stand > 0 && !h.fertig)) return 'interaktion';
     if (this.feindNah < 60 || this.alarm.stufe > 0) return 'gefahr'; return this.sicherHier || (k.x > 30 && k.x < 56 && k.z > 44 && k.z < 72) ? 'innen' : 'erkunden';
   }
@@ -240,7 +243,7 @@ export class Offenspiel {
     else if (w.id === 'labor') this._blende(() => { this.schluss(); d.fracture(); });
   }
   _reden(ort) {
-    const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && (this.w.offen || q[0] === 'patch') && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
+    const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && this.w.offen && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
     if (h) return { text: `Talk to ${this.d.name(h[0])}`, tu: () => this.d.anzeige.rede(this.d.name(h[0]), h[4], 3.4) };
     if (this.ruizDrin && weg(ort, this.ruizOrt) < 2.8) return { text: 'Report to Captain Ruiz', tu: () => this.oeffneRuiz() };
     if (this.ruiz && this.w.phase !== 'katastrophe' && weg(ort, this.ruizOrt) < 2.6) return { text: 'Talk to Captain Ruiz', tu: () => this._funk('ruiz', eins(RUIZ[this.w.phase] || RUIZ.besatzung)) };
@@ -264,6 +267,7 @@ export class Offenspiel {
     const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); this.fahndung.schritt(dt, this.alarm.stufe, k, d.spiel.heldId); this._wehr(dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
+    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && !this.alarm.stufe);
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._melde(dt);
     // signs over heads
     for (const q of W.zeichen()) if (frei && q.zustand !== 'spaeter' && !['fund', 'sicher'].includes(q.art) && weg(ort, [q.x, q.z]) < SEHEN) { const beiRuiz = q.wer === 'ruiz' && weg([q.x, q.z], [40.5, 38]) < 4; this.bild.schild(q.id, q.art, q.wer, beiRuiz ? 40.5 : q.x, beiRuiz ? 40.4 : q.z, 2.35); }
@@ -278,7 +282,7 @@ export class Offenspiel {
   _melde(dt) {
     const V = this.d.spiel.volk, d = this.d, k = d.spieler.k; if (!V || !V.melde) return; const m = (art, stark = 1, o = k) => V.melde(art, { x: o.x, y: o.y, z: o.z, stark }), hoch = k.y - this.boden(k.x, k.z);
     if (!k.boden) this.gipfel = Math.max(this.gipfel ?? k.y, k.y); else { const h = (this.gipfel ?? k.y) - k.y; this.gipfel = undefined; if (h > 1.4) m('landung', Math.min(1, h / 7)); }
-    if ((this.meldUhr = (this.meldUhr || 0) - dt) > 0) return; this.meldUhr = 0.5; if (!k.boden && hoch > 5) m('flug', Math.min(1, hoch / 15)); if (d.eingabe.feuer || d.gefecht.schlacht.gegner.some((g) => g.leben > 0 && !g.friedlich && !g.wacht && weg([g.k.x, g.k.z], [k.x, k.z]) < 40)) m('kampf');
+    if ((this.meldUhr = (this.meldUhr || 0) - dt) > 0) return; this.meldUhr = 0.5; if (!k.boden && hoch > 5) m('flug', Math.min(1, hoch / 15)); if (d.eingabe.feuer || d.gefecht.schlacht.gegner.some((g) => g.leben > 0 && !g.friedlich && !g.ruht && !g.wacht && weg([g.k.x, g.k.z], [k.x, k.z]) < 40)) m('kampf');
     if (V.vertrauen) for (const v of VIERTEL_OFFEN) V.vertrauen(v, (this.w.s.vertrauen[v] || 0) / 100);
   }
   knall(x, y, z, stark = 1) { const V = this.d.spiel.volk; if (this.an && V && V.melde) V.melde('explosion', { x, y, z, stark: Math.min(1, stark / 2) }); }
@@ -317,9 +321,9 @@ export class Offenspiel {
   // AEGIS
   _alarm(dt, ort) {
     if (!this.w.offen) return; const d = this.d, G = d.gefecht.schlacht.gegner, k = d.spieler.k, A = this.alarm;
-    if ((this.sichtUhr -= dt) <= 0) { this.sichtUhr = 0.35; const vor = this.gesehen; this.gesehen = G.some((g) => g.leben > 0 && !g.wacht && vonAegis(g) && weg(ort, [g.k.x, g.k.z]) < 45 && d.raum.sicht(g.k.x, g.k.y + 1.5, g.k.z, k.x, k.y + 1.4, k.z)); if (this.gesehen && !vor && A.stufe === 0) A.tat(13); }
+    if ((this.sichtUhr -= dt) <= 0) { this.sichtUhr = 0.35; const vor = this.gesehen; this.gesehen = G.some((g) => g.leben > 0 && !g.wacht && !g.ruht && vonAegis(g) && weg(ort, [g.k.x, g.k.z]) < 45 && d.raum.sicht(g.k.x, g.k.y + 1.5, g.k.z, k.x, k.y + 1.4, k.z)); if (this.gesehen && !vor && A.stufe === 0) A.tat(13); }
     for (const e of A.schritt(dt, { gesehen: this.gesehen, sicher: !!this.sicherHier && !this.gesehen, unten: k.y < -1.5 || k.y > this.boden(k.x, k.z) + 5 || k.y > 6.5 })) {
-      if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); } else if (e.stufe === 0) d.anzeige.hinweis('They lost you', 2.4); }
+      if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); } else if (e.stufe === 0) { for (const g of G) g.gereizt = false; d.anzeige.hinweis('They lost you', 2.4); } }
       else if (d.gefecht.lebend() + e.arten.length <= 10) this._trupp(e.arten);
     }
     if (!A.stufe && !this.sicherHier && !this.ein.jetzt?.da && (this.patrouille -= dt) <= 0) { this.patrouille = 80 + Math.random() * 60; const v = this.viertel; if (d.gefecht.lebend() < 3 && VIERTEL_OFFEN.includes(v)) { if ((this.w.s.vertrauen[v] || 0) >= 80) d.anzeige.rede('Neighbor', 'Two white suits, coming your way. You did not hear it from me.', 3.4); this._trupp(['trooper', 'trooper'], true); } }

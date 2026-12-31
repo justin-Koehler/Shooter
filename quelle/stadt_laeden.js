@@ -1,7 +1,9 @@
 // The three small shops on the east side of the model block (Spätschicht, Restwert, Pixel & Pappe): what one bumps into.
 // Frame of the house's front: x along it, z < 0 inwards. Rooms: stadt_laeden_innen.js. Selling comes later.
 export const MOEBEL_LAEDEN = {
-  spaetschicht: { lager: [0.3, 8.7, -8.8, -8.5, 3.95], theke: [6.2, 6.9, -5.2, -1.8, 1.05], kuehl: [0.3, 5.4, -8.5, -7.8, 2.3], zeitungen: [0.3, 0.75, -4.4, -1.0, 1.4], regale: [[2.3, 2.9, -5.8, -2.8, 1.45]], truhe: [4.0, 5.2, -5.6, -4.3, 0.9] },
+  spaetschicht: { lager: [0.3, 6.2, -8.8, -8.5, 3.95], lager2: [7.4, 8.7, -8.8, -8.5, 3.95], theke: [6.2, 6.9, -5.2, -1.8, 1.05], kuehl: [0.3, 5.4, -8.5, -7.8, 2.3], zeitungen: [0.3, 0.75, -4.4, -1.0, 1.4], regale: [[2.3, 2.9, -5.8, -2.8, 1.45]], truhe: [4.0, 5.2, -5.6, -4.3, 0.9] },
   restwert: { theke: [2.0, 4.8, -10.6, -9.8, 1.05], wuehl: [4.9, 6.5, -4.6, -3.0, 0.85], bank: [0.3, 1.15, -8.8, -4.0, 0.95], regale: [[6.9, 7.7, -10.6, -5.4, 2.4]], automat: [0.4, 1.6, -12.6, -11.6, 1.9] },
   pixel: { theke: [1.2, 3.6, -9.8, -9.0, 1.05], kisten: [0.3, 1.3, -6.2, -1.6, 0.95], figuren: [6.8, 7.6, -7.4, -1.6, 2.2], vitrine: [3.4, 4.8, -6.0, -4.8, 0.95], automat: [5.8, 6.8, -11.0, -10.0, 1.9] },
 };
+// what stands on the pavement before Nora's kiosk and can be bumped into: [x0, x1, z0, z1, top over the shop floor], z > 0 outwards
+export const KIOSK_AUSSEN = [[0.15, 0.95, 0.05, 0.6, 0.75], [2.75, 3.55, 0.05, 0.5, 0.95], [6.2, 8.2, 0.1, 0.6, 0.35], [8.35, 8.95, 0.25, 0.75, 0.85]];

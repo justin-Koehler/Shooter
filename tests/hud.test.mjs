@@ -28,7 +28,7 @@ test('the objective marker stays on the screen, also for a target behind', () =>
 });
 test('every ability of the trio has a sign', () => {
   for (const h of Object.values(TRIO)) { for (const c of h.chips) assert.ok(SYMBOL[c.symbol] || /^<svg/.test(c.symbol), h.id + ' ' + c.symbol); }
-  for (const g of ['medi', 'buddy', 'bumper', 'dome']) assert.ok(SYMBOL[g], g);
+  
 });
 test('radio lines are cut between words, nothing is lost', () => {
   const t = 'The platform is moving down Fulton Avenue and it will not stop for anybody, so keep to the side streets and wait for my word.', s = seiten(t, 60);

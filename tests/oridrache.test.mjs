@@ -7,7 +7,7 @@ import { baueKopf, baueLeib } from '../quelle/oridrache.js';
 import { ABLAUF, menge } from '../quelle/oriulti.js';
 
 test('Drachenwerte: nur der Schaden ist höher (Justin, 23:04), alles andere unverändert', () => {
-  assert.deepEqual(ORI.drache, { dauer: 6, dps: 320, breit: 4, jeZiel: 1700, knall: 320, knallR: 5, lang: 18, tempo: 17, wende: 2.6, vorlauf: 0.8 }); assert.equal(ORI.ladung, 1900);
+  assert.deepEqual(ORI.drache, { dauer: 6, dps: 320, breit: 4, jeZiel: 1700, knall: 320, knallR: 5, lang: 18, tempo: 17, wende: 2.6, vorlauf: 0.8 }); assert.equal(ORI.ladung, 2850);
 });
 test('Flugbahn ist unverändert, Schaden nach Tabelle', () => {
   const D = new Drache(); D.lade(ORI.ladung); D.starte({ x: 0, y: 3, z: 0 }, { x: 0, y: 0, z: -1 }); D.schritt(ORI.drache.vorlauf, { x: 0, y: 0, z: 0 }, 0); for (let i = 0; i < 180; i++) D.schritt(1 / 60, { x: 12, y: 1, z: -30 }, 1.7);

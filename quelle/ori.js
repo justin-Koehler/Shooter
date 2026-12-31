@@ -5,14 +5,14 @@ export const ORI = {
   linien: { dauer: 6 },   // die goldenen Falten zeigen nur noch, wie viel Leben ein Gegner verloren hat (Knick weg: Justin, 19:13)
   rueck: { schaden: 20, jeZiel: 5, tempo: 62, abklingen: 5, r: 0.5 },
   flug: { dauer: 2.5, tempo: 16, abklingen: 9, schutz: 0.75, schaden: 45, falten: 0.18, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
-  // E faltet Gegner zu Kranichen, die auf andere fliegen (Justin, 18:32). gross: Große erst ab diesem Rest an Leben (Vorschlag); alle Zahlen eigen
-  falten: { abklingen: 10, weit: 24, winkel: 0.14, zahl: 2, nah: 5, dauer: 0.45, gross: 0.25, abLeben: 250 },
+  // E faltet Gegner zu Kranichen, die auf andere fliegen (Justin, 18:32). gross: Große erst ab diesem Rest an Leben (Vorschlag); alle Zahlen eigen. dauer: vorher 0,45 (Justin, 31.12.: „die faltung der gegner muss länger dauern“)
+  falten: { abklingen: 10, weit: 24, winkel: 0.14, zahl: 2, nah: 5, dauer: 0.9, gross: 0.25, abLeben: 250 },
   kranich: { je: 1, schaden: 90, tempo: 17, weit: 45, dauer: 9 },
   // Sen, der rote Kranich, greift an, wer Ori zu nahe kommt (Justin, 21:25, ausdrückliche Ausnahme). hin: Sekunden bis zum Treffer; Zahlen eigen
   sen: { nah: 8, schaden: 70, pause: 3.5, hin: 0.42, her: 0.6 },
   feder: 2,   // Federleicht (19:13): so schnell fällt er höchstens, solange er wirft
   drache: { dauer: 6, dps: 320, breit: 4, jeZiel: 1700, knall: 320, knallR: 5, lang: 18, tempo: 17, wende: 2.6, vorlauf: 0.8 },   // vorlauf: so lange faltet Ori ihn, ehe seine sechs Sekunden beginnen (Justin: „mehr die schritte dazu sehen“)
-  ladung: 1900,   // so viel Schaden füllt SENBAZURU
+  ladung: 2850,   // so viel Schaden füllt SENBAZURU (vorher 1900; Justin, 31.12.: „muss länger dauern bis man sie hat“, Faktor 1,5 ist unser Vorschlag)
 };
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 

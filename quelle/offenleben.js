@@ -12,7 +12,7 @@ import { UFERBAENKE } from './stadt_ufer.js';
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)], K = (w, h, d, s, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), s); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; return q; };
 const Z = (r, h, s, x, y, z, r2 = r) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(r2, r, h, 20), s); q.position.set(x, y, z); q.castShadow = true; return q; };
 const SITZE = UFERBAENKE.map(([x, z, blick]) => ({ ort: [x, z], blick, pier: x > 105 }));
-const SITZT = { ori: [0.78, 0.5, 0.35], chalk: [0.62, 0.4, 0.3], funke: [0.78, 0.42, 0.35], patch: [1.05, 0, 1], ballast: [2.5, 0, 0.6] };   // beside you: distance, how deep, turned to you
+const SITZT = { ori: [0.78, 0.5, 0.35], chalk: [0.62, 0.4, 0.3], funke: [0.78, 0.42, 0.35], ballast: [2.5, 0, 0.6] };   // beside you: distance, how deep, turned to you
 const TAGE = ['gold', 'tag', 'abend', 'nacht'], AUGE = 1.26;
 
 export class Leben {

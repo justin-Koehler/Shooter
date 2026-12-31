@@ -82,7 +82,8 @@ def rock(F, m, unten, oben=0.86, weit=0.0, luecke=14, schlitz=8, dicke=0.010):
 
 def figur(name, F, R, arme, hoehe, hock=True, hockarme=None, extra=None, bk=None, schoss=None):
     """R: Rumpfteile (Standhaltung), arme: ((teile_r, S_r), (teile_l, S_l)), hockarme: Teile in der Hockhaltung (Weltlage).
-    bk: Beinoptionen, schoss: (rechts, links, z_oben) Mantelschöße. extra: {glied: (teile, gelenk, eltern)}. -> Wurzel"""
+    bk: Beinoptionen, schoss: (rechts, links, z_oben) Mantelschöße.
+    kopfab: ab hier ist R der Kopf (eigener Knoten 'kopf', den das Spiel gegen einen gemalten tauschen kann). extra: {glied: (teile, gelenk, eltern)}. -> Wurzel"""
     bk = bk or {}
     (b_r, b_l), (P_r, P_l) = beine(F, **bk)
     T = {'rumpf': R, 'arm_r': arme[0][0], 'arm_l': arme[1][0], 'bein_r': b_r, 'bein_l': b_l}
@@ -101,6 +102,9 @@ def figur(name, F, R, arme, hoehe, hock=True, hockarme=None, extra=None, bk=None
     if hockarme:
         verforme(hockarme, zurueck)               # in die Standlage des Rumpfs zurück: das Spiel neigt den Rumpf
         T['hockarme'] = hockarme; G['hockarme'] = H; E['hockarme'] = 'rumpf'
+    kopfab = F.get('kopfab')
+    if kopfab:
+        T['rumpf'], T['kopf'] = R[:kopfab], R[kopfab:]; G['kopf'] = HAUPT; E['kopf'] = 'rumpf'
     for g, (t, p, e) in (extra or {}).items():
         T[g] = t; G[g] = p; E[g] = e
     return baum(name, T, G, E, hoehe)
@@ -151,6 +155,7 @@ def techniker():
     R += S.zipper('zip', st, 0.74, 1.49, F['dunkel'], F['metall'])
     R += kragen(st, J, 0.06)
     R.append(band('bund', st, 0.73, 0.76, 0.012, Jd, 22))
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.0, 1.08, 0.18, alter=1.0, tiefe=0.6)
     R += Kt + K.schnauzer(F, 1.0, 1.15)
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.03, -0.005, -0.075, 1.3), 0.009, nu=32, nv=4, rillen=22, rtief=0.5))

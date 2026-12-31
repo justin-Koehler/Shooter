@@ -8,4 +8,6 @@ import { GARAGEN } from './stadt_heightsgarage.js';
 import { UFER } from './stadt_ufer.js';
 import { GRANDAVENUE } from './stadt_grandavenue.js';
 
-export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN];
+import { FORM } from './stadt_form.js';
+
+export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM];
