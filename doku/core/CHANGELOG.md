@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Bewohner miteinander** (Justin, 31.12.): Paare und Eltern mit Kind gehen zusammen, warten aufeinander und helfen sich auf; Köpfe drehen sich zu Held, Begleitung, Passanten und Lärm; auf der Flucht wird gestolpert; kurze Schlange an Noras Kiosk; nach einem Vorfall kommen Schaulustige; bei Regen eiligere Leute, nachts keine Kinder.
 - **Bewohner: gemalte Kleidung** (Grafik-Umbau Phase 3, 31.12.): Kragen, Nähte, Taschen, Reißverschlüsse, Falten und Stoffe (Strick, Cord, Denim, Wolle) sind aufgemalt, auf Hoch und Mittel.
 - **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.
 - **Die sieben Sekunden** (Justin, 31.12.): am Ende von „First Response“ bleibt die Welt stehen; Taube und Kaffeebecher in der Luft, eine zweite, zerbrochene Straße, ein Mädchen hinter einer Scheibe, rote und goldene Risse, Papierkranich, der Riss und Jonas gegenüber; dann kehrt alles auf einmal zurück. Man kann sich dabei umsehen, nicht laufen.

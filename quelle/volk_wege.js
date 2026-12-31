@@ -24,7 +24,7 @@ export const TREPPE_HOCH = (() => { const F = gleis(38.2), p = (u, v, y) => { co
 const steig = (z, q) => { const F = gleis(z), p = versetzt(F, 0, q); return { x: p.x, z: p.z, y: STEIG, w: F.a - PI / 2 }; };
 
 export const EINGANG = [29.3, 27.4];   // the subway stairs
-const HIER = { sitzen: [15, 45], stehen: [6, 18], schauen: [4, 12], reden: [10, 30], telefon: [6, 16], laden: [12, 45], ubahn: [15, 50], bahn: [0, 0] };
+const HIER = { sitzen: [15, 45], stehen: [6, 18], schauen: [4, 12], reden: [10, 30], anstehen: [8, 16], telefon: [6, 16], laden: [12, 45], ubahn: [15, 50], bahn: [0, 0] };
 // every place somebody may want to go: { x, z, y?, w, tut, g (how much it draws), ort (which hotspot), dauer }
 export function ziele() {
   const L = [], z = (ort, g, tut, x, zz, w = 0, mehr = {}) => L.push({ ort, g, tut, x, z: zz, w, dauer: HIER[tut], ...mehr });
@@ -35,6 +35,8 @@ export function ziele() {
   for (const s of SITZE) z('station', 0.5, 'sitzen', s.x, s.z, s.w);
   // Nora's Kiosk
   for (const [x, zz, tut] of [[-94.6, 11.4, 'stehen'], [-94.4, 13.2, 'schauen'], [-94.2, 8.2, 'reden'], [-94.4, 7, 'reden'], [-94.8, 15.4, 'telefon']]) z('kiosk', 2.6, tut, x, zz, tut === 'reden' ? (zz > 7.5 ? PI : 0) : -PI / 2);
+  // a short queue at the window: the next one moves up
+  { let vorne = null; for (const x of [-96.6, -95.75, -94.9]) { z('kiosk', vorne ? 4 : 3, 'anstehen', x, 10.3, -PI / 2, { vorne }); vorne = L[L.length - 1]; } }
   // the crossing at the garage
   for (const [x, zz, w, tut] of [[-83.4, 39.5, PI / 2, 'schauen'], [-83.4, 47, PI / 2, 'schauen'], [-83.2, 31, -2, 'stehen'], [-96.8, 30.6, 0.8, 'stehen'], [-97, 42.5, PI / 2, 'telefon'], [-96.6, 44.4, 2.6, 'reden']]) z('kreuzung', 2, tut, x, zz, w);
   // shops and windows of Grand Avenue
