@@ -31,7 +31,7 @@ f.dazu(K([(5.4,4.2,.6),(6.3,5.4,.2),(6.0,5.6,-2.4),(5.0,3.8,-2.2),(3.8,5,.6),(3.
 # ---------------------------------------------------------------- Lider um den Augapfel, äußerer Winkel höher
 AC, AR = A(3.05, .05, -.22), 1.55
 lid = -.30 + .17 * (f.X - 3.1); bog = np.clip(1 - ((f.X - 3.05) / 1.55) ** 2, 0, 1)
-ober, unter = f.Z - (lid + .31 * bog + .02), (lid - .38 * bog) - f.Z
+ober, unter = f.Z - (lid + .20 * bog + .02), (lid - .34 * bog) - f.Z
 schale = smax(f.kugel(AC, AR + .19), f.X - 4.6, .15)
 f.dazu(smax(schale, -ober, .05), .10).dazu(smax(schale, -unter, .05), .10).weg(np.maximum(np.maximum(ober, unter), f.kugel(AC, AR + 1.0)), .04)
 # ---------------------------------------------------------------- Lippen und Mundspalt
@@ -83,13 +83,13 @@ m.C = mix(m.C, m.B, np.full(len(V), .3))
 m.striche(1300, .3, .045, .28, wo=bart * vorn * (1 - lippe), farbe=lambda j: m.B[j] * .74, wink=.2)
 dH = poly(winkel(V[:, 0], V[:, 1]), z, HP); m.striche(500, .45, .06, .6, wo=stufe(.4, .1, np.abs(dH)) * (z > -2) * (1 - ohr) + 1e-6, farbe=lambda j: hexf('3a2a26'), wink=.3)
 m.linie([(.3, -3.1, mz - .02), (1.3, -2.65, mz - .07), (2.35, -2.0, mz - .2)], .09, '5a2a24', .85)
-m.linie([(1.55, -1.5, -.30), (2.6, -1.95, .07), (3.7, -1.75, .31), (4.6, -1.0, -.02)], .1, '2a1512', .85)   # Lidstrich
+m.linie([(1.55, -1.5, -.32), (2.6, -1.95, -.05), (3.7, -1.75, .24), (4.6, -1.0, -.02)], .1, '2a1512', .85)   # Lidstrich
 m.linie([(1.7, -1.5, -.85), (3.0, -1.85, -.95), (4.3, -1.3, -.3)], .07, '7c4436', .45)
 m.linie([(1.1, -3.3, -5.2), (1.9, -2.7, -6.0), (2.6, -1.9, -6.6)], .08, '9c5f4a', .3)
 m.linie([(.3, -4.3, -1.8), (.25, -3.2, .2)], .12, 'e0ad8a', .4, spiegel=False)
 teile['haut'] = (V, T, m.C, 'haut'); teile.update(augen)
 # Brauen: gerade, kräftig, zur Mitte hin tief (Konzept)
-teile['braue'] = (*masse(m, m.S[:, [0, 2]], [(.8,.25),(1.0,1.05),(2.6,1.85),(4.2,2.4),(5.7,2.25),(5.0,1.85),(3.4,1.55),(1.7,.45)], .28, (y < -.4) & (z > -.2) & (z < 3.6), (1, .35), '17121a', '34293a', rund=.5, zahn=.03), 'braue')
+teile['braue'] = (*masse(m, m.S[:, [0, 2]], [(.75,-.2),(.95,.75),(2.6,1.65),(4.2,2.4),(5.7,2.25),(5.0,1.8),(3.3,1.25),(1.7,.05)], .28, (y < -.4) & (z > -.5) & (z < 3.6), (1, .35), '17121a', '34293a', rund=.5, zahn=.03), 'braue')
 # ---------------------------------------------------------------- Haare
 SCHWARZ = ('221d27', '0f0d13', '393242', '5f576c'); WEISS = ('cfc8c6', '948d98', 'e8e3df', 'fbf8f4'); GOLD = ('c2964a', '8a6630', 'e0bd70', 'ffe9a8')
 def kappenfarbe(q):
@@ -107,7 +107,7 @@ def haar(name, pts, breit, dick, saat, toene=SCHWARZ, spitze=1.8, mitte=mk):
 ziel = pol(180, 54, .7)
 for i, (a, h) in enumerate([(14, 40), (38, 39), (58, 32), (82, 22), (112, 12), (146, -6), (-148, -6), (-112, 12), (-84, 22), (-60, 32)]):
     mitte_h = max(h, 8) + 20; mitte_a = a + (180 - abs(a)) * .42 * np.sign(a)
-    haar('z%d' % i, [pol(a, h, .05), pol(a * 1.04, h + 9, 1.0), pol(mitte_a, mitte_h, 1.2), ziel], 1.55, .9, i, spitze=3)
+    haar('z%d' % i, [pol(a, h, .05), pol(a * 1.04, h + 9, 1.0), pol(mitte_a, mitte_h, 2.0 if i % 2 else 1.3), ziel], 2.05 if i % 2 else 1.75, 1.35 if i % 2 else 1.0, i, spitze=2.4)
 # Tolle oben: hohe Partien, die nach seiner rechten Seite fallen
 haar('t1', [pol(32, 52, .2), pol(8, 68, 3.0), pol(-45, 66, 3.6), pol(-80, 46, 3.8), (-11.6, 3.0, 3.4)], 2.5, 1.7, 11)
 haar('t2', [pol(55, 62, .2), pol(10, 80, 2.8), pol(-80, 74, 3.0), pol(-118, 52, 2.2), (-10.4, 10, 2.6)], 2.4, 1.5, 12)
@@ -119,6 +119,11 @@ haar('w3', [pol(14, 50, .5), pol(-2, 54, 2.0), (-2.8, -3.9, 6.0), (-4.8, -3.9, 3
 # lose dunkle Strähnen
 haar('l5', [pol(-20, 58, 1.0), pol(-58, 56, 3.4), (-10.8, -.6, 5.4), (-12.6, .4, 3.2)], 1.3, .7, 35, spitze=1.3)
 haar('l6', [pol(20, 56, 1.0), pol(60, 52, 2.6), (8.6, 2.0, 5.4), (9.6, 3.0, 3.0)], 1.1, .6, 36, spitze=1.3)
+haar('v1', [pol(-6, 56, 1.0), pol(-38, 56, 4.6), (-9.0, -3.4, 6.4), (-11.2, -2.4, 3.2), (-13.0, -1.6, 2.8)], 1.7, .9, 71, spitze=1.3)
+haar('v2', [pol(-36, 50, 1.0), pol(-70, 46, 3.8), (-11.4, -.2, 3.0), (-11.0, -.6, -.6), (-12.6, -.4, -2.2)], 1.5, .8, 72, spitze=1.3)
+haar('v3', [pol(8, 66, 1.0), pol(-30, 78, 3.6), pol(-90, 62, 4.6), (-12.8, 6.0, 4.6)], 1.8, 1.0, 73, spitze=1.3)
+haar('v4', [pol(16, 50, 1.0), pol(44, 56, 3.0), (7.6, -1.4, 6.0), (9.4, -.4, 3.4), (10.6, .2, 3.4)], 1.1, .6, 74, spitze=1.3)
+haar('v5', [pol(-120, 30, 1.0), pol(-108, 14, 2.4), (-9.6, 7.0, -1.0), (-10.6, 7.0, -3.0)], 1.0, .55, 75, spitze=1.3)
 haar('l1', [pol(-42, 46, .6), pol(-60, 36, 1.9), (-8.2, -.6, 1.6), (-8.4, -.6, -1.6), (-9.8, -.4, -3.4)], 1.0, .55, 31, spitze=1.3)
 haar('l2', [pol(-55, 52, 1.0), pol(-80, 38, 2.4), (-10.6, 2.4, 1.0), (-12.0, 2.0, -.8)], 1.05, .55, 32, spitze=1.3)
 haar('l3', [pol(-30, 41, .4), pol(-42, 30, 1.2), (-6.9, -1.2, .6), (-7.6, -1.0, -1.0)], .6, .35, 33, spitze=1.3)
@@ -126,7 +131,7 @@ haar('l4', [pol(48, 40, .3), pol(64, 28, 1.1), (7.3, 2.2, .8), (7.0, 2.8, -1.6),
 # Knoten: Band und abstehende Büschel
 kn = ziel + A(0, 1.0, 1.0)
 for i, (dx, dy, dz, br) in enumerate([(-2.8, 1.0, 3.0, 1.1), (.4, 2.4, 3.6, 1.3), (2.9, 1.8, 2.0, 1.1), (-3.0, 4.0, .4, 1.1), (1.4, 4.8, .6, 1.3), (.0, 4.2, -3.2, 1.2), (2.8, 3.4, -2.2, .9), (-1.2, -.6, 3.0, .8)]):
-    d = A(dx, dy, dz); haar('k%d' % i, [ziel - A(0, .8, .6), kn + d * .25 + A(0, 0, .9), kn + d * .65 + A(0, 0, 1.0), kn + d + A(0, 0, -.2)], br * 1.35, br, 40 + i, spitze=1.4, mitte=kn - A(0, 0, 3))
+    d = A(dx, dy, dz); haar('k%d' % i, [ziel - A(0, .8, .6), kn + d * .25 + A(0, 0, .9), kn + d * .65 + A(0, 0, 1.0), kn + d + A(0, 0, -.2)], br * 1.7, br * 1.3, 40 + i, spitze=1.4, mitte=kn - A(0, 0, 3))
 wl = np.linspace(0, 2 * np.pi, 24)
 haar('band', [kn + A(1.5 * np.cos(w), -.7 + .5 * np.sin(w), 1.5 * np.sin(w) - .6) for w in wl], .5, .4, 50, ('17141c', '0b0a0e', '2a2530', '3c3546'), spitze=9, mitte=kn)
 # goldene Nadel an der linken Schläfe
@@ -158,13 +163,14 @@ papier('hemd1', streif(ko, ku), '262030', 3); papier('hemd2', streif(sp(ko), sp(
 papier('bahn1', [[(-3.4,1.0,-15.4),(-2.2,.3,-15.9),(2.6,-1.6,-23),(.6,-1.6,-23.6)]], '332c3e', 5); papier('bahn2', [[(3.4,1.0,-15.4),(2.2,.3,-15.9),(-.2,-1.2,-20.3),(1.0,-1.3,-21)]], '2e2739', 6)
 # Sen, der rote Papierkranich, auf der linken Schulter
 def kranich(mitte, s):
-    P = lambda *p: tuple(A(*mitte) + A(*p) * s)
+    w = np.radians(-50); D = np.array([[np.cos(w), -np.sin(w), 0], [np.sin(w), np.cos(w), 0], [0, 0, 1]])
+    P = lambda *p: tuple(A(*mitte) + D @ A(*p) * s)
     r, b, k, sch = P(0, -1.4, 1.2), P(0, 1.6, 1.1), P(0, 0, -.3), P(0, 0, 1.9)
     li, re = P(1.3, 0, .6), P(-1.3, 0, .6)
     papier('sen_leib', [[r, li, k], [r, k, re], [b, k, li], [b, re, k], [r, sch, li], [r, re, sch], [b, li, sch], [b, sch, re]], 'b5262e', 21)
     papier('sen_hals', [[P(0,-1.0,.7), P(0,-3.4,3.8), P(.35,-1.5,1.0)], [P(0,-1.0,.7), P(-.35,-1.5,1.0), P(0,-3.4,3.8)], [P(0,-3.4,3.8), P(0,-4.7,3.0), P(0,-3.1,3.1)]], 'c02a33', 22)
     papier('sen_schwanz', [[P(0,1.0,.8), P(0,4.0,3.6), P(.35,1.6,1.0)], [P(0,1.0,.8), P(-.35,1.6,1.0), P(0,4.0,3.6)]], 'a8222a', 23)
     papier('sen_fluegel', [[r, P(2.0,.6,4.6), b], [r, b, P(-1.6,1.4,4.9)], [r, P(2.0,.6,4.6), P(.9,0,1.6)]], 'c9303a', 24)
-kranich((10.3, 1.6, -17.2), 1.35)
+kranich((9.5, 3.4, -15.7), 1.35)
 zeige(teile, {'vorn': 0, 'seite': 90, 'schraeg': 35}, aus, brenn=2400, hoehe=-2.4, proben=32)
 print('Teile', len(teile), 'Dreiecke', sum(len(t[1]) for t in teile.values()))
