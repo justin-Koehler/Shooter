@@ -10,7 +10,7 @@ const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => {
 // goldene Knicke mit dunkler Mulde; Papierflächen liegen zwischen den Knicken. Läuft mit und ohne Skelett (AEGIS und Hollow haben eins)
 const falzStoff = () => new THREE.ShaderMaterial({
   uniforms: { uUhr: uhr, uStand: { value: 0 }, uVoll: { value: 0 }, uWeiss: { value: 0 }, uOrt: { value: new THREE.Vector3() }, uH: { value: 1.8 }, uDreh: { value: 0 }, uZiel: { value: 0 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false,
-  vertexShader: `varying vec3 vW, vN; uniform vec3 uOrt; uniform float uDreh, uH;
+  vertexShader: `varying vec3 vW, vN, vL; uniform vec3 uOrt; uniform float uDreh, uH;
     #include <common>
     #include <skinning_pars_vertex>
     void main() {
@@ -18,24 +18,31 @@ const falzStoff = () => new THREE.ShaderMaterial({
       #include <skinbase_vertex>
       #include <skinnormal_vertex>
       #include <skinning_vertex>
-      vec4 w = modelMatrix * vec4( transformed, 1.0 ); vec3 p = w.xyz - uOrt; float c = cos( uDreh ), s = sin( uDreh ); vW = vec3( p.x * c - p.z * s, p.y, p.x * s + p.z * c ) / uH; vN = normalize( mat3( modelMatrix ) * objectNormal ); gl_Position = projectionMatrix * viewMatrix * w;
+      vec4 w = modelMatrix * vec4( transformed, 1.0 ); vec3 p = w.xyz - uOrt; float c = cos( uDreh ), s = sin( uDreh ); vW = vec3( p.x * c - p.z * s, p.y, p.x * s + p.z * c ) / uH; vN = normalize( mat3( modelMatrix ) * objectNormal ); vL = vec3( vN.x * c - vN.z * s, vN.y, vN.x * s + vN.z * c ); gl_Position = projectionMatrix * viewMatrix * w;
     }`,
-  fragmentShader: `uniform float uStand, uVoll, uWeiss, uUhr, uZiel; varying vec3 vW, vN;
+  fragmentShader: `uniform float uStand, uVoll, uWeiss, uUhr, uZiel; varying vec3 vW, vN, vL;
+    float sg( vec2 p, vec2 a, vec2 b ) { vec2 q = p - a, r = b - a; return length( q - r * clamp( dot( q, r ) / dot( r, r ), 0.0, 1.0 ) ); }
     float h( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
     void main() {
       float l = 0.0, mulde = 0.0, zelle = 1.0, d[ 6 ];
       d[ 0 ] = vW.y - 0.62 + vW.x * 0.55; d[ 1 ] = vW.y - 0.5 - vW.x * 0.7; d[ 2 ] = vW.y - 0.32 + vW.z * 0.5 + vW.x * 0.2; d[ 3 ] = vW.y - 0.8 - vW.z * 0.4 - vW.x * 0.25; d[ 4 ] = vW.x + vW.z * 0.3; d[ 5 ] = vW.y - 0.42 + vW.x * 1.5 - vW.z * 0.6;
       for ( int i = 0; i < 6; i++ ) {
-        float an = clamp( uStand * 2.0 - float( i ), 0.0, 1.0 ); if ( an <= 0.0 ) break; float a = fwidth( d[ i ] ) * 0.9, b = 0.004 + 0.0022 * uStand;
+        float an = clamp( uStand * 2.0 - float( i ), 0.0, 1.0 ); if ( an <= 0.0 ) break; float a = fwidth( d[ i ] ) * 0.9, b = 0.0018 + 0.0006 * uStand;
         l = max( l, an * ( 1.0 - smoothstep( b, b + a, abs( d[ i ] ) ) ) ); mulde = max( mulde, an * ( 1.0 - smoothstep( 0.0, 0.02 + 0.018 * uStand, d[ i ] ) ) * step( 0.0, d[ i ] ) ); zelle = zelle * 1.7 + ( d[ i ] > 0.0 ? 1.0 : 0.37 );
       }
-      float papier = step( h( zelle ), uStand < 1.5 ? 0.0 : uStand < 2.5 ? 0.3 : 0.62 ), rot = step( h( zelle + 3.0 ), 0.2 ), licht = ( 0.5 + 0.32 * max( 0.0, dot( normalize( vN ), vec3( -0.35, 0.8, 0.45 ) ) ) ) * ( 0.8 + 0.3 * h( zelle + 7.0 ) );
+      float papier = 0.0, rot = step( h( zelle + 3.0 ), 0.2 ), licht = ( 0.5 + 0.32 * max( 0.0, dot( normalize( vN ), vec3( -0.35, 0.8, 0.45 ) ) ) ) * ( 0.8 + 0.3 * h( zelle + 7.0 ) );
       papier = max( papier, uWeiss ); vec3 blatt = mix( vec3( 0.93, 0.86, 0.72 ), vec3( 0.72, 0.09, 0.05 ), rot * ( 1.0 - uWeiss ) ) * licht * ( 1.0 - 0.35 * mulde );
-      vec3 gold = mix( vec3( 0.9, 0.5, 0.08 ), vec3( 1.1, 0.68, 0.16 ), 0.5 + 0.5 * uVoll * sin( uUhr * 9.0 ) );
-      vec4 f = vec4( mix( vec3( 0.05, 0.02, 0.05 ), blatt, papier ), max( papier * 0.93, mulde * ( 0.22 + 0.13 * uStand ) ) ); f = mix( f, vec4( gold, 1.0 ), l ); 
-      // jetzt faltbar (E bereit): rotes Faltmuster eines Kranichs mit goldenem Saum, gestrichelt wie in einer Faltanleitung
-      if ( uZiel > 0.0 ) { float y = vW.y - 0.55, k = min( min( abs( vW.x ), abs( y ) ), min( abs( vW.x - y ), abs( vW.x + y ) ) * 0.707 ), a = fwidth( vW.y ) + 0.001, st = step( 0.3, fract( ( vW.y + vW.x * 0.6 ) * 9.0 - uUhr * 0.9 ) );
-        f = mix( f, vec4( 1.15, 0.72, 0.2, 1.0 ), st * uZiel * ( 1.0 - smoothstep( 0.017, 0.017 + a, k ) ) ); f = mix( f, vec4( 1.1, 0.05, 0.02, 1.0 ), st * uZiel * ( 1.0 - smoothstep( 0.0105, 0.0105 + a, k ) ) ); }
+      vec3 gold = mix( vec3( 0.9, 0.5, 0.08 ), vec3( 1.1, 0.68, 0.16 ), 0.5 );
+      vec4 f = vec4( mix( vec3( 0.05, 0.02, 0.05 ), blatt, papier ), max( papier * 0.93, mulde * 0.14 ) ); f = mix( f, vec4( gold * 0.8, 1.0 ), l * ( uWeiss > 0.5 ? 1.0 : 0.38 ) * ( 1.0 - uZiel ) ); 
+      // jetzt faltbar (E bereit): Muster wie eine Faltanleitung: Mitte und Diagonalen durchgezogen, Quer- und Seitenfalz gestrichelt, kleine Pfeile, ein Kranich auf der Brust
+      if ( uZiel > 0.0 ) {
+        vec2 p = vW.xy - vec2( 0.0, 0.5 ), q = vec2( abs( p.x ), p.y ); float a = fwidth( vW.y ) + 0.0008, brust = length( ( vW.xy - vec2( 0.0, 0.715 ) ) * vec2( 1.0, 1.15 ) ) , vorn = smoothstep( 0.15, 0.4, abs( vL.z ) );
+        float fest = min( abs( p.x ) + step( 0.12, p.y ) , abs( q.x * 1.6 - abs( p.y ) ) * 0.53 ), strich = min( abs( p.y ), abs( q.x - 0.125 ) ); strich += step( 0.62, fract( ( p.y + p.x ) * 22.0 ) );
+        vec2 e = vec2( q.x, abs( p.y ) ); float pfeil = min( sg( e, vec2( 0.05, 0.17 ), vec2( 0.05, 0.25 ) ), sg( vec2( abs( e.x - 0.05 ), e.y ), vec2( 0.0, 0.17 ), vec2( 0.018, 0.195 ) ) );
+        float k = min( min( fest, strich ), pfeil ) + ( 1.0 - smoothstep( 0.085, 0.09, brust ) ) * vorn; vec2 c = ( vW.xy - vec2( 0.0, 0.705 ) ) * vec2( vL.z < 0.0 ? -1.0 : 1.0, 1.0 ) / 0.13;
+        float kr = min( min( min( sg( c, vec2( -0.5, 0.12 ), vec2( -0.12, -0.2 ) ), sg( c, vec2( -0.12, -0.2 ), vec2( 0.16, -0.2 ) ) ), min( sg( c, vec2( 0.16, -0.2 ), vec2( 0.5, 0.2 ) ), sg( c, vec2( 0.5, 0.2 ), vec2( 0.0, -0.02 ) ) ) ), min( min( sg( c, vec2( 0.0, -0.02 ), vec2( -0.2, 0.48 ) ), sg( c, vec2( -0.2, 0.48 ), vec2( 0.14, -0.02 ) ) ), sg( c, vec2( -0.5, 0.12 ), vec2( -0.64, 0.04 ) ) ) ) * 0.13; k = min( k, kr + ( 1.0 - vorn ) );
+        f = mix( f, vec4( 0.13, 0.02, 0.03, 1.0 ), 0.75 * uZiel * ( 1.0 - smoothstep( 0.0075, 0.0075 + a, k ) ) ); f = mix( f, vec4( 0.8, 0.045, 0.03, 1.0 ), uZiel * ( 1.0 - smoothstep( 0.0042, 0.0042 + a, k ) ) );
+      }
       if ( f.a < 0.01 ) discard; gl_FragColor = f;
     }`,
 });

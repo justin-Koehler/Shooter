@@ -31,3 +31,12 @@ test('mission 1: many Skyhooks with escort drones, the flak brings down two ship
   assert.ok(flak.zeiten.length >= 4 && flak.zeiten.every((t, i) => !i || t > flak.zeiten[i - 1]));
   assert.ok(flak.drohnen >= 4 && flak.drohnen < inv.begleit);
 });
+
+test('Träger und Begleitdrohnen sind HELIOS-weiß: kein Gelb mehr, dunkle Mechanik bleibt', async () => {
+  const fs = await import('node:fs'), { ladeGlb } = await import('../quelle/modelle.js'), { weisseFlotte, ausModell, drohneGeo } = await import('../quelle/flotte.js');
+  const M = weisseFlotte(await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/legion.glb', import.meta.url)))));
+  for (const [n, [k]] of [...['skyhook', 'skyhook_last', 'skyhook_fern', 'spaeher'].map((n) => [n, ausModell(M[n])]), ['drohne', drohneGeo()], ['form', skyhookGeo()]]) {
+    const c = k.attributes.color; let weiss = 0, dunkel = 0, gelb = 0; for (let i = 0; i < c.count; i++) { const [r, g, b] = [c.getX(i), c.getY(i), c.getZ(i)]; if (b > 0.45) weiss++; else if (r < 0.15) dunkel++; else if (r > 0.4 && g > 0.25 && b < 0.1) gelb++; }
+    assert.equal(gelb, 0, n + ' ohne Gelb'); assert.ok(weiss > c.count * 0.25 && dunkel > c.count * 0.1, `${n}: weiß ${weiss}, dunkel ${dunkel} von ${c.count}`);
+  }
+});

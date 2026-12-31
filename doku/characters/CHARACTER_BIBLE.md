@@ -39,7 +39,7 @@ Reihenfolge nach dem Upload: [TASKS](../../tasks/TASKS.md). Ballast, Patch und B
 6. eine unabhängige Prüfung von Funktion und Optik bestanden ist.
 
 ## Heldenakten
-[Funke](funke.md) · [Ballast](ballast.md) · [Chalk](chalk.md) · [Ori](ori.md) · [Button](button.md) · [Patch](patch.md) · [GL!TCH](glitch.md) (pausiert)
+[Funke](funke.md) · [Ballast](ballast.md) · [Chalk](chalk.md) · [Ori](ori.md) · [Button](button.md) · [Patch](patch.md) · [GL!TCH](glitch.md) (pausiert) · [Station 9](feuerwehr.md) (Ruiz und Mannschaft)
 
 Aufbau nach der [Vorlage](../../templates/heldenakte.md). Die Bildtafeln (Ansichten, Gesichter, Silhouette, Material, Posen, Ich-Sicht, Skelett) entstehen mit dem Heldenvergleich nach dem Upload.
 

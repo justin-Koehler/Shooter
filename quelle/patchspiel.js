@@ -21,7 +21,7 @@ export function bauePatch(c) {
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
   const blick = () => { kamera.getWorldPosition(_o); kamera.getWorldDirection(_d); };
   const sprich = (t) => anzeige.funk({ name: 'P.A.T.C.H.', farbe: '#4fe0b0' }, t);
-  const repariert = (r) => { if (r > 0) bau.fuelle('modul', r / PATCH.bauteile.reparatur); };
+  let repUhr = 0; const repariert = (r) => { if (r > 0) repUhr = 1.6; if (r > 0) bau.fuelle('modul', r / PATCH.bauteile.reparatur); };
 
   // ---------- Heilen: Patch selbst (Medi, Mech) und Verbündete. Liefert die wirklich geheilten Punkte
   function heile(w) { const l = held.leben; held.heile(meins(w)); return held.leben - l; }
@@ -242,7 +242,7 @@ export function bauePatch(c) {
       return true;
     },
     schritt(dt, darf) {
-      zeit += dt; getroffen -= dt; freude -= dt; trauer -= dt; verwirrt -= dt; sterne -= dt; heilt = null; feuert = false;
+      zeit += dt; repUhr -= dt; if (eingabe.war('schau')) bild.anz.schau(); getroffen -= dt; freude -= dt; trauer -= dt; verwirrt -= dt; sterne -= dt; heilt = null; feuert = false;
       const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), ulti = eingabe.war('super'), lade = eingabe.war('nachladen');
       const rege = eingabe.vor || eingabe.seit || eingabe.feuer || um || rechts || Math.abs(eingabe.bx || 0) > 1e-4; fern = rege ? 0 : fern + dt;
       if (held.leben < leben - 1) getroffen = 0.35; leben = held.leben;
@@ -267,7 +267,7 @@ export function bauePatch(c) {
       vorschau = kraftUhr > 0.12 && !(handy && menu > 0) && !bau.aktiv ? platz('buddy') : null; bild.vorschau(vorschau);
       bild.auswahl(menu > 0, bau.wahl, !bau.aktiv);
       bild.bogen = bogen; const art = gesicht({ tot: held.tot, mech: bau.aktiv, leben: held.leben / held.max, getroffen, buddyWeg: trauer, freude, verwirrt, sterne, zielt: eingabe.feuer, fern, bereit: bau.bereit, baut: kraftUhr >= 0, viele: nahe() });
-      bild.schritt(dt, { kamera, spieler, nagler, geraete, bau, feuert, zielHeil, gesicht: art, gegner: nahe(), heilt: heilt && !(heilt.ich) ? heilt : heilt && { ich: true, von: heilt.von, bis: _q.set(0.12, -0.42, -0.5).applyQuaternion(kamera.quaternion).add(kamera.position) }, blick: eingabe.bx });
+      bild.schritt(dt, { kamera, spieler, nagler, geraete, bau, feuert, zielHeil, haftet: haft.an, leben: held.leben / held.max, freude: repUhr, ruhig: !nahe() && !eingabe.feuer && spieler.tempo < 0.5 && nagler.laedt <= 0 && !bau.aktiv, gesicht: art, gegner: nahe(), heilt: heilt && !(heilt.ich) ? heilt : heilt && { ich: true, von: heilt.von, bis: _q.set(0.12, -0.42, -0.5).applyQuaternion(kamera.quaternion).add(kamera.position) }, blick: eingabe.bx });
     },
     anzeige() {
       const M = PATCH.mech, balken = (a) => { const P = geraete.plaetze(a), w = geraete.wartet(a); return { a: w ? 1 - w / G[a].abklingen : 1, s: w, n: a === 'buddy' ? P.filter((p) => !p.g && (p.kuehl <= 0 || p.alt)).length : undefined }; };

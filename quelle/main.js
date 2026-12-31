@@ -24,6 +24,9 @@ import { Ereignisse } from './ereignisse.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
+import { weisseFlotte } from './flotte.js';
+import { Funkeanzeige } from './funkeanzeige.js';
+import { richteWehrEin } from './feuerwehr.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
 import { ladePaket } from './paket.js';
@@ -211,6 +214,7 @@ async function start() {
   if (MODELLDATEN.figuren) setzeFiguren(MODELLDATEN.figuren);   // the enemies (werkzeuge/figuren)
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
   const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser, mDinge, mStrasse] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser', 'dinge', 'strasse'].map(lade));
+  weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
@@ -292,7 +296,7 @@ async function start() {
   klang.duck = (t, d) => musik.duck(t, d);
   klang.herzTakt = (schnell) => musik.puls(schnell);
   stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
-  const schuss = new Schuss(scene, mWaffe, M);
+  const schuss = new Schuss(scene, mWaffe, M), funkeAnzeige = new Funkeanzeige(schuss);
   bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
   bild.setze(stufe, scene, kamera);
   const wetter = new Wetter(zufall(Date.now() % 100000));
@@ -1486,6 +1490,7 @@ async function start() {
   // the models (vertex colours, like the lobby): the axe in the first-person hand and on Funke's body in the shoulder view
   const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { metall: 0.3, lack: 0.35, stahl: 0.5, leder: 0.55, stoff: 0.9, gummi: 0.85, auge: 0.12 }[art] || 0.65, metalness: { metall: 0.8, gold: 0.7, stahl: 0.5 }[art] ?? 0.05 }));
+  richteWehrEin({ leute: mLeute, stoff: figurStoff, hole: () => spaeter('feuerwehr').then((d) => d && ladeGlb(d)) });   // Captain Ruiz and his crew (feuerwehr.js)
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; }; spiel.axtfigur = axtModell;
   // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table
   const kaffeeTasse = () => {
@@ -1862,7 +1867,7 @@ async function start() {
     feuerbild.schritt(dt, S.felder || [], flaschen.liste); qualm.schritt(dt);
   };
   const SCHLITZE = [[0.15, -0.13, -0.5], [0.12, -0.115, -0.62]];   // openings on the rifle (camera space)
-  spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
+  spiel.brenner = brenner; spiel.funkeAnzeige = funkeAnzeige; spiel.funkeRegeln = FUNKE; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
 
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
   // melee for every hero (V): 35 damage, 2.4 m, every 0.8 s
@@ -2354,25 +2359,8 @@ async function start() {
       } else weg.g.visible = false;
       anzeige.leben(held);
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
-      if (istFunke && bildNr % 4 === 0) {
-        schuss.hitze(brenner.hitze / 100, brenner.weiss);
-        // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
-        const hh = brenner.hitze / 100, bereit = brenner.ueberhitzt && !brenner.weiss;
-        // the rifle's LCD: the damage bonus of the heat, SEC when the vent is ready, MAX at white heat
-        // the rifle's LCD counts the rounds (Justin, 30 Dec); the heat stays a glow without a number (10 Dec)
-        schuss.lcdSichtbar(true); schuss.lcdZeige(brenner.weiss ? '∞' : blaster.laedt ? '--' : String(blaster.magazin).padStart(2, '0'), blaster.magazin <= 8 && !brenner.weiss ? '#ff5a3c' : '#5ff0dc');
-        schuss.weiss = brenner.weiss; schuss.schwach = bild.wirkung.not;
-        // vent ready (Justin, 10 Dec): the rifle sprays sparks from its openings all the time – that is the signal, not a ring
-        if (bereit && bildNr % 3 === 0) for (const [ox, oy, oz] of SCHLITZE) {
-          _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
-          _u.set((Math.random() - 0.5) * 0.8, 1, (Math.random() - 0.5) * 0.8).applyQuaternion(kamera.quaternion).normalize();
-          schuss.funkenWurf(_o, _u, 1, [1.0, 0.7 + 0.25 * hh, 0.3], 3.2);
-        }
-        if (hh > 0.35 && Math.random() < (hh - 0.3) * 1.6) for (const [ox, oy, oz] of SCHLITZE) {
-          _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
-          _u.set((Math.random() - 0.5) * 0.4, 1, (Math.random() - 0.5) * 0.4).applyQuaternion(kamera.quaternion).normalize();
-          schuss.funkenWurf(_o, _u, hh > 0.9 ? 3 : 1, hh > 0.9 ? [1.0, 0.85, 0.5] : FEUER, 2.5);
-        }
+      if (istFunke) {
+        funkeAnzeige.schritt(dt, brenner, blaster); schuss.schwach = bild.wirkung.not; schuss.imKampf = bild.wirkung.kampf > 0;   // the rifle and the sleeve show the values (funkeanzeige.js); no lasting sparks
         const sehrHeiss = brenner.stufen >= FUNKE.hieb.welleAb;
         if (sehrHeiss && !warHeiss && !brenner.weiss) { anzeige.hinweis('HOT – the flamethrower is close', 1.0); gefuehl.ton('heiss'); }
         warHeiss = sehrHeiss;
@@ -2430,7 +2418,7 @@ async function start() {
         anzeige.superkraft(st / 6 * 100, false, brenner.weiss ? st / 6 : 0, 'AUTO');
         if (anzeige.zellen) anzeige.zellen(st, brenner.weiss ? 'aktiv' : 'laden');
         $('hud').classList.toggle('zielt', zielt); $('t-schild').classList.toggle('aktiv', zielt);
-        schuss.zielt = zielt; schuss.zellen(st, brenner.weiss ? 'aktiv' : 'laden', dt); zeigeAbprall();
+        schuss.zielt = zielt; zeigeAbprall();
       } else anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
     himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : spieler.ort);

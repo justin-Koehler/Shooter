@@ -34,9 +34,10 @@ test('Steckende Klingen wandern mit dem Roboter und verschwinden irgendwann', ()
 });
 test('Papierflieger: 2,5 s, danach 9 s Pause', () => { const f = new Flieger(); assert.ok(f.starte()); assert.equal(f.schritt(2.4), false); assert.equal(f.schritt(0.2), true); f.lande(); assert.equal(f.starte(), false); f.schritt(8.9); assert.equal(f.starte(), false); f.schritt(0.2); assert.ok(f.starte()); });
 test('Kraniche nehmen den nächsten freien Gegner, den sie sehen', () => { const a = G(0, -5), b = G(0, -20), p = { x: 0, y: 2, z: 0 }; assert.equal(kranichZiel(p, [b, a], () => true), a); assert.equal(kranichZiel(p, [a, b], () => true, new Set([a])), b); assert.equal(kranichZiel(p, [a], () => false), null); });
-test('Senbazuru: 6 s, 110 je Sekunde, höchstens 550 je Ziel', () => {
+test('Senbazuru: 6 s, Schaden je Sekunde und Grenze je Ziel aus ORI.drache', () => {
   const D = new Drache(), g = G(0, 0); assert.equal(D.starte({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }), false); D.lade(ORI.ladung); assert.ok(D.bereit && D.starte({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }));
-  assert.ok(Math.abs(D.biss(g, 0.5) - 55) < 1e-9); let s = 55; for (let i = 0; i < 30; i++) s += D.biss(g, 0.5); assert.equal(s, 550); assert.equal(D.biss(G(30, 30), 1), 0);
+  assert.equal(D.biss(g, 0.5), 0); for (let t = 0; t < ORI.drache.vorlauf - 0.01; t += 0.1) assert.equal(D.schritt(0.1, { x: 0, y: 1, z: -30 }, 0.7), false); assert.deepEqual([D.rest, D.p.z, D.an], [ORI.drache.dauer, 0, true]);   // beim Falten steht seine Uhr, er kämpft danach die vollen sechs Sekunden
+  assert.ok(Math.abs(D.biss(g, 0.5) - ORI.drache.dps / 2) < 1e-9); let s = ORI.drache.dps / 2; for (let i = 0; i < 30; i++) s += D.biss(g, 0.5); assert.equal(s, ORI.drache.jeZiel); assert.equal(D.biss(G(30, 30), 1), 0);
   let t = 0; for (; t < 2; t += 1 / 60) D.schritt(1 / 60, { x: 0, y: 1, z: -90 }, 1); const q = D.punkt(18), l = Math.hypot(D.p.x - q.x, D.p.y - q.y, D.p.z - q.z); assert.ok(l > 12 && l <= 18.1, l); assert.ok(D.p.z < -25); while (!D.schritt(1 / 60, { x: 0, y: 1, z: -90 }, 1)) t += 1 / 60; assert.ok(Math.abs(t - 6) < 0.05);
 });
 test('streift', () => { const a = { x: 0, y: 1, z: -5 }, b = { x: 0, y: 1, z: 5 }; assert.ok(streift(a, b, { x: 0.3, y: 0, z: 0 }, 0.5, 1.8) >= 0); assert.equal(streift(a, b, { x: 1, y: 0, z: 0 }, 0.5, 1.8), -1); assert.equal(streift(a, b, { x: 0, y: 3, z: 0 }, 0.5, 1.8), -1); });

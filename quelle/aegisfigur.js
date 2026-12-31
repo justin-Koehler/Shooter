@@ -306,7 +306,7 @@ function haut(F, licht) {
   namen.forEach((n, i) => {
     const g = licht ? (EIGEN(n) ? null : F[n].licht) : F[n].netz; if (!g) return;
     const q = g.clone(), z = q.attributes.position.count, si = new Uint16Array(z * 4), sw = new Float32Array(z * 4);
-    for (let v = 0; v < z; v++) { si[v * 4] = i; sw[v * 4] = 1; }
+    for (let v = 0; v < z; v++) { si[v * 4] = i; si[v * 4 + 1] = namen.length; sw[v * 4] = 1; }   // the second bone has no weight: it only carries the damage
     q.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); q.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); L.push(q);
   });
   if (!L.length) return null;
@@ -324,6 +324,11 @@ export function gangBilder(art, bilder) {
   for (let f = 0; f < bilder; f++) { g.gang = f / bilder * 6.2832 / a; for (let i = 0; i < 3; i++) o.userData.pose(g, { feuer: 0 }, 1); o.updateMatrixWorld(true); K.forEach((b, i) => b.matrixWorld.toArray(D, (f * K.length + i) * 16)); }
   o.userData.knochen.dispose(); return { daten: D, knochen: K.length, weg: 6.2832 / a };   // weg: metres per cycle
 }
+// Schaden am Körper: ab 70 %, 40 % und 20 % Leben je eine Stufe. Nur Bild: Werte, Verhalten und Trefferzonen bleiben
+export const schadenStufe = (g) => { const f = g.max > 0 ? g.leben / g.max : 1; return f > 0.7 ? 0 : f > 0.4 ? 1 : f > 0.2 ? 2 : 3; };
+const HOLLOW = new Set(['drifter', 'crawler', 'splitter', 'splinter', 'screamer']);
+const FAELLT = { schulter_r: 3, schwanz: 3, panzer: 3, deckel_l: 2, deckel_r: 3, fluegel1: 2, fluegel2: 3, greif_r: 2, umhang: 3, extra0: 2, extra1: 2, extra2: 2 };   // Zierteil fällt ab dieser Stufe ab
+const SCHIEF = { schulter_r: [0.55, 0, -0.35], pl_brust: [0.16, 0, -0.1], pl_l: [-0.5, 0, 0.25], panzer: [0.2, 0.12, 0.06], deckel_r: [-0.5, 0, 0.2], fluegel2: [0.5, 0, 0], scherben: [0.3, 0, 0.4], umhang: [0.12, 0, 0] };   // ab Stufe 2 verrutscht
 const sichtbar = (b, o) => { for (let j = b; j && j !== o; j = j.parent) if (!j.visible) return false; return true; };
 // fallen figures are put away and used again: nothing to build, nothing for the garbage collector
 export function aegisFigur(art) { const L = FREI[art]; if (!L || !L.length) return baueFigur(art); const o = L.pop(); o.userData.zurueck(); return o; }
@@ -337,8 +342,8 @@ function baueFigur(art) {
     knochen.push(j); j.userData.stuecke = () => [q.netz && new THREE.Mesh(q.netz, PLATTE), q.licht && n !== 'energie' && new THREE.Mesh(q.licht, LEUCHT)].filter(Boolean);   // for the wreck (physikbild.js)
     if (q.licht && EIGEN(n)) { const m = n === 'energie' ? new THREE.Mesh(q.licht, o.userData.energie = ENERGIE()) : new THREE.Mesh(q.licht, n === 'rippen' ? (o.userData.rippen = LEUCHT.clone()) : n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); if (n === 'energie') m.userData.fest = true; j.add(m); }
   }
-  const H = hautVon(art, 0), sk = o.userData.knochen = new THREE.Skeleton(knochen, knochen.map(() => _m0));
-  sk.update = function () { const M = this.boneMatrices; this.bones.forEach((b, i) => { if (sichtbar(b, o)) b.matrixWorld.toArray(M, i * 16); else M.set(NULL16, i * 16); }); if (this.boneTexture) this.boneTexture.needsUpdate = true; };
+  const H = hautVon(art, 0), sk = o.userData.knochen = new THREE.Skeleton([...knochen, new THREE.Group()], [...knochen, 0].map(() => _m0));   // letzter „Knochen“: der Schaden dieser Figur, für plattenShader
+  sk.update = function () { const M = this.boneMatrices; knochen.forEach((b, i) => { if (sichtbar(b, o)) b.matrixWorld.toArray(M, i * 16); else M.set(NULL16, i * 16); }); M[knochen.length * 16] = o.userData.schaden || 0; if (this.boneTexture) this.boneTexture.needsUpdate = true; };
   const gr = art === 'goliath' ? 5 : 1.9;
   for (const [g, mat] of [[H.netz, PLATTE], [H.licht, LEUCHT]]) if (g) { const m = new THREE.SkinnedMesh(g, mat); m.bind(sk, _m0); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, gr / 2, 0), gr); m.castShadow = m.receiveShadow = mat === PLATTE; if (mat === PLATTE) o.userData.haut = m; else o.userData.lampen = m; o.add(m); }
   o.userData.fein = 0;
@@ -346,7 +351,7 @@ function baueFigur(art) {
   o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
   const anfang = knochen.map((j) => j.position.clone());
   o.userData.vorrat = art;
-  o.userData.zurueck = () => { zus.length = 0; o.userData.ist = {}; o.userData.st = 0; knochen.forEach((j, i) => { if (j !== o) j.position.copy(anfang[i]); j.rotation.set(0, 0, 0); j.scale.set(1, 1, 1); j.visible = true; }); o.traverse((x) => { if (x.isMesh && x.userData.mat) x.material = x.userData.mat; }); };
+  o.userData.zurueck = () => { zus.length = 0; o.userData.ist = {}; o.userData.st = 0; o.userData.schaden = o.userData.stufeS = 0; if (o.userData.lampen) o.userData.lampen.visible = true; knochen.forEach((j, i) => { if (j !== o) j.position.copy(anfang[i]); j.rotation.set(0, 0, 0); j.scale.set(1, 1, 1); j.visible = true; }); o.traverse((x) => { if (x.isMesh && x.userData.mat) x.material = x.userData.mat; }); };
   o.userData.eigen = true; o.userData.ist = {};
   // flinches and stumbles lie on top of the pose: taken off again before the next one is worked out
   const zus = []; const dazu = (n, x, y, z) => { const j = T[n]; if (!j) return; j.rotation.x += x; j.rotation.y += y; j.rotation.z += z; zus.push([j, x, y, z]); };
@@ -355,6 +360,13 @@ function baueFigur(art) {
     POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b); if (T.staub0) aufwaerts(o, T, g, dt);
     if (T.extra0) for (let i = 0; i < 3; i++) { const n = g.nr || 0; T['var' + i + '_brust'].visible = T['var' + i + '_l'].visible = n % 3 === i; T['extra' + i].visible = (n * 5 + 1) % 4 === i || (n % 5 === 0 && i === 2); }   // number, aerial, lamp, bag
     if (T.pl_l) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
+    { // Schaden: Risse wachsen weich, Zierteile rutschen und fallen, zuletzt flackert das Visier und er schleppt ein Bein nach
+      const st = o.userData.stufeS = schadenStufe(g), U = o.userData, h = HOLLOW.has(art) ? 5 : 0, alt = Math.max(0, (U.schaden || 0) - h), s = alt + (st - alt) * Math.min(1, dt * 8); U.schaden = s > 0.02 ? s + h : 0;
+      for (const n in FAELLT) if (T[n]) { if (st >= FAELLT[n]) T[n].visible = false; else if (!n.startsWith('extra')) T[n].visible = true; }
+      if (st > 1) for (const n in SCHIEF) if (T[n]) dazu(n, ...SCHIEF[n]);
+      if (U.lampen && !g.boss) { const z = performance.now() / 1000 + (g.nr || 0) * 1.7; U.lampen.visible = !(st > 2 && !h && Math.sin(z * 2.3) > 0.2 && Math.sin(z * 37) + Math.sin(z * 23) > 0.5); }
+      if (st > 2 && !g.boss && T.bein_l) { const b = Math.min(1, g.tempo / 2), p = Math.max(0, Math.sin((g.gang || 0) * 2.4)); dazu('rumpf', 0.09 + 0.16 * p * b, 0, -0.1); dazu('kopf', 0.12, 0, -0.08); dazu('schenkel_l', 0, 0, 0.25 * b); o.position.y -= 0.07 * p * b; }
+    }
     if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
     if (g.staunt > 0) { const q = Math.min(1, g.staunt * 4); dazu('rumpf', 0, 0, 0.28 * q); dazu('kopf', 0, 0, 0.12 * q); dazu('arm_l', -0.9 * q, 0, 0.9 * q); dazu('arm_r', 0.7 * q, 0, 0.5 * q); }   // recoils, arms fly up
     if (g.furcht > 0) { const z = performance.now() / 1000; if (g.duckt) { dazu('kopf', 0, Math.sin(z * 7) * 0.4, -0.35); dazu('rumpf', Math.sin(z * 38) * 0.02, 0, -0.12); } else { dazu('rumpf', 0, 0, -0.3); dazu('arm_l', Math.sin(z * 16) * 0.3 - 0.4, 0, 1.3); dazu('kopf', 0, Math.sin(z * 9) * 0.5, 0.1); } }   // runs with an arm over its head; in cover it trembles and looks around

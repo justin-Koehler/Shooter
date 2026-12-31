@@ -1,4 +1,4 @@
-// V mit der Axt im echten Spiel und echten Tasten: nur Axt erlaubt (erster Kampf in Mission 02), Axthaltung (Taste 2), Gewehr.
+// V mit der Axt im echten Spiel und echten Tasten: nur Axt erlaubt (erster Kampf in Mission 02), Taste 2 ändert nichts mehr, Gewehr.
 //   node tests/axttaste_browser.mjs    BILDER=1 legt Bilder in tests/bilder/axttaste_*.png ab. Ende 1 bei Fehlern
 import { createRequire } from 'node:module';
 import http from 'node:http';
@@ -44,23 +44,24 @@ const V = async (halten, n) => { await s.keyboard.down('KeyV'); await lauf(halte
 let vor = await stell('axt'); await lauf(0.3); await V(0.05); let r = await rest();
 pruef('Nur Axt: V antippen erledigt den Crawler', vor > 0 && r === 0, `${vor} -> ${r}`);
 vor = await stell('axt', 900); let h = await V(1, 'halten'); r = await rest();
-pruef('Nur Axt: V halten ist der Melt Strike', vor - r >= 130, `${vor} -> ${r}`);
+pruef('Nur Axt: V halten ist derselbe Schlag, kein Schmelzschlag mehr', r < vor && vor - r < 130, `${vor} -> ${r}`);
 pruef('… mit der Axt in der Hand, ohne Gewehr', h.axt && !h.gewehr, JSON.stringify(h));
 h = await hand(); pruef('… danach wieder Axthaltung', h.axt && !h.gewehr, JSON.stringify(h)); await bild('danach');
 vor = await stell('axt', 900); await E(() => { __spiel.eingabe.feuer = true; laufe(0.05); __spiel.eingabe.feuer = false; laufe(0.6); }); r = await rest();
 pruef('Nur Axt: Linksklick schlägt wie bisher', r < vor, `${vor} -> ${r}`);
 await stell('axt'); r = await E(() => { const n = __spiel.brenner ? __spiel.brenner.ladungen : 0; __spiel.eingabe.einmal.add('super'); __spiel.eingabe.einmal.add('kraft'); laufe(0.3); return { weiss: !!(__spiel.brenner && __spiel.brenner.weiss), n }; });
-pruef('Nur Axt: White Heat bleibt gesperrt', !r.weiss, JSON.stringify(r));
+pruef('Nur Axt: Flammenwerfer bleibt gesperrt', !r.weiss, JSON.stringify(r));
 vor = await stell('keine', 900); await V(0.05); r = await rest(); pruef('Leere Hände: V schlägt nicht', r === vor, `${vor} -> ${r}`);
 await E(() => { __spiel.eingabe.einmal.clear(); });
-vor = await stell('alle', 900); await s.keyboard.press('Digit2'); await lauf(0.6); h = await V(0.05); r = await rest(); let q = await hand();
-pruef('Axthaltung mit Taste 2: V antippen trifft', r < vor && q.axt && !q.gewehr, `${vor} -> ${r} ${JSON.stringify(q)}`);
-vor = await stell('alle', 900); h = await V(1, 'taste2'); r = await rest(); pruef('Axthaltung mit Taste 2: V halten', vor - r >= 130 && h.axt && !h.gewehr, `${vor} -> ${r} ${JSON.stringify(h)}`);
+vor = await stell('alle', 900); await s.keyboard.press('Digit2'); await lauf(0.6); h = await hand(); await V(0.05); r = await rest(); let q = await hand();
+pruef('Taste 2 nimmt die Axt nicht mehr in die Hand, V trifft trotzdem', r < vor && !h.axt && h.gewehr && !q.axt && q.gewehr, `${vor} -> ${r} ${JSON.stringify([h, q])}`);
 vor = await stell('alle', 900); await s.keyboard.press('Digit1'); await lauf(0.6); h = await V(0.05, 'gewehr'); r = await rest(); q = await hand();
 pruef('Gewehr: V schlägt wie bisher, danach Gewehr in der Hand', r < vor && h.axt && h.gewehr && q.gewehr && !q.axt, `${vor} -> ${r} ${JSON.stringify([h, q])}`);
 // Justin, 30.12., 18:23: „einmal hatte er zwei äxte“
-await stell('alle', 900); await s.keyboard.press('Digit1'); await lauf(1); await E(() => { __spiel.eingabe.zweit = true; laufe(0.3); }); await s.keyboard.down('KeyV'); await lauf(0.05); await s.keyboard.up('KeyV');
-r = await E(() => { let flog = 0, doppelt = 0; for (let i = 0; i < 60; i++) { laufe(1 / 60); const w = __spiel.axtwurf(); if (w) { flog++; if (__spiel.schuss.axt.visible) doppelt++; } } __spiel.eingabe.zweit = false; return { flog, doppelt }; }); pruef('Fliegt die Axt, ist die Hand leer', r.flog > 0 && r.doppelt === 0, JSON.stringify(r));
-await lauf(1.5); r = await E(() => { const f = __spiel.selbstfigur(); return { ruecken: f.fig.teil.axt.visible, hand: f.axt.visible }; }); pruef('Schulterblick: eine Axt, in der Hand', !r.ruecken && r.hand, JSON.stringify(r));
+for (const w of ['alle', 'axt']) {
+  await stell(w, 900); await lauf(1); await s.keyboard.down('KeyV'); await lauf(0.05); await s.keyboard.up('KeyV');
+  r = await E(() => { let zwei = 0, keine = 0; for (let i = 0; i < 60; i++) { laufe(1 / 60); const f = __spiel.selbstfigur(), n = +f.fig.teil.axt.visible + +f.axt.visible; if (n > 1) zwei++; if (!n) keine++; } return { zwei, keine }; });
+  pruef(`Schulterblick: immer genau eine Axt (${w})`, !r.zwei && !r.keine, JSON.stringify(r));
+}
 pruef('Keine Fehlermeldung', !fehler.length, fehler.slice(0, 3).join(' | '));
 await b.close(); srv.close(); process.exit(schlecht ? 1 : 0);

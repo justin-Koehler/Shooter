@@ -1,4 +1,5 @@
 // Portraits of all enemies with their names: node werkzeuge/gegnerbilder.mjs <folder> [kinds, comma separated]
+// STUFEN=1: every kind in its four states of damage side by side (stufen.jpg)
 // Writes one picture per enemy and an overview (gegner-mit-namen.png).
 import { createRequire } from 'node:module';
 import http from 'node:http';
@@ -19,6 +20,12 @@ const ort = `http://localhost:${srv.address().port}`, b = await chromium.launch(
 const s = await b.newPage({ viewport: { width: 640, height: 720 }, deviceScaleFactor: 2 });
 s.on('pageerror', (e) => console.error('Seitenfehler:', e.message));
 await s.goto(ort); await s.waitForFunction('window.__bereit === true', null, { timeout: 120000 });
+if (process.env.STUFEN) {
+  await s.setViewportSize({ width: 300, height: 340 }); await s.evaluate('window.groesse()'); const Z = [];
+  for (const art of nur) { const R = []; for (const leben of [1, 0.55, 0.3, 0.12]) { const e = await s.evaluate(([a, l]) => window.zeige(a, { leben: l, hoch: 0.1 }), [art, leben]); R.push({ n: e.name, b: 'data:image/jpeg;base64,' + (await s.screenshot({ type: 'jpeg', quality: 88 })).toString('base64') }); } Z.push(R); }
+  const u = await b.newPage({ viewport: { width: 1860, height: 800 } }); await u.setContent(`<style>body{margin:0;padding:12px;background:#14112b;display:grid;grid-template-columns:1fr 1fr;gap:12px;font:700 20px sans-serif;color:#fff}div{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}b{grid-column:span 4}img{width:100%;display:block}</style>` + Z.map((R) => `<div><b>${R[0].n}: heil, 55 %, 30 %, 12 %</b>${R.map((q) => `<img src="${q.b}">`).join('')}</div>`).join(''));
+  await u.waitForTimeout(400); await u.screenshot({ path: path.join(ziel, 'stufen.jpg'), type: 'jpeg', quality: 88, fullPage: true }); await b.close(); srv.close(); process.exit(0);
+}
 const liste = [];
 for (const art of nur) { const gross = art === 'goliath' && nur.length > 1; await s.setViewportSize({ width: gross ? 1300 : 640, height: 720 }); await s.evaluate('window.dispatchEvent(new Event("resize"))'); await s.waitForTimeout(100);
   const e = await s.evaluate((a) => { window.groesse && window.groesse(); return window.zeige(a); }, art), bild = await s.screenshot({ path: path.join(ziel, art + '.png') }); liste.push({ ...e, gross, bild: 'data:image/png;base64,' + bild.toString('base64') }); console.log(art, e.hoehe + ' m'); }
