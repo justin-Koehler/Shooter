@@ -57,6 +57,7 @@ export class Gefecht {
     this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss, o.modelle);
     this._schiffWeg = [];
     this.uhr = 0;
+    this.wagen = null;            // vehicles that can be shot to bits (offenspiel.js): { treffer(wagen, schaden), knall(x, y, z, radius, schaden) }
     this.eigenAua = [];           // hits on the player from outside the battle (Infinity: fire, blasts): { schaden, x, z, art }
     this.abreissbar = [];         // plaza cover boxes the Breaker may tear down (main.js fills it)
   }
@@ -293,6 +294,7 @@ export class Gefecht {
       this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : (opt && opt.farbe) || [0.5, 0.85, 1.0], 6);
       return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0, weit: a.t };
     }
+    if (a.kasten && a.kasten.wagen) this.wagen?.treffer(a.kasten.wagen, wert(null));
     const ding = !!(a.kasten && a.kasten.ding);
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
     else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
@@ -396,6 +398,7 @@ export class Gefecht {
   wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
     if (this.bruch) this.bruch.knall(x, y, z, radius, schaden);
+    this.wagen?.knall(x, y, z, radius, schaden);
     if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);
     for (const g of S.gegner) {
       const dx = g.k.x - x, dz = g.k.z - z, d = Math.hypot(dx, g.k.y + g.a.h / 2 - y, dz), R = radius + g.a.r;
