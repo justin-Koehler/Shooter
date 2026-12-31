@@ -107,6 +107,8 @@ ph = np.radians(np.linspace(22, 338, 180))
 teile['kragen'] = (*stoff(ring(ph, 30, lambda s, p_: np.c_[(6.4 + 2.4 * s) * np.sin(p_), 6.4 - (7.3 + 2.4 * s) * np.cos(p_), -13.0 - 2.6 * (np.cos(p_) * .5 + .5) + 1.6 * np.sin(s * np.pi * .9) - 2.2 * s ** 2]), .35, 1, 'ddd5c4', 'f4eee0', 'a89c88'), 'stoff')
 ph = np.linspace(0, 2 * np.pi, 160)
 teile['jacke'] = (*stoff(ring(ph, 50, lambda s, p_: np.c_[(8.1 + 10.5 * s ** .7) * np.sin(p_), 6.5 - (7.9 + 4.2 * s ** .8) * np.cos(p_), -15.2 - 2.6 * (np.cos(p_) * .5 + .5) - 9 * s ** 1.9 + .2 * np.sin(p_ * 7 + s * 5) * s + .8 * np.exp(-((s - .06) / .07) ** 2)]), .6, 2, '3f5a47', '6f8a68', '22332a'), 'stoff')
+from person_teile import formen
+teile = formen('levin', teile)
 ANS = {'vorn': 0, 'schraeg': 35, 'seite': 90}
 zeige(teile, {n + '-grau': g for n, g in ANS.items()}, o, ton=True)
 if not GRAU: zeige(teile, ANS, o, proben=24)

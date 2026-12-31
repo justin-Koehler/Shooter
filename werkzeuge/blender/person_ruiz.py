@@ -27,7 +27,7 @@ f.dazu(nase, .3).weg(f.kugel((.9,-3.9,-5.75), .45), .2)
 f.dazu(k([(0,-3,-6.3),(2.2,-2.7,-6.6),(3.4,-1.6,-8.4),(0,-3.0,-8.6),(1.8,-2.6,-9.6),(0,0,-7),(3.4,0,-8)], .4, True), .7)
 f.dazu(k([(0,-3.25,-9.0),(1.4,-3.05,-9.0),(2.5,-2.1,-8.9),(0,-2.9,-9.5),(0,-2.4,-8.6)], .15, True), .25)
 zm = -8.55 - .045 * X ** 2
-f.weg(np.maximum(np.abs(Z - zm) - .10, np.maximum(X - 2.7, Y + 1.6)), .05)
+f.weg(np.maximum(np.abs(Z - zm) - .10, np.maximum(X - 2.7, Y + 2.4)), .05)
 ohr = k([(6.4,3.2,1.6),(8.0,4.8,2.2),(8.4,6.6,1.0),(8.1,6.6,-1.6),(7.3,5.4,-3.6),(6.4,3.8,-3.9),(6,3.4,-1),(6,4.6,1),(7.4,6,1.8)], .3)
 f.dazu(smax(smax(ohr, -f.kugel((8.3,4.5,-.2), 1.45), .2), -f.kugel((7.6,3.9,-1.6), .75), .2), .3)
 V, T = f.netz(); m = Malen(V, T, saat=23); S = m.S; x, y, z = S.T
@@ -70,4 +70,5 @@ def jacke(s, p): return np.c_[(7.3 + 14.5 * s ** .6) * np.sin(p), 6.5 - (7.6 + 5
 v, t, c = stoff(ring(ph, 70, jacke), .7, 2, '2f2d31', '4a4850', '1b1a1e')
 streif = stufe(.14, .0, np.abs(v[:, 2] + 22.6 + 1.2 * np.cos(np.arctan2(v[:, 0], -(v[:, 1] - 6.5)))) - 1.0); c = mix(c, hexf('e3c43a'), streif); c = mix(c, hexf('c9ccc8'), streif * stufe(.45, .25, np.abs(v[:, 2] + 22.6 + 1.2 * np.cos(np.arctan2(v[:, 0], -(v[:, 1] - 6.5))))))
 teile['jacke'] = (v, t, c, 'stoff')
+teile = formen('ruiz', teile)
 bilder(teile, o, 'RUIZ, Captain der Feuerwache 9: bemalt', 'grau' in sys.argv)

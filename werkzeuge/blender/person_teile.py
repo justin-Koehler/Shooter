@@ -92,3 +92,64 @@ def schlaefe(f, x, k=.8):
 def nacken(f, x, k=1.0):
     """Verbindet Kiefer und Hals hinter der Wange."""
     f.dazu(f.koerper([(0, -1, -7), (x * .72, -.5, -7.5), (x * .97, 2, -5), (x, 4, -1), (x * .95, 7, -1), (x * .75, 8.5, -6), (0, 9, -7), (x * .66, 4, -11), (0, 0, -12), (0, 7, -11)], .8, True), k)
+
+
+# ---------------------------------------------------------------- Anatomie je Person (Justin, 31.12., 14:07)
+# Alles wirkt auf alle Teile gleich, damit Lider, Haare und Brille sitzen bleiben. Lage in cm: x links, -y vorn, z hoch.
+#   breite: (z, Faktor) quer;  hoehe: (z alt, z neu) für kürzeres Gesicht, Kinn und Hals
+#   mass:   (Mitte, Radius, (sx, sy, sz)) vergrößert um die Mitte;  schub: (Mitte, Radius, (dx, dy, dz));  x != 0 gilt gespiegelt
+def beide(c, v=None):
+    """Ein Eintrag links und rechts gespiegelt; v: Verschiebung, ihr x spiegelt mit."""
+    return [(c, v)] if not c[0] else [(c, v), ((-c[0], *c[1:]), None if v is None else (-v[0], *v[1:]))]
+
+
+ANATOMIE = dict(
+    levin=dict(breite=((10, 2, -4, -8, -11.5, -15), (1, 1.02, 1.09, 1.07, .9, .8)), hoehe=((-11, -15, -22), (-11, -13.6, -19)),
+               mass=[((3, -2.2, -.2), 3.0, (1.14, 1.06, 1.18)), ((0, -4, -3.6), 3.6, (1, .9, .82))]),
+    ruiz=dict(breite=((10, 2, -4, -9, -12, -16), (1, 1, 1.05, 1.15, 1.18, 1.16)), hoehe=((-11, -15, -22), (-11, -14, -20)),
+              mass=[((5.2, -1.4, -2.4), 2.6, (1.1, 1.14, 1)), ((0, -3.8, -3.4), 3.8, (1.18, .9, .86))], schub=[((2.8, -3, 1.9), 2.6, (0, -.55, -.1))]),
+    nora=dict(breite=((10, 2, -3, -7, -11, -15), (1.05, 1.08, 1.18, 1.16, 1.06, 1.08)), hoehe=((0, -5, -9, -11, -15, -22), (0, -4.5, -7.8, -9.2, -12, -17.5)),
+              mass=[((0, -3.9, -3.9), 1.9, (1.14, .93, 1.06)), ((0, -3.1, -7.4), 2.2, (1, 1.12, 1.28))]),
+    aydin=dict(breite=((10, 2, -3, -7, -10, -15), (1, 1.02, 1.1, 1.11, 1.02, 1.12)), hoehe=((-10, -14, -22), (-10, -12, -17.5)),
+               schub=[((4.2, -1.2, -6.4), 2.6, (.2, -.1, -.8)), ((2.9, -2.8, .6), 1.4, (0, -.1, -.34))]),
+    mara=dict(breite=((10, 0, -5, -9, -12), (.98, 1.03, 1, .92, .92)), hoehe=((0, -4.5, -8.5, -12, -15, -22), (0, -3.9, -7.3, -10.4, -13, -19)),
+              mass=[((0, -4.6, -3.8), 4.6, (.8, .68, .8)), ((4.6, -1.5, -2), 2.3, (1.1, 1.16, 1.05)), ((2.9, -2.3, -.1), 2.6, (1.12, 1, .9))]),
+    ben=dict(breite=((10, -3, -8, -11, -15), (1, .98, 1.02, 1.14, 1.05)), hoehe=((-13, -17, -22), (-13, -15.6, -20)),
+             schub=[((4.8, -1.6, -5.8), 2.8, (-.85, .5, 0))], mass=[((0, -4.8, -2.4), 4.2, (1.12, 1.04, .9))], einzeln=[((3, -2.9, .5), 1.3, (0, 0, -.36))]),
+    oskar=dict(breite=((10, 2, -4, -9, -15), (1, 1.04, 1.08, 1.02, 1)), hoehe=((0, -6, -12, -15, -22), (0, -5.5, -10.6, -13, -18)),
+               mass=[((0, -5, -4.4), 3.8, (1.3, 1.18, 1.18)), ((7.8, 5, -.6), 4.2, (1.16, 1.12, 1.22))], einzeln=[((2.8, -2.2, -7.8), 2.2, (0, 0, .7))]))
+
+
+def glaetten(V, T, n=40):
+    """Taubin-Glättung der Haut: nimmt Facetten und die Kante über der Stirn, ohne zu schrumpfen. Augen und Mund bleiben scharf."""
+    from scipy.sparse import coo_matrix
+    E = np.r_[T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]; A_ = coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (len(V), len(V))).tocsr(); A_ = A_ + A_.T; A_.data[:] = 1
+    grad = np.maximum(np.asarray(A_.sum(1)).ravel(), 1)[:, None]
+    frei = np.ones((len(V), 1))
+    for c, r in (((3, -2.2, -.2), 2.6), ((-3, -2.2, -.2), 2.6), ((0, -3, -7.8), 2.8)):
+        frei = np.minimum(frei, np.clip(np.linalg.norm((V - A(*c)) / A(1, 1.6, 1), axis=1) / r, .1, 1)[:, None])
+    for i in range(2 * n): V = V + (.6 if i % 2 == 0 else -.62) * frei * (A_ @ V / grad - V)
+    # Stirn und Brauenbogen zusätzlich weich: dort lief eine waagrechte Kante quer (Lider ausgenommen)
+    x, y, z = V.T; band = (np.clip((z - 1.3) / .8, 0, 1) * np.clip((8 - z) / 1.5, 0, 1) * np.clip((2 - y) / 2, 0, 1))[:, None]
+    for i in range(350): V = V + .6 * band * (A_ @ V / grad - V)
+    return V
+
+
+def formen(name, teile):
+    p = ANATOMIE[name]
+
+    def forme(v):
+        v = np.array(v, float); w = v.copy()
+        for c, r, s in [e for q in p.get('mass', []) for e in [(c, q[1], q[2]) for c, _ in beide(q[0])]]:
+            d = v - A(*c); g = np.clip(1 - (np.linalg.norm(d, axis=1) / r) ** 2, 0, 1) ** 2; w += d * g[:, None] * (A(*s) - 1)
+        schuebe = [(c, q[1], u) for q in p.get('schub', []) for c, u in beide(q[0], q[2])] + list(p.get('einzeln', []))
+        for c, r, u in schuebe:
+            g = np.clip(1 - (np.linalg.norm(v - A(*c), axis=1) / r) ** 2, 0, 1) ** 2; w += g[:, None] * A(*u)
+        z, f = p['breite']; w[:, 0] *= np.interp(v[:, 2], z[::-1], f[::-1])
+        alt_, neu = p['hoehe']; o = w[:, 2]; z_ = np.interp(o, alt_[::-1], neu[::-1])
+        w[:, 2] = np.where(o > alt_[0], o, np.where(o < alt_[-1], o + neu[-1] - alt_[-1], z_)); return w
+    aus = {}
+    for n, q in teile.items():
+        v = glaetten(q[0], q[1]) if n == 'haut' else q[0]
+        aus[n] = (forme(v), *q[1:])
+    return aus

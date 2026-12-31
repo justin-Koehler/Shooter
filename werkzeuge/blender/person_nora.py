@@ -28,7 +28,7 @@ f.dazu(k([(0,-3,-6),(1.8,-2.7,-6.4),(2.7,-1.8,-7.4),(0,-3.0,-7.6),(1.4,-2.6,-8.6
 f.dazu(k([(0,-3.3,-6.75),(.45,-3.45,-6.55),(1.0,-3.3,-6.6),(2.4,-2.3,-7.0),(0,-3.0,-6.2),(0,-2.4,-7.2),(2.2,-2.0,-6.8)], .12, True), .25)
 f.dazu(k([(0,-3.45,-7.9),(1.1,-3.2,-7.85),(2.2,-2.4,-7.25),(0,-2.9,-8.6),(0,-2.3,-7.5),(1.4,-2.4,-8.3)], .25, True), .25)
 zm = -7.38 + .075 * X ** 2
-f.weg(np.maximum(np.abs(Z - zm) - .09, np.maximum(X - 2.35, Y + 1.6)), .05)
+f.weg(np.maximum(np.abs(Z - zm) - .09, np.maximum(X - 2.35, Y + 2.4)), .05)
 ohr = k([(5.9,3.2,.9),(7.0,4.4,1.3),(7.2,5.8,.4),(6.9,5.6,-1.6),(6.2,4.4,-3.0),(5.6,3.2,-2.9),(5.5,3,-1),(5.6,4.4,.6)], .35)
 f.dazu(smax(ohr, -f.kugel((7.3,4.0,-.4), 1.0), .2), .3)
 V, T = f.netz(); m = Malen(V, T, saat=31); S = m.S; x, y, z = S.T
@@ -80,4 +80,5 @@ teile['kragen'] = (*stoff(ring(ph, 24, roll), .4, 1, 'b0553a', 'c97055', '7a3526
 def pulli(s, p): return np.c_[(5.2 + 11.5 * s ** .6) * np.sin(p), 5.8 - (5.4 + 5.0 * s ** .8) * np.cos(p), -14.6 - 1.6 * (np.cos(p) * .5 + .5) - 10 * s ** 1.8 + .12 * np.sin(p * 60) * s]
 teile['pulli'] = (*stoff(ring(ph, 60, pulli), .5, 2, 'b35a3e', 'b35a3e', '8a3f2c'), 'stoff')
 for s in (1, -1): teile['traeger%d' % s] = (*rohr([pulli(t_, np.array([s * (.75 - .2 * t_)]))[0] + [0, -.55, .35] for t_ in np.linspace(.12, .95, 10)], .6, '2f4a52'), 'stoff')
+teile = formen('nora', teile)
 bilder(teile, o, 'NORA, die Kioskbesitzerin: bemalt', 'grau' in sys.argv)

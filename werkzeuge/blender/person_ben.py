@@ -26,7 +26,7 @@ f.dazu(nase, .3).weg(f.kugel((.75,-3.9,-5.6), .4), .2)
 f.dazu(k([(0,-3,-6.3),(1.8,-2.7,-6.8),(2.9,-1.6,-8.4),(0,-3,-8.8),(1.5,-2.6,-9.8),(0,0,-7),(3,0,-8.6)], .4, True), .7)
 f.dazu(k([(0,-3.25,-9.0),(1.2,-3.0,-9.0),(2.2,-2.0,-9.2),(0,-2.9,-9.7),(0,-2.4,-8.6)], .15, True), .25)
 zm = -8.55 - .07 * X ** 2
-f.weg(np.maximum(np.abs(Z - zm) - .10, np.maximum(X - 2.4, Y + 1.6)), .05)
+f.weg(np.maximum(np.abs(Z - zm) - .10, np.maximum(X - 2.4, Y + 2.4)), .05)
 V, T = f.netz(); m = Malen(V, T, saat=61); S = m.S; x, y, z = S.T
 fleck = haut(m, ('bd957c', 'c5a088', 'a8776a', 'a96b5e', '7a5560', 'ad6f60'), bart=.7, bartfarbe='56443b', lippen='94625a', augen=(2.85,-.4), nase=(-4.6,-4.4), mund=-8.6)
 m.C = mix(m.C, hexf('6a4658'), fleck((2.8,-2,-2.0), (1.9,1.8,.8)) * .5); m.C = mix(m.C, hexf('7a5a55'), fleck((4.6,-1,-6.4), (1.6,2,2.4)) * .4)
@@ -59,4 +59,5 @@ def scheibe(r, farbe, vor):
 teile['abz'] = scheibe(2.1, 'b98a32', 0); teile['abz2'] = scheibe(1.5, '7c2018', .35)
 teile['neun'] = (*rohr([ab + [a, -.75 + .45 * a, b] for a, b in ((.45,.25),(.0,.05),(-.4,.35),(-.05,.8),(.42,.55),(.45,.25),(.3,-.35),(-.25,-.8))], .17, 'f1e6c8', n=60), 'stoff')
 teile['gurt'] = (*rohr([js(t_, np.array([-.85 + 1.0 * t_]))[0] + [0, -.7, .5] for t_ in np.linspace(.02, .9, 12)], .65, '262222'), 'stoff')
+teile = formen('ben', teile)
 bilder(teile, o, 'BEN, früher Feuerwache 9: bemalt', 'grau' in sys.argv)
