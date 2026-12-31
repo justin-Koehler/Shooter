@@ -61,14 +61,17 @@ const ORI = {
   fuchs(B, o, t, d, k, L) { const s = L.s ??= Math.sign((k.x - o.x) * Math.cos(o.a) - (k.z - o.z) * Math.sin(o.a)) || 1, u = t - 0.75, f = weich(u / 0.5), lauf = Math.max(0, u - 0.5) * 1.5, n = 0.12 + f * 0.75, q = s * lauf, y = u < 0 ? o.y : L.y + (o.y - L.y) * (1 - f * f) + (lauf > 0 ? Math.abs(Math.sin(t * 9)) * 0.09 : 0); B.falte('fuchs', o.x + Math.sin(o.a) * n + Math.cos(o.a) * q, y, o.z + Math.cos(o.a) * n - Math.sin(o.a) * q, o.a + (lauf > 0 ? -s * PI / 2 : PI), 1.35, t, d, { nick: lauf > 0 ? Math.sin(t * 9) * 0.14 : 0, boden: L.y }); },
   boot(B, o, t, d) { const w = t * 0.45; B.falte('boot', o.x + Math.sin(w) * 0.35, o.y + 0.01 + Math.sin(t * 2.6) * 0.012, o.z + Math.cos(w) * 0.6, w + 0.5, 1.1, t, d, { roll: Math.sin(t * 2.1) * 0.1, nick: Math.sin(t * 1.7) * 0.06, boden: o.y }); },
   kueken(B, o, t, d, k, L) { L.a ??= zuK(o, k) + 1.25; for (let i = 0; i < 5; i++) { const u = t - i * 0.3, r = 0.35 + Math.max(0, u - 0.9) * 0.45 + (i ? 0 : 0.12), w = L.a + Math.sin(r * 1.6) * 0.18; B.falte('kueken', o.x + Math.sin(w) * r, L.y + Math.abs(Math.sin(t * 10 + i)) * 0.03, o.z + Math.cos(w) * r, w + PI, i ? 0.95 : 1.45, u, d - i * 0.1, { roll: Math.sin(t * 10 + i) * 0.12, boden: L.y, blatt: 0xf4d982 }); } },
-  // lose Blätter folgen ihm wie ein kleiner Vogelschwarm
+  // ein paar lose Blätter liegen am Weg und bleiben liegen. Geht er daran vorbei, falten sich drei zu Kranichen und fliegen davon (Justin, 31.12., 16:30)
   schwarm(B, o, t, d, k, L) {
-    const dt = L.dt || 0.016, kx = dt && L.kx !== undefined ? (k.x - L.kx) / dt : 0, kz = dt && L.kz !== undefined ? (k.z - L.kz) / dt : 0; L.kx = k.x; L.kz = k.z; const S = L.s || (L.s = Array.from({ length: 9 }, (_, i) => ({ x: o.x + Math.sin(i * 2.4) * 1.6, y: L.y + 0.05, z: o.z + Math.cos(i * 2.4) * 1.6, vx: 0, vy: 0, vz: 0 }))), ab = t > d - 1.6, bx = -Math.sin(k.gier), bz = -Math.cos(k.gier);
+    const S = L.s || (L.s = Array.from({ length: 6 }, (_, i) => { const w = i * 2.4 + 0.5, r = 0.4 + i * 0.26, s = Math.sin(o.x * 7 + o.z * 3) > 0 ? 1.5 : -1.5, x = o.x - k.dz * s + Math.sin(w) * r, z = o.z + k.dx * s + Math.cos(w) * r; return { x, z, y: L.grund(x, z), los: -1, s: Math.sign(s) }; }).filter((p) => Math.abs(p.y - L.y) < 0.4));   // nicht auf Kisten oder in Wänden
+    const v = L.dt && L.kx !== undefined ? Math.min(9, Math.hypot(k.x - L.kx, k.z - L.kz) / L.dt) : 0; L.kx = k.x; L.kz = k.z;   // rennt er, falten sie sich früher, sonst sähe er sie nie
     S.forEach((p, i) => {
-      if (t < i * 0.12) { B.setze('blatt', p.x, p.y, p.z, i, 0.32 * rein(t, 0.3), {}); return; }
-      if (ab) { p.vy += (-0.7 - p.vy) * Math.min(1, 3 * dt); p.vx *= 1 - 1.5 * dt; p.vz *= 1 - 1.5 * dt; } else { const w = i * 2.4 + t * 1.3, zx = k.x + bx * 3.2 + Math.sin(w) * 1.25 - bz * Math.sin(t * 0.7) * 1.2, zy = k.y + 1.75 + Math.sin(t * 1.9 + i * 1.7) * 0.4, zz = k.z + bz * 3.2 + Math.cos(w) * 1.25 + bx * Math.sin(t * 0.7) * 1.2; p.vx += ((zx - p.x) * 5 - (p.vx - kx) * 3) * dt; p.vy += ((zy - p.y) * 5 - p.vy * 3) * dt; p.vz += ((zz - p.z) * 5 - (p.vz - kz) * 3) * dt; }
-      p.x += p.vx * dt; p.y = Math.max(L.y + 0.03, p.y + p.vy * dt); p.z += p.vz * dt; const liegt = p.y <= L.y + 0.031;
-      B.setze('blatt', p.x, p.y, p.z, Math.atan2(-p.vx, -p.vz) + i, 0.34 * raus(t, d, 0.5), { nick: liegt ? 0 : Math.sin(t * 7 + i) * 0.5, roll: liegt ? 0 : Math.sin(t * 5 + i * 2) * 0.6, farbe: i % 4 === 1 ? 0xf0a090 : i % 4 === 3 ? GOLD : CREME });
+      const x = p.x - k.x, z = p.z - k.z, l = Math.hypot(x, z), kranich = i % 2 === 0; if (kranich && p.los < 0 && v > 0.5 && l < 2.4 + v * 0.65 && t > 0.6 && t < d - 4) { p.los = t + i * 0.09; p.v = 2 + v * 0.55; p.w = Math.atan2(k.dx, k.dz) - p.s * (0.25 + i * 0.17); if (!L.laut) { L.laut = true; L.ton(); } }
+      const u = p.los < 0 ? -1 : t - p.los, hell = i % 4 === 2 ? 0xf0a090 : CREME;
+      if (u < 0) { const h = klemm(1 - l / 3) * (0.5 + 0.5 * Math.sin(t * 6 + i)); B.setze('blatt', p.x, p.y + 0.03 + h * 0.04, p.z, i * 1.9, 0.26 * rein(t, 0.8) * raus(t, d, 1.2), { nick: h * 0.25, roll: h * 0.2, farbe: hell }); return; }
+      // schräg voraus und nach oben, zur Seite weg; er bleibt nicht bei ihm, am Ende wird er mit der Entfernung klein
+      const f = Math.max(0, u - 0.5), w = p.w - p.s * f * 0.16, r = f * p.v + f * f * 1.1, g = 0.46 * raus(u, 4, 1.5);
+      if (u < 4) B.falte('kranich', p.x + Math.sin(w) * r, p.y + 0.05 + weich(u / 0.5) * 0.5 + f * 1.3 + f * f * 0.25, p.z + Math.cos(w) * r, w + PI, g, u, 9, { farbe: hell, blatt: hell, nick: 0.2, roll: Math.sin(u * 1.7 + i) * 0.15 });
     });
   },
 };
@@ -94,7 +97,7 @@ export class Resonanzspiel {
   }
   _ueberall(art) {
     const p = this._p; if (art === 'wand') { this.seite = 0; const w = this._wand(p); if (w) this.seite = w.s; return w; }
-    if (!p.boden) return null; const l = art === 'luft' ? 2.5 : 4.2, x = p.x + p.dx * l, z = p.z + p.dz * l; if (this._strahl(p.x, p.y + 0.6, p.z, p.dx, 0, p.dz, l + 1.3)) return null;
+    if (!p.boden) return null; const l = art === 'luft' ? 2.5 : art === 'weg' ? 10 : 4.2, x = p.x + p.dx * l, z = p.z + p.dz * l; if (this._strahl(p.x, p.y + 0.6, p.z, p.dx, 0, p.dz, l + 1.3)) return null;
     const y = this._grund(x, p.y + 1, z); return Math.abs(y - p.y) < 0.5 ? { x, y, z } : null;
   }
   schritt(dt, held) {
@@ -105,8 +108,8 @@ export class Resonanzspiel {
   }
   zeige(held, { tat, ort, dauer }) {
     // Boden, auf dem gelaufen wird: bei Dingen und Plakaten die Höhe, auf der er steht, sonst die unter dem Ort
-    const L = { y: ort.art ? this._p.y : ort.y, sucht: () => this._wand(this._p, 7), heiss: !!(this.d.heiss && this.d.heiss()) };
-    this.aktiv.push({ held, tat, ort, t: 0, d: dauer, L }); if (this.d.ton) this.d.ton(held, tat);
+    const L = { y: ort.art ? this._p.y : ort.y, sucht: () => this._wand(this._p, 7), heiss: !!(this.d.heiss && this.d.heiss()), grund: (x, z) => this._grund(x, ort.y + 1, z), ton: () => this.d.ton && this.d.ton(held, tat) };
+    this.aktiv.push({ held, tat, ort, t: 0, d: dauer, L }); if (this.d.ton && tat !== 'schwarm') this.d.ton(held, tat);   // die Blätter am Weg sind erst zu hören, wenn sie auffliegen
   }
   _male(dt) {
     const h = this.held, A = this.aktiv; if (!A.length && !this.war) return; this.war = A.length > 0; if (!VORFUEHRUNG[h] && A.length) return;

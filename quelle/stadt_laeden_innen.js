@@ -5,7 +5,8 @@ import { S, F } from './brooklynform.js';
 import { DING } from './brooklynauslage.js';
 import { waren } from './brooklynhaus.js';
 import { schrift } from './schrift.js';
-import { fahrrad } from './brooklyngehweg.js';
+import { kioskAussen, kioskInnen } from './stadt_kiosk.js';
+import { restwertFenster, restwertFront } from './stadt_restwert.js';
 import { figurNetz } from './leute.js';
 import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
 
@@ -59,6 +60,7 @@ export const RAUM_LAEDEN = {
     for (const [x, z, n] of [[1.0, -12.0, 3], [1.8, -12.1, 2], [2.7, -12.2, 4], [3.6, -12.0, 1], [8.1, -11.9, 3], [8.1, -10.9, 2]]) kisten(f, x, z, n, r);
     f.k(6.15, 7.45, 2.82, 3.05, -12.68, -12.62, F('#3f9d58'), S.leucht, 'h'); schrift(f, 'YARD', 6.8, 2.86, -12.6, 0.022, F('#fff6dc'), S.leucht, 0.008);
     for (const z of [-1.8, -4.4, -6.8]) haenge(f, 4.4, z, '#e8a03a', 2.6, 0.32); for (const z of [-2.6, -5.8]) haenge(f, 7.6, z, '#c4322c'); for (const z of [-2.4, -6]) haenge(f, 1.4, z, '#e8b04a');
+    kioskInnen(f, M, ort.tafeln);
   },
   // the junk shop: a rummage crate, a workbench, old machines
   restwert(f, M, r, ort, { tresen, kasse, haenge, roehre }) {
@@ -81,7 +83,7 @@ export const RAUM_LAEDEN = {
     f.in(2.0, 0, -12.68, 0, () => { f.k(0, 4.6, 0.3, 2.3, 0, 0.3, F('#7a4228'), S.holz, 'hu', 0.02); for (let j = 0; j < 6; j++) for (let i = 0; i < 12; i++) { f.k(0.06 + i * 0.376, 0.4 + i * 0.376, 0.4 + j * 0.31, 0.66 + j * 0.31, 0.3, 0.33, F(HELL, 0.8 + ((i * 5 + j * 3) % 4) * 0.12), S.holz, 'h'); f.kugel(0.23 + i * 0.376, 0.53 + j * 0.31, 0.35, 0.025, 5, F(GOLD), S.metall); } });
     // on the floor, on the wall, from the ceiling
     ding(f, 'reifen', 7.2, 0, -11.6, 0, r, 5); ding(f, 'reifen', 7.0, 0, -4.6, 0, r, 3); ding(f, 'kiste', 7.1, 0, -3.3, 0.4, r, '#8fa82c'); ding(f, 'kartons', 1.0, 0, -10.4, 0.3, r, 9); ding(f, 'werkbank', 1.0, 0, -2.4, PI / 2, r);
-    for (const x of [1.0, 2.0, 6.0, 7.0]) { f.k(x - 0.4, x + 0.4, 0, 0.6, -0.8, -0.38, F(HOLZ), S.holz, 'u', 0.02); ding(f, ['lampe', 'spieler', 'verstaerker', 'kopfhoerer'][x % 4 | 0] || 'lampe', x, 0.6, -0.58, 0.3, r); }
+    restwertFenster(f, ort.tafeln); for (const x of [1.7, 6.3]) haenge(f, x, -1.05, '#c9842c', 2.55, 0.22);
     f.in(7.68, 0, -5.2, -PI / 2, () => { for (const [x, y] of [[1.2, 2.4], [3.6, 2.7]]) f.in(x, y, 0.08, 0, () => { for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, b = (i + 1) / 16 * 2 * PI; f.stab([Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0], [Math.cos(b) * 0.6, Math.sin(b) * 0.6, 0], 0.07, F(EISEN), S.stoff); if (i % 2) f.stab([0, 0, 0], [Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0], 0.015, F('#c9d0da'), S.metall); } }); });
     for (const [x, z] of [[2.6, -3], [5.6, -7], [3.2, -8.6]]) haenge(f, x, z, '#4a6a58', 2.6, 0.34); roehre(f, 2.6, 5.4, -11.4); haenge(f, 1.6, -6.4, '#e8a03a', 2.3, 0.2); haenge(f, 5.7, -2.2, '#c4522c');
   },
@@ -116,24 +118,14 @@ function pluesch(f, x, y, z, s, k) {
 // what makes each house its own, seen from the street (frame of the front, y 0 = shop floor)
 const aufFront = (f, h, fn) => { const s = h.S[0]; f.in(s.a[0], h.y, s.a[1], s.w, fn); };
 export function aussenSpaetschicht(f, h, g, tafeln) { aufFront(f, h, () => { f.in(8.2, 5.4, 0.1, 0, () => { f.stab([0, 0, 0], [0, 0, 1.0], 0.07, F(EISEN), S.metall); for (const s of [1, -1]) f.in(s * 0.09, 0, 1.0, s * PI / 2, () => { f.k(-0.42, 0.42, -0.5, 0.35, -0.05, 0.03, F('#ffd86a'), S.leucht, '', 0.12); f.k(0.42, 0.62, -0.28, 0.14, -0.04, 0.02, F('#ffd86a'), S.leucht); for (const x of [-0.2, 0, 0.2]) f.stab([x, 0.45, 0], [x + 0.08, 0.75, 0], 0.06, F('#fff6dc'), S.leucht); }); });
-  const Y = -0.16, H = F(HOLZ), E = F(EISEN);   // Y: the pavement lies a step below the shop floor
-  // crates of drinks (Nora knows hers again: the red one), a regular's bicycle, the newspaper stand
-  for (let i = 0; i < 3; i++) f.in(0.55 + (i % 2) * 0.04, Y + i * 0.3, 0.32, i * 0.07, () => { const c = F(['#2f5fb0', '#3f9d58', '#c4322c'][i]); f.k(-0.36, 0.36, 0, 0.07, -0.24, 0.24, c, S.lack, 'u'); for (const [a, b] of [[-0.36, -0.3], [0.3, 0.36]]) f.k(a, b, 0.07, 0.28, -0.24, 0.24, c, S.lack); for (const z of [-0.24, 0.18]) f.k(-0.3, 0.3, 0.18, 0.28, z, z + 0.06, c, S.lack); for (let n = 0; n < 6; n++) f.zyl(-0.18 + (n % 3) * 0.18, -0.09 + (n / 3 | 0) * 0.18, 0.07, 0.27, 0.05, 0.02, 7, F('#7ab8a0'), S.glas); });
-  f.in(1.85, Y, 0.3, 0, () => fahrrad(f, '#d8582c', true));
-  f.in(3.15, Y, 0.28, 0, () => { f.k(-0.4, 0.4, 0, 0.3, -0.22, 0.22, H, S.holz, 'u', 0.02); for (let j = 0; j < 2; j++) { const y = 0.42 + j * 0.34, z = 0.14 - j * 0.16; f.k(-0.4, 0.4, y - 0.12, y - 0.08, z - 0.1, z + 0.08, H, S.holz); for (const [n, x] of [['zeitung1', -0.2], ['zeitung2', 0.2]]) tafeln.push({ name: n, m: f.m.clone(), x, y: y + 0.11, z, b: 0.34, h: 0.38 }); } for (const x of [-0.4, 0.4]) f.stab([x, 0, -0.18], [x, 1.0, -0.18], 0.04, E, S.metall); });
-  // the little bench under the window, the notice board above it, the ice-cream board at the door, the bell
-  f.in(7.2, Y, 0.35, 0, () => { for (const x of [-0.85, 0.85]) f.k(x - 0.05, x + 0.05, 0, 0.45, -0.2, 0.22, E, S.metall, 'u'); for (let i = 0; i < 3; i++) f.k(-1, 1, 0.45, 0.5, -0.2 + i * 0.15, -0.08 + i * 0.15, F('#2f7a52'), S.holz, '', 0.01); f.k(-1, 1, 0.68, 0.86, -0.25, -0.21, F('#2f7a52'), S.holz, '', 0.01); });
-  f.k(6.45, 7.55, 1.3, 2.2, 0.02, 0.06, H, S.holz, 'h', 0.02); tafeln.push({ name: 'brett', m: f.m.clone(), x: 7.0, y: 1.75, z: 0.07, b: 0.98, h: 0.78 });
-  f.in(5.75, Y, 0.95, -0.35, () => { f.k(-0.28, 0.28, 0.06, 0.9, -0.03, 0.02, H, S.holz, '', 0.02); tafeln.push({ name: 'eis', m: f.m.clone(), x: 0, y: 0.5, z: 0.03, b: 0.48, h: 0.72 }); for (const x of [-0.24, 0.24]) f.stab([x, 0.85, -0.02], [x, 0, -0.32], 0.035, E, S.metall); });
-  tafeln.push({ name: 'spaet2', m: f.m.clone(), x: 4.5, y: 3.08, z: 0.2, b: 1.6, h: 0.2 });
-  f.in(8.65, Y, 0.5, 0, () => { f.k(-0.28, 0.28, 0, 1.0, -0.22, 0.22, F('#c4322c'), S.lack, 'u', 0.05); for (let i = 0; i < 4; i++) f.k(-0.22 + (i % 2) * 0.24, -0.02 + (i % 2) * 0.24, 0.35 + (i >> 1) * 0.32, 0.6 + (i >> 1) * 0.32, 0.22, 0.24, F(CREME), S.stoff, 'h'); }); }); }
-export function aussenRestwert(f, h) { aufFront(f, h, () => { f.in(4, 5.8, 0.2, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; f.stab([Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0], [Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0], 0.22, F('#c9842c'), S.metall); const b = (i + 1) / 12 * 2 * PI; f.stab([Math.cos(a) * 0.75, Math.sin(a) * 0.75, 0], [Math.cos(b) * 0.75, Math.sin(b) * 0.75, 0], 0.22, F('#e8a83a'), S.metall); } schrift(f, 'R', 0, -0.35, 0.14, 0.1, F('#ffe9a8'), S.leucht, 0.05); });
+  kioskAussen(f, tafeln); }); }
+export function aussenRestwert(f, h, g, tafeln) { aufFront(f, h, () => { restwertFront(f, tafeln); f.in(4, 5.8, 0.2, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; f.stab([Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0], [Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0], 0.22, F('#c9842c'), S.metall); const b = (i + 1) / 12 * 2 * PI; f.stab([Math.cos(a) * 0.75, Math.sin(a) * 0.75, 0], [Math.cos(b) * 0.75, Math.sin(b) * 0.75, 0], 0.22, F('#e8a83a'), S.metall); } schrift(f, 'R', 0, -0.35, 0.14, 0.1, F('#ffe9a8'), S.leucht, 0.05); });
   for (const [x, i] of [[0.9, 0], [6.9, 1]]) f.in(x, -0.15, 0.6, i ? -0.3 : 0.25, () => { f.k(-0.36, 0.36, 0, 0.3, -0.25, 0.25, F('#8a5a38'), S.holz, 'u', 0.02); if (i) { f.k(-0.28, 0.28, 0.3, 0.76, -0.22, 0.2, F('#c9c2b0'), S.lack, 'u', 0.06); f.k(-0.2, 0.1, 0.39, 0.66, 0.2, 0.215, F('#35505a'), S.glas, 'h'); } else for (let k = 0; k < 8; k++) f.stab([-0.25 + k * 0.07, 0.3, 0], [-0.3 + k * 0.09, 0.62 + (k % 3) * 0.1, (k % 2) * 0.12 - 0.06], 0.035, F(['#c9d0da', '#c9842c', '#8a8f9a'][k % 3]), S.metall); }); }); }
 export function aussenPixel(f, h) { aufFront(f, h, () => f.in(6.7, 5.5, 0.3, 0, () => { f.k(-0.95, 0.95, -0.55, 0.65, -0.08, 0.06, F('#fff6dc'), S.lack, '', 0.2); f.dreieck([-0.5, -0.5, 0.06], [-0.1, -0.5, 0.06], [-0.6, -0.95, 0.06], F('#fff6dc'), S.lack, [0, 0, 1]); schrift(f, 'POW!', 0, -0.18, 0.08, 0.075, F('#ff4a5a'), S.leucht, 0.05); })); }
 
 // the people behind the counters: figures from leute.glb, hung in once main.js has loaded the models
 const WIRTE = [   // [shop, x, z, facing x, z, variant, coat, lean]
-  ['spaetschicht', 7.6, -3.0, -1, 0.15, 3, 0x4a6a5a, 0.1], ['restwert', 3.4, -11.3, 0, 1, 4, 0x8a5a2a, 0.03], ['pixel', 2.4, -10.6, 0.15, 1, 1, 0x7a3a8a, 0],
+  ['restwert', 3.4, -11.3, 0, 1, 4, 0x8a5a2a, 0.03], ['pixel', 2.4, -10.6, 0.15, 1, 1, 0x7a3a8a, 0],
 ];
 const gruppe = new THREE.Group(); gruppe.name = 'ga_wirte'; let modelle = null;
 function stelle() {
@@ -141,7 +133,7 @@ function stelle() {
   for (const [id, x, z, dx, dz, i, farbe, lehne] of WIRTE) {
     const h = HAUS_GA[id], s = h.S[0], o = figurNetz(farbe, modelle, null, i), [wx, wz] = lokalGA(s, x, z), [vx, vz] = lokalGA(s, x + dx, z + dz), T = o.children[0].teil;
     o.position.set(wx, h.y, wz); o.rotation.y = Math.atan2(vx - wx, vz - wz); gruppe.add(o);
-    if (!T?.arm_l) continue; T.rumpf.rotation.x = lehne; T.arm_l.rotation.x = 0.35; T.arm_r.rotation.x = id === 'spaetschicht' ? 0.8 : 0.3;   // elbows towards the counter
+    if (!T?.arm_l) continue; T.rumpf.rotation.x = lehne; T.arm_l.rotation.x = 0.35; T.arm_r.rotation.x = 0.3;   // elbows towards the counter
   }
 }
 export function keeperGruppe() { stelle(); return gruppe; }

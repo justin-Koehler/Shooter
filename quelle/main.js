@@ -24,6 +24,7 @@ import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
 import { richteKoepfeEin } from './koepfe.js';
+import { setzeDrohne } from './drohne.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
@@ -184,15 +185,16 @@ async function start() {
   const [mAutos, mKampfAlt, mWaffe, mDinge, mStrasse] = await Promise.all(['autos', 'kampf', 'waffe', 'dinge', 'strasse'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): Skyhook, the landing ship
   const mLegion = await lade('legion');
+  setzeDrohne((await lade('drohne'))?.drohne);
   weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
-  const mLeute = await lade('leute');   // people of the story events (leute.js)
+  const mLeute = { ...await lade('leute'), ...await lade('story') };   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed
   const mHelden = await lade('helden'), mAxt = await lade('axt'), mAxthand = await lade('axthand'); if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
   // Brooklyn is the only city
   if (url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
-  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
+  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', leute: mLeute, legion: mLegion, strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); }
 
@@ -1488,7 +1490,7 @@ async function start() {
     if (lauf.pause) { if (koop.online() && netz.offen) { koop.uhr += dt; koop.haltung(); } leistung.pause(); eingabe.lesen(); if (jetzt - pauseBild > 100 || jetzt < pauseBild) { pauseBild = jetzt; bild.zeichne(); } return; }   // nothing moves behind the menu: ten pictures a second are enough
     spiel.uhr += dt; bildNr++; WIND.value += dt;
     if (lauf.art === 'frei') {
-      if (eingabe.war('zeit')) naechsteZeit();
+      if (spiel.heldId !== 'chalk' && eingabe.war('zeit')) naechsteZeit();   // bei Chalk öffnet T die Graffitis
       if (eingabe.war('wetter')) wetter.erzwinge(wetter.ziel > 0 ? 'trocken' : 'regen');
       if (eingabe.war('qualitaet')) naechsteStufeVon();
     }
@@ -1541,9 +1543,9 @@ async function start() {
       if (neu !== waffe) { waffe = neu; if (waffe === 'axt' && brenner.stufen >= AXT.glut.ab && !brenner.weiss) { axtGlut = Math.max(axtGlut, brenner.stufen / FUNKE.ueberhitzen.stufen); brenner.stufen = 0; anzeige.hinweis('The heat runs into the blade', 1.2); funkeKlang.glutInKlinge(); } if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
     } else waffe = 'gewehr';
     const mitAxt = istFunke && waffe === 'axt' && lauf.waffen !== 'keine';
-    const ohneWaffe = lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands
+    const ohneWaffe = istFunke && lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands (only he: Chalk keeps her can)
     $('hud').classList.toggle('axt', mitAxt && !imMenue);
-    $('hud').classList.toggle('leer', lauf.waffen === 'keine');
+    $('hud').classList.toggle('leer', ohneWaffe);
     if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
     if (istFunke && !mitAxt && darf && eingabe.einmal.has('nachladen') && blaster.perfekt(FUNKE.gewehr.perfekt)) { eingabe.war('nachladen'); gefuehl.ton('zelle', 6); }
     if (istFunke && !mitAxt && lauf.waffen === 'alle' && darf && eingabe.einmal.has('nachladen') && funkeAblassen()) eingabe.war('nachladen');

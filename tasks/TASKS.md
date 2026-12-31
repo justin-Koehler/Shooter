@@ -6,17 +6,25 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Treffer und Fähigkeiten haben Gewicht (Justin; `claude/project-thread-845wfc`; `wuchtWerte` in `quelle/gefuehl.js`): fertig. Offen: Spielprobe und Justins Urteil zum Gefühl und Ton.
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
+31.12.: Häuserblock Noras Kiosk, Phase 2 Werkstatt, Kreuzung, RESTWERT (Justin; `claude/project-thread-7rfe8m`; `quelle/stadt_werkstatt.js`, `stadt_restwert.js`, `stadt_heightsgarage.js`): fertig. Offen: Spielprobe von Hand; bewegter Mechaniker, Lieferwagen, wehende Blätter, flackerndes Schild, Klang (Phasen 5 und 6); warmes Licht bei Nacht (Phase 4). Nächste: Phase 3 Hinterhof.
+31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
+31.12.: Fahndungsdrohne (Justin abgenommen; `claude/project-thread-tmonbb`; `quelle/drohne.js`, `modelle/drohne.glb`): Modell im Spiel, ersetzt den Klotz der Fahndung. Offen: abschießbar machen und rot beim Angriff (Fahndungs-Thread), geparkte Drohnen am Revier.
+31.12.: 9th Precinct, das Polizeirevier an Fulton / Water Street (Justin; `claude/project-thread-r3uf4m`; `quelle/stadt_revier*.js`): Haus, Hof, Dach und die Übernahme durch AEGIS stehen. Offen: Fahndung (eigener Thread, Startpunkte in `REVIER`), Mission „Freund und Helfer“, Bürger betreten bzw. meiden das Haus.
+31.12.: 9th Precinct ausgebaut (Ladestationen, geparkte Drohnen, Carrier auf dem Dach; `claude/project-thread-r3uf4m`). Offen: Ankunft der Verstärkung beim Fahndungs-Thread.
 31.12.: Stadt vor dem Riss friedlich (Justin; `claude/project-thread-wln8k2`; `quelle/brooklynriss.js`, `brooklynkulisse.js`, `friede` in `offenspiel.js`, `ruht` in `gegner.js`): fertig. Offen: Spielprobe von Hand; ob auch Zerstörung die Roboter reizt (Fahndung).
+
+31.12.: Kartenrand (Justin; `claude/project-thread-0gn22f`; `quelle/stadt_rand.js`, Randklemme in `kollision.js`, `mitfahrt.js`): Bauzaun und Baustellen an allen offenen Stellen, über die kein Held kommt: fertig. Offen: Spielprobe von Hand. Phase 3 (Umland) baut hinter dem Zaun weiter.
 
 31.12.: Teststrecke 1 bis 3 (Justin): Unfallstelle und Noras Kiosk (`quelle/stadt_laeden*.js`, `station9bild.js`): fertig. Hinterhof mit drei Wegen (`quelle/stadt_hof*.js`): fertig. Offen: Spielprobe von Hand; schließbares Hoftor, Hinterausgänge weiterer Läden.
 Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute, Feuerwache 9, Aydins Wohnung, Daily Pulse (je ein Thread).
 31.12.: Ikonische Stadt, Phase 1 und 2 (Justin; `claude/project-thread-kikcoj`; `quelle/stadt_form.js`, Haushöhen in `stadtdaten.js`): fertig. [Bestand und Dateien je Phase](../doku/world/ikonische-stadt-bestand.md). Phase 3 kann beginnen.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
-31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe im Spiel. Offen: Justins Liste von 14:07 (Anatomie, Gesichter, Kleidung, sieben Körperformen, danach Charakteranimationen); dieser Thread.
+31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe nach Justins Liste von 14:07 überarbeitet und angenommen. Größe und Breite nach seiner Tabelle. Eigene Kleidung in `leute_story.py`. Offen: Körperhaltung, Charakteranimationen (`leute*.py`, `quelle/koepfe.js`); dieser Thread.
 31.12.: Station 9, Bewegungen der Figuren, Mission 1 bis 5 (`claude/project-thread-pa0zk4`; `quelle/station9regung.js`); offen: Spielprobe von Hand.
 31.12.: Station 9 – Die Kapsel, fünf Missionen spielbar (`claude/project-thread-5z2j6v`; `quelle/station9*.js`): [Stand und Lücken](../doku/missions/station9.md). Offen: Prüfung von Hand, Bewegungen, neue Figuren.
 31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
@@ -156,8 +164,12 @@ Die Reihenfolge ist unser Vorschlag.
 |---|---|---|
 | P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | in Prüfung |
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
+| P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher | in Prüfung |
+| P1 | Chalk als Frau und Chalks Ich-Sicht: Dose, Hand, Ruhe- und Laufanimationen, Sprühen, Nachladen (Justin, 31.12.); Dateien `quelle/chalkego.js`, `chalkregung.js`, `chalkdose.js`, `werkzeuge/blender/chalk_ego.py`, `chalk_frau*.py`; offen: Wortlaut beider Vorgaben in `doku/vorgaben/` | fertig, Justins Urteil offen |
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher (ersetzt durch die Zeile darunter) | in Prüfung |
 | P0 | Chalk: Radierer geht überall bis zur anderen Seite, bei höherem Ausgang hinauf (Justin, 31.12.); Dateien `quelle/chalkloch.js`, `chalklochbild.js`, `kollision.js` | fertig (PR 168) |
+| P0 | Chalk: Graffitis dezenter, T-Menü mit freischaltbaren Motiven, erstes eine Krone (Justin, 31.12.); Dateien `quelle/chalkmotive.js`, `chalkfarbe.js` | gebaut, Justins Urteil offen |
+| P0 | Chalk: Gesichtsform, Wechsel zu ihr (Kamera, Hände), Dose, Farbe an Wänden, Smiley (Justin, 31.12.) | gebaut, Justins Urteil offen |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
 | P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
@@ -166,6 +178,8 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Ori-Kopf im gemalten Stil (Justin, 31.12.); Datei `werkzeuge/blender/ori_stil.py`, Branch `claude/project-thread-glqb60` | Entwurf bei Justin, nicht im Spiel |
 | P1 | Oris Ich-Sicht: Anzeige an der Kleidung, Magazin im Ärmel, Handhaltung, Sen ([Justin, 31.12.](../doku/vorgaben/ori-ich-sicht.md)); Dateien `quelle/orianzeige.js`, `orihand.js`, `orisen.js`, `werkzeuge/blender/held_ori_hand.py` | fertig, Justins Urteil offen |
 | P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
+| P2 | Oris loses Papier in der Stadt: liegt am Weg, wird im Vorbeilaufen zu Kranichen (Justin, 31.12.); `quelle/resonanzspiel.js`, `resonanz.js` | fertig, Justins Urteil offen |
+| P1 | Ori: E faltet alle markierten Gegner in Reichweite (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |

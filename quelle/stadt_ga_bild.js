@@ -13,13 +13,15 @@ import { tafelNetz } from './stadt_ga_tafeln.js';
 import { BLOECKE } from './stadtplan.js';
 import { innen, oeffnungen } from './stadt_ga_innen.js';
 import { aussenSpaetschicht, aussenRestwert, aussenPixel, keeperGruppe } from './stadt_laeden_innen.js';
+import { wohnungen } from './stadt_kiosk.js';
 import { aussenAydin } from './stadt_s9raeume_innen.js';
 import { strasse } from './stadt_ga_strasse.js';
 import { hofBild } from './stadt_hof_bild.js';
 
+const KIOSKZEILE = ['spaetschicht', 'restwert', 'pixel'];
 const STEIN = '#ecd0b4', EISEN = '#23262b', GOLD = '#e8b04a', DUNKEL = '#22202e', PI = Math.PI;
 const LACK = { pizza: '#1f6a44', crown: '#2b2350', friseur: '#7a2520', kino: '#7a1f2c', platten: '#22314f', lokal: '#1f4a4c', blumen: '#2f6a58', baecker: '#1f5a78', spielzeug: '#c8433a', diner: '#b9c4ca', spaetschicht: '#1f4f6a', restwert: '#6a3a22', apotheke: '#14574a', eule: '#33246a', pixel: '#3a2a78', zeitung: '#1f2f38', aydin: '#2f5a48' };
-const MARKISE = { pizza: ['#2f8a4a', '#f4ead6'], platten: ['#2f5f9a', '#e9e4d8'], blumen: ['#3f9a6a', '#f6ecd8'], baecker: ['#1f6a90', '#f6ecd8'], spielzeug: ['#f0b52c', '#c4322c'], eule: ['#6a3fb5', '#f0dc5a'], spaetschicht: ['#2f7a52', '#f6ecd8'], restwert: ['#8a5a2a', '#e8c270'], pixel: ['#f0b52c', '#2b2350'], lokal: ['#7a2a24', '#d8a85a'] };
+const MARKISE = { pizza: ['#2f8a4a', '#f4ead6'], platten: ['#2f5f9a', '#e9e4d8'], blumen: ['#3f9a6a', '#f6ecd8'], baecker: ['#1f6a90', '#f6ecd8'], spielzeug: ['#f0b52c', '#c4322c'], eule: ['#6a3fb5', '#f0dc5a'], restwert: ['#8a5a2a', '#e8c270'], pixel: ['#f0b52c', '#2b2350'], lokal: ['#7a2a24', '#d8a85a'] };
 const RAHMEN = { pizza: '#f4e4cc', crown: '#3a3558', friseur: '#f4e4cc', platten: '#1f3f5a', lokal: '#f4e4cc', zeitung: '#14606a', eule: '#f0dc5a' };
 const kreis = (f, x, y, z, R, c, st, n = 20, r0 = 0) => { for (let i = 0; i < n; i++) { const P = (k, r) => [x + Math.cos(k / n * 2 * PI) * r, y + Math.sin(k / n * 2 * PI) * r, z]; if (r0) f.quad(P(i, r0), P(i + 1, r0), P(i + 1, R), P(i, R), c, st, [0, 0, 1]); else f.dreieck([x, y, z], P(i, R), P(i + 1, R), c, st, [0, 0, 1]); } };
 const rohr = (f, L, c, d = 0.07, zu = false) => { for (let i = 0; i + 1 < L.length + (zu ? 1 : 0); i++) f.stab(L[i], L[(i + 1) % L.length], d, F(c), S.leucht); };   // neon tube
@@ -62,7 +64,8 @@ function haus(f, h, g, tafeln) {
     front(f, h, i, g, tafeln); const eng = s.l < 2.5;
     if (h.id === 'kino') kinoFront(f, s.l, top, o, tafeln);
     else if (eng) { const m = s.l / 2, lo = []; for (let k = 0; k < h.n; k++) lo.push([m - 0.46, m + 0.46, H0 + k * HS + 0.85, H0 + k * HS + 2.85]); f.wand(s.l, H0, top, lo, F(h.farbe), S.ziegel); for (const q of lo) fenster(f, q, { ...o, extra: false, auf: false, sturz: 0 }, r); }
-    else stockwerke(f, s.l, h.id === 'zeitung' || s.l < 8 ? { ...o, erker: 0 } : o, r);
+    else stockwerke(f, s.l, h.id === 'zeitung' || s.l < 8 ? { ...o, erker: 0 } : KIOSKZEILE.includes(h.id) ? { ...o, extra: false, auf: false, erker: 0 } : o, r);
+    if (KIOSKZEILE.includes(h.id) && !eng) wohnungen(f, h.id, s.l, h.n);
     f.k(0, s.l, H0 - 0.02, H0 + 0.2, 0, 0.1, F(STEIN), S.stein, eng ? 'hlr' : 'h', eng ? 0 : 0.03); const alt = h.S[(i + 1) % h.S.length], vor = h.S[(i + h.S.length - 1) % h.S.length], frei = (q, k) => h.seiten[k] === 'laden' && Math.abs(Math.sin(q.w - s.w)) > 0.95;
     if (h.id !== 'kino') gesims(f, s.l, top, o, frei(vor, (i + h.S.length - 1) % h.S.length), frei(alt, (i + 1) % h.S.length));
   }));

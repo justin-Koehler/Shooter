@@ -54,6 +54,7 @@ export class Eingabe {
     this.blick = { id: null, x: 0, y: 0 };
     this.feuerId = null;
     this.strich = null;                   // [{ x, y }] solange Chalk zeichnet: die Maus malt, statt den Blick zu drehen
+    this.rad = null;                      // { x, y } solange ein Auswahlrad offen ist: die Maus wählt, statt den Blick zu drehen
     this.mx = 0; this.kraftId = null;     // rohe Mausbewegung (Bauauswahl), Finger auf dem Kraft-Knopf
 
     addEventListener('keydown', (e) => {
@@ -77,6 +78,7 @@ export class Eingabe {
     addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
       if (!this.aktiv) return;
+      if (this.rad) { this.rad.x += e.movementX; this.rad.y += e.movementY; return; }
       if (this.strich && (this.gesperrt || this._ziehen)) { this._male(e.movementX, e.movementY); return; }
       if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.mx += e.movementX; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });

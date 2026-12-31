@@ -5,6 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 31.12., 16:45 | „sobal der gegner makiert wurde also einmal abgeschossen dann kann man den falten“, auf Rückfrage „Ja, alle markierten auf einmal“: zweite ausdrückliche Ausnahme von der Ori-Regel (16:03), nur für E. **Lesart:** die Marke bleibt, bis der Gegner weg ist; E wirkt rundum bei freier Sicht |
 | 31.12., 14:41 | „die faltung der gegner muss länger dauern“ und „oris ultimate muss länger dauern bis man sie hat“ (14:40). **Lesart:** ausdrückliche Ausnahme von der Ori-Regel (16:03), nur diese zwei Zeitwerte; Drache, Wirkung und Abklingzeit bleiben. Faktoren 2 und 1,5 sind unser Vorschlag |
 | 31.12., 00:37 | „mach erstmal patch und button ins archiv“: beide Helden aus dem Spiel, Archiv `archiv/patch-button`. Ballast bleibt, wie er ist. **Lesart:** Patchs Funksätze in „Lockdown“ und Orte mit seinem Namen („Patch's lab“) bleiben, sie gehören zur Geschichte und zur Stadt |
 | 31.12., 00:28 | „Karten Komplett raus sonderräume komplett raus“: Infinity ohne Upgrade-Karten und ohne Sonderräume. **Lesart:** auch ohne ruhige Räume, Ereignisse, Aether und das Echo des letzten Laufs; Gegner und Bosse flacher, weil der Held nicht mehr wächst (**Vorschlag**). Archiv: `archiv/infinity-mit-karten` |
@@ -88,3 +89,6 @@ Mindestradius, tiefe Regionalbahn und Kreuzungen im Iron District: [Gleisnetz](.
 
 ## 31.12.: Friedliche Stadt
 Justin: „wenn der ris noch nicht da ist sollen auch keine gebäude schweben und wenn man nichts gemacht hat sollen die roboter einen in ruhe lassen“. Lesart (nicht bestätigt): „etwas gemacht“ = einen Roboter treffen (oder schon gesucht werden); Gesehenwerden und Zerstörung allein zählen nicht. Gilt in der freien Stadt, nicht in Missionen und Arenen. Hollow bleiben feindlich.
+
+## 31.12.: Chalk heißt Marisol Rivera
+Justin: „chalk soll eine frau werden“ und „ja“ auf die Frage, ob sie Marisol Rivera heißen soll. `doku/vorgaben/` bleibt im Wortlaut und nennt noch Mateo.

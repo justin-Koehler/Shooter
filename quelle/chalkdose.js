@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { u, F, klemm } from './chalkkunst.js';
 
 const R = 0.0299, BODEN = 0.0215, DECKEL = 0.140, VORN = Math.PI - 0.6, N = 256, SAEULE = 0.114;
-// Platz je Skizze: Winkel neben der Mitte (links ist −), Höhe an der Dose
-const PLATZ = { linie: [-0.26, 0.0945], kreis: [0.60, 0.0980], dreieck: [-0.50, 0.0665], stern: [0.50, 0.0665], hand: [-0.04, 0.0375] }, BREIT = 1.06, HOCH = 0.0325;
+// Aufgeräumt nach Justin (31.12., 14:49): eine Krone, ein großes Gesicht, die Skizzen nur klein in einer Reihe darunter. Platz je Skizze: Winkel neben der Mitte (links ist −), Höhe
+const PLATZ = { linie: [-0.68, 0.040], kreis: [-0.34, 0.037], dreieck: [0, 0.036], stern: [0.34, 0.037], hand: [0.68, 0.040] }, BREIT = 0.40, HOCH = 0.0125;
 const _u = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), AB = new THREE.Vector3(0, -1, 0), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const leinwand = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; return x; };
 const bild = (x) => { const t = new THREE.CanvasTexture(x.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -15,16 +15,13 @@ const wackel = (i, s = 1) => Math.sin(i * 12.9898 + s * 78.233) * 43758.5453 % 1
 // Handgezogener Strich entlang eines Pfads: ungleich dick, weil er aus versetzten Zügen besteht
 const strich = (x, p, farbe, w, un = 0) => { x.strokeStyle = farbe; for (const [dx, dy, k] of un ? [[0, 0, 0.86], [un, un * 0.5, 0.74], [-un * 0.6, un, 0.7]] : [[0, 0, 1]]) { x.save(); x.translate(dx, dy); x.lineWidth = w * k; x.stroke(p); x.restore(); } };
 
-// Eine Seite Skizzenbuch: links Tusche mit satter Farbe, rechts die blasse Bleistiftzeichnung. Darunter die Kosten: ein Tropfen je 10 Farbe, die 5 als halber
-function skizze(pfad, farbe, kosten) {
-  const x = leinwand(N * 2, N), p = new Path2D(pfad), n = Math.ceil(kosten / 10), W = N / 5.4;
+// Ein Zeichen: links Tusche mit satter Farbe, rechts die blasse Bleistiftzeichnung (noch nicht genug Farbe)
+function skizze(pfad, farbe) {
+  const x = leinwand(N * 2, N), p = new Path2D(pfad);
   for (const blei of [0, 1]) {
-    x.save(); x.translate(N * blei, 0); x.beginPath(); x.rect(0, 0, N, N); x.clip(); x.save(); x.translate(N * 0.19, 4); x.scale(N * 0.62 / 32, N * 0.62 / 32);
-    if (blei) { for (let i = 0; i < 3; i++) { x.save(); x.translate(wackel(i, 1) * 0.7, wackel(i, 2) * 0.7); x.strokeStyle = '#e9e6f2'; x.globalAlpha = 0.55; x.lineWidth = 0.6; x.stroke(p); x.restore(); } }
-    else { strich(x, p, '#fbf5e6', 9.2); strich(x, p, F.tinte, 7.6, 0.7); strich(x, p, farbe, 3.7); x.globalAlpha = 0.55; x.translate(-0.5, -0.6); strich(x, p, '#ffffff', 0.7); }
-    x.restore();
-    for (let i = 0; i < n; i++) { const mx = N / 2 + (i - (n - 1) / 2) * W, my = N * 0.85, r = N * 0.068, halb = kosten < (i + 1) * 10, t = new Path2D(); t.moveTo(mx, my - r * 2.1); t.bezierCurveTo(mx + r * 0.5, my - r, mx + r, my - r * 0.6, mx + r, my); t.arc(mx, my, r, 0, Math.PI); t.bezierCurveTo(mx - r, my - r * 0.6, mx - r * 0.5, my - r, mx, my - r * 2.1);
-      if (blei) { x.strokeStyle = '#e9e6f2'; x.globalAlpha = 0.8; x.lineWidth = 3; x.stroke(t); } else { x.strokeStyle = F.tinte; x.lineWidth = 13; x.stroke(t); x.fillStyle = F.tinte; x.fill(t); x.save(); if (halb) { x.beginPath(); x.rect(mx - r * 2, my - r * 0.35, r * 4, r * 2); x.clip(); } x.fillStyle = '#fffaf0'; x.fill(t); x.restore(); } }
+    x.save(); x.translate(N * blei, 0); x.beginPath(); x.rect(0, 0, N, N); x.clip(); x.translate(N * 0.08, N * 0.08); x.scale(N * 0.84 / 32, N * 0.84 / 32);
+    if (blei) { x.strokeStyle = '#e9e6f2'; x.globalAlpha = 0.6; x.lineWidth = 2.2; x.stroke(p); }
+    else { strich(x, p, '#fbf5e6', 9.2); strich(x, p, F.tinte, 7.6, 0.7); strich(x, p, farbe, 3.7); }
     x.restore();
   }
   return bild(x);
@@ -71,16 +68,27 @@ export function radiergummi() {
   const a = g.augen = new THREE.Mesh(new THREE.PlaneGeometry(0.022, 0.011).rotateY(Math.PI), flach(augenBild())); a.position.set(0, -0.013, -0.0092); a.visible = false; k.add(a); g.add(k); g.koerper = k; return g;
 }
 
+// Das kleine Gesicht auf der Dose (Justin, 31.12.): es grinst, schaut genervt, trägt eine Krone oder ist erschöpft
+const LAUNEN = {
+  ruhig: ['M40 62L44 66M112 58L116 62', 'M42 104Q84 134 122 92M112 90L128 98'],
+  froh: ['M34 66Q48 46 62 66M98 66Q112 46 126 66', 'M28 88Q80 162 134 84Q80 108 28 88ZM60 100L62 118M96 100L98 118'],
+  genervt: ['M30 50L68 68M92 68L130 50M46 74L54 76M106 76L114 74', 'M44 120Q62 104 80 116T118 112'],
+  krone: ['M46 74L48 80M112 70L114 76M52 36L46 8L66 22L80 4L94 22L114 8L108 36Z', 'M36 96Q80 154 126 94Q80 112 36 96Z'],
+  muede: ['M34 68Q50 80 66 70M94 70Q110 80 126 68', 'M58 124Q80 102 102 124M132 36Q146 56 134 64Q122 56 132 36'],
+};
+function launeBild(n) { const x = leinwand(160, 160); for (const d of LAUNEN[n]) { strich(x, new Path2D(d), F.tinte, 22, 1.5); strich(x, new Path2D(d), '#fffaf0', 10, 1); } return bild(x); }
+
 // Doodle im Glas: Augen, Brauen, breites Grinsen
 function gesichtBild() { const x = leinwand(384, 320); for (const [f, w] of [[F.tinte, 34], ['#fffaf0', 15]]) for (const d of ['M50 70L150 112', 'M330 58L240 108', 'M118 138L122 142', 'M264 134L268 138', 'M36 178Q190 232 350 166Q330 300 196 304Q62 300 36 178Z', 'M104 204L110 278M166 214V300M228 214L226 300M288 200L276 280']) strich(x, new Path2D(d), f, /138|134/.test(d) ? w * 1.9 : w); return bild(x); }
 function handBild() { const x = leinwand(256, 384), d = new Path2D('M96 384C92 300 84 250 70 214C30 196 22 150 34 140C52 132 66 158 82 168C74 120 64 60 88 52C112 46 112 110 120 142C122 90 124 26 150 26C176 28 164 96 162 142C174 100 190 58 212 68C232 82 208 142 198 178C190 230 176 300 176 384'); x.fillStyle = F.tuerkis; x.fill(d); strich(x, d, F.tinte, 17, 3); strich(x, new Path2D('M104 190Q134 206 166 188'), F.tinte, 8, 2); strich(x, new Path2D('M90 72L98 116M148 48L144 96'), '#c9fff8', 7); return bild(x); }
 
 export class DosenKram {
   constructor(arten, kosten, farben) {   // arten: { name: Pfad der Skizze }
-    this.o = new THREE.Group(); this.an = {}; this.kosten = kosten; this.skizzen = {}; this.o.add(this.glas = glasMantel()); const auf = (n, m, ord, wo = this.o) => { m.name = n; m.renderOrder = ord; wo.add(m); return m; };
-    for (const [n, [w, y]] of Object.entries(PLATZ)) { const m = this.skizzen[n] = auf('skizze_' + n, new THREE.Mesh(bogen(R + 0.0004, HOCH, w, BREIT), skizzenStoff(skizze(arten[n], farben[n], kosten[n]))), 4); m.position.y = y; this.an[n] = 1; }
+    this.o = new THREE.Group(); this.an = {}; this.kosten = kosten; this.skizzen = {}; this.puls = {}; this.o.add(this.glas = glasMantel()); const auf = (n, m, ord, wo = this.o) => { m.name = n; m.renderOrder = ord; wo.add(m); return m; };
+    for (const [n, [w, y]] of Object.entries(PLATZ)) { const m = this.skizzen[n] = auf('skizze_' + n, new THREE.Mesh(bogen(R + 0.0004, HOCH, w, BREIT), skizzenStoff(skizze(arten[n], farben[n]))), 4); m.position.y = y; this.an[n] = 1; }
     const s = auf('fuellstriche', new THREE.Mesh(bogen(R + 0.0003, SAEULE * 0.75, 0.94, 0.34), flach(striche(), { opacity: 0.85 })), 4); s.position.y = BODEN + SAEULE * 0.625; this.warn = auf('warnung', new THREE.Mesh(bogen(R + 0.0005, 0.0165, 0.76, 0.56), flach(warnung())), 5); this.warn.position.y = 0.0400; this.warn.visible = false;
     const K = this.krone = new THREE.Group(); K.name = 'krone'; this.kronenort = new THREE.Vector3(0.0035, 0.1445, -0.0015); K.position.copy(this.kronenort); this.kronenlage = new THREE.Vector3(-0.05, 0, 0.13); this.KU = kroneStoff(kroneBild()); K.add(new THREE.Mesh(kroneNetz(), this.KU)); K.children[0].renderOrder = 5; this.o.add(K); this.seit = 9;
+    this.launen = Object.fromEntries(Object.keys(LAUNEN).map((n) => [n, launeBild(n)])); const lm = this.laune = auf('laune', new THREE.Mesh(bogen(R + 0.0012, 0.050, -0.04, 1.65, 20), flach(this.launen.ruhig)), 7); lm.position.y = 0.079; this.launeUhr = 0; this.launeArt = 'froh'; this.warBereit = {};
     // Doodle innen am Glas und seine Hände, die oben herausgreifen
     this.gesicht = auf('gesicht', new THREE.Mesh(bogen(R - 0.0008, 0.062, 0, 2.05, 20), flach(gesichtBild(), { opacity: 0 })), 2); this.gesicht.position.y = 0.074; const hm = flach(handBild(), { side: THREE.DoubleSide }), hg = new THREE.PlaneGeometry(0.050, 0.075).translate(0, 0.0375, 0).rotateY(VORN); this.haende = [-1, 1].map((q) => { const m = auf('doodlehand', new THREE.Mesh(hg, hm), 6); m.scale.x = q; m.userData.q = q; m.visible = false; return m; });
     // Radiergummi an der gelben Kugelkette, aufgehängt an einer Öse links am Deckelrand
@@ -89,14 +97,17 @@ export class DosenKram {
   }
   // farbe: Vorrat in Einheiten, stand 0..1; ulti 0..1; gummi: nachgewachsen 0..1; rubbelt: er hält ihn gerade in der Hand; oben: Richtung „oben“ im Raum der Dose
   // ruhig: kein Kampf (Augen am Radiergummi); auftritt: Sekunden seit dem Ruf nach Doodle oder −1; klopft 0..1: Doodle ist beim Ansehen im Glas, poch: sein Klopfen
-  schritt(dt, { farbe, stand, ulti, bereit, gummi, rubbelt, oben, stoss, ruhig, auftritt = -1, klopft = 0, poch = 0 }) {
+  // kurz zeigen, wie die Zeichnung ausging
+  zeige(art) { this.launeArt = art; this.launeUhr = 1.4; }
+  schritt(dt, { leer, farbe, stand, ulti, bereit, gummi, rubbelt, oben, stoss, ruhig, auftritt = -1, klopft = 0, poch = 0 }) {
     const e = Math.min(1, dt * 9), A = auftritt, ruf = A >= 0 && A < 2, innen = Math.max(klopft, ruf ? ein((A - 0.2) / 0.14) * ein((1.12 - A) / 0.16) : 0);
-    for (const n in this.skizzen) { const q = klemm(farbe / this.kosten[n]), U = this.skizzen[n].material.uniforms; this.an[n] += ((q >= 1 ? 1 : 0.5 * q) - this.an[n]) * e; U.uDa.value = q >= 1 && this.an[n] > 0.98 ? 1 : this.an[n]; U.uAlle.value = 1 - 0.85 * innen; } this.warn.visible = stand <= 0.25 && innen < 0.5;
+    for (const n in this.skizzen) { const q = klemm(farbe / this.kosten[n]), U = this.skizzen[n].material.uniforms; this.an[n] += ((q >= 1 ? 1 : 0.5 * q) - this.an[n]) * e; U.uDa.value = q >= 1 && this.an[n] > 0.98 ? 1 : this.an[n]; U.uAlle.value = (q >= 1 ? 1 : 0.55) * (1 - 0.85 * innen); if (q >= 1 && this.warBereit[n] === false) this.puls[n] = 0.5; this.warBereit[n] = q >= 1; const P = Math.max(0, (this.puls[n] = (this.puls[n] || 0) - dt)); this.skizzen[n].scale.set(1 + P * 0.25, 1 + P * 0.9, 1 + P * 0.25); } this.warn.visible = stand <= 0.25 && innen < 0.5;
     // Krone: füllt sich Zacke für Zacke; ist sie voll, wackelt sie ein Mal und leuchtet dann ruhig. Beim Ruf springt sie ab
     const U = this.KU.uniforms, K = this.krone; U.uVoll.value += ((bereit ? 1 : ulti) - U.uVoll.value) * e; this.seit = bereit ? this.seit + dt : -0.25; const w = bereit && this.seit > 0 ? klemm(1 - this.seit / 0.75) : 0, z = Math.sin(this.seit * 26) * w; U.uGlut.value = bereit ? 0.22 + 0.5 * w : 0;
     const ab = ruf ? klemm((A - 0.46) / 0.5) : 0; K.visible = !(ruf && ab >= 1 && A < 1.75); K.position.copy(this.kronenort); K.position.y += 0.004 * Math.abs(z) + 0.34 * ab; K.position.x += 0.05 * ab; K.rotation.set(this.kronenlage.x, this.kronenlage.y + ab * 9, this.kronenlage.z + 0.2 * z + ab * 2.4); K.scale.setScalar(1 + 0.08 * w);
     this.gesicht.visible = innen > 0.01; this.gesicht.material.opacity = innen; const druck = ruf ? 0.5 + 0.5 * Math.sin(A * 34) : poch; this.gesicht.scale.setScalar(1 + 0.022 * druck); this.gesicht.scale.y = 0.72 + 0.28 * innen + 0.07 * druck; const gr = ruf ? ein((A - 0.55) / 0.2) * ein((1.4 - A) / 0.22) : 0;
     for (const h of this.haende) { const q = h.userData.q, r = q * (0.020 + 0.012 * gr); h.visible = gr > 0.02; h.position.set(Math.cos(VORN) * r, 0.128 + 0.012 * gr, -Math.sin(VORN) * r - 0.004); h.scale.set(q * (0.6 + 0.6 * gr), 0.05 + 1.15 * gr, 1); h.rotation.set(0, 0, -q * (0.22 + 0.16 * Math.sin(A * 15 + q))); }
+    this.launeUhr -= dt; const art = this.launeUhr > 0 ? this.launeArt : leer ? 'muede' : bereit ? 'krone' : 'ruhig', L = this.laune; L.visible = innen < 0.5; { L.material.map = this.launen[art]; const p = this.launeUhr > 1.2 ? (this.launeUhr - 1.2) * 1.2 : 0; L.scale.set(1 + p * 0.3, 1 + p, 1 + p * 0.3); }
     // Kette: hängt nach unten und schwingt nach
     for (let i = 0; i < 2; i++) { this.tempo[i] += (-this.schwung[i] * 120 - this.tempo[i] * 5 + stoss[i] * 60) * Math.min(dt, 0.03); this.schwung[i] = klemm(this.schwung[i] + this.tempo[i] * Math.min(dt, 0.03), -0.7, 0.7); }
     this.pendel.quaternion.setFromUnitVectors(AB, _u.copy(oben).negate().normalize()).multiply(_q.setFromEuler(_e.set(this.schwung[0], 0.35, this.schwung[1]))); this.gummi.visible = !rubbelt; this.gummi.augen.visible = ruhig && gummi > 0.6;

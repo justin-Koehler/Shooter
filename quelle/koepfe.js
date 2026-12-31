@@ -3,6 +3,15 @@
 import { alsObjekt } from './modelle.js';
 
 export const GEMALT = ['levin', 'nora', 'aydin', 'mara', 'ben', 'oskar', 'ruiz'];
+// Justin's table (31.12.): [height against the borrowed body, width]
+const STATUR = { levin: [0.967, 0.92], ruiz: [1.056, 1.05], nora: [0.97, 1.1], aydin: [0.963, 1.17], mara: [1.049, 0.92], ben: [1.022, 1.05], oskar: [0.937, 1.15] };
+
+// body: the group that holds the whole model, kopf: its head node (keeps its own proportions)
+export function statur(body, kopf, name) {
+  const [h, b] = STATUR[name] || [1, 1];
+  body.scale.set(b * h, h, b * h); if (kopf) kopf.scale.set(1 / b, 1, 1 / b);
+}
+
 let E = null, M = null, holt = false;
 const warten = [];
 

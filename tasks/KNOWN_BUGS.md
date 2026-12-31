@@ -36,5 +36,10 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 - Spielen durch einen Menschen: Stadt-Interaktionen, Schwierigkeitsgrade, FRACTURE mit den neuen Helden, HUD, offene Welt.
 - Infinity Online zwischen zwei Haushalten (geprüft: zwei Browser auf einem Rechner, auch über echtes WebRTC mit eigenem Vermittler). Service Worker. Wie Töne im Spiel klingen.
 
+## Chalk (31.12.)
+- Die Figur hat im Spiel rund 58.000 Dreiecke, die Vorgabe in der Doku ist 24.000 bis 32.000.
+- Auf der Stufe kartoffel sind die Kopfhörer kantig und die Hose zeigt dunkle Flecken.
+- Beim Nachladen reicht die linke Hand die neue Dose nur angedeutet, sie hält weiter die Kreide.
+
 ## Lücke in den Tests
 Die Regeltests merken fehlende Bilder nicht. Bei PR 51 verschwand die nahe Stadt und alle Tests blieben grün. Deshalb nach jeder sichtbaren Änderung alle vier Grafikstufen ansehen.
