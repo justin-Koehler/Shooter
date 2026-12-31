@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Feuerwache 9 innen auf Kiosk-Qualität, Zustand vor der Katastrophe (Justin; `claude/project-thread-tj3lvp`; `quelle/brooklynwacheinnen.js`, `brooklynwacheplan.js`, `raumlicht_wache.js`): fertig. **Justin prüft von Hand.** Offen: Kollegen, bewegte Dinge, Ton, Zustand nach der Katastrophe.
 31.12.: Funke neu, Schritt 1: Anatomie, Gesicht, Haare (Justin; `claude/project-thread-burztc`; `werkzeuge/blender/funke_*.py`, `helden_funke.py`, `modelle/helden.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: neuer Jackenschnitt, Materialien, Gewehrhitze, Pose.
 
 31.12.: Aufträge zum Geldverdienen (Justin; `claude/project-thread-d9uwi8`; `quelle/auftraege.js`, `auftragspiel.js`, Anschlüsse in `handel.js`, `offenspiel.js`): Lieferung für Nora, Kopfgeld bei RESTWERT, fertig. **Justin prüft von Hand.** Offen: Werttransport, Schrott sammeln als Auftrag, mehr Ziele.

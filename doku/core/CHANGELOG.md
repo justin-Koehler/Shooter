@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Feuerwache 9 innen neu** (Justin, 31.12.): Küche mit Jonas’ Tasse und FIZZ! Mango, Gemeinschaftstisch mit seinem Platz, Sofaecke mit Fernseher, Spinde mit Namen, Einsatzkarte, Werkbank, Leiter zum Dach, verbogene Torschiene; eigenes Licht (Lampen, Westsonne), Backstein, Holzvertäfelung, Bodenspuren. Kaffee, Karte und Spinde werden jetzt dort bedient, wo sie stehen.
 - **Funke neu, Schritt 1** (Justin, 31.12.): eigenes, breites Gesicht mit schiefer Nase, kurzem Vollbart mit erstem Grau und Brandnarbe; kleinerer Kopf (7,1 Kopfhöhen), längere Beine; auch unter Helm und Maske das neue Gesicht. Jacke in gebranntem Orange und Dunkelblau, ruhigere Falten, weniger Brandlöcher, ohne Karabiner und Sternanhänger.
 - **Fahndung: Sicht, Suche, Verdacht** (Justin, 31.12.): AEGIS weiß nur, was sie sehen. Ohne Sichtkontakt suchen sie am letzten bekannten Ort; wer den Suchkreis verlässt oder lange genug versteckt bleibt, hängt sie ab. Ein Schuss nahe einer Streife macht sie erst misstrauisch, ein Treffer löst die Verfolgung aus. Bildschirme zeigen „Last seen“ statt Stufensymbole.
 
