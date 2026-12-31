@@ -34,6 +34,12 @@ AUSDRUCK.update(
 AUSDRUCK.update(lachen=AUSDRUCK['lachend'], stolz=AUSDRUCK['schief'], staunen=AUSDRUCK['ueberrascht'])
 
 
+# Mund gerade (Justin, 31.12.): beide Mundwinkel und Wangen bewegen sich gleich
+for _a in AUSDRUCK.values():
+    for _k in ('winkel', 'wange'):
+        if _k in _a: _a[_k] = (sum(_a[_k]) / 2,) * 2
+
+
 def _g(x, mitte, r): return np.exp(-((x - mitte) / r) ** 2)
 
 
@@ -43,7 +49,7 @@ def forme(name, teil, v):
     if not w or teil.startswith(('zahn_o', 'auge', 'wimper', 'ph_', 'locke', 'dutt', 'kappe', 'band', 'creole')):
         if not (teil.startswith('wimper') and 'lidO' in w): return v
     x, y, z = v.T.copy(); ax = np.abs(x); s = np.where(x >= 0, 0, 1); vorn = np.clip((2.5 - y) / 1.5, 0, 1)
-    zm = MZ + .065 * x ** 2 + .17 * np.clip(x, -.6, 3); d = v.copy()      # Mundspalt samt schiefem Schmunzeln (schief() im Kopfskript)
+    zm = MZ + .065 * x ** 2; d = v.copy()                                # Mundspalt
     paar = lambda k: np.take(np.array(w.get(k, (0, 0)), float), s)
     seite = np.where(x >= 0, 1.0, -1.0)
     kiefer = w.get('kiefer', 0); lippen = w.get('lippen', 0)

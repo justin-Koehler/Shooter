@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalks Gesicht und Hinterkopf** (Justin, 31.12.): mehr Tiefe im Profil (Nase, Mund, Kinn vor, Wangen zurück), gerades geschlossenes Lächeln, Nacken aufgefüllt und Locken bis in den Nacken.
 - **AEGIS-Trupps auf Streife** (Justin, 31.12.): die Figuren liefen ohne Beinbewegung und schwebten; jetzt laufen sie. Fünf Trupps sind in der besetzten Stadt unterwegs (Revier, Kreuzung Fulton/Water, unter der Hochbahn, Station Street, Myrtle Avenue) und lassen den Spieler in Ruhe, bis er etwas anstellt. `quelle/streifen.js`
 - **Missionszeichen und Rennabschluss** (Justin, 31.12.): Story, Rennen und Rettung haben eigene Zeichen mit Wort und Lichtsäule, nah dran stehen Name und Taste daran. Im Ziel kommt eine Tafel mit Zeit, Bestzeit und Medaille.
 - **Menschen im Verkehr, Reaktionen wie in GTA** (Justin, 31.12.): in den Autos sitzen Menschen. Sie bremsen und rufen, wenn man im Weg steht, ducken sich und geben Gas bei Schüssen, steigen aus und fliehen oder schimpfen, und schütteln einen vom Dach.
