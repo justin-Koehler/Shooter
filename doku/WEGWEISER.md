@@ -27,7 +27,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Button | `quelle/button.js`, `buttonspiel.js`, `buttonbild.js` | `characters/button.md` |
 | Gefecht, Waffe | `quelle/gefecht.js`, `schuss.js`, `held.js` | `gameplay/GAMEPLAY.md` |
 | Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
-| Goliath | `quelle/goliath.js`, `szene_goliath.js` | |
+| Goliath | `quelle/goliath.js` | |
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
 | Schwierigkeit | `quelle/schwierigkeit.js`, `schwierigspiel.js`, `schwierigbild.js` | `schwierigkeit.md` |
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
@@ -52,7 +52,6 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Erste 20 Minuten | `quelle/offenmissionen.js`, `mission01.js` | `missions/erste-20-minuten.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
 | Story | | `story/LORE_BIBLE.md`, `story/heldengeschichten.md` |
-| Zwischensequenzen | `quelle/szene.js`, `szenen.js`, `szenenregie.js` | `zwischensequenzen.md` |
 | Menü, Heldenauswahl | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
 | HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |

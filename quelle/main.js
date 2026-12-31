@@ -42,7 +42,6 @@ import { Bild } from './bild.js';
 import { Eingabe, STANDARD, tausche, ladeBelegung, tastenName } from './eingabe.js';
 import { COMIC, RISSLICHT } from './comic.js';
 import { lies as liesWahl, schreib as schreibWahl, setze as setzeWahl, wende, comicKraft, sicht as sichtWahl, MASS as WAHLMASS } from './anzeigewahl.js';
-import { intro } from './intro.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe } from './stufen.js';
 import { Leistung } from './leistungsbild.js';
@@ -91,7 +90,6 @@ import { Flakbild } from './flakbild.js';
 import { Kampagne } from './kampagne.js';
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
-import { STURZ } from './brooklynstoff.js';
 import { gueltigerHeld, KOERPER, TRIO, ARCHIV } from './heldenkonfig.js';
 import { ladeButton, buttonDa } from './buttonform.js';
 import { buttonModell } from './buttonfigur.js';
@@ -126,9 +124,6 @@ import { bildDerSchlacht, schuesse } from './koop.js';
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
 const HELDEN_BALD = ['button'].filter((id) => !ARCHIV.includes(id)), ONLINE_VERSION = 2;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
-import { Regie } from './szenenregie.js';
-import { SZENEN } from './szenen.js';
-import { ruine } from './szene_befehl.js';
 import { alsUrl, logoSvg } from './logo.js';
 const warte = () => new Promise((r) => setTimeout(r, 0));
 // Der Speicher des Browsers kann fehlen oder gesperrt sein (eingebettete Seiten): dann geht es ohne.
@@ -195,7 +190,6 @@ async function start() {
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
   // Brooklyn is the only city
-  const nurMenue = !['stadt', 'auto', 'modus', 'seite', 'beitreten'].some((k) => url.get(k));   // plain start: the menu, with the opening
   if (url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
   const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
   const GB = W.graubox;
@@ -293,68 +287,9 @@ async function start() {
   spiel.ereignisse = ereignisse; spiel.THREE = THREE; spiel.kamera = kamera; spiel.szene = scene; spiel.gefecht = gefecht; spiel.welt = W; spiel.spieler = spieler;   // for tests (tests/rauch.mjs TUN)
   // landing ships come out of the fleet, else from far out over the sea; now and then one clamps onto a flat roof
   // near the target and sets its Walkers up there (player, 10 Dec)
-  // short camera moments (player, 10 Dec: quick, only where the story needs them; Enter or a click skips). The camera rises
-  // from Funke's eyes, looks over the city toward "ziel", and comes back. dunkel: the city is still dark for that many
-  // seconds of the shot, then the light comes back (the grid restart).
-  let film = null;
-  const _fq = new THREE.Quaternion(), _fo = new THREE.PerspectiveCamera(), _fp = new THREE.Vector3();
-  const filmStart = (e) => {
-    if (lauf.art !== 'kampagne') return;
-    if (e.szene && szene(e.szene)) return;   // a full scene (szenen.js); the shots below are the plain version without it
-    film = { t: 0, dauer: e.dauer || 3.6, hoch: e.hoch || 28, ziel: e.ziel || [0, 0], dunkel: e.dunkel || 0, hell: !e.dunkel };
-    // cutscene (29 Dec): a list of shots – each moves the camera from von to nach while it looks from blick to blick2,
-    // fades through black between shots (hart: a straight cut), may show a title card and a line of radio/subtitle
-    if (e.schnitte && e.schnitte.length) { film.schnitte = e.schnitte; film.nr = -1; film.st = 0; film.dauer = e.schnitte.reduce((a, q) => a + (q.dauer || 3), 0); film.hell = true; filmBlende(1, 0); }
-    document.body.classList.add('film'); spieler.gesperrt = true; eingabe.feuer = false;
-  };
-  const blendeEl = document.getElementById('blende'), skipEl = document.getElementById('film-weiter');
-  const filmBlende = (o, dauer = 0.35) => { if (!blendeEl) return; blendeEl.style.transition = `opacity ${dauer}s`; blendeEl.style.opacity = o; };
-  const _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
-  const filmSchnitt = (dt) => {
-    const q = film.schnitte;
-    film.st += dt;
-    if (film.nr < 0 || film.st >= (q[film.nr].dauer || 3)) {
-      if (film.nr >= 0) film.st -= q[film.nr].dauer || 3; else film.st = 0;
-      film.nr++;
-      if (film.nr >= q.length) return false;
-      const s = q[film.nr];
-      if (s.titel) anzeige.banner(s.titel[0], s.titel[1] || '', Math.min(4, (s.dauer || 3) - 0.3), 'film');
-      if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'funk');   // queued: a cut must not swallow the line while the one before still talks
-      if (s.zeit) setzeZeit(s.zeit);
-      filmBlende(0, film.nr === 0 ? 0.6 : 0.25);
-    }
-    const s = q[film.nr], d = s.dauer || 3, p = Math.min(1, film.st / d), f = p * p * (3 - 2 * p);
-    const ein = s.langsam === false ? p : 0.15 * p + 0.85 * f;   // mostly eased, never fully stopped
-    _fa.fromArray(s.von).lerp(_fb.fromArray(s.nach || s.von), ein);
-    kamera.position.copy(_fa);
-    _fa.fromArray(s.blick).lerp(_fb.fromArray(s.blick2 || s.blick), ein);
-    kamera.lookAt(_fa);
-    // fade to black just before the next shot (not before a hard cut, not after the last one: it hands back softly)
-    const naechste = q[film.nr + 1];
-    if (naechste && !naechste.hart && d - film.st < 0.3) filmBlende(1, 0.25);
-    schuss.gelenk.visible = false;
-    return true;
-  };
-  const filmEnde = () => {
-    if (!film) return;
-    filmBlende(0, 0.5); if (skipEl) skipEl.classList.remove('an');
-    if (!film.hell) { himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); }
-    film = null; document.body.classList.remove('film'); spieler.gesperrt = !!lauf.tot; schuss.gelenk.visible = true;
-  };
-  const filmSchritt = (dt) => {
-    if (!film) return;
-    if (film.t === 0 && film.dunkel) { himmel.setze('stromlos'); kernHalo(true); if (W.innenLicht) W.innenLicht(false); if (W.schirme) W.schirme('aus'); }
-    film.t += dt;
-    if (!film.hell && film.t >= film.dunkel) { film.hell = true; himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); klang.stromAn(); }
-    if (film.t >= film.dauer || eingabe.war('weiter') || lauf.tot || lauf.art !== 'kampagne') { filmEnde(); return; }
-    if (film.schnitte) { if (skipEl && film.t > 1) skipEl.classList.add('an'); if (!filmSchnitt(dt)) filmEnde(); return; }
-    const k = spieler.k, [zx, zz] = film.ziel, l = Math.hypot(zx - k.x, zz - k.z) || 1;
-    const w = film.t < film.dauer - 0.8 ? Math.min(1, film.t / 1.1) : Math.max(0, (film.dauer - film.t) / 0.8), f = w * w * (3 - 2 * w);
-    _fp.set(k.x - (zx - k.x) / l * 10, k.y + film.hoch, k.z - (zz - k.z) / l * 10);
-    _fo.position.copy(_fp); _fo.lookAt(zx, 4, zz); _fq.copy(_fo.quaternion);
-    kamera.position.lerp(_fp, f); kamera.quaternion.slerp(_fq, f);
-    schuss.gelenk.visible = f < 0.05;
-  };
+  // a short fade to black (open world: sleeping, travelling, switching)
+  const blendeEl = document.getElementById('blende');
+  const blende = (o, dauer = 0.35) => { if (!blendeEl) return; blendeEl.style.transition = `opacity ${dauer}s`; blendeEl.style.opacity = o; };
   let dachBis = 0;
   gefecht.herkunft = (x, z, fracht) => {
     const von = { x: x * 0.8, y: 82, z: z + 280 }, jetzt = performance.now() / 1000;
@@ -516,7 +451,6 @@ async function start() {
       return null;
     },
     // key prompt of a tutorial step; on a phone the keys become the on-screen buttons
-    filmLaeuft: () => !!film || regie.an,   // a cutscene step waits for this (Enter skips)
     lehre: (art) => { lauf.lehre = art || null; },   // a teaching step (prologue: the slow first duel strikes)
     taste: (liste, fertig) => {
       const TOUCH = { W: 'STICK', A: null, S: null, D: null, Shift: 'SLIDE', R: 'RELOAD', E: 'POWER', LMB: 'FIRE', RMB: 'HEAVY', Space: 'JUMP', Maus: 'SWIPE' };
@@ -725,15 +659,15 @@ async function start() {
     GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
     blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
     schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
-    taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, film: () => !!film || regie.an, blende: (o, t) => filmBlende(o, t), leitAus: () => leit.aus(), leise: () => leiseKraefte(),
+    taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, blende, leitAus: () => leit.aus(), leise: () => leiseKraefte(),
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
     entferneGegner: (g) => { const L = gefecht.schlacht.gegner, i = L.indexOf(g); if (i >= 0) { L.splice(i, 1); gefecht.bild.weg(g); } },
     funken: (x, y, z) => schuss.funkenWurf(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), 3, [1.0, 0.7, 0.3], 4), glut: () => { brenner.stufen = FUNKE.ueberhitzen.stufen; axtGlut = 1; schuss.axtGlut(1); },
-    szenen: (m) => { for (const id of m.szenen || []) regie.lade(SZENEN[id]); if ((m.szenen || []).includes('befehl')) regie.requisite('ruine', ruine); }, bereit: (id) => regie.bereit(SZENEN[id]), fracture: () => beginne('infinity'), leuteNah: ([x, z]) => !!(spiel.volk && spiel.volk.nah && spiel.volk.nah(x, z, 7)),
+    fracture: () => beginne('infinity'), leuteNah: ([x, z]) => !!(spiel.volk && spiel.volk.nah && spiel.volk.nah(x, z, 7)),
   }) : null;
   if (offen) { const B = gefecht.bild, knall = B.explosion.bind(B); B.explosion = (x, y, z, g) => { offen.knall(x, y, z, g); return knall(x, y, z, g); }; }   // the residents hear it
   const beginne = (art, opt = {}) => {
-    const lockdown = EINZEL[art] || null; if (lockdown) art = 'kampagne'; else if (!['frei', 'offen', 'infinity', 'aegis', 'patrouille', 'training', 'mit'].includes(art)) art = 'frei'; STURZ.value = 0;   // its own mission, run by the campaign machine
+    const lockdown = EINZEL[art] || null; if (lockdown) art = 'kampagne'; else if (!['frei', 'offen', 'infinity', 'aegis', 'patrouille', 'training', 'mit'].includes(art)) art = 'frei';   // its own mission, run by the campaign machine
     const online = art === 'infinity' && netz.offen ? { gast: netz.rolle === 'gast', sende: (m) => netz.sende('in', m), partner: () => koop.beiMir(), ...(opt.online || {}) } : null;
     if (online && online.gast && !opt.online) { koop.status('The host starts the run'); return; }
     if (online && lauf.art === 'menue' && online.gast) koop.eigeneStufe = schw.id; if (online && online.gast) { schw.id = online.stufe === 'custom' ? 'hero' : gueltigeStufe(online.stufe); schw.wende(); }
@@ -797,7 +731,6 @@ async function start() {
         if (m.wetter && !url.get('wetter')) welt.wetter(m.wetter);
       }
     }
-    regie.raeume(); if (lockdown) { for (const id of lockdown.szenen) regie.lade(SZENEN[id]); regie.requisite('ruine', ruine); }
     menue.zu(); $('hud').style.display = 'block';
     eingabe.einmal.clear(); eingabe.feuer = false; eingabe.aktiv = true; eingabe.sperren();
     if (online && !online.gast) koop.ruf(); else if (koop.wirt()) netz.sende('start', koop.startDaten());
@@ -811,7 +744,6 @@ async function start() {
     if (gefecht.fern) gefecht.gastEnde();
     if (koop.eigeneStufe) { schw.id = koop.eigeneStufe; koop.eigeneStufe = null; schw.wende(); } gefecht.fernRegel = null;
     infinity.weg(); training.weg();
-    regie.ende(true); regie.raeume();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, platz: null, aegis: null, marke: null });
     menue.zeigeHeld(HELDEN, spiel.heldId);   // after a preview the lobby shows the playable hero again
     heldenspiel.aufraeumen('menue'); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false);
@@ -882,7 +814,6 @@ async function start() {
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'zugang') { einstellInfo(); menue.zeige('zugang'); }
     else if (a === 'credits' || a === 'neues') menue.zeige(a);
-    else if (a === 'film') zeigFilm();
     else if (a === 'sammlung') { const I = liesInfinity(merk.hol(INFINITY_SPEICHER)); const EI = liesInfinity(merk.hol(INFINITY_SPEICHER + '.custom')), eigen = [['Infinity, deepest level', EI.ebene || 0], ['Best score', (EI.punkte || 0).toLocaleString('en-US')]]; menue.sammlung({ lohn: lohnListe(schw), eigen: eigen.some((x) => x[1] !== 0 && x[1] !== '0') ? eigen : [], orden: liesOrden(), werte: [['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', (I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
     else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w, spiel.heldId)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
     else if (a === 'spielen') { hauptInfo(); menue.zeige('spielen'); }
@@ -1196,7 +1127,7 @@ async function start() {
   const spurAb = { x: 0, z: 0 }; let slideUhr = 0, breachWelle = false;
   const breach = spiel.breach = new Breach({ scene, raum, schlacht: () => gefecht.schlacht, bruch, dinge: gefecht.dinge, physik: () => gefecht.physik, grenze: GRENZE });
   const funkeBewegung = (dt) => {
-    const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug && !film, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle';
+    const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle';
     if (gewehr && darf && eingabe.war('rechts')) funkeBackblast();
     spieler.tempoF = (brenner.weiss ? W_.tempo : 1) * (bruchspiel ? bruchspiel.tempoF : 1); spieler.fovPlus = 0; eingabe.zoomF = 1;
     spieler.ruhig = eingabe.feuer;
@@ -1531,47 +1462,19 @@ async function start() {
   // F10 (entwickler.js): only in development builds, the website is built without it (bauen.sh) and stays without it even if the checked-in build gets copied there
   const dev = ENTWICKLUNG && !location.hostname.endsWith('justinyourdreams.de') ? new Entwickler({ spiel, held, merk, zeiten: ZEITEN, setzeZeit, beginne: (art) => beginne(art) }) : null;
   if (dev) spiel.entwickler = dev;
-  // --- cutscenes: szenenregie.js plays them, szenen.js lists them
   const himmelBild = (dt, imMenue) => {
-    regie.umgebung(spiel.uhr); himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
-    if (!himmelFest && !regie.haelt) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
+    himmel.kuppel.position.copy(kamera.position);
+    if (!himmelFest) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
       if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (referenz ? 'invasion' : menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : offen && offen.an ? offen.himmelsphase() : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art || !!(offen && offen.an && himmelArt && himmelArt !== 'menue'); himmelArt = lauf.art;
       himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
     }
-    const rissKraft = rissFest >= 0 ? rissFest : regie.an && regie.riss !== null ? regie.riss : himmel.riss;
+    const rissKraft = rissFest >= 0 ? rissFest : himmel.riss;
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
     { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
     if (referenz) { referenz.schritt(dt, bild.r, himmel); bild.wirkung.weich = referenz.weich || 0; bild.wirkung.schaerfe = referenz.weit || 3; riss.neige(33, 172); bild.andere = null; }
-    else if (buehne && !regie.an) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } } else bild.andere = null;
+    else if (buehne) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } } else bild.andere = null;
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
-  };
-  // the world without the game's rules: what a scene that holds the game shows (szenenregie.js calls it once a frame)
-  const filmWelt = (dt) => {
-    spiel.uhr += dt; bildNr++; WIND.value += dt; himmel.ampel(ampelPhase(spiel.uhr)); himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : kamera.position); { const k = regie.fuell / (regie.fuellAlt || 1); if (k !== 1) himmel.hemi.intensity *= k; regie.fuellAlt = regie.fuell; }   // a scene may lift the shadows on a face
-    if (W.fest) { const k = regie.riss !== null ? regie.riss : himmel.riss; W.rissDa(regie.truemmer !== null ? regie.truemmer : k > 0.6); W.stufe((regie.adern !== null ? regie.adern : himmel.stufe ?? 0.5) * 2); W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.ferne.schritt(kamera.position, spiel.stufe); W.boden.anfang(); if (regie.boden) regie.boden(W.boden); W.boden.ende(); }
-    if (W.haeuser) W.haeuser.schritt(kamera.position);
-    if (regie.stadtton) kulisse.schritt(dt, { x: kamera.position.x, y: 0, z: kamera.position.z }, false, { x: kamera.matrixWorld.elements[0], z: kamera.matrixWorld.elements[2] }); else { kulisse.aus(); fracture.aus(); }
-    adern.value = Math.max(0, adern.value - dt * 4);
-    himmelBild(dt, true);
-  };
-  const regie = new Regie({ scene, kamera, bild, himmel, riss, W, klang, musik, stimme, spieler, eingabe, schuss, gefecht, anzeige, lauf, luft, spiel, modelle: spiel.modelle, figurStoff, hole: (n) => partnerbild.hole(n), welt: filmWelt, nimmAxt: () => { waffe = 'axt'; axt.ziehe(); axtGlut = 1; schuss.axtGlut(1); }, sprecher: EINZEL_SPRECHER });
-  spiel.regie = regie; spiel.SZENEN = SZENEN;
-  // plays a scene; what was seen before in this session begins at its short entry
-  const gesehen = new Set(), szene = (id, opt = {}) => { const ok = regie.spiele(SZENEN[id], { kurz: gesehen.has(id), ...opt }); if (ok) gesehen.add(id); return ok; };
-  // the long film "The City That Broke" runs only when asked for (menu, "Intro film"); the first start has the short opening (Justin, 30 Dec)
-  const zeigFilm = () => {
-    const fertig = () => { himmelArt = null; menue.zeige('haupt'); };
-    menue.zu(); klang.start(); musik.vonVorn();
-    regie.lade(SZENEN.stadt).then(() => { if (!szene('stadt', { kurz: false, ende: fertig })) fertig(); }, fertig);
-  };
-  // ?szene=stadt|befehl|goliath: one scene alone, for looking at it
-  const szeneProbe = (s) => { regie.requisite('ruine', ruine); regie.lade(s).then(() => { if (s.id !== 'stadt') { beginne('frei'); spieler.setzeOrt(38.5, 33.5, -2.35, 0.2); } regie.spiele(s, { ende: () => { if (s.id === 'stadt') menue.zeige('haupt'); } }); }); };
-  // Goliath waits unseen until its scene can play; without the scene (guest, not loaded) it enters as before
-  const goliathAuftritt = () => {
-    const b = gefecht.bosse.find((q) => q.zustand === 'wartet' && q.g.art === 'goliath'); if (!b || b.vorgestellt || netz.offen || !regie.bereit(SZENEN.goliath)) return;
-    const f = gefecht.bild.bilder.get(b.g.nr); if (f) f.o.visible = false;
-    if (!regie.an && b.arena && b.arena.drin({ x: spieler.k.x, z: spieler.k.z }, -3) && !szene('goliath') && f) f.o.visible = true;
   };
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { neu: url.get('neu') === '1', welle: parseInt(url.get('welle') || '0', 10) || 0 });
@@ -1581,13 +1484,6 @@ async function start() {
     if (url.get('flug')) spieler.flug = true;
   } else {
     zumMenue();
-    // the opening: long once, short afterwards; never when something else was asked for, or with reduced motion
-    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches, will = url.get('intro'), nr = SZENEN[url.get('szene')];
-    if (nr) szeneProbe(nr);
-    else if (will !== '0' && (nurMenue || will) && !ruhig && !referenz) {
-      // the opening: in full (eight seconds) the very first time, under three seconds afterwards
-      const lang = will === '1' || !merk.hol('intro'); merk.setz('intro', '1'); document.fonts.load('italic 900 80px "Barlow Condensed"').catch(() => {}).then(() => { spiel.intro = intro({ kurz: !lang, knacks: () => klang.donner(false) }); });
-    }
     if (url.get('modus') === 'frei') beginne('frei');
     if (offen && url.get('modus') === 'offen') { const neu = url.get('neu') === '1'; if (neu) { const u = new URL(location.href); u.searchParams.delete('neu'); history.replaceState(null, '', u.href); } beginne('offen', { neu }); }
     if (url.get('modus') === 'infinity') beginne('infinity', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
@@ -1606,7 +1502,6 @@ async function start() {
     if (dt > 0.1) dt = 0.1;      // Tab war im Hintergrund: nicht nachholen
     if (dt <= 0) return;
     if (dev) dt = dev.vor(dt);
-    if (regie.haelt && !lauf.pause) { eingabe.lesen(); eingabe.einmal.clear(); regie.bildlauf(dt); return; }
     // Zeitlupe nach dem Sieg über einen Boss
     // Wucht (Bibel): bei schweren Schlägen steht das Bild einen Sekundenbruchteil
     if (haltBild > 0) { haltBild -= dt; if (!netz.offen) dt *= 0.06; }   // zu zweit läuft die Welt weiter
@@ -1766,7 +1661,6 @@ async function start() {
       if (eingabe.war('spray') && eingabe.aktiv && !spieler.gesperrt && !held.tot && schw.hat('recruit')) { kamera.getWorldDirection(_hd); if (sprays.spruehe(spiel.heldId, kamera.position, _hd, spieler.gier)) klang.zischen(0); }
       schlacht.staerke = staerke(); schw.schritt(dt, lauf.art === 'frei' ? 0 : gefecht.lebend()); if (schw.satz.elite) { const m = schw.nenne(schlacht.gegner); if (m) anzeige.hinweis(`${m.name} elite: ${m.text}`, 3.2); } schlacht.heldGlut = spiel.heldId === 'funke' && brenner.weiss;
       gefecht.licht = LICHT[spiel.zeit] || 1;
-      goliathAuftritt();
       for (const e of gefecht.schritt(dt)) {
         if (lauf.platz) infinity.ereignis(e);
         if (heldenspiel.aktiv && heldenspiel.aktiv.ereignis) heldenspiel.aktiv.ereignis(e);
@@ -1931,7 +1825,7 @@ async function start() {
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       // missions on the small map: the same beam and golden cracks as in the open world (N shows the cracks again)
       if (lauf.art !== 'offen') {
-        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei && !film && !regie.an ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
+        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
         weg.still = los ? 0 : weg.still + dt; if (neu || eingabe.war('wo') || (los && weg.stand > 3)) weg.zeig = true; weg.stand = weg.still; weg.ziel = '' + z;
         Offenbild.prototype.fuehrung.call(weg, k, z, weg.zeig, (a, b) => raum.sicht(a[0], k.y + 0.5, a[2], b[0], k.y + 0.5, b[2])); weg.zeig = false;
       } else weg.g.visible = false;
@@ -2083,7 +1977,7 @@ async function start() {
       }
       schuss.halter.visible = s < 0.5 && lauf.art !== 'menue';
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue' && !(offen && offen.an && offen.ohneHaende); }   // no gun in the main menu
-    filmSchritt(dt); if (offen && offen.an) offen.kamera(dt); if (regie.an && held.tot) regie.ende(true); if (regie.an) regie.begleite(dt);
+    if (offen && offen.an) offen.kamera(dt);
     himmelBild(dt, imMenue);
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
