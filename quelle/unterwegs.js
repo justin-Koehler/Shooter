@@ -16,7 +16,7 @@ const DUNKEL = new Set(['abend', 'nacht', 'fest', 'stromlos', 'dunkel']);
 export class Unterwegs {
   // W: the city (brooklyn.js), gefecht: its explosions scare the drivers, hinweis(text, seconds): the line in the middle of the screen
   constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch', leute = null, eingabe = null, rede = () => {}, lage = () => ({}), ki = null, bus = null }) {
-    Object.assign(this, { W, spieler, klang, hinweis, gefecht }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe, (frei) => baueWege(verkehrsnetz(), frei)); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); this.insassen = new Insassen(scene, leute, this.volk.boden); this.verkehr.sag = (n, t) => rede(n, t); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
+    Object.assign(this, { W, spieler, klang, hinweis, gefecht, lage }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe, (frei) => baueWege(verkehrsnetz(), frei)); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); this.insassen = new Insassen(scene, leute, this.volk.boden); this.verkehr.sag = (n, t) => rede(n, t); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
     // the residents use the trains, the cars brake for them, some call the police
     const V = this.volk.leben; V.andere = () => this.verkehr.zuFuss; if (gefecht) gefecht.zivil = () => this.volk.leben; V.tueren = () => this.bahn.offeneTueren('STATION 9'); V.notruf = (v) => { if (this.ort && Math.hypot(v.x - this.ort.x, v.z - this.ort.z) < 18) rede('Neighbor', 'Police? There is fighting on our street!'); };
     V.opfer = (v) => bus?.sende('CIVILIAN_INJURED', { ziel: bus.kennung(v, 'bewohner'), ort: v, taeter: null, verletzte: 1 });   // gunfire or a blast, ours or theirs
@@ -40,7 +40,7 @@ export class Unterwegs {
     this._ansprechen(k);
     // animals notice the Hollow before anybody else
     if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && g.a.hollow && !this.gewittert.has(g)) { this.gewittert.add(g); this.tauben.schwarm.schreck(g.k.x, g.k.z, 45); }
-    this.volk.leben.autos = this.verkehr.liste; this.ort = k; this.volk.leben.zeit = zeit; this.volk.leben.nacht(ANTEIL[zeit] ?? 1);
+    this.volk.leben.autos = this.verkehr.liste; this.ort = k; this.volk.leben.zeit = zeit; this.volk.leben.regen = this.lage().wetter === 'regen'; this.volk.leben.nacht(ANTEIL[zeit] ?? 1);
     this.tauben.schritt(dt, k && { x: k.x, z: k.z, vx: s.vx, vz: s.vz }, L);
     for (const [x, z] of L) this.nora.melde('gegner', { x, z });
     if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && !g.ruht && !g.friedlich) this.volk.leben.melde('gegner', g.k);   // a patrol at peace frightens nobody

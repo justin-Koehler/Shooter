@@ -52,6 +52,10 @@ Bewegung: gehen 1,2 bis 1,6 m/s, Senioren 0,8 m/s, joggen 2,8 m/s, fliehen 4 bis
 
 Zuerst: Captain Ruiz, Geschäftsfrau, jugendliche Person, Verkäufer, Kind mit Elternteil, Großvater.
 
+## Miteinander (31.12., unser Vorschlag in Zahlen und Besetzung)
+
+Regeln und Zahlen: `quelle/volk_miteinander.js`. Jeder sechste Spaziergänger nimmt den nächsten mit, in jedem dritten Paar ist es ein Kind. Kinder sind nie treffbar.
+
 ## Zusage an andere Bereiche (Entwurf)
 - `melde(art, {x, y, z, stark})` mit `landung`, `flug`, `faehigkeit`, `kampf`, `explosion`, `besiegt`, `schaden`
 - `nah(x, z, r)` gibt die Zahl der Leute zurück, `vertrauen(viertel, 0…1)` ändert ihre Stimmung
