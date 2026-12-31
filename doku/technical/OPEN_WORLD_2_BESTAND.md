@@ -23,7 +23,7 @@ Stand 31.12.2026, `main` dc4a33a (bis PR 208; PR 207 und 208 nur in den Ereignis
 | Destruction | `bruch.js`/`bruchspiel.js`, `physik.js` (Jolt) | teilweise | Häuserschäden, Reparatur, Bleiben über Neuladen |
 | Audio | `klang.js`, `musikdirektor.js`, Stimmen, `stadt_klang.js` | vollständig, ungehört geprüft | Durchsagen bei Fahndung |
 | Physics und Collision | `kollision.js` (Held, Roboter, Schüsse), Jolt nur für lose Dinge | vollständig; Karussellpferde ohne Kollision | Begehbarer Carrier (Moving Platform) |
-| Fahndung (Abschnitt 4) | `Alarm` in `offenwelt.js`, Werte `ALARM` in `offenplan.js`, Zeichen `fahndungswelt.js`, Anfahrt und Carrier | teilweise | Sichtfeld, letzte bekannte Position, Suche, Zeugen, Kameras, Zustandsfolge. Heute gilt „gesehen“ = ein AEGIS im Umkreis von 45 m mit freier Sichtlinie |
+| Fahndung (Abschnitt 4) | `Alarm` (Stufen, Zustände) in `offenwelt.js`, `fahndung.js` (Sichtfeld, letzte bekannte Position, Suche), Zeichen `fahndungswelt.js`, Anfahrt und Carrier | teilweise | Zeugen, Kameras, abschießbare Drohnen, Zusammenspiel der Trupps |
 | Medien (13) | METRO 9 (`METRO` in `offenplan.js`), Bildschirme `fahndungswelt.js`, `sendung.js` | teilweise | Schlagzeilen aus Ereignissen, Daily Pulse |
 | Dimension (14) | Feste Wunder und Risse (`stadt_wunder.js`, `brooklynanomalie.js`, `goldriss.js`) | teilweise | Stufen, Wechsel eines Straßenstücks |
 | Meridian Bank, Wohnungen (10, 11) | Eigene Aufgaben laufen | geplant/läuft | |

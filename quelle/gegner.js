@@ -251,11 +251,13 @@ export class Schlacht {
   _ruhen(g, dt, extra) {
     const k = g.k; g.sieht = false; g.salve = 0; g.misst = 0;
     if (g.zustand === 'landet' && (g.uhr -= dt) <= 0) g.zustand = 'jagt';
-    const P = g.streife && g.runde;   // a squad of the city (streifen.js): it sets the next spot itself, a post or the one in front
+    // heard something: it goes and looks, then back to its round
+    const H = g.horch && (g.horch.t -= dt) > 0 ? g.horch : (g.horch = null);
+    const P = H || (g.streife && g.runde);   // a squad of the city (streifen.js): it sets the next spot itself, a post or the one in front
     let v = g.zustand === 'jagt' && !g.fest ? Math.min(1.3, g.a.tempo * 0.4) : 0, vx = 0, vz = 0;
     if (v) {
-      if (!g.streife && (!g.runde || (g.rundeUhr -= dt) <= 0)) { g.runde = { x: k.x + (this.r() - 0.5) * 40, z: k.z + (this.r() - 0.5) * 40 }; g.rundeUhr = 9 + this.r() * 9; g.wegUhr = 0; }
-      const r = g.runde, weit = r ? Math.hypot(r.x - k.x, r.z - k.z) : 0;
+      if (!H && !g.streife && (!g.runde || (g.rundeUhr -= dt) <= 0)) { g.runde = { x: k.x + (this.r() - 0.5) * 40, z: k.z + (this.r() - 0.5) * 40 }; g.rundeUhr = 9 + this.r() * 9; g.wegUhr = 0; }
+      const r = H || g.runde, weit = r ? Math.hypot(r.x - k.x, r.z - k.z) : 0;
       if (!r || weit < (P ? r.abstand ?? 1 : 2)) v = 0;   // there: stands and looks about until the next round
       else {
         if (P && (weit < 30 || this.raum.sicht(k.x, k.y + 0.6, k.z, r.x, k.y + 0.6, r.z))) g.ziel = r; else if ((g.wegUhr -= dt) <= 0 || !g.ziel) { g.wegUhr = 0.6; g.ziel = naechsterWeg(this, k, r); }
@@ -527,7 +529,7 @@ export class Schlacht {
         continue;
       }
       if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
-      const sp = schein && !g.boss ? schein : g.lockt || g.auftrag || this._jagd(g, held);
+      const sp = schein && !g.boss ? schein : g.lockt || g.auftrag || (this.suche && !g.boss && this.suche(g)) || this._jagd(g, held);
       if (a.schwarm) { this._krabbeln(g, dt, sp, extra); continue; }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
@@ -542,7 +544,7 @@ export class Schlacht {
       if (g.sichtUhr <= 0) {
         g.sichtUhr = 0.25 + r() * 0.15;
         const sahVorher = g.sieht;
-        g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z) && !(this.verdeckt && this.verdeckt(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z));   // verdeckt: steam and powder clouds (bruch.js)
+        g.sieht = !sp.such && weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z) && !(this.verdeckt && this.verdeckt(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z));   // verdeckt: steam and powder clouds (bruch.js)
         if (g.sieht && !sahVorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) g.vorbei = true;   // Bibel: neu entdeckt – der erste Schuss geht vorbei
         if (g.sieht) { g.blind = 0; g.gesehen = true; }
         // player's table – Walker (fire service clearance crew): says politely "Please step back." when it spots you
