@@ -30,8 +30,7 @@ Nicht gebaut: Reparatur der Hochbahn (im Spiel ist sie nicht beschädigt), ein H
 
 ## Abweichungen und Platzhalter
 - Figuren außer Funke, Ruiz und Feuerwehr sind vorhandene Bewohnermodelle; Chalk hat noch die heutige Figur (die neue kommt aus eigenem Thread).
-- Frau Aydins Wohnung steht auf dem Dach von „Restwert“ an der Grand Avenue, nicht im Nordwestblock.
-- Der Daily Pulse ist ein Tisch vor dem Eingang, weil das Haus nicht begehbar ist.
+- Frau Aydins Wohnung (Willow Street, Nordwestblock, mit Balkon und Außentreppe) und die Redaktion des Daily Pulse sind begehbare Räume: `quelle/stadt_s9raeume.js` (Kollision), `stadt_s9raeume_innen.js` (Bild). Von der Dachjagd zum Balkon führt ein Schnitt, keine durchgehende Dachstrecke.
 - Keine Sprachaufnahmen, nur Untertitel. Dialoge deutsch, übrige Oberfläche englisch.
 - Animationen sind einfach (Gehen, Hocken, Armschwung); keine Hand-IK, keine Mimik.
 

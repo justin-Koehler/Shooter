@@ -1,6 +1,7 @@
 // The picture of stadt_erwacht.js: people and things in the group 'dauer9' of Station 9, rebuilt by its _stadt().
 // S is the running Station9. Figures are bystanders (leute.glb) and are only shown and moved near by.
 import * as THREE from 'three';
+import { ORT } from './station9.js';
 import { erwacht, wacheSatz } from './stadt_erwacht.js';
 import * as B9 from './station9bild.js';
 import { kiste, stoff, maltafel } from './offenbild.js';
@@ -71,7 +72,7 @@ export function erwache(S) {
     wer(-95.8, 7.4, 3, 0x5a7a4a, { gier: -2.6, tu: zu(-95.8, 7.4), name: 'Nachbarin', sagt: ['Kopf hoch, Funke. Wir kennen dich.'] });
   }
   if (E.gegendarstellung) {
-    const [x, z] = [-156, -31];
+    const [x, z] = ORT.redaktion;
     for (let i = 0; i < 6; i++) { const q = B9.zeitung(), blatt = q.material.map.image, c = blatt.getContext('2d'), w = blatt.width, h = blatt.height; c.fillStyle = '#ebe3cf'; c.fillRect(0, h * 0.15, w, h * 0.23); c.fillStyle = '#1f6a44'; c.textAlign = 'center'; c.font = `900 ${w * 0.19}px "Barlow Condensed", sans-serif`; c.fillText('HELD.', w / 2, h * 0.25, w - 4); c.font = `900 ${w * 0.11}px "Barlow Condensed", sans-serif`; c.fillText('GEGENDARSTELLUNG', w / 2, h * 0.35, w - 4); q.material.map.needsUpdate = true; const a = x - 1.6 + i * 0.66, b = z + 0.9 + (i % 2) * 0.35; ding(q, a, b, 0.02 + i * 0.004); q.rotation.set(-Math.PI / 2, 0, i * 0.9 - 2.2); }
   }
   if (E.park) {

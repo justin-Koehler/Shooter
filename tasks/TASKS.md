@@ -205,3 +205,4 @@ Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `broo
 | `claude/project-thread-4862i5` | Zwischensequenzen, PR 27 |
 
 Gemalter Figurenstil, Funke-Kopf (31.12.): Aussehen von Justin bestätigt, Ablauf in `doku/art/gemalter-stil.md`, Werkzeuge `werkzeuge/blender/stil_figur.py` und `funke_grau_*.py`. Funkes Kopf ist auf `claude/project-thread-aie3bp` im Spiel (Menü, Endbildschirme, Station), PR 136. Offen: Plakat der Heldenauswahl, Mimik, Fernstufe.
+31.12.: Station 9: Frau Aydins Wohnung mit Balkon und die Redaktion Daily Pulse begehbar, Szenen 3.4, 4.1, 4.2 dorthin verlegt (`claude/project-thread-qfa73y`; `quelle/stadt_s9raeume*.js`).
