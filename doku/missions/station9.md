@@ -22,4 +22,4 @@ Steuerung: **F** handeln (bei verbindlichen Aktionen 0,6 s halten oder zweimal d
 - Animationen sind einfach (Gehen, Hocken, Armschwung); keine Hand-IK, keine Mimik.
 
 ## Stand der Prüfung (31.12.)
-Alle fünf Missionen liefen im Browser ohne Grafikkarte bis zum Ende, gesteuert von einem Testskript, das an die Punkte springt. **Nicht geprüft:** von Hand gelaufene Verfolgung und Schleichen, Bildfolgen der Bewegungen, die meisten der 25 Bildsituationen, Bildrate, Klang.
+Alle fünf Missionen liefen im Browser ohne Grafikkarte bis zum Ende, gesteuert von einem Testskript, das an die Punkte springt. Verfolgung (Mission 2) und der leise Weg durchs Seitentor liefen auch mit echten Tasten. **Nicht geprüft:** Mensch an Maus und Tastatur, die übrigen Schleichwege, flüssige Bewegungen, einen Teil der 25 Bildsituationen, Bildrate, Klang.
