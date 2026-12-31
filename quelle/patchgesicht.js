@@ -14,6 +14,7 @@ export function maleGesicht(x, b, h, art, t = 0, blick = 0) {
     const X = cx + s * a + blick * 8 * e, Y = cy;
     if (art === 'freude') { x.beginPath(); x.arc(X, Y + 9 * e, 15 * e, Math.PI * 1.08, Math.PI * 1.92); x.stroke(); }
     else if (art === 'trauer') { oval(X, Y + 3 * e, 14, 17); deckel(X, Y, s < 0 ? 2 : -14, s < 0 ? -14 : 2); glanz(X, Y + 12 * e, 0.8); if (s < 0) { const q = t % 1.8 / 1.8; x.fillStyle = '#8fd8ff'; x.beginPath(); x.ellipse(X - 4 * e, Y + (20 + 18 * q) * e, 3 * e, 5 * e, 0, 0, 7); x.fill(); x.fillStyle = farbe; } }
+    else if (art === 'frage') { oval(X, Y, s < 0 ? 12 : 15, s < 0 ? 14 : 20); glanz(X, Y); }
     else if (art === 'neugier') { const g = s > 0 ? 1.18 : 0.86; oval(X, Y, 14 * g, 19 * g); glanz(X + 5 * e * Math.sin(t * 1.3), Y, g); if (s > 0) linie([X - 13 * e, Y - 27 * e], [X + 2 * e, Y - 31 * e], [X + 14 * e, Y - 27 * e]); }
     else if (art === 'verwirrt') { oval(X, Y, s < 0 ? 9 : 16, s < 0 ? 9 : 20); }
     else if (art === 'ueberfordert') { x.lineWidth = 4.5 * e; x.beginPath(); for (let i = 0; i < 40; i++) { const w = i * 0.42 + t * 5 * s, r = i * 0.42 * e; x.lineTo(X + Math.cos(w) * r, Y + Math.sin(w) * r); } x.stroke(); x.lineWidth = 8.5 * e; }
@@ -41,6 +42,7 @@ export function maleGesicht(x, b, h, art, t = 0, blick = 0) {
   else if (art === 'ueberfordert') { x.beginPath(); for (let i = -4; i <= 4; i++) x.lineTo(cx + i * 3.4 * e, Y + 2 * e + (i % 2 ? 3 : -3) * e); x.stroke(); }
   else if (art === 'fokus') linie([cx - 5 * e, Y + 1 * e], [cx + 6 * e, Y - 1 * e]);
   else if (art === 'fehler') { x.font = `900 ${13 * e}px monospace`; x.textAlign = 'center'; if (t % 0.7 < 0.45) x.fillText('ERROR', cx, h - 4 * e); x.textAlign = 'left'; }
+  else if (art === 'frage') { x.font = `900 ${34 * e}px "Arial Black", sans-serif`; x.textAlign = 'center'; x.fillText('?', b * 0.9, h * 0.42); x.textAlign = 'left'; linie([cx - 6 * e, Y + 3 * e], [cx + 6 * e, Y]); }
   else if (art === 'schlaf') { x.shadowBlur = 0; x.font = `900 ${14 * e}px sans-serif`; x.fillText('z', cx + a * 1.4, cy - (12 + 6 * Math.sin(t * 1.5)) * e); }
   x.shadowBlur = 0;
   if (art === 'schaden' || art === 'fehler') { x.strokeStyle = '#d8f6ff'; x.lineWidth = 1.6 * e; linie([b * 0.62, 0], [b * 0.55, h * 0.3], [b * 0.68, h * 0.5], [b * 0.58, h]); linie([b * 0.55, h * 0.3], [b * 0.3, h * 0.42]); }

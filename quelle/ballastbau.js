@@ -91,14 +91,15 @@ export class Knoten {
 }
 
 // ---- Stoff: lackierter Industriestahl mit Abplatzern, Kratzern, Öl; alles aus Rauschen in Bauteil-Koordinaten
-export function rumpelStoff(glatt, uGlut, tusche) {
+// gemalt: Ich-Sicht, dazu Pinselflächen, tiefviolette Schattenseiten, Ölspuren und hellere Kanten
+export function rumpelStoff(glatt, uGlut, tusche, gemalt) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
-  m.defines = { ...m.defines, ...(glatt ? { COMIC_GLATT: 1 } : {}), ...(tusche ? { COMIC_FIGUR: 1 } : {}) };   // tusche: Umriss aus bild.js, nur in der Spielszene (die Lobby braucht volles Alpha)
+  m.defines = { ...m.defines, ...(glatt ? { COMIC_GLATT: 1 } : {}), ...(tusche ? { COMIC_FIGUR: 1 } : {}), ...(gemalt ? { GEMALT: 1 } : {}) };   // tusche: Umriss aus bild.js, nur in der Spielszene (die Lobby braucht volles Alpha)
   m.onBeforeCompile = (s) => {
     s.uniforms.uGlut = uGlut;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bArt; varying vec4 vArt; varying vec3 vOrt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArt = bArt; vOrt = position;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bArt; varying vec4 vArt; varying vec3 vOrt, vSeite;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArt = bArt; vOrt = position; vSeite = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uGlut[8]; varying vec4 vArt; varying vec3 vOrt;
+      uniform float uGlut[8]; varying vec4 vArt; varying vec3 vOrt, vSeite;
       float bH(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       float bN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); i += 57.0;
         return mix(mix(mix(bH(i), bH(i + vec3(1, 0, 0)), f.x), mix(bH(i + vec3(0, 1, 0)), bH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(bH(i + vec3(0, 0, 1)), bH(i + vec3(1, 0, 1)), f.x), mix(bH(i + vec3(0, 1, 1)), bH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
@@ -114,6 +115,14 @@ export function rumpelStoff(glatt, uGlut, tusche) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.09, 0.045), saum * 0.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.33, 0.37), chip);
         diffuseColor.rgb *= 1.0 - stahl * 0.5 * smoothstep(0.58, 0.8, gross);                                                       // Öl am Stahl
+        #ifdef GEMALT
+        float zug = bN(vOrt * vec3(17.0, 11.0, 17.0) + gross * 1.6), feld = smoothstep(0.36, 0.42, zug) * 0.5 + smoothstep(0.58, 0.63, zug) * 0.5;   // Pinselflächen mit klarem Rand
+        float schatten = smoothstep(0.25, -0.55, vSeite.z + (gross - 0.5) * 0.35);
+        diffuseColor.rgb *= mix(vec3(0.84, 0.75, 0.88), vec3(1.07, 1.04, 1.0), feld);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.40, 0.26, 0.62) + vec3(0.010, 0.003, 0.024), schatten * mix(0.6, 0.85, lack));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.026, 0.05), 0.6 * smoothstep(0.74, 0.82, bN(vec3(vOrt.x * 30.0, vOrt.y * 9.0, vOrt.z * 30.0) + 9.0)) * smoothstep(0.45, 0.7, gross));   // Ölläufer
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + 0.02, smoothstep(0.5, 0.95, vArt.w) * smoothstep(0.35, 0.6, fein) * (1.0 - chip) * lack);
+        #endif
         bRau = clamp(mix(bRau + (gross - 0.5) * 0.3, 0.36, chip), 0.08, 1.0); bMet = mix(bMet, 0.8, chip);
       }
       #endif
@@ -124,7 +133,7 @@ export function rumpelStoff(glatt, uGlut, tusche) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = bRau;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = bMet;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += bLicht * 1.6;');
   };
-  m.customProgramCacheKey = () => 'rumpel' + glatt + !!tusche + !!m.defines.COMIC_HAUT;
+  m.customProgramCacheKey = () => 'rumpel' + glatt + !!tusche + !!gemalt + !!m.defines.COMIC_HAUT;
   return m;
 }
 
@@ -144,7 +153,7 @@ function kuhlen(geos, Z = 0.02) {
 
 const gebaut = new Map();
 // Baum aus Knoten → Gruppe mit Knochen. .teil: Knochen nach Namen, .glut: Float32Array(8) der Leuchtkanäle
-export function alsFigur(wurzel, schluessel, kleber = null, tusche = false, raster = 0.02) {
+export function alsFigur(wurzel, schluessel, kleber = null, tusche = false, raster = 0.02, gemalt = false) {
   const o = new THREE.Group(), knochen = [], namen = [], teil = o.teil = {}; o.name = wurzel.name;
   (function lauf(k, eltern) { const b = new THREE.Bone(); b.name = k.name; b.position.set(...k.pos); b.rotation.set(...k.rot); eltern.add(b); knochen.push(b); namen.push(k); teil[k.name] = b; for (const q of k.kinder) lauf(q, b); })(wurzel, o);
   o.updateMatrixWorld(true);
@@ -161,6 +170,6 @@ export function alsFigur(wurzel, schluessel, kleber = null, tusche = false, rast
   }
   const uGlut = { value: new Float32Array(8).fill(0) }; uGlut.value[GLUT.immer] = 1; uGlut.value[GLUT.warn] = 0.7; uGlut.value[GLUT.bremse] = 0.5; o.glut = uGlut.value;
   const skelett = new THREE.Skeleton(knochen);
-  G.forEach((g, i) => { if (!g) return; const me = new THREE.SkinnedMesh(g, i === 2 ? kleber.stoff : rumpelStoff(i === 1, uGlut, tusche)); me.castShadow = i < 2; me.frustumCulled = false; o.add(me); me.updateMatrixWorld(true); me.bind(skelett); });
+  G.forEach((g, i) => { if (!g) return; const me = new THREE.SkinnedMesh(g, i === 2 ? kleber.stoff : rumpelStoff(i === 1, uGlut, tusche, gemalt)); me.castShadow = i < 2; me.frustumCulled = false; o.add(me); me.updateMatrixWorld(true); me.bind(skelett); });
   return o;
 }

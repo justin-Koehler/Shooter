@@ -1,44 +1,37 @@
-// Oris Anzeige an der Figur statt im HUD (Ich-Sicht, alles Papier): Blätter im Ärmel = Magazin, Flieger am Handrücken = Shift,
-// rotes Blatt zwischen den Fingern links = E. Zeigt nur Werte an, die Regeln stehen in ori.js.
+// Oris Anzeige an der Figur statt im HUD (Ich-Sicht, alles Papier): Blattstapel unter der Manschette links = Magazin, Flieger am rechten
+// Handrücken = Shift, Wunschpapier in der linken Hand = E. Ruhig, solange nichts geschieht; bereit = ein kurzer Impuls, einmal.
 import * as THREE from 'three';
-import { form, papierStoff, WEISS, CREME, ROT, GOLD } from './oripapier.js';
-import { klemm, weich } from './mathe.js';
+import { Flieger, Wunschpapier, stapelbild, malstoff, F, klemm, ab } from './orikunst.js';
 
-const ab = (x, a, b) => weich((x - a) / (b - a));
-const _a = new THREE.Vector3(), _s = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), _w = new THREE.Color(WEISS), _r = new THREE.Color(0xe01808);
-
-// jedes Dreieck in n² kleine teilen: mehr Knicke zum Zerknüllen, mehr Federn zum Vergolden
-export function feiner(geo, n) {
-  const g = new THREE.BufferGeometry(), P = [];
-  for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) { P.push([i, j], [i + 1, j], [i, j + 1]); if (j < n - i - 1) P.push([i + 1, j], [i + 1, j + 1], [i, j + 1]); }
-  for (const [name, a] of Object.entries(geo.attributes)) { const L = []; for (let d = 0; d < a.count; d += 3) for (const [i, j] of P) for (let k = 0; k < a.itemSize; k++) { const v = (e) => a.array[(d + e) * a.itemSize + k]; L.push(v(0) + ((v(1) - v(0)) * i + (v(2) - v(0)) * j) / n); } g.setAttribute(name, new THREE.Float32BufferAttribute(L, a.itemSize)); }
-  g.computeBoundingSphere(); return g;
-}
+const _a = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color();
+const LAGE = 0.0022, SEITE = 0.06;
 
 export class Orianzeige {
   constructor(hand, zahl) {
-    this.zahl = zahl; this.t = 0; this.stand = {}; this.glanz = 0; this.shift = 1; this.e = 1; this.eStoss = 0;
-    const je = Math.ceil(zahl / 2), blatt = form('blatt'), S = papierStoff({ schein: 0.2 });
-    this.stapel = ['r', 'l'].map((s) => { const m = new THREE.InstancedMesh(blatt, S, je); for (let i = 0; i < je; i++) m.setColorAt(i, _c.set(i % 3 === 2 ? ROT : i % 3 ? CREME : WEISS)); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); hand[s].add(m); return m; });
-    // Flieger: glatt und zerknüllt sind dieselben Ecken
-    const g = this.fg = feiner(form('flieger'), 4), p = g.attributes.position; this.glatt = p.array.slice(); this.knaeuel = new Float32Array(p.array.length);
-    for (let i = 0; i < p.count; i++) { const [x, y, z] = this.glatt.subarray(i * 3, i * 3 + 3), h = (k) => { const q = Math.sin(Math.round(x * 50) * 12.99 + Math.round(y * 50) * 78.23 + Math.round(z * 50) * 37.72 + k) * 43758.55; return q - Math.floor(q); }; _a.set(h(1) - 0.5 + x * 0.5, h(2) - 0.5 + y, h(3) - 0.5 + z * 0.3).normalize().multiplyScalar(0.36 + 0.2 * h(4)); this.knaeuel.set([_a.x, _a.y + 0.2, _a.z], i * 3); }
-    this.fs = papierStoff({ schein: 0.2 }); this.flieger = new THREE.Mesh(g, this.fs); hand.r.add(this.flieger); this._glaette(1);
-    // Blatt für E: sechs Streifen, die sich von unten nach oben rot färben
-    const b = this.eg = feiner(new THREE.PlaneGeometry(1, 1, 1, 6).toNonIndexed(), 1); b.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(b.attributes.position.count * 3), 3)); this.eb = new THREE.Mesh(b, papierStoff({ schein: 0.3 })); hand.l.add(this.eb); this._faerbe(1);
-    for (const m of [...this.stapel, this.flieger, this.eb]) { m.frustumCulled = false; m.castShadow = false; }
+    this.zahl = zahl; this.stand = {}; this.impulsF = this.impulsE = 0; this.shift = this.e = 1; this.ziel = 0; this.los = 0;
+    // Stapel: jede Lage ein dünner Kasten, unten dunkler gemalt; das oberste Blatt steht vor
+    const S = this.stapel = new THREE.Group(); hand.l.add(S); const g = new THREE.BoxGeometry(SEITE, LAGE, SEITE), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.fill(p.getY(i) > 0 ? 1 : 0.42, i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    this.lagen = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true, emissive: 0x2a1c14 }), zahl); this.lagen.instanceMatrix.setUsage(THREE.DynamicDrawUsage); S.add(this.lagen); for (let i = 0; i < zahl; i++) this.lagen.setColorAt(i, _c.set(F.elfenbein));
+    this.bilder = [0, 1, 2].map(stapelbild); this.oben = new THREE.Mesh(new THREE.PlaneGeometry(SEITE, SEITE).rotateX(-Math.PI / 2), malstoff(this.bilder[0], { side: THREE.DoubleSide })); S.add(this.oben); this.n = -1;
+    // Manschette: dunkelbraunes Leder, goldene Einfassung
+    const M = this.manschette = new THREE.Group(), leder = new THREE.MeshStandardMaterial({ color: 0x4a2a1a, roughness: 0.62, side: THREE.DoubleSide }), gold = new THREE.MeshStandardMaterial({ color: F.gold, roughness: 0.4, emissive: 0x4a3208 }); M.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 0.95, 0.036, 20, 1, true).rotateX(Math.PI / 2), leder)); for (const z of [-0.018, 0.018]) { const r = new THREE.Mesh(new THREE.TorusGeometry(z < 0 ? 0.955 : 1.005, 0.035, 5, 28), gold); r.position.z = z; r.scale.z = 0.055; M.add(r); } hand.l.add(M);
+    this.riemen = new THREE.Group(); this.riemen.add(new THREE.Mesh(new THREE.BoxGeometry(0.066, 1, 0.017).translate(0, 0.5, 0), leder)); for (const z of [-0.0085, 0.0085]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.0675, 0.0018, 0.0018), gold); r.position.z = z; this.riemen.add(r); } this.riemen.position.z = 0.0245; S.add(this.riemen);
+    this.flieger = new Flieger(); hand.r.add(this.flieger.netz); this.wunsch = new Wunschpapier(); hand.l.add(this.wunsch.netz);
+    for (const w of ['l', 'r']) hand[w].traverse((m) => { m.frustumCulled = false; m.castShadow = false; });
   }
-  _glaette(u) { if (Math.abs(u - (this.fu ?? -1)) < 0.004 && u !== 1 || u === this.fu) return; this.fu = u; const p = this.fg.attributes.position, A = this.knaeuel, B = this.glatt, v = weich(u) * 0.86 + (u >= 1 ? 0.14 : 0); for (let i = 0; i < B.length; i++) p.array[i] = A[i] + (B[i] - A[i]) * v; p.needsUpdate = true; }
-  _faerbe(u) { if (u === this.eu) return; this.eu = u; const p = this.eg.attributes.position, c = this.eg.attributes.color; for (let i = 0; i < p.count; i += 3) { const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 + 0.5, z = Math.floor(y * 6) / 6; _c.copy(_w).lerp(_r, klemm((0.3 + 0.7 * u - z) * 6) * (u > 0)); for (let k = 0; k < 3; k++) c.setXYZ(i + k, _c.r, _c.g, _c.b); } c.needsUpdate = true; }
-
-  // z: { mag, laden: −1 | 0..1, shift: 0..1, faltE: 0..1 }
+  _stapel(n) {
+    if (n === this.n) return; this.n = n; const L = this.lagen; L.count = Math.max(1, n); this.stapel.visible = n > 0; const letzte = n <= 3; this.riemen.children.forEach((r, i) => { if (i) r.position.y = n * LAGE + 0.003; else r.scale.y = n * LAGE + 0.003; });
+    for (let i = 0; i < n; i++) { const o = i === n - 1; L.setMatrixAt(i, _m.compose(_a.set(((i * 7) % 5 - 2) * 0.0006, i * LAGE, -i * 0.0007 - (o ? 0.009 : 0)), _q.setFromEuler(_e.set(0, (i - 6) * 0.013 + ((i * 5) % 3 - 1) * 0.012, 0)), _s)); L.setColorAt(i, _c.set(letzte ? F.zinnober : i % 2 ? F.dunkelrot : F.elfenbein)); if (o) { this.oben.position.copy(_a); this.oben.position.y += LAGE * 0.5 + 0.0004; this.oben.quaternion.copy(_q); } }
+    L.instanceMatrix.needsUpdate = L.instanceColor.needsUpdate = true; const b = this.bilder[n === 1 ? 2 : letzte ? 1 : 0], s = this.oben.material; if (s.map !== b) s.map = s.emissiveMap = b;
+  }
+  // z: { mag, laden: −1 | 0..1, shift: 0..1, faltE: 0..1, geste, weg: 0..1 (Geste), ziel: E würde jetzt jemanden falten }
   schritt(dt, z) {
-    const t = (this.t += dt), n = z.laden < 0 ? z.mag : Math.max(z.mag, Math.round(ab(z.laden, 0.78, 1) * this.zahl)), s = klemm(z.shift), e = klemm(z.faltE);
-    if (s >= 1 && this.shift < 0.96) this.glanz = 1; if (e >= 1 && this.e < 1) this.eStoss = 1; this.shift = s; this.e = e; this.glanz = Math.max(0, this.glanz - dt * 1.4); this.eStoss = Math.max(0, this.eStoss - dt * 2.5);
-    this.stand = { blaetter: n, flieger: s, glanz: this.glanz, rot: e };
-    this.stapel.forEach((m, k) => { const w = k ? -1 : 1, je = k ? Math.floor(n / 2) : Math.ceil(n / 2); m.count = je; m.visible = je > 0; for (let i = 0; i < je; i++) m.setMatrixAt(i, _m.compose(_a.set((-0.02 - 0.5 * i * 0.0048) * w, 0.022 + 0.86 * i * 0.0048, 0.062 + i * 0.002), _q.setFromEuler(_e.set(0.1 + i * 0.02, (i % 3 - 1) * 0.08, 0.52 * w, 'ZXY')), _s.set(0.05, 0.03, 0.1))); m.instanceMatrix.needsUpdate = true; });
-    this._glaette(s); const F = this.flieger, auf = Math.sin(Math.PI * this.glanz) * this.glanz; F.position.set(-0.004, 0.044 + 0.05 * auf + (s >= 1 ? 0.003 * Math.sin(t * 2.4) : 0), -0.06); F.rotation.set(0.12 + 0.3 * auf, 0.12, 0); F.scale.setScalar(0.062 * (1 + 0.5 * auf)); F.scale.x *= 0.85;
-    this.fs.color.setScalar(0.72 + 0.28 * weich(s)); this.fs.emissive.set(GOLD).multiplyScalar(1.3 * this.glanz);
-    this._faerbe(e); const b = this.eb; b.position.set(0.012, 0.018 + 0.012 * this.eStoss, -0.155); b.rotation.set(-0.25 + 0.03 * Math.sin(t * 2), 0, -0.55, 'ZXY'); b.scale.set(0.058, 0.11, 1).multiplyScalar(1 + 0.35 * this.eStoss); b.material.emissive.setRGB(0.9 * this.eStoss + (e >= 1 ? 0.22 + 0.1 * Math.sin(t * 4) : 0), 0.02, 0);
+    const n = z.laden < 0 ? z.mag : Math.max(z.mag, Math.round(ab(z.laden, 0.78, 1) * this.zahl)), s = klemm(z.shift), e = klemm(z.faltE); if (s >= 1 && this.shift < 1) this.impulsF = 1; if (e >= 1 && this.e < 1) this.impulsE = 1; this.shift = s; this.e = e;
+    this.impulsF = Math.max(0, this.impulsF - dt * 2.2); this.impulsE = Math.max(0, this.impulsE - dt * 2.6); this.ziel += ((z.ziel && e >= 1 ? 1 : 0) - this.ziel) * (1 - Math.exp(-9 * dt)); this.stand = { blaetter: n, flieger: s, impuls: this.impulsF, rot: e };
+    this._stapel(n); this.stapel.position.set(0.0345, 0.0245, 0.076); this.stapel.rotation.set(0.06, 0, -0.95, 'ZXY'); this.manschette.position.set(0.004, -0.013, 0.108); this.manschette.scale.set(0.05, 0.05, 1);
+    // Flieger; beim Start löst er sich vom Handschuh
+    const hoch = Math.sin(Math.PI * (1 - this.impulsF)) * (this.impulsF > 0), G = z.geste === 'flieger' ? ab(z.weg, 0, 0.3) : 0, m = this.flieger.netz; m.visible = G < 1; this.flieger.setze(G ? 1 : s, hoch); m.position.set(-0.012, 0.05 + 0.004 * ab(s, 0.6, 0.8) + 0.07 * G, -0.035 - 0.1 * G); m.rotation.set(0.5 + 0.2 * G, 0, 1.05, 'ZXY'); m.scale.setScalar(0.098 * (1 - 0.75 * G));
+    // Wunschpapier zwischen Ringfinger und kleinem Finger; während E gefaltet wird, ist es der Kranich in den Händen
+    const W = this.wunsch, b = W.netz, faltet = z.geste === 'kranich' && z.weg < 0.84; b.visible = !faltet; W.w.uFuell.value = e; W.w.uGold.value = e >= 1 ? 1 - this.impulsE : 0; W.setze(this.ziel); b.position.set(0.012, 0.026, -0.155); b.rotation.set(-0.3, 0.12, -0.5, 'ZXY'); b.scale.setScalar(0.094 * (1 + 0.1 * Math.sin(Math.PI * this.impulsE)));
   }
 }
