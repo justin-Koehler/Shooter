@@ -9,33 +9,38 @@ export const WARE = Object.fromEntries(WAREN.map((w) => [w.id, w]));
 export const BEUTE = Object.fromEntries(ANKAUF.map((a) => [a.id, a]));
 export const verbrauch = (w) => !w.wirkung.kosmetik && !w.wirkung.sammeln;   // eaten and drunk; everything else is kept
 
+// the last movements of money, newest first: [what, amount, on the account] (the VAULT app of the phone)
+export const BUCH = 12;
+const buche = (s, was, n, konto = false) => { if (n) s.buch = [[was, n, konto ? 1 : 0], ...(s.buch || [])].slice(0, BUCH); };
+
 export const leer = () => ({ bar: STARTGELD, konto: 0, tasche: {}, beute: {}, besitz: {} });
 const zahl = (n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 const liste = (o, gibt) => Object.fromEntries(Object.entries(o || {}).filter(([id, n]) => gibt(id) && zahl(n)).map(([id, n]) => [id, zahl(n)]));
 export function lies(json) {
   try {
     const s = JSON.parse(json);
-    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
+    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(Array.isArray(s.buch) && { buch: s.buch.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])).slice(0, BUCH) }), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
   } catch { return leer(); }
 }
 
 // cash first, the rest by card from the account → false: not enough, nothing taken
-export function zahle(s, preis) {
+export function zahle(s, preis, was = 'Purchase') {
   if (s.bar + s.konto < preis) return false;
-  const bar = Math.min(s.bar, preis); s.bar -= bar; s.konto -= preis - bar; return true;
+  const bar = Math.min(s.bar, preis); s.bar -= bar; s.konto -= preis - bar;
+  buche(s, was, -bar); buche(s, was, bar - preis, true); return true;
 }
 // → 'ok' | 'teuer' | 'schon' (a look is only bought once)
 export function kaufe(s, id, preis = WARE[id].preis) {
   const w = WARE[id]; if (w.wirkung.kosmetik && s.besitz[id]) return 'schon';
-  if (!zahle(s, preis)) return 'teuer';
+  if (!zahle(s, preis, w.name)) return 'teuer';
   const wo = verbrauch(w) ? s.tasche : s.besitz; wo[id] = (wo[id] || 0) + 1; return 'ok';
 }
 export function finde(s, id) { s.beute[id] = (s.beute[id] || 0) + 1; return BEUTE[id]; }
 // all pieces of one kind → what was paid, in cash
-export function verkaufe(s, id, faktor = 1) { const n = s.beute[id] || 0, c = Math.round(n * (BEUTE[id]?.preis || 0) * faktor); delete s.beute[id]; s.bar += c; return c; }
-export function belohne(s, c) { s.bar += zahl(c); return zahl(c); }
+export function verkaufe(s, id, faktor = 1) { const n = s.beute[id] || 0, c = Math.round(n * (BEUTE[id]?.preis || 0) * faktor); delete s.beute[id]; s.bar += c; buche(s, `Sold ${BEUTE[id]?.name}`, c); return c; }
+export function belohne(s, c) { s.bar += zahl(c); buche(s, 'Payment received', zahl(c)); return zahl(c); }
 // positive: pay in, negative: take out; never more than is there
-export function bank(s, betrag) { const n = betrag > 0 ? Math.min(betrag, s.bar) : -Math.min(-betrag, s.konto); s.bar -= n; s.konto += n; return n; }
+export function bank(s, betrag) { const n = betrag > 0 ? Math.min(betrag, s.bar) : -Math.min(-betrag, s.konto); s.bar -= n; s.konto += n; buche(s, n > 0 ? 'Paid in' : 'Taken out', n, true); return n; }
 // one out of the bag → its effect, or null (not there, or only when it is quiet)
 export function benutze(s, id, ruhe = true) {
   const w = WARE[id]; if (!s.tasche[id] || (w.wirkung.nurRuhe && !ruhe)) return null;

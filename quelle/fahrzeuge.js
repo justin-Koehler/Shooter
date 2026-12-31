@@ -28,12 +28,15 @@ const FARBE = `#include <color_fragment>
     float nah = 1.0 - smoothstep( 7.0, 18.0, weit );
     if ( fz == 17 ) { c = vec3( 0.009, 0.006, 0.026 ); diffuseColor.a = 0.72 * vRand; } else if ( fz == 3 ) {   // glass: dark room, sky from above, two clear diagonal strokes
       float s = p.x * 0.75 + p.z * 0.9 + p.y * 1.25 + vSaat, a = fract( s * 0.95 ); float st = smoothstep( 0.55, 0.57, a ) * smoothstep( 0.76, 0.74, a ) + 0.6 * smoothstep( 0.81, 0.82, a ) * smoothstep( 0.87, 0.86, a );
-      c = mix( vec3( 0.03, 0.075, 0.12 ), vec3( 0.16, 0.34, 0.44 ), smoothstep( -0.1, 0.75, n.y + 0.35 * fract( p.y ) ) ); c = mix( c, vec3( 0.62, 0.78, 0.82 ), st * 0.42 ); diffuseColor.a = 0.6 + 0.24 * st;
+      c = mix( vec3( 0.03, 0.075, 0.12 ), vec3( 0.16, 0.34, 0.44 ), smoothstep( -0.1, 0.75, n.y + 0.35 * fract( p.y ) ) ); c = mix( c, vec3( 0.45, 0.66, 0.76 ), st * 0.24 * ( 0.4 + 0.6 * smoothstep( 0.7, 1.7, p.y ) ) ); diffuseColor.a = 0.6 + 0.14 * st;
       float fr = 1.0 - saturate( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ) ); diffuseColor.a = min( 1.0, diffuseColor.a + 0.5 * fr * fr * fr );
     } else {
       diffuseColor.a = 1.0;
       if ( fz == 0 || fz == 12 ) {
+        // two states of use, by vehicle: kept, or sun-faded and dirtier
+        float alt = fz == 12 ? 0.0 : step( 0.55, fract( vSaat * 5.7 ) );
         c *= mix( 0.93, 1.06, br ) * mix( 1.0, mix( 0.965, 1.035, fein ), nah );
+        c = mix( c, vec3( dot( c, vec3( 0.3, 0.55, 0.15 ) ) ) * 1.08, alt * ( 0.22 + 0.2 * smoothstep( 0.45, 0.9, n.y ) ) ); fzRau += 0.2 * alt;
         // painted sky on what looks up, one long stroke of light with a hard edge
         float st = p.x * 0.8 + p.z * 1.1 + 0.12 * fzR( q * 3.0 ), a = fract( st * 0.42 + vSaat ); c = mix( c, c * 1.16 + vec3( 0.03, 0.02, 0.035 ), smoothstep( 0.55, 0.8, n.y ) * smoothstep( 0.5, 0.52, a ) * smoothstep( 0.86, 0.84, a ) );
         // the shoulder catches the sky even in the shade; the panel below the crease lies a step darker
@@ -41,7 +44,7 @@ const FARBE = `#include <color_fragment>
         // chips where hands, stones and other bumpers reach: only on edges
         float ab = smoothstep( 0.5, 0.95, vRand ) * smoothstep( 0.6, 0.64, fzR( q * 26.0 + vSaat * 9.0 ) * 0.5 + fzR( q * 7.0 + 3.0 ) * 0.5 ); c = mix( c, vec3( 0.2, 0.17, 0.2 ), ab * 0.75 * nah ); fzRau += 0.4 * ab;
         // road dirt climbs from the sill, thicker behind the wheels
-        float d = p.y + 0.16 * fzR( vec2( p.x * 2.2 + vSaat, p.z ) ) + 0.09 * fzR( q * 13.0 ), m = smoothstep( 0.52, 0.47, d ) * 0.42 + smoothstep( 0.4, 0.36, d ) * 0.3; c = mix( c, vec3( 0.16, 0.115, 0.1 ), m * SCHMUTZ * ( fz == 12 ? 0.35 : 1.0 ) ); fzRau += m * 0.5;
+        float d = p.y + 0.16 * fzR( vec2( p.x * 2.2 + vSaat, p.z ) ) + 0.09 * fzR( q * 13.0 ), m = smoothstep( 0.52, 0.47, d ) * 0.42 + smoothstep( 0.4, 0.36, d ) * 0.3; c = mix( c, vec3( 0.16, 0.115, 0.1 ), min( 1.0, m * SCHMUTZ * ( fz == 12 ? 0.35 : 1.0 + 0.8 * alt ) ) ); fzRau += m * 0.5;
       } else if ( fz == 1 || fz == 8 || fz == 2 ) c *= mix( 0.86, 1.12, br ) * mix( 1.0, mix( 0.93, 1.07, fein ), nah );
       else if ( fz == 7 || fz == 15 || fz == 16 ) c *= mix( 0.92, 1.07, br );
       else if ( fz == 4 ) { c *= 0.72 + 0.28 * smoothstep( 0.2, 0.3, fract( q.x * 16.0 ) ); float k = 0.16 + 1.25 * vZustand.y; fzLicht = c * k; }
