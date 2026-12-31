@@ -5,6 +5,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Die sieben Sekunden** (Justin, 31.12.): am Ende von „First Response“ bleibt die Welt stehen; Taube und Kaffeebecher in der Luft, eine zweite, zerbrochene Straße, ein Mädchen hinter einer Scheibe, rote und goldene Risse, Papierkranich, der Riss und Jonas gegenüber; dann kehrt alles auf einmal zurück. Man kann sich dabei umsehen, nicht laufen.
+- **Bewohner: Kleidung, Blinzeln, weiche Bewegungen** (Grafik-Umbau Phase 3, zweiter Schritt, 31.12.): rundere Schultern, Stoff staut sich an Ellbogen und Schuhen, Gürtel, gemaltes Licht und Abnutzung auf dem Stoff; Bewohner blinzeln, gehen an und bremsen, wechseln die Haltung ohne Sprung.
+- **Die Rettung am Unfallauto** (Justin, 31.12.): die Fahrertür mit der Axt in vier Hieben aufbrechen, die Last vom Kollegen übernehmen und zweimal klopfen, Daniel herausziehen und zur Sanitäterin stützen.
+- **Ruf bei den Gruppen** (Justin, 31.12.): sieben Gruppen merken sich deine Taten. Bewohner grüßen oder weichen aus, jemand zeichnet dir Kreidebilder auf den Gehweg, Preise ändern sich, bei schlechtem Ruf scannen dich AEGIS-Roboter.
 - **Polizeirevier innen neu beleuchtet** (Justin, 31.12.): jeder Raum mit eigenem Licht und bemaltem Boden und Wänden, Gitterschatten in den Zellen, Pendelleuchte im Verhör, Bildschirme mit Inhalt, im Empfang eine Vermisstenwand mit Hanas Bild.
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.
 - **Funke: Materialien** (Justin, 31.12.): Canvas, Leder und Stahl lesen sich verschieden (ausgeblichener Stoff, glänzendes Leder, hart spiegelnder Stahl), dazu Ruß an Saum und Ärmeln, Hitzeschaden an der linken Schulter, Flicken am Ärmel, durchgescheuerte Knie, Lederhandschuhe.

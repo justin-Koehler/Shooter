@@ -9,7 +9,6 @@ import bpy, bmesh
 from mathutils import Vector, Matrix
 from helden_teile import V, RAD, loft, band, auf_rumpf, ellbogen, backe, teil, wurzel, form_bei, _se
 from helden_form import glied, klotz, kugelform, fein, huellring, schale
-from leute_stoff import bogen
 from waffe import huelle, weich, leer, dreiecke_netz, saeubere_glb, _obj
 from gemeinsam import eltern
 
@@ -69,6 +68,7 @@ def jacke(F, st, m, saum=0.76, lang=None, weit=0.0, ecken=22):
         unten = [(lang, 0, 0.016, 0.212 + w, 0.158 + w, 0.160 + w, 2.3), ((lang + b[0]) / 2, 0, 0.013, 0.200 + w * 0.6, 0.140 + w * 0.6, 0.142 + w * 0.6, 2.3)]
     T = [loft('jacke', unten + fein(st, 1), m, ecken, (not lang, True), winkel=70)]
     T.append(loft('becken', [(0.72, 0, 0.012, 0.160 * b[3] / 0.186, 0.112, 0.114, 2.4), (0.86, 0, 0.010, 0.168 * b[3] / 0.186, 0.116, 0.118, 2.3)], F['hose'], 16, winkel=70))
+    T.append(band('guertel', [(0.72, 0, 0.012, 0.160 * b[3] / 0.186, 0.112, 0.114, 2.4), (0.90, 0, 0.009, 0.170 * b[3] / 0.186, 0.118, 0.119, 2.3)], 0.825, 0.86, 0.006, F['hose_d'], 16))
     return T
 
 
@@ -124,11 +124,9 @@ def arm(S, Wg, pol, F, m, r=1.0, stulpe=None, hand_m=None, haende=True, vor=None
     f = (Wg - E).normalized()
     o = (S - E).normalized()
     T = []
-    T += [glied('arm', [S, S.lerp(E, 0.5), E, E.lerp(Wg, 0.5), Wg + f * 0.005], [0.066 * r, 0.060 * r, 0.054 * r, 0.050 * r, 0.046 * r], m, (0, -1, 0), 10, 2.0, True, 1)]
-    if falten:                                     # Stoff staut sich in der Armbeuge
-        innen = (o + f).normalized() if (o + f).length > 0.1 else Vector(pol).normalized() * -1
-        for w, a in ((0.0, 70),):
-            T.append(bogen('falte', E + f * w + innen * 0.004, f if w > 0 else -o, innen, 0.052 * r, -a, a, 0.006 * r, falten, 5))
+    # the cloth bunches in the crook of the arm: a waist, a bulge, a waist (painted darker in leute.js)
+    T += [glied('arm', [S, S.lerp(E, 0.5), S.lerp(E, 0.86), E, E.lerp(Wg, 0.16), E.lerp(Wg, 0.55), Wg + f * 0.005],
+                [0.054 * r, 0.062 * r, (0.050 if falten else 0.054) * r, (0.061 if falten else 0.054) * r, 0.049 * r, 0.052 * r, 0.045 * r], m, (0, -1, 0), 10, 2.0, True, 1)]
     if stulpe:
         T.append(glied('stulpe', [Wg - f * 0.045, Wg + f * 0.004], [0.050 * r, 0.048 * r], stulpe, (0, -1, 0), 10, 2.0, 'flach', 1))
     if haende:
@@ -149,7 +147,7 @@ def schuh(A, dreh, F, gr=1.0, hoch=0.0, sohle=True, art='leder'):
     T = [glied('schuh', p(((-0.068, 0.070 + hoch), (0.02, 0.068), (0.10, 0.050 + sd * 0.3), (0.152, 0.038 + sd * 0.4))),
                [(0.050, 0.058 + hoch * 0.5), (0.056, 0.058), (0.058, 0.040), (0.046, 0.027)], F['schuh'], (0, 0, 1), 10, 2.4, True, 1)]
     if sohle:
-        T.append(glied('sohle', p(((-0.076, sd), (0.02, sd), (0.11, sd), (0.168, sd * 1.1))), [(0.057, sd), (0.061, sd), (0.063, sd), (0.050, sd * 0.9)],
+        T.append(glied('sohle', p(((-0.076, sd), (0.02, sd), (0.11, sd), (0.168, sd * 1.1))), [(0.052, sd), (0.057, sd), (0.059, sd), (0.047, sd * 0.9)],
                        F['sohle'], (0, 0, 1), 8, 3.0, True, 1))
     s = F.get('senkel')
     if s and sohle:
@@ -173,11 +171,10 @@ def bein(P, A, pol, dreh, F, m=None, r=1.0, saum=None, hoch=0.0, sohle=True, art
     K = ellbogen(P, A, l, l, pol)
     s = (A - K).normalized()
     m = m or F['hose']
-    T = [glied('bein', [P + V(0, 0, 0.03), P.lerp(K, 0.5), K, K.lerp(A, 0.5), A + s * -0.02], [0.088 * r, 0.090 * r, 0.074 * r, 0.070 * r, 0.064 * r],
+    st = stau and not hoch                         # the trousers bunch over the shoe
+    T = [glied('bein', [P + V(0, 0, 0.03), P.lerp(K, 0.5), K, K.lerp(A, 0.5), K.lerp(A, 0.76), K.lerp(A, 0.88), A + s * -0.02],
+               [0.084 * r, 0.091 * r, 0.073 * r, 0.070 * r, (0.078 if st else 0.069) * r, (0.064 if st else 0.067) * r, (0.072 if st else 0.064) * r],
                m, (0, -1, 0), 10, 2.0, True, 1)]
-    if stau and not hoch:                          # Hose staut sich über dem Schuh
-        for w, a in ((0.04, 80),):
-            T.append(bogen('falte', A - s * w, s, V(0, -1, 0), 0.066 * r, 90 - a, 90 + a, 0.006 * r, m, 5))
     vk = (K - (P + A) / 2).normalized()
     if knie:                                       # Knieschoner
         T.append(klotz('knie', (0.105 * r, 0.026, 0.13), K + vk * 0.066 * r, vk.cross(s).normalized(), -s, knie, 0.012, 1))

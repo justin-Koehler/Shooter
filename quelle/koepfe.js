@@ -2,6 +2,7 @@
 // They come with helden.paket: until then a figure keeps its old head.
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
+import { lider, blinzelSelbst } from './lider.js';
 
 export const GEMALT = ['levin', 'nora', 'aydin', 'mara', 'ben', 'oskar', 'ruiz'];
 // Justin's table (31.12.): [height against the borrowed body, width]
@@ -33,11 +34,12 @@ export function setzeKopf(kopf, name) {
     const alt = [...kopf.children].filter((c) => c.isMesh || /fern/.test(c.name));
     const neu = alsObjekt({ ...M[name], gemalt: true }, E.stoff, true);
     neu.traverse((m) => { if (m.isMesh) m.castShadow = !volk; });
+    const auf = lider(neu, name); if (auf) neu.add(auf);
     kopf.add(neu);
-    if (!volk) { for (const c of alt) kopf.remove(c); return; }
+    if (!volk) { for (const c of alt) kopf.remove(c); if (auf) blinzelSelbst(auf); return; }
     const fern = new THREE.Group(); fern.name = 'weit'; fern.visible = false; kopf.add(fern);
     for (const c of alt) fern.add(c);
-    kopf.userData.nah = neu; kopf.userData.fern = fern;
+    kopf.userData.nah = neu; kopf.userData.fern = fern; kopf.userData.lider = auf;
   };
   if (M) return tu();
   warten.push(tu); lade();

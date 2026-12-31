@@ -940,6 +940,7 @@ async function start() {
         klang.schwung(false); continue;
       }
       const A = AXT[e.art], f = (e.doppelt ? 2 : 1) * (e.mal || 1) * (1 + AXT.glut.mehr * axtGlut);
+      offen?.hieb?.(spieler.k, spieler.gier, e.art === 'schwer');   // the car door (rettung.js)
       klang.schwung(e.art === 'schwer'); bild.hieb(e.art === 'schwer' ? 0 : e.kette % 2 ? -0.5 : 0.5);
       if (e.kette === 2) { anzeige.hinweis('CHAIN FINISHER', 0.7); spieler.beben = Math.min(1.6, spieler.beben + 0.5); haltBild = Math.max(haltBild, 0.07); }
       if (e.art === 'leicht') {
@@ -1283,7 +1284,7 @@ async function start() {
       schuss.funkenWurf(_o.set(q.x + Math.sign(k.x - q.x) * 0.2, 1.4, q.z), { x: Math.sign(k.x - q.x), y: 0.5, z: 0 }, 30, [1.0, 0.75, 0.35], 10);
       spieler.beben = Math.min(1.4, spieler.beben + 0.35);
     }
-    offen?.zug?.hieb(k, spieler.gier, h.reichweite);
+    offen?.zug?.hieb(k, spieler.gier, h.reichweite); offen?.hieb?.(k, spieler.gier, h.schmelz);
     if (bruch) dingHin = bruch.hieb(k.x, k.y, k.z, spieler.gier, h.reichweite, h.schaden, h.schmelz ? L.glut / 10 : h.brand ? 0.3 : 0).length;   // doors, glass, hydrants; only a hot blade melts metal
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
     if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: gebrochen }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, gebrochen ? 'bruch' : ''); if (gebrochen) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? H.haltSchmelz : H.halt); }
@@ -1543,7 +1544,7 @@ async function start() {
       for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
       let neu = 'gewehr';   // the axe stance is only left where a mission gives him nothing but the axe
       if (lauf.waffen === 'axt') neu = 'axt'; else if (lauf.waffen === 'keine') neu = 'gewehr';
-      if (neu !== waffe) { waffe = neu; if (waffe === 'axt' && brenner.stufen >= AXT.glut.ab && !brenner.weiss) { axtGlut = Math.max(axtGlut, brenner.stufen / FUNKE.ueberhitzen.stufen); brenner.stufen = 0; anzeige.hinweis('The heat runs into the blade', 1.2); funkeKlang.glutInKlinge(); } if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
+      if (neu !== waffe) { waffe = neu; if (waffe === 'axt' && brenner.stufen >= AXT.glut.ab && !brenner.weiss) { axtGlut = Math.max(axtGlut, brenner.stufen / FUNKE.ueberhitzen.stufen); brenner.stufen = 0; anzeige.hinweis('The heat runs into the blade', 1.2); funkeKlang.glutInKlinge(); } if (waffe === 'axt') axt.ziehe(); klang.schwung(false); if (lauf.waffen !== 'keine') anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
     } else waffe = 'gewehr';
     const mitAxt = istFunke && waffe === 'axt' && lauf.waffen !== 'keine';
     const ohneWaffe = istFunke && lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands (only he: Chalk keeps her can)
