@@ -4,14 +4,14 @@
 import * as THREE from 'three';
 import { beimBlick, blickNeu } from './sicht.js';
 
-export const FEIN = { hoch: 0.0009, mittel: 0.0015, niedrig: 0.0026, kartoffel: 0.0034 }, BODEN = { hoch: 0, mittel: 0.008, niedrig: 0.021, kartoffel: 0.03 };   // smallest height drawn: per metre of distance, and at least
+export const FEIN = { hoch: 0.0009, mittel: 0.003, niedrig: 0.0045, kartoffel: 0.0065 }, BODEN = { hoch: 0, mittel: 0.012, niedrig: 0.021, kartoffel: 0.03 };   // smallest height drawn: per metre of distance, and at least
 
 export function sortiere(g) {
-  const p = g.attributes.position.array, I = g.index.array, n = I.length / 3, h = new Float32Array(n), folge = new Uint32Array(n);
+  const fest = g.attributes.aFest?.array, p = g.attributes.position.array, I = g.index.array, n = I.length / 3, h = new Float32Array(n), folge = new Uint32Array(n);
   for (let i = 0; i < n; i++) {
     const a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
     const f = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx), l = Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(vx - ux, vy - uy, vz - uz));
-    h[i] = l > 0 ? f / l : 0; folge[i] = i;
+    h[i] = fest && fest[I[i * 3]] ? Infinity : l > 0 ? f / l : 0; folge[i] = i;   // aFest: never thinned out (what stands on it would float)
   }
   folge.sort((a, b) => h[b] - h[a]); const neu = new Uint32Array(n * 3), hoehe = new Float32Array(n);
   folge.forEach((q, i) => { neu[i * 3] = I[q * 3]; neu[i * 3 + 1] = I[q * 3 + 1]; neu[i * 3 + 2] = I[q * 3 + 2]; hoehe[i] = h[q]; });
@@ -39,6 +39,9 @@ export function zerlege(g, feld, ab = 20000) {
   });
 }
 
+// how many of the sorted triangles are at least `grenze` high
+export const abHoehe = (h, grenze) => { let a = 0, b = h.length; while (a < b) { const m = (a + b) >> 1; if (h[m] >= grenze) a = m + 1; else b = m; } return a; };
+
 export class Ferne {
   constructor() { this.liste = []; this.wald = []; this.streu = [];   // streu: scattered things, fewer on weak levels
     this.x = Infinity; this.z = 0; this.stufe = ''; beimBlick((o, s) => this.waldSchritt(o, s)); }
@@ -54,7 +57,8 @@ export class Ferne {
   schritt(ort, stufe) {
     if (this.stadt) this.stadt.setzeStufe(stufe); if (this.park) this.park.stufe = stufe;
     if (stufe === this.stufe && Math.hypot(ort.x - this.x, ort.z - this.z) < 2) return; this.x = ort.x; this.z = ort.z; if (stufe !== this.stufe) blickNeu(); this.stufe = stufe;
-    for (const im of this.streu) im.count = Math.round(im.userData.n * ({ mittel: 0.75, niedrig: 0.4, kartoffel: 0.25 }[stufe] || 1));
+    // every kind of leaf is a draw call of its own: weak levels show only some of the kinds, not just fewer of each
+    this.streu.forEach((im, i) => { im.count = Math.round(im.userData.n * ({ mittel: 0.75, niedrig: 0.4, kartoffel: 0.25 }[stufe] || 1)); im.visible = i % ({ niedrig: 2, kartoffel: 3 }[stufe] || 1) === 0; });
     for (const q of this.liste) {
       if (q.reichweite && !(q.mesh.visible = q.box.distanceToPoint(ort) < q.reichweite * ({ mittel: 0.7, niedrig: 0.45, kartoffel: 0.4 }[stufe] || 1))) continue;
       const grenze = (BODEN[stufe] || 0) + Math.max(0, q.box.distanceToPoint(ort) - 6) * (FEIN[stufe] || FEIN.hoch); let a = 0, b = q.h.length;

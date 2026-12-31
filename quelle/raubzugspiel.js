@@ -107,7 +107,7 @@ export class Raubzugspiel extends Raubzug {
   // ---------- the break-in ----------
   _hinein() {
     if (!this.hinein()) return;
-    const o = this.o, d = o.d; this._frei(); this.sichere(); o.ein.ende(); o._raeumEinsatz(); d.leere(); o.alarm.neu();
+    const o = this.o, d = o.d; this._frei(); this.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu();
     setzeTresor(true); d.spieler.beben = 1.2; d.bild.schlag(); d.klang.donner(true);
     d.anzeige.rede('Moth', 'The bank is folding in on itself. Get the customers out first!', 4);
     ZIVILISTEN.forEach(([x, z], i) => this._griff(`zivil${i}`, 'mensch', x, z, 'Help them out', 1.4));

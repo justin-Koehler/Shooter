@@ -2,9 +2,18 @@
 // here, what one sees of it in risssequenzbild.js.
 // A part of the story (offenspiel.js TEILE): ereignisse by name (S: the Offenspiel; still: restoring after a checkpoint),
 // and takt(S, dt) every step of the open world.
-import { Rissbild } from './risssequenzbild.js';
+import { Rissbild, ladeZug } from './risssequenzbild.js';
 
 export const DAUER = 7;
+
+// second 6, all at once (werkzeuge/figuren_liste.mjs records them): [who, line, seconds after the first, loudness]. The first is the clear one.
+export const STIMMEN = [
+  ['mia', 'Can you hear me?', 0.15, 1],
+  ['frau', 'Has anyone seen my daughter?', 0, 0.45],
+  ['gast', 'The lights. All the lights went out.', 0.05, 0.4],
+  ['junge', 'Mom, wake up.', 0.45, 0.35],
+  ['ruiz', 'Keller, do not let go.', 0.7, 0.35],
+];
 
 // how fast the world runs at second t (1: as always). The player is not part of the world: he keeps looking around.
 export function weltTempo(t) { return t < 0 || t >= DAUER ? 1 : Math.max(0.001, 1 - t / 1.2); }
@@ -27,6 +36,8 @@ export const RISSSEQUENZ = {
     },
   },
   takt(S, dt) {
+    if (S.w.s.aktiv === 'first') ladeZug();   // the train is there when it is needed
+    if (S.zug && !S.zug.aus) { S.rissZug?.(); S.rissZug = null; }   // the fight on the train needs the line
     const A = S.riss; if (!A) { if (S.rissSpur && !['first', 'sekunden'].includes(S.w.s.aktiv)) { S.bild.raeume('riss'); S.rissSpur = false; } return; }
     const d = S.d, K = d.lauf.kampagne;
     if (A.w !== S.w || d.lauf.art !== 'kampagne' || d.lauf.tot) { ende(S, A, false); return; }   // left, fell or started anew
