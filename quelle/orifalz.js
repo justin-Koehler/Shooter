@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { ORI } from './ori.js';
 import { figurFrei } from './aegisfigur.js';
 import { uhr } from './oripapier.js';
+import { klemm, weich } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, ENDE = 0.42, _p = new THREE.Vector3();
+const ENDE = 0.42, _p = new THREE.Vector3();
 
 // goldene Knicke mit dunkler Mulde; Papierflächen liegen zwischen den Knicken. Läuft mit und ohne Skelett (AEGIS und Hollow haben eins)
 const falzStoff = () => new THREE.ShaderMaterial({

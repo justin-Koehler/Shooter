@@ -8,7 +8,6 @@ import { eul } from './brooklynriss.js';
 import { quer } from './brooklynhelden.js';
 
 const PI = Math.PI, ROT = '#c5352b', CREME = '#f7e9cb', DUNKEL = '#23262f', SILBER = '#cfd5dc', PETROL = '#176064', GELB = '#f0a92a', GLAS = '#4f7f98', STAHL = '#8d97a4', HOLZ = '#b5793f';
-const M4 = (x, y, z, a) => new THREE.Matrix4().makeRotationY(a).setPosition(x, y, z);
 
 // front of a subway car in the plane z = 0, looking to +z; u: height of its floor
 export function bug(f, u, farbe) {

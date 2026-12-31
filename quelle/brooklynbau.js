@@ -4,7 +4,7 @@ import { KARTE } from './stadtplan.js';
 import { baueStation } from './brooklynstation.js';
 import { baueWache } from './brooklynwache.js';
 import { zaun, amBau } from './brooklynoben.js';
-import { HB, GERUEST, SPERREN, CONTAINER_B, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
+import { HB, GERUEST, SPERREN, CONTAINER_B, BORD, planeBrooklyn } from './brooklynplan.js';
 
 const GRUEN = '#177a80', DUNKEL = '#115a66', HOLZ = '#8a5446', EISEN = '#24282c';
 export const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)

@@ -6,8 +6,9 @@ import { alsObjekt } from './modelle.js';
 import { Faltding } from './orifaltung.js';
 import { Faltdrache, SCHRITTE, schrittNr } from './orifaltdrache.js';
 import { form, papierStoff, WEISS, CREME, ROT, DUNKELROT } from './oripapier.js';
+import { klemm, weich } from './mathe.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, ab = (x, a, b) => weich((x - a) / (b - a));
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ab = (x, a, b) => weich((x - a) / (b - a));
 const _a = V(), _f = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _s = V(), NULL = new THREE.Matrix4().makeScale(0, 0, 0);
 export const POSEN = ['wurf', 'griff', 'offen', 'faust'];
 const FEUER = 0.47, RUHIG = 0.72;   // so lange braucht eine Hand für Ziehen und Falten: bei Dauerfeuer (jede Hand alle 0,5 s dran), sonst

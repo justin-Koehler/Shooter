@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
 import { B, BS, eul, scholle } from './brooklynriss.js';
-import { BORD, H0, HS, HAEUSER, biege, lage } from './brooklynplan.js';
+import { H0, HS, HAEUSER, biege, lage } from './brooklynplan.js';
 
 const GOLD = '#ffe58b', ASPHALT = '#6b7192', STEIN = '#ecd0b4', NACHT = '#4a3a9a', TIEF = '#2b1f66', CYAN = '#5ff0e4';
 const haus = (id) => { const h = HAEUSER.find((q) => q.id === id); return { h, m: eul(h.x, 0, h.z, lage(h).a) }; };

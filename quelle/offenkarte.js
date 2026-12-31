@@ -3,7 +3,8 @@
 import { LAND, STREIFEN, viertelBei, verkehrsnetz, land } from './stadtplan.js';
 import { Wegplan } from './offenweg.js';
 import { SYMBOLE, PERSONEN, VIERTELNAME, VIERTEL_OFFEN, ALARM, VERTRAUEN, WAND, SEITEN, HAUPT, NEBEN, KARTENFARBE as KF, KARTENSTUFE, ORTSNAMEN, LEBEN } from './offenplan.js';
-import { fahrt } from './fahrt.js';
+import { bahnlinie } from './brooklynplan.js';
+import { RING } from './stadt_bahn.js';
 import { radFeld, vertrauenStufe } from './offenwelt.js';
 import { zeichne, alsUrl } from './offenzeichen.js';
 import { HELDEN } from './helden.js';
@@ -39,8 +40,7 @@ export class Offenkarte {
     const L = this.GB.kaesten.filter((k) => !k.aus && k.x1 - k.x0 > 4 && k.z1 - k.z0 > 4 && k.x1 - k.x0 < 140 && k.z1 - k.z0 < 140 && k.y1 > 3.2 && (k.y0 || 0) < 6).concat({ x0: 30, x1: 56, z0: 44, z1: 72, y1: 12, wache: 1 }).sort((a, b) => a.y1 - b.y1);   // the station's walls are thin: drawn as one house
     x.fillStyle = 'rgba(4, 8, 18, 0.6)'; for (const k of L) x.fillRect(X(k.x0) + 3, Z(k.z0) + 4, (k.x1 - k.x0) * M, (k.z1 - k.z0) * M);
     for (const k of L) { x.fillStyle = k.wache ? '#a3553f' : k.y1 > 32 ? KF.hoch : KF.haus; x.fillRect(X(k.x0), Z(k.z0), (k.x1 - k.x0) * M, (k.z1 - k.z0) * M); x.fillStyle = k.y1 > 32 ? 'rgba(220, 235, 250, 0.3)' : 'rgba(200, 220, 240, 0.16)'; x.fillRect(X(k.x0), Z(k.z0), (k.x1 - k.x0) * M, 2.5); x.fillRect(X(k.x0), Z(k.z0), 2.5, (k.z1 - k.z0) * M); }
-    x.strokeStyle = 'rgba(17, 26, 41, 0.9)'; x.lineWidth = 11; zug(fahrt()); x.stroke(); x.strokeStyle = KF.bahn; x.lineWidth = 5; x.stroke(); x.setLineDash([3, 9]); x.lineCap = 'butt'; x.lineWidth = 13; x.stroke(); x.setLineDash([]);
-    { const r = x.createRadialGradient(X(281), Z(-295), 10, X(281), Z(-295), 74 * M); r.addColorStop(0, 'rgba(187, 120, 255, 0.55)'); r.addColorStop(1, 'rgba(187, 120, 255, 0)'); x.fillStyle = r; x.fillRect(X(200), Z(-376), 162 * M, 162 * M); }
+    x.strokeStyle = 'rgba(17, 26, 41, 0.9)'; x.lineWidth = 11; zug([...bahnlinie(), ...RING].map((q) => [q.x, q.z])); x.stroke(); x.strokeStyle = KF.bahn; x.lineWidth = 5; x.stroke(); x.setLineDash([3, 9]); x.lineCap = 'butt'; x.lineWidth = 13; x.stroke(); x.setLineDash([]);
     return (this.grund = c);
   }
   _mensch(c, x, y, gier, r) { c.save(); c.translate(x, y); c.rotate(-gier); c.beginPath(); c.moveTo(0, -r * 1.25); c.lineTo(r * 0.8, r); c.lineTo(0, r * 0.5); c.lineTo(-r * 0.8, r); c.closePath(); c.lineWidth = r * 0.5; c.strokeStyle = '#111525'; c.stroke(); c.fillStyle = '#f5e9d3'; c.fill(); c.restore(); }
@@ -101,8 +101,7 @@ export class Offenkarte {
     const x = (e.width - breit * f) / 2 + B.x, y = (e.height - tief * f) / 2 + B.y; this.ab = { f, x, y }; const X = (v) => x + (v - G.x0) * f, Z = (v) => y + (v - G.z0) * f, schrift = (t, a, d, gr, farbe, dreh = 0, k = 'italic 900') => { c.save(); c.translate(X(a), Z(d)); c.rotate(dreh); c.font = `${k} ${gr * dpr}px "Barlow Condensed", sans-serif`; c.lineWidth = gr * 0.26 * dpr; c.lineJoin = 'round'; c.strokeStyle = 'rgba(10, 15, 27, 0.86)'; c.strokeText(t, 0, 0); c.fillStyle = farbe; c.fillText(t, 0, 0); c.restore(); };
     c.fillStyle = KF.wasser; c.fillRect(0, 0, e.width, e.height); c.imageSmoothingQuality = 'high'; c.drawImage(g, x, y, breit * f, tief * f); c.textAlign = 'center';
     if (st) for (const s of this.netz.strassen) { const P = s.punkte.filter((p) => X(p[0]) > 60 * dpr && X(p[0]) < e.width - 60 * dpr && Z(p[2]) > 40 * dpr && Z(p[2]) < e.height - 30 * dpr); if (P.length < 6) continue; const m = Math.floor(P.length * 0.36), p = P[m], q = P[Math.min(P.length - 1, m + 2)]; let a = Math.atan2(q[2] - p[2], q[0] - p[0]); if (a > 1.5 || a <= -1.6) a -= Math.sign(a) * Math.PI; c.textBaseline = 'middle'; schrift(s.name, p[0], p[2], st > 1 ? 17 : 13, s.halb > 5 ? '#ffffff' : '#c9d6e2', a, '700'); c.textBaseline = 'alphabetic'; }
-    if (st) for (const h of LEBEN.halte) { c.beginPath(); c.arc(X(h.ort[0]), Z(h.ort[1]), 7 * dpr, 0, 7); c.fillStyle = KF.grund; c.fill(); c.lineWidth = 3.5 * dpr; c.strokeStyle = KF.bahn; c.stroke(); }
-    if (st < 2) for (const [v, a, d] of [['station', 4, 96], ['heights', -205, -92], ['riverside', 158, -186], ['downtown', 40, -340], ['iron', -190, -250], ['zero', 250, -350], ['kraft', -330, 170], ['depot', -140, 300], ['hafen', 104, 210]]) { c.globalAlpha = (VIERTEL_OFFEN.includes(v) ? 1 : 0.78) * (st ? 0.5 : 1); schrift(VIERTELNAME[v].toUpperCase(), a, d, st ? 34 : 20, '#f5e9d3'); } c.globalAlpha = 1;
+    if (st < 2) for (const [v, a, d] of [['station', 4, 96], ['heights', -205, -92], ['riverside', 158, -186], ['downtown', 40, -340], ['iron', -190, -250], ['zero', 250, -350], ['kraft', -330, 170], ['depot', -140, 300], ['hafen', 104, 210]].filter(([v]) => VIERTELNAME[v])) { c.globalAlpha = (VIERTEL_OFFEN.includes(v) ? 1 : 0.78) * (st ? 0.5 : 1); schrift(VIERTELNAME[v].toUpperCase(), a, d, st ? 34 : 20, '#f5e9d3'); } c.globalAlpha = 1;
     const m = S.marke, R = m && this.weg(S.k, m); if (R) { c.lineJoin = c.lineCap = 'round'; for (const [q, w] of [['rgba(10, 15, 27, 0.85)', 9], ['#ffc857', 4.5]]) { c.strokeStyle = q; c.lineWidth = w * dpr; c.beginPath(); R.punkte.forEach(([a, d], i) => (i ? c.lineTo(X(a), Z(d)) : c.moveTo(X(a), Z(d)))); c.stroke(); } c.beginPath(); c.arc(X(m[0]), Z(m[1]), 9 * dpr, 0, 7); c.stroke(); schrift(`${Math.round(R.laenge / 10) * 10} m`, m[0], m[1] + 26 * dpr / f, 17, '#ffc857'); }
     const L = this._sicht(); for (const [t, a, d, ab] of ORTSNAMEN) if (st >= ab) { const eng = L.some((q) => Math.hypot(q.x - a, q.z - d) * f < 30 * dpr); schrift(t, a, d + (eng ? 30 * dpr / f : 0), 14, '#ffe9bd', 0, '700'); }
     for (const q of L) { zeichne(c, q.art, X(q.x), Z(q.z), (q.ziel ? 18 : 14) * dpr, { wer: q.wer, leise: q.zustand === 'spaeter' }); if (st > 1 && q.zustand !== 'spaeter') schrift(q.name, q.x, q.z - 20 * dpr / f, 15, '#ffffff'); } this._mensch(c, X(S.k.x), Z(S.k.z), S.gier, 11 * dpr);

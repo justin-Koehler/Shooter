@@ -1,16 +1,13 @@
 // Infinity for two (online). One machine runs the world (the host): rooms, robots, bosses. The other one (the guest) sees
-// its robots as pictures (koop.js) and keeps a run of its own beside it: same seed, same ways, its own hero, cards and points.
+// its robots as pictures (koop.js) and keeps a run of its own beside it: same seed, same levels, its own hero and points.
 // Everything the two halves tell each other goes through here as 'in' messages { t: 'in', k: kind, … }.
-//   ls level starts · ob/ow thing of the room appears/is gone · ot a hit on it · st place of the quiet room · rf done with the quiet
-//   room · lg level cleared · be card chosen, ready · as extract? · ef a picture or sound of the
-//   host's room · bz blow on the ground · wa wall · bs boss · hd display · bo bomb · al alarm · fw fire on the ground
+//   ls level starts · ob/ow thing of the level appears/is gone · ot a hit on it · lg level cleared · be ready for the next one
+//   as extract? · ef a picture or sound of the host's level · bz blow on the ground · wa wall · bs boss · hd display · bo bomb
 // No knowledge of the network here: d.sende(m) sends, nachricht(m) takes. d.partner() → { x, y, z, tot, liegt, pause } or null.
-import { karte } from './infinity_karten.js';
 
 export const KOOP = {
   leben: 1.6,          // robots' life for two (Vorschlag)
   hilfe: { weit: 2.6, dauer: 3 },   // stand this close for this long: your partner gets up again
-  ohne: ['zug', 'parkour', 'flucht', 'duell', 'anomalie'],   // rooms built around a single player
 };
 const TEILT_A = ['banner', 'hinweis', 'ziel'], TEILT_K = ['warnung', 'superkraft', 'marker', 'funk'];
 const TEILT_D = ['zone', 'knallBild', 'bossMusik', 'marke'], TEILT_B = ['gefahr'];
@@ -39,7 +36,7 @@ export class InfinityKoop {
   // L: InfinityLauf. d: { gast, sende(m), partner() }
   constructor(L, d) {
     this.L = L; this.d = d; this.gast = !!d.gast; this.roh = L.d; this.teilen = false; this.dinge = new Map(); this.dabei = this.gast;
-    this.bereit = -1; this.partnerBereit = -1; this.ruhig = false; this.partnerRuhig = -1; this.erlaubt = -1; this.wahl = null; this.partnerWahl = null; this.offeneTore = null;
+    this.bereit = -1; this.partnerBereit = -1; this.erlaubt = -1; this.wahl = null; this.partnerWahl = null;
     this.liegt = false; this.hoch = false; this.hilfeUhr = 0; this.uhr = 0; this.bossUhr = 0; this.hd = {}; this.vorher = null; this.zeigt = '';
     if (this.gast) this._gast(); else this._wirt();
   }
@@ -67,25 +64,18 @@ export class InfinityKoop {
   ohne(f) { const alt = this.teilen; this.teilen = false; try { return f(); } finally { this.teilen = alt; } }
   _ding(id, typ, x, z) { this.dinge.set(id, { typ, x, z }); this.sende('ob', { id, typ, x: r2(x), z: r2(z) }); }
   // the run as the partner has to know it to come in now
-  stand() { const R = this.L.P.regeln; return this.vorher && R.phase !== 'ruhe' ? this.vorher : { ebene: R.ebene, bosse: R.bosse, weg: R.weg, was: { ...R.was, da: [...R.was.da] } }; }
-  merke() { const R = this.L.P.regeln; this.vorher = { ebene: R.ebene, bosse: R.bosse, weg: R.weg, was: { ...R.was, da: [...R.was.da] } }; }
+  stand() { const R = this.L.P.regeln; return this.vorher && R.phase !== 'ruhe' ? this.vorher : { ebene: R.ebene, bosse: R.bosse, letzte: R.letzte }; }
+  merke() { const R = this.L.P.regeln; this.vorher = { ebene: R.ebene, bosse: R.bosse, letzte: R.letzte }; }
   // the partner has come in (again): what stands here
   kommt() {
-    const P = this.L.P, R = P.regeln; this.dabei = true; this.partnerBereit = -1; this.partnerRuhig = -1; this.partnerWahl = null;
+    const P = this.L.P, R = P.regeln; this.dabei = true; this.partnerBereit = -1; this.partnerWahl = null;
     if (R.phase === 'ruhe') return;
     this.sende('ls', { e: P.welle }); for (const [id, o] of this.dinge) this.sende('ob', { id, ...o });
-    const M = P.raum; if (P.plan.ruhig && M && M.x !== undefined) this.sende('st', { x: M.x, z: M.z });
-    if (R.phase !== 'aufgabe') this.sende('lg', { e: P.welle, lohn: P.lohn });
+    if (R.phase !== 'aufgabe') this.sende('lg', { e: P.welle });
   }
   geht() {
     if (!this.dabei) return; this.dabei = false; const P = this.L.P;
-    if (this.gast && P && !P.gespeichert) { P.chronik.von = 'A lost connection'; this.L._schluss(false); }
-  }
-
-  // the vending machine called for help: the robots come while the quiet room stays as it is
-  alarm() {
-    const L = this.L; for (const f of [['trooper', 'trooper'], ['hound', 'hound', 'trooper']]) { const q = L._ort(6, 18); this.roh.gefecht.landen(q.x, q.z, f); }
-    this.teile(() => { L.A.banner('ALARM', 'The machine called for help', 2.6, 'rot'); L.K.warnung(0); });
+    if (this.gast && P && !P.gespeichert) this.L._schluss(false);
   }
 
   // --- guest
@@ -103,15 +93,8 @@ export class InfinityKoop {
   leere() { if (this.gast) { for (const o of this.dinge.values()) this.L._dingWeg(o.id); this.zonen.length = this.bau.length = 0; this.boss = null; this.gleis = ''; this.hd = {}; const b = this.roh.bild; b.baender([], null); b.schrott(null, 0); b.feindSonne(null); b.feindAxt(null); } this.dinge.clear(); }
 
   // --- both: who waits for whom
-  // The level (e) may end now. A quiet room ends when both are done with it, everything else when the host says so
-  darf() {
-    const P = this.L.P, M = P.raum, G = this.roh.gefecht;
-    if (this.gast) { if (this.erlaubt === P.welle) return true; if (!P.plan.ruhig) return false; }
-    else if (!P.plan.ruhig) return true;
-    if (this.ruhig !== P.welle) { this.ruhig = P.welle; if (M) { M.zu = true; this.roh.bild.station(null); this.roh.marke(null); } if (this.gast) this.sende('rf', { e: P.welle }); }
-    if (this.gast) return false;
-    return (!this.da() || this.partnerRuhig === P.welle) && !G.lebend() && !(G.landungen && G.landungen.schiffe.length);
-  }
+  // The level may end now: the host decides, the guest follows
+  darf() { return !this.gast || this.erlaubt === this.L.P.welle; }
   zeige(text) { if (this.zeigt !== text) { this.zeigt = text; this.roh.anzeige.ziel(text); } }
   // Between two levels. True: nothing goes on yet
   wartet() {
@@ -204,24 +187,21 @@ const gemeinsam = {
 const WIRT = {
   ...gemeinsam,
   be(m) { this.partnerBereit = m.e; },
-  rf(m) { this.partnerRuhig = m.e; },
   ot(m) { if (this.dinge.has(m.id) && m.s > 0) this.roh.gefecht.dinge.treffe(m.id, Math.min(+m.s, 5000), m.art || ''); },
-  al() { this.alarm(); },
 };
 const GAST = {
   ...gemeinsam,
   ls(m, L, P) {
     const R = P.regeln; if (m.e <= P.welle && P.laeuft) return;
     if (P.laeuft) L._raumWeg();
-    R.phase = 'ruhe'; R.ebene = P.welle = m.e - 1; P.laeuft = false; P.wahl = 0; P.stand = null; this.leere(); L._start();
+    R.phase = 'ruhe'; R.ebene = P.welle = m.e - 1; P.laeuft = false; P.wahl = 0; this.leere(); L._start();
   },
   ob(m) {
     const G = this.roh.gefecht, art = String(m.typ); if (this.dinge.has(m.id) || !(DINGE.includes(art) || art === 'aether')) return;
     const id = art === 'aether' ? G.sammler(art, +m.x, +m.z, 0) : G.objekt(art, +m.x, +m.z, 1e9); this.dinge.set(m.id, { typ: art, id });
   },
   ow(m) { const o = this.dinge.get(m.id); if (!o) return; this.dinge.delete(m.id); const x = this.roh.gefecht.dinge.alle.get(o.id); this.L._dingWeg(o.id); if (m.b && x) this.roh.knallBild(x.x, x.z, 4); },
-  st(m, L, P) { const M = P.raum; if (!M || M.zu || !P.plan.ruhig) return; M.x = +m.x; M.z = +m.z; this.roh.bild.station(P.plan.aufgabe, M.x, M.z); this.roh.marke([M.x, M.z]); },
-  lg(m, L, P) { if (m.e !== P.welle || !P.laeuft) return; this.erlaubt = m.e; P.lohn = m.lohn || {}; P.stand = null; L._geschafft(); },
+  lg(m, L, P) { if (m.e !== P.welle || !P.laeuft) return; this.erlaubt = m.e; L._geschafft(); },
   ef(m, L) {
     const f = String(m.f), a = Array.isArray(m.a) ? m.a : [], d = this.roh, n = f.slice(2);
     if (f.startsWith('a_') && TEILT_A.includes(n)) { if (n === 'ziel') this.zielText = a[0]; d.anzeige[n](...a); }

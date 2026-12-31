@@ -10,8 +10,6 @@ import { pruefe, Kampagne } from '../quelle/kampagne.js';
 import { setzeGross, planeBrooklyn } from '../quelle/brooklynplan.js';
 import { Raum } from '../quelle/kollision.js';
 import { UFERBAENKE } from '../quelle/stadt_ufer.js';
-import { fahrt } from '../quelle/fahrt.js';
-import { ANOMALIE, PHASEN, phaseVon, schwereBei } from '../quelle/anomalie.js';
 import { ARTEN } from '../quelle/gegner.js';
 setzeGross();
 const P = planeBrooklyn(), raum = new Raum(P.kaesten.map((b) => ({ ...b })));
@@ -41,17 +39,10 @@ test('plan: everything that can be started or touched stands in the open', () =>
   for (const l of LAEUFE) for (const p of l.punkte) steht(p, l.id); for (const h of HELDENORTE) steht(h.ort, 'hero ' + h.held);
   for (const [id, m] of Object.entries(OFFEN_MISSIONEN)) { steht(m.start, id); for (const s of m.schritte) { if (s.typ === 'tue') for (const o of s.orte) steht([o[1], o[2]], `${id} ${o[0]}`); if (['geh', 'kampf'].includes(s.typ)) steht(s.ort, id + ' ' + s.text); } }
 });
-test('Brooklyn Alive: the places of everyday life stand in the open, every hero has something to say, the train runs along the line', () => {
-  for (const q of ALLTAG) { steht(q.ort, 'outside ' + q.held); assert.ok(q.satz.length > 1); } for (const h of LEBEN.halte) steht([h.ort[0] + 1, h.ort[1] + 1], 'stop ' + h.id); for (const o of [LEBEN.kaffee.ort, LEBEN.karussell.kasten, LEBEN.karussell.karte, ...LEBEN.saeulen]) steht(o, 'thing');
-  for (const h of ['funke', 'ballast', 'patch', 'chalk', 'ori']) assert.ok(BANK[h][0].length === 3 && KAFFEE[h] && KARUSSELL[h], h); for (const e of EINSAETZE) assert.ok(METRO[e.id], e.id);
+test('Brooklyn Alive: the places of everyday life stand in the open, every hero has something to say', () => {
+  for (const q of ALLTAG) { steht(q.ort, 'outside ' + q.held); assert.ok(q.satz.length > 1); } for (const o of [LEBEN.kaffee.ort, LEBEN.karussell.kasten, LEBEN.karussell.karte, ...LEBEN.saeulen]) steht(o, 'thing');
+  for (const h of ['funke', 'ballast', 'chalk', 'ori']) assert.ok(BANK[h][0].length === 3 && KAFFEE[h] && KARUSSELL[h], h); for (const e of EINSAETZE) assert.ok(METRO[e.id], e.id);
   for (const [x, z, g] of UFERBAENKE) steht([x + Math.sin(g) * 0.95, z + Math.cos(g) * 0.95], 'in front of a bench');
-  const W = fahrt(); for (let i = 1; i < W.length; i++) assert.ok(Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]) < 4, 'gap at ' + W[i]); assert.ok(Math.hypot(W.at(-1)[0] - 200, W.at(-1)[1] + 145) < 5);
-});
-test('anomaly: light in the middle, normal outside, eased at the border; it changes with the story; one can stand where the climb ends', () => {
-  assert.equal(schwereBei(0, 0), 1); assert.equal(schwereBei(ANOMALIE.x, ANOMALIE.z), ANOMALIE.schwere); const a = schwereBei(ANOMALIE.x + ANOMALIE.r - 3, ANOMALIE.z); assert.ok(a > ANOMALIE.schwere && a < 1);
-  assert.deepEqual([fertig(), fertig('sekunden'), fertig('sekunden', 'ausnahme'), fertig('sekunden', 'ausnahme', 'schwerelos')].map(phaseVon), [0, 1, 2, 3]); assert.equal(PHASEN.length, 4);
-  const fall = (schwere) => { const k = { x: 0, y: 30, z: 60, vy: 0, r: 0.3, h: 1.8, boden: false, schwere }; let n = 0; while (!k.boden && n < 400) { raum.bewege(k, 0, 0, 0.02); n++; } return n; }; assert.ok(fall(ANOMALIE.schwere) > fall(undefined) * 1.4);
-  const s = OFFEN_MISSIONEN.schwerelos.schritte.find((q) => q.hoch), k = { x: s.ort[0], y: s.hoch + 4, z: s.ort[1], vy: 0, r: 0.35, h: 1.8, boden: false }; for (let i = 0; i < 100; i++) raum.bewege(k, 0, 0, 0.03); assert.ok(k.boden && k.y >= s.hoch && k.y < s.hoch + 4, 'hanging street at ' + k.y);
 });
 test('state: phases, discovery, checkpoint, save and load', () => {
   const w = new OffeneWelt(); assert.equal(w.phase, 'ruhe'); assert.equal(w.zustand(MISSION.first), 'verfuegbar'); assert.equal(w.zustand(MISSION.sekunden), 'gesperrt');
@@ -60,7 +51,7 @@ test('state: phases, discovery, checkpoint, save and load', () => {
   assert.ok(!w.starte('sekunden')); assert.ok(w.starte('first')); assert.equal(w.zustand(MISSION.first), 'aktiv'); w.sichere(5, [23.123, 30]); assert.equal(w.zustand(MISSION.first), 'checkpoint');
   const n = new OffeneWelt(liesStand(JSON.stringify(w.s))); assert.equal(n.s.aktiv, 'first'); assert.deepEqual(n.s.sicher, { schritt: 5, ort: [23.1, 30] });
   const r = n.beende('first'); assert.ok(r.erst); assert.deepEqual(r.neu.map((m) => m.id), ['sekunden']); assert.equal(n.phase, 'katastrophe'); n.beende('sekunden'); assert.equal(n.phase, 'besatzung');
-  assert.ok(n.zeichen().some((q) => q.art === 'sport')); assert.ok(n.zeichen().some((q) => q.id === 'schule'));
+  assert.ok(n.zeichen().some((q) => q.art === 'sport'));
   for (const kaputt of ['', '{', '[]', '{"v":7}', '{"v":1,"vertrauen":{"station":"x"},"aktiv":"nope","ort":["a"],"seiten":[1]}']) assert.deepEqual(liesStand(kaputt), leererStand());
 });
 test('state: what is not built yet is shown and cannot be started', () => {
@@ -85,7 +76,7 @@ test('hand work: holding finishes, letting go loses, one at a time', () => {
 test('events: come on their own, the hurried ones run out only once you are there, never the same three in a row', () => {
   const w = fertig('first', 'sekunden'), E = new Einsaetze(() => 0.3), p = [0, 0]; assert.deepEqual(new Einsaetze().schritt(99, p, new OffeneWelt(), { an: true }), []);
   E.schritt(30, p, w, { an: false }); assert.equal(E.jetzt, null); const e = E.schritt(30, p, w, { an: true })[0].e; for (let i = 0; i < 100; i++) E.schritt(1, p, w, { an: true }); assert.ok(E.jetzt);
-  E.nimm(EINSAETZE.find((q) => q.id === 'wohnung')); assert.equal(E.schritt(0.1, [-262, -30], w, {})[0].typ, 'da'); let L = []; for (let i = 0; i < 95; i++) L.push(...E.schritt(1, [-262, -30], w, {})); assert.equal(L[0].typ, 'zeit'); assert.equal(E.jetzt, null); assert.ok(e);
+  E.nimm(EINSAETZE.find((q) => q.id === 'wohnung')); assert.equal(E.schritt(0.1, [-182, -74], w, {})[0].typ, 'da'); let L = []; for (let i = 0; i < 95; i++) L.push(...E.schritt(1, [-182, -74], w, {})); assert.equal(L[0].typ, 'zeit'); assert.equal(E.jetzt, null); assert.ok(e);
   const seen = []; for (let i = 0; i < 8; i++) { E.pause = 0; const n = E.schritt(1, p, w, { an: true })[0].e.id; assert.ok(!seen.slice(-3).includes(n)); seen.push(n); E.ende(); }
 });
 test('race, leash, bearing, wheel', () => {

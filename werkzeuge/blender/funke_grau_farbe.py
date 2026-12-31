@@ -57,7 +57,7 @@ def feld(jit=0):
     c = np.broadcast_to(hexf('cfa07f'), V.shape).copy()
     c = mix(c, hexf('d3ad88'), stirn * .85); c = mix(c, hexf('ae8a6c'), schl * .75); c = mix(c, hexf('c98a6c'), wange * .75)
     c = mix(c, hexf('be7a60'), nase * .85); c = mix(c, hexf('b4604a'), nase * stufe(-3.8, -5.6, z) * .45)
-    c = mix(c, hexf('98604f'), auge * .75); c = mix(c, hexf('c4775f'), ohr * .8); c = mix(c, hexf('a8513f'), ohr * stufe(.2, -.6, kr) * .5)
+    ruecken = nase * stufe(.95, .62, x) * stufe(-6.3, -5.9, z); c = mix(c, hexf('d9a383'), ruecken * .65); c = mix(c, hexf('a9634c'), nase * (1 - stufe(.95, .62, x)) * stufe(2.8, 2.2, x) * .35); c = mix(c, hexf('98604f'), auge * .75); c = mix(c, hexf('c4775f'), ohr * .8); c = mix(c, hexf('a8513f'), ohr * stufe(.2, -.6, kr) * .5)
     c = mix(c, hexf('b98768'), hals * .7)
     c = mix(c, hexf('6f5a4c'), bart * .94); c = mix(c, hexf('54433a'), bart * stufe(-.6, -2.4, dB) * .5); c = mix(c, hexf('4a3a31'), bart * stufe(-3.4, -.6, z) * stufe(1.5, 3, y) * .6)
     c = mix(c, hexf('a86a5c'), lipR * .85)
@@ -105,11 +105,13 @@ liR = np.linalg.norm(S - AC, axis=1) < AR + .30; o_l = liR & (y < 0); C[o_l] = m
 sp_ = np.abs(z - (-7.30 - .052 * x ** 2)) < .12; C[sp_ & (x < 3.8) & (y < 0) & (kr < -.1)] = hexf('3a1f1b')
 print('Striche', round(time.time() - t0)); TE = {}
 def teil(n, v, t, c, mat): TE[n + '|v'], TE[n + '|t'], TE[n + '|c'], TE[n + '|m'] = v, t, np.clip(c, 0, 1), mat
-teil('haut', V, T, C, 'haut')
 # ---------------------------------------------------------------- Brauen und Schnurrbart: aus der Kopffläche herausgezogene, zusammenhängende Massen
-def masse(name, P, dick, wo, ricc, ton, hell, glanzv, rund=.5, zahn=.13, dicht=7):
+def masse(name, P, dick, wo, ricc, ton, hell, glanzv, rund=.5, zahn=.09, dicht=7):
     uv = UVs / 38.; P = np.array(P) / 38.; a = norm(A(*ricc)); la, lq = uv @ a, uv @ A(-a[1], a[0])
     dd = poly(uv[:, 0], uv[:, 1], P) + zahn * (F.rausch(np.c_[lq * dicht, la * .8, 0 * la], 1., 5) * .6 + F.rausch(np.c_[lq * 16, la * .8, 0 * la], 1., 6) * .7)
+    global R_, C
+    v3 = (M.T @ A(ricc[0], 0, -ricc[1]))[None] * np.c_[sx, 0 * sx + 1, 0 * sx + 1]; alt = R_.copy(); R_ = norm(v3 - N * (v3 * N).sum(1, keepdims=True)); hf_ = hexf(ton)
+    striche(750, .34, .045, .7, stufe(.30, .04, np.abs(dd)) * wo * (nase < .5), farbe=lambda j: hf_ * 1.15, streu=.14, warm=.008, wink=.22); R_ = alt
     ein = (dd < 0) & wo; f = ein[T].all(1); idx, inv = np.unique(T[f], return_inverse=True); t = inv.reshape(-1, 3); v, n = V[idx], N[idx].copy(); Ln = nachbar(t, len(idx))
     for _ in range(25): n = norm(Ln @ n)
     e = -dd[idx]; r1 = F.rausch(np.c_[lq * dicht * .8, la * .55, 0 * la], 1., 8)[idx]; r2 = F.rausch(np.c_[lq * dicht * 2.2, la * .9, 0 * la], 1., 9)[idx]
@@ -119,6 +121,7 @@ def masse(name, P, dick, wo, ricc, ton, hell, glanzv, rund=.5, zahn=.13, dicht=7
 masse('braue', [(243, 246), (262, 240), (300, 226), (340, 196), (375, 178), (408, 164), (432, 172), (470, 188), (440, 200), (400, 219), (350, 240), (310, 262), (282, 282), (262, 284), (250, 268)], .34, (z > -.6) & (y < .5) & (z < 4), (.55, -.84), '2c1e19', '5c4333', .55)
 masse('schnurrbart', [(296, 535), (345, 508), (372, 480), (402, 458), (440, 446), (482, 455), (512, 474), (538, 494), (546, 512), (520, 528), (490, 530), (455, 536), (420, 548), (385, 563), (345, 584), (310, 604), (262, 616), (270, 535)], .85,
       (z < -5.3) & (z > -8.0) & (y > -3.7) & (nase < .75), (.62, .78), '2b1d18', '5e4433', .55, rund=.9)
+teil('haut', V, T, C, 'haut')
 # ---------------------------------------------------------------- Haare: Grundform plus wenige große Partien
 kt, kn = richten(kd_['v'], kd_['t']); kv = kd_['v']; mk = A(0, 4.5, 3.0); kb = BVHTree.FromPolygons(kv.tolist(), kt.tolist())
 def haarfarbe(u, q, saat, gl=.42, grau=0., ansatz=1.):
@@ -163,8 +166,8 @@ def stoff(P, dicke, saat, base, name, geschl=False):
 ph = np.radians(np.linspace(28, 332, 180)); n = 64; Pk = np.zeros((n, len(ph), 3)); vor = np.cos(ph) * .5 + .5                    # 1 vorn, 0 hinten
 prof = F.kurve([A(0, 0, 0), A(.25, 2.4, 0), A(.7, 4.4, 0), A(1.5, 4.9, 0), A(2.4, 3.9, 0), A(3.2, 1.8, 0), A(3.7, -.4, 0)], n)
 for i in range(n):
-    o, h = prof[i, 0], prof[i, 1]; falte = .22 * np.sin(ph * 5 + 1.3 + h * .5) * (o / 3.7); r = 1 + 0 * ph
-    Pk[i] = np.c_[(6.7 + o + falte) * np.sin(ph), 6.0 - (7.0 + o * 1.0 + falte) * np.cos(ph), -14.2 - 3.4 * vor ** 1.3 + h * (1 - .22 * vor) + .15 * np.sin(ph * 3)]
+    o, h = prof[i, 0], prof[i, 1]; t_ = o / 3.7; zug = lambda m, b, s, e: np.exp(-((ph - np.radians(m) - s * t_) / b) ** 2) * e * np.sin(np.pi * np.clip(t_ * 1.1, 0, 1)) ** .7; falte = .16 * np.sin(ph * 5 + 1.3 + h * .5) * t_ - zug(62, .10, .25, .75) + zug(76, .13, .22, .55) - zug(118, .11, -.30, .70) + zug(134, .14, -.28, .45) - zug(205, .13, .30, .65) - zug(262, .10, -.22, .70) + zug(247, .13, -.24, .50) - zug(310, .09, -.20, .55); r = 1 + 0 * ph
+    Pk[i] = np.c_[(6.7 + o + falte) * np.sin(ph), 6.0 - (7.0 + o * 1.0 + falte) * np.cos(ph), -14.2 - 3.4 * vor ** 1.3 + h * (1 - .22 * vor) + .15 * np.sin(ph * 3) + .45 * falte]
 stoff(Pk, .42, 1, 'a9603a', 'kragen')
 ph = np.linspace(0, 2 * np.pi, 160); n = 50; Pj = np.zeros((n, len(ph), 3))
 for i, s in enumerate(np.linspace(0, 1, n)): Pj[i] = np.c_[(8.4 + 11 * s ** .8) * np.sin(ph), 6.5 - (8.4 + 4.5 * s ** .8) * np.cos(ph), -17.4 - 2.4 * (np.cos(ph) * .5 + .5) - 9 * s ** 1.9 + .2 * np.sin(ph * 7 + s * 5) * s]

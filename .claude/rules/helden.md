@@ -3,7 +3,6 @@ paths:
   - "doku/helden.md"
   - "quelle/funke*.js"
   - "quelle/ballast*.js"
-  - "quelle/patch*.js"
 ---
 # `doku/helden.md`: nur abschnittsweise lesen
 

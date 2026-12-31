@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { S, F } from './brooklynform.js';
 import { DING } from './brooklynauslage.js';
 import { waren } from './brooklynhaus.js';
-import { schrift } from './stadt_zentrum.js';
+import { schrift } from './schrift.js';
 import { figurNetz } from './leute.js';
 import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
 

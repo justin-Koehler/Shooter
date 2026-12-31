@@ -1,4 +1,4 @@
-// Sprayed hints at the heroes still to come (Button, Wick, GL!TCH): a sign and a few words, no faces, no names.
+// Sprayed hints at the heroes still to come (Wick, GL!TCH): a sign and a few words, no faces, no names.
 // Pictures on the shared sheet (brooklynbilder.js); this module owns x 0..1151, y 3072..3583.
 import { lcg } from './brooklynform.js';
 import { kreis } from './brooklynbilder.js';
@@ -24,13 +24,6 @@ const kurve = (x, a, b, c, d, e, f) => x.bezierCurveTo(a, b, c, d, e, f);
 
 const bild = (i, fn) => [i * 384, 3072, 384, 512, (x, w, h) => { x.clearRect(0, 0, w, h); x.save(); x.lineCap = x.lineJoin = 'round'; fn(x, lcg(71 + i)); x.restore(); }];
 export const BILDER_TEASER = {
-  // a bear's paw with a sewn button on the pad
-  t_button: bild(0, (x, r) => { nebel(x, 192, 200, 165, 175, '#ff9a2e', r);
-    for (const [u, v, a, b] of [[60, 150, 36, 46], [139, 80, 38, 50], [245, 80, 38, 50], [324, 150, 36, 46]]) stueck(x, (c) => c.ellipse(u, v, a, b, (u - 192) / 300, 0, 7), '#ff9a2e', r);
-    stueck(x, (c) => c.ellipse(192, 270, 130, 104, 0, 0, 7), '#ff9a2e', r);
-    stueck(x, (c) => c.arc(192, 272, 62, 0, 7), '#ffd27a', r);
-    x.strokeStyle = DUNKEL; x.lineWidth = 17; x.beginPath(); x.moveTo(166, 246); x.lineTo(218, 298); x.moveTo(218, 248); x.lineTo(166, 296); x.stroke();
-    tropfen(x, '#ff9a2e', [[118, 362, 26], [250, 368, 44]]); schrift(x, 'STAY', 192, 402, 52, HELL, r); schrift(x, 'CLOSE', 192, 462, 50, '#ffd27a', r); }),
   // a candle that keeps burning
   t_wick: bild(1, (x, r) => { nebel(x, 192, 190, 140, 185, '#ffc22e', r);
     stueck(x, (c) => { c.moveTo(130, 385); c.lineTo(134, 200); kurve(c, 150, 178, 172, 190, 176, 220); kurve(c, 190, 188, 220, 186, 254, 204); c.lineTo(250, 385); c.closePath(); }, '#ff6a3a', r);
