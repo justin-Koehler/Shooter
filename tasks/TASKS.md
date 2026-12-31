@@ -9,6 +9,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Chalk, Jacke, Hose und Haltung nach Justins Figurentext (Justin; `claude/project-thread-cxnxr4`; `werkzeuge/blender/chalk_kleid.py`, `chalk_malen.py`, `chalk_ego.py`, `quelle/chalkfigur.js`, `modelle/chalk.glb`): im Pull Request, auf vier Grafikstufen in der Heldenseite angesehen. **Justin prüft von Hand.** Offen: Größe 165 cm, Kreide in der Hand im Stand, Kulissenbilder der Heldenauswahl zeigen noch die alte Figur.
 
 31.12.: Chalk, Gesicht nach Funkes Maßstab (Justin; `claude/project-thread-y1wsth`; `werkzeuge/blender/chalk_frau_kopf.py`, `chalk_frau_spiel.py`, `modelle/chalk.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Jacke, Hose, Farben am Körper, Haltung.
+31.12.: Mrs. Alvarez mit eigenem Kopf und eigener Kleidung (Justin, erste 20 Minuten; `claude/project-thread-2o5w8s`; `werkzeuge/blender/leute_story.py`, `person_buerger.py`): fertig. **Justin prüft von Hand.**
 31.12.: Raubzug „The Last Withdrawal“ (Justin; `claude/project-thread-d0rn09`; `quelle/raubzug.js`, `raubzugspiel.js`, Anschlüsse in `offenspiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: eigene Vertonung und Ton für den Riss, Spieldauer (deutlich unter den gewünschten 20 bis 30 Minuten), die Storymission nach „Publish“.
 
 31.12.: Erste 20 Minuten, Handgruß von Jonas und ältere Nachbarin (Justin; `claude/project-thread-1s97l0`; `quelle/erste_wache.js`, `rettunghand.js`): fertig. **Justin prüft von Hand.**

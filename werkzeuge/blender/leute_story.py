@@ -6,6 +6,7 @@ from helden_teile import V, band, auf_rumpf
 from helden_form import glied, klotz, kugelform, huellring
 import leute_buerger as B
 import leute_stoff as S
+from leute import rock
 from leute_teile import rumpf_st, jacke, kragen
 from gemeinsam import mat
 
@@ -17,6 +18,7 @@ def _person(name, buerger, rumpf, **anders):
     try: buerger()
     finally: B.figur = echt
     F, R, kw = merk['F'], merk['R'], merk['kw']
+    if callable(anders.get('schoss')): anders['schoss'] = anders['schoss'](F)
     k = F['kopfab']; neu = rumpf(F, F['mantel'], F['mantel_d'])
     if 'schoss' in anders:
         for o in (kw.get('schoss') or ())[:2]: bpy.data.objects.remove(o)
@@ -124,4 +126,25 @@ def ben():
     return _person('ben', B.buerger_a, rumpf)
 
 
-PERSONEN = [nora, aydin, mara, ben]
+def alvarez():
+    """Mrs. Alvarez, die alte Nachbarin: Hauskleid bis zu den Waden, Strickjacke und ein gehäkeltes Schultertuch mit Fransen."""
+    def rumpf(F, M, Md):
+        st = rumpf_st(0.90, bauch=0.05, frau=0.9)
+        tuch, rand = mat('matt', 'd9cdb4'), mat('matt', 'a8967a')
+        R = jacke(F, st, M, saum=0.80, weit=0.012)
+        R.append(band('bund', st, 0.80, 0.85, 0.010, Md, 22))
+        R += S.knoepfe('knopf', st, [(0.0, z) for z in (1.10, 0.99, 0.88)], mat('leder', '5a3a22'), 0.010)
+        R.append(huellring('tuch', [(1.33, 0, 0.012, 0.225, 0.135, 0.140, 2.2, 0), (1.43, 0, 0.012, 0.215, 0.120, 0.128, 2.2, 0),
+                                   (1.515, 0, 0.012, 0.100, 0.090, 0.096, 2.2, 0)], 0.016, tuch, 24, 0))
+        for sx in (-1, 1):                                                                             # die Zipfel vorn
+            R.append(glied('zipfel', [auf_rumpf(st, sx * x, z, True, 0.026)[0] for x, z in ((0.095, 1.38), (0.05, 1.26), (0.012, 1.17))],
+                           [(0.034, 0.008), (0.026, 0.008), (0.016, 0.007)], rand, (0, -1, 0), 8, 2.0, True, 3))
+            for i in range(4):
+                p = auf_rumpf(st, sx * (0.004 + 0.009 * i), 1.175, True, 0.032)[0]
+                R.append(glied('franse', [p, p + V(0, -0.002, -0.05)], [0.003] * 2, rand, (0, -1, 0), 4, 2.0, True, 1))
+        R.append(_scheibe('brosche', st, 0.0, 1.20, 0.018, mat('metall', 'c0a060'), 0.040))
+        return R
+    return _person('alvarez', B.buerger_d, rumpf, schoss=lambda F: (*rock(F, mat('matt', '4a3550'), 0.30, 0.88, 0.045, luecke=1, schlitz=1), 0.88))
+
+
+PERSONEN = [nora, aydin, mara, ben, alvarez]
