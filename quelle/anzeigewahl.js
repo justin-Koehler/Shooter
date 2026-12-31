@@ -8,7 +8,6 @@ export const WAHL = {
   kreuzFarbe: { name: 'Crosshair colour', werte: { weiss: 'White', cyan: 'Cyan', gruen: 'Green', gelb: 'Yellow', pink: 'Pink' }, vor: 'weiss' },
   kreuzKraft: { name: 'Crosshair opacity', werte: { voll: '100 %', mittel: '70 %', zart: '45 %' }, vor: 'voll' },
   kreuzRand: { name: 'Crosshair outline', werte: { stark: 'Strong', normal: 'Normal', aus: 'Off' }, vor: 'normal' },
-  abprall: { name: 'Bounce preview while aiming', werte: { an: 'On', aus: 'Off' }, vor: 'an' },
   schrift: { name: 'Subtitle size', werte: { klein: 'Small', normal: 'Normal', gross: 'Large' }, vor: 'normal' },
   grund: { name: 'Subtitle background', werte: { zart: 'Light', normal: 'Normal', voll: 'Solid' }, vor: 'normal' },
   comic: { name: 'Comic effects', werte: { voll: 'Full', wenig: 'Reduced', aus: 'Off' }, vor: 'voll' },

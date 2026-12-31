@@ -3,6 +3,7 @@
 // A house: { id, P: polygon (first side: the front, left to right), y: floor of the shop, n: storeys above it, seiten: what every
 // side is ('laden' front, 'wand' party wall, 'hof' towards the yard), tuer: { side: [x0, x1] }, offen: one can walk in }
 import { seiten, strassenHoehe, BORDSTEIN } from './gelaende.js';
+import { MOEBEL_LAEDEN } from './stadt_laeden.js';
 
 export const H0 = 4.3, HS = 3.35, DECKE = 3.95, WAND = 0.3;                            // as brooklynplan.js: ground floor, storey; ceiling, wall
 const O = [-129.917, -29], D = [-0.4878, 0.873], I = [0.873, 0.4878];                     // front on the avenue: north end, direction, inwards
@@ -28,25 +29,26 @@ export const HAEUSER_GA = [
   { id: 'baecker', P: sued(-131, -121.5), y: 1.85, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#c8745a', sims: '#1f5a78', familie: 2, sturz: 0, laden: 'cafe', erker: 1 },
   { id: 'spielzeug', P: sued(-121.5, -112), y: 1.15, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#8fa8a0', sims: '#8a3a5a', familie: 0, sturz: 3, laden: 'buch' },
   { id: 'diner', P: [[-112, 27], [-99, 27], [-99, 14], [-112, 14]], y: 0.62, n: 3, seiten: [lad, lad, wa, hof], tuer: { 0: [8.9, 10.7] }, farbe: '#d98a62', sims: '#176a70', familie: 1, sturz: 1, laden: 'cafe' },
-  { id: 'waschsalon', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, laden: 'wascherei' },
-  { id: 'rad', P: ost(22, 30), y: 0.3, n: 1, seiten: [lad, wa, hof, wa], tuer: { 0: [3.2, 4.8] }, farbe: '#93402f', sims: '#8a4a1c', familie: 3, sturz: 1, laden: 'rad' },
+  { id: 'spaetschicht', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, offen: true },
+  { id: 'restwert', P: ost(22, 30), y: 0.3, n: 1, seiten: [lad, wa, hof, wa], tuer: { 0: [3.2, 4.8] }, farbe: '#93402f', sims: '#8a4a1c', familie: 3, sturz: 1, offen: true },
   { id: 'apotheke', P: ost(33.4, 42), y: 0.3, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.5, 5.1] }, farbe: '#d9a878', sims: '#14574a', familie: 2, sturz: 3, laden: 'apotheke' },
   { id: 'eule', P: [[-99, -15], [-99, -29], [-113, -29], [-113, -15]], y: 0.3, n: 2, seiten: [lad, lad, wa, hof], tuer: { 0: [1.2, 3], 1: [5.4, 7.4] }, offen: true, farbe: '#6a5a9a', sims: '#33246a', familie: 1, sturz: 0 },
-  { id: 'comics', P: nord(14, 21.9, 12), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.1, 4.7] }, farbe: '#e0a04a', sims: '#2b2350', familie: 2, sturz: 2, laden: 'buch' },
+  { id: 'pixel', P: nord(14, 21.9, 12), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.1, 4.7] }, farbe: '#e0a04a', sims: '#2b2350', familie: 2, sturz: 2, offen: true },
   // the old newspaper on its own little island between Willow Street and the avenue
   { id: 'zeitung', P: [[-159.2, -25.4], [-162.4, -29], [-171, -29], [-171, -4.75]], y: 1.0, n: 4, seiten: [lad, lad, lad, lad], tuer: { 0: [1.5, 3.3] }, farbe: '#b8604a', sims: '#1f4a4c', familie: 1, sturz: 0 },
 ];
 for (const h of HAEUSER_GA) { h.S = seiten(h.P); h.dach = h.y + H0 + h.n * HS + 0.35; }
 export const HAUS_GA = Object.fromEntries(HAEUSER_GA.map((h) => [h.id, h]));
 // roofs one walks over: gaps in the parapets [house, side, x0, x1]
-export const LUECKEN = [['friseur', 1, 3, 5.4], ['friseur', 2, 3.4, 5.6], ['friseur', 3, 5, 7], ['crown', 1, 5, 7], ['kino', 3, 9.6, 12], ['kino', 1, 5, 7], ['platten', 3, 6, 8], ['platten', 1, 5, 7], ['lokal', 8, 6, 8], ['pizza', 1, 5, 7], ['crown', 3, 6, 8], ['pizza', 3, 9.07, 11.07], ['comics', 1, 4, 6], ['comics', 3, 6, 8], ['eule', 2, 4, 6]];
+export const LUECKEN = [['friseur', 1, 3, 5.4], ['friseur', 2, 3.4, 5.6], ['friseur', 3, 5, 7], ['crown', 1, 5, 7], ['kino', 3, 9.6, 12], ['kino', 1, 5, 7], ['platten', 3, 6, 8], ['platten', 1, 5, 7], ['lokal', 8, 6, 8], ['pizza', 1, 5, 7], ['crown', 3, 6, 8], ['pizza', 3, 9.07, 11.07], ['pixel', 1, 4, 6], ['pixel', 3, 6, 8], ['eule', 2, 4, 6]];
 // passages into the yard (slopes): as in stadtplan.js umrand
 export const GAENGE_GA = [
   { x: ave(25.6)[0], z: ave(25.6)[1], dx: D[0], dz: D[1], nx: -I[0], nz: -I[1], b: 2.9, t: 14, y: auf(27) }, { x: -143.1, z: 27, dx: 1, dz: 0, nx: 0, nz: 1, b: 3.6, t: 10.5, y: strassenHoehe(-141.3, 27.5) + BORDSTEIN }, { x: -99, z: -3, dx: 0, dz: -1, nx: 1, nz: 0, b: 3.4, t: 13, y: BORDSTEIN },
 ];
 // inside: boxes [x0, x1, z0, z1, top, bottom] in the frame of the house's first side (z < 0 inwards), also drawn from here
 export const MOEBEL = {
-  pizza: { theke: [0.4, 5.2, -9.6, -8.7, 1.05], ofen: [0.6, 3.2, -12.2, -10.6, 2.4], tische: [[1.8, -2.4], [-1.4, -6.2], [4.4, -4.6], [8.9, -4.8]] },
+  ...MOEBEL_LAEDEN,
+  pizza: { theke: [0.4, 5.2, -9.6, -8.7, 1.05], ofen: [2.6, 5.2, -11.3, -9.9, 2.4], tische: [[1.8, -2.4], [-1.4, -6.2], [4.4, -4.6], [8.9, -4.8]] },
   crown: { theke: [0.7, 2.8, -10.8, -9.9, 1.05], bank: [3.6, 5.9, -6.6, -5.6, 0.5], podest: [3.9, 5.6, -3.7, -2.5, 0.75] },
   kino: { kasse: [4.9, 7.5, -5.4, -3.9, 1.15], tresen: [1.0, 4.0, -9.4, -8.6, 1.1], seile: [[9.2, -5.4], [9.2, -8]] },
   platten: { faecher: [[2.0, 3.4, -8.6, -3.2], [6.0, 7.4, -8.6, -3.2]], theke: [0.6, 3.0, -11.8, -11.0, 1.05], buehne: [6.2, 9.1, -12.6, -10.2, 0.3] },
@@ -101,3 +103,4 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
 // built on the pavement and in the parking lane: [u, metres before the building line, width, depth, height]
 export const AUFBAU = [[2.2, 5.2, 5.6, 0.2, 1.0], [53, 5.9, 7, 0.2, 1.0], [23.4, 5.4, 4.4, 1.9, 2.3], [38, 5.2, 5.4, 2.1, 2.5]];
 export const GRANDAVENUE = { id: 'grandavenue', x0: -172, x1: -94, z0: -33, z1: 31, h: 22, glas: true, plan, nah() {}, fern() {} };
+export const lokalGA = lokal;

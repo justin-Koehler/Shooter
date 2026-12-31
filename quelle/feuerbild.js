@@ -117,14 +117,14 @@ export class Feuerbild {
   }
 
   // o: muzzle, d: direction (unit), dt: frame time. Call every frame while the flamethrower burns.
-  flamme(o, d, dt, reichweite = 12) {
+  flamme(o, d, dt, reichweite = 12, breit = 1) {
     const n = erlaubt(Math.max(2, Math.round(dt * 160)), PRIO.eigene);
     const tempo = reichweite / 0.45;
     for (let i = 0; i < n; i++) {
       const P = this.puffs[this.naechster]; this.naechster = (this.naechster + 1) % this.puffs.length;
-      P.alter = Math.random() * dt; P.leben = 0.38 + Math.random() * 0.14;
+      P.breit = breit; P.alter = Math.random() * dt; P.leben = 0.38 + Math.random() * 0.14;
       P.m.position.copy(o).addScaledVector(d, Math.random() * 0.4);
-      P.v.set(d.x + (Math.random() - 0.5) * 0.22, d.y + (Math.random() - 0.5) * 0.16, d.z + (Math.random() - 0.5) * 0.22).normalize().multiplyScalar(tempo * (0.85 + Math.random() * 0.3));
+      P.v.set(d.x + (Math.random() - 0.5) * 0.22 * breit, d.y + (Math.random() - 0.5) * 0.16 * breit, d.z + (Math.random() - 0.5) * 0.22 * breit).normalize().multiplyScalar(tempo * (0.85 + Math.random() * 0.3));
       P.m.visible = true;
     }
   }
@@ -137,9 +137,9 @@ export class Feuerbild {
       P.alter += dt; neu = true; this.zahl++;
       const t = P.alter / P.leben;
       if (t >= 1) { P.m.visible = false; L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); continue; }
-      P.v.multiplyScalar(Math.pow(0.18, dt)); P.v.y += 6 * dt;   // slows down and rises
+      P.v.multiplyScalar(Math.pow(0.18, dt)); P.v.y += 6 * dt * (P.breit || 1) ** 4;   // slows down and rises
       P.m.position.addScaledVector(P.v, dt);
-      const g = 0.2 + t * 2.6; P.m.scale.set(g, g, 1);
+      const g = (0.2 + t * 2.6) * P.breit; P.m.scale.set(g, g, 1);
       // white-yellow → orange → dark red
       P.m.material.color.setRGB(1, Math.max(0.15, 0.95 - t * 1.2), Math.max(0, 0.6 - t * 1.6));
       // the soft glow stays only around the hot part; the shape comes from the drawn puff

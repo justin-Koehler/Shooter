@@ -55,7 +55,6 @@ export class Menue {
     $('n-text').innerHTML = absatz(NEUES); $('c-text').innerHTML = `<div class="c-zeichen">${zeichenSvg('cz')}</div>` + absatz(CREDITS);
     const wahlReihe = ([k, d]) => `<div class="reihe"><label>${d.name}</label><div class="wahl">${Object.entries(d.werte).map(([w, n]) => `<button data-a="opt" data-w="${k}:${w}">${n}</button>`).join('')}</div></div>`;
     $('u-reihen').innerHTML = '<div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl u-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>' + Object.entries(WAHL).filter(([k]) => ['comic', 'hud', 'feind', 'kreuz', 'kreuzGross', 'kreuzFarbe'].includes(k)).map(wahlReihe).join('')
-      + '<div class="reihe"><label>Aim</label><div class="wahl u-zielart"><button data-a="zielart" data-w="halten">Hold</button><button data-a="zielart" data-w="um">Toggle</button></div></div><div class="reihe"><label>Auto-sprint</label><div class="wahl u-autosprint"><button data-a="autosprint" data-w="an">On</button><button data-a="autosprint" data-w="aus">Off</button></div></div>';
     $('e-anzeige').innerHTML = Object.entries(WAHL).map(([k, d]) => `<div class="reihe"><label>${d.name}</label><div class="wahl">${Object.entries(d.werte).map(([w, n]) => `<button data-a="opt" data-w="${k}:${w}">${n}</button>`).join('')}</div></div>`).join('') + '<div class="reihe" id="e-probe"><label>Preview</label><div><i></i><i></i><i></i><i></i><b></b></div></div>';
     this.tafeln = [...this.el.querySelectorAll('.tafel')];
     this.el.addEventListener('click', (e) => {
@@ -135,12 +134,11 @@ export class Menue {
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     for (const b of this.el.querySelectorAll('[data-a="opt"]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     for (const b of $('e-flugsicht').children) b.classList.toggle('an', b.dataset.w === d.flugsicht);
-    for (const [k, w] of [['wackeln', d.wackeln ? 'an' : 'aus'], ['zielart', d.zielart], ['autosprint', d.autosprint ? 'an' : 'aus']]) for (const b of this.el.querySelector('.u-' + k).children) b.classList.toggle('an', b.dataset.w === w);
+    for (const [k, w] of [['wackeln', d.wackeln ? 'an' : 'aus'], ['autosprint', d.autosprint ? 'an' : 'aus']]) for (const b of this.el.querySelector('.u-' + k).children) b.classList.toggle('an', b.dataset.w === w);
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
     for (const [n, v] of Object.entries(d.mix || {})) if ($('e-mix-' + n)) $('e-mix-' + n).value = v;
     $('e-ziel').value = d.empfZiel; $('e-sicht').value = d.sicht; $('e-sicht-wert').textContent = d.sicht + '°';
     for (const id of ['dynsicht', 'autosprint', 'autolade']) for (const b of $('e-' + id).children) b.classList.toggle('an', b.dataset.w === (d[id] ? 'an' : 'aus'));
-    for (const b of $('e-zielart').children) b.classList.toggle('an', b.dataset.w === d.zielart);
     $('e-tasten').innerHTML = AKTIONEN.map(([a, name]) => `<div class="reihe"><label>${name}</label><div class="wahl"><button data-a="taste" data-w="${a}">${tastenName(d.tasten[a])}</button></div></div>`).join('');
   }
 
