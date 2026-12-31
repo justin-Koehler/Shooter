@@ -7,6 +7,8 @@ import { OffeneWelt, Handgriffe, Alarm, Einsaetze } from './offenwelt.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN, REIHE, EINSTIEG, SPEICHER9, ORT, DACH, DACH_HOEHE, DIALOG, STUHL, NACHREDE, leer9, lies9, naechste, Jagd, Wahrnehmung } from './station9.js';
 import * as B9 from './station9bild.js';
+import { erwacht } from './stadt_erwacht.js';
+import { erwache, erwachtReden } from './stadt_erwacht_bild.js';
 import { UNFALL } from './unfallplan.js';
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), weich = B9.weich;
@@ -58,9 +60,10 @@ export class Station9 extends Offenspiel {
     if (M !== 's9_1') this._russ(f('s9_5') && s.wand ? 2 : 0, 'dauer9');
     // the wreck stays until the city takes it away after the video
     if (f('s9_1') && !f('s9_4') && M !== 's9_1') { this._wrack('dauer9', 6); }
-    if (f('s9_2') && M !== 's9_2') this._tropfen(this._jagdWeg().slice(0, 4), 'dauer9');
+    if (erwacht(s).farbe && M !== 's9_2') this._tropfen(this._jagdWeg().slice(0, 4), 'dauer9');
     if (f('s9_3')) { const z = B9.zeichnung(); z.position.set(DACH.x1 - 0.06, DACH_HOEHE + 1.0, 4.3); z.rotation.y = -Math.PI / 2; B._dazu(z, null, 'dauer9'); this._wohnung('dauer9'); }
     if (f('s9_4') && !s.mara) this._blaetter('dauer9');
+    erwache(this);
   }
   _frei(leise = false) {
     const d = this.d, L = d.lauf; L.art = 'offen'; L.lockdown = null; L.kampagne = null; L.marke = null; L.siegUhr = 0; L.waffen = 'alle'; this.tempoF = 1; this.duo = null; this.P = [];
@@ -649,6 +652,7 @@ export class Station9 extends Offenspiel {
   _reden(ort) {
     const s = this.w.s;
     if (this.d.lauf.art === 'offen' && s.fertig.s9_5 && !s.mara && weg(ort, ORT.redaktion) < 4) return { text: 'Mara die Sicherung geben', tu: () => { s.mara = true; this.d.anzeige.rede('Mara', 'Morgen steht die Gegendarstellung auf Seite eins.', 4); this._stadt(); this.sichere(); } };
+    const e = this.d.lauf.art === 'offen' && erwachtReden(this, ort); if (e) return e;
     if (this.d.lauf.art === 'offen' && s.fertig.s9_3 && weg(ort, [ORT.wohnung[0] + 1, ORT.wohnung[1]]) < 4 && this.d.spieler.k.y > 6) return { text: 'Frau Aydin besuchen', tu: () => this.d.anzeige.rede('Frau Aydin', 'Schuhe aus. Dann gibt es Tee.', 3.4) };
     if (this.ruiz && weg(ort, this.ruizOrt) < 2.6) return { text: 'Mit Ruiz reden', tu: () => this.d.anzeige.rede('Ruiz', s.fertig.s9_5 ? 'Ich habe dich seit Tagen nicht gesehen. Offiziell.' : 'Fass nichts an.', 3.4) };
     return super._reden(ort);
