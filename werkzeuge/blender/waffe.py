@@ -284,11 +284,11 @@ def masse(o):
 
 def farben():
     """Die Fläche steht in der Bemalung unter der Materialfarbe (waffe_form.GRUND), deshalb sind die dunklen Töne hier heller als im Bild."""
-    global P1, P1M, P2, CR, CI, OR, GE, ZE, OP, ME, MD, MS, GU, GLUT, FASS, AUF
+    global P1, P1M, P2, CR, CI, OR, GE, ZE, OP, ME, MD, MS, GU, GLUT, FASS, AUF, KR, GB
     CR = mat('schale', 'eddcb8')      # cremeweiße Schalen
     CI = mat('panzer', '8b7a66')      # Schnittkanten in der Schale
     P1 = mat('panzer', '5b616e')      # dunkler Innenrahmen
-    P1M = mat('metall', '5d616b')     # Mündungsbremse
+    P1M = mat('metall', '46454b')     # Mündungsbremse: dunkler Stahl, solange sie kalt ist
     P2 = mat('panzer', '7e8796')      # hellere Platten
     FASS = mat('metall', '565b68')    # Fassungen der Glutzellen
     OR = mat('lack', 'ff7a1f')        # Sicherheitsorange
@@ -297,7 +297,9 @@ def farben():
     OP = mat('lichtkern', 'ff7a1f')   # Leuchtpunkt im Visier
     ME = mat('metall', 'c4c9d1')
     MD = mat('metall', '3a3d44')      # Fugen, Lauf
-    MS = mat('metall', '7c7f88')      # Kühlrippen
+    MS = mat('metall', '57545a')      # Kühlrippen und Lauf
+    KR = mat('metall', '8d877f')      # warmer Stahl: Krone, Klaue
+    GB = mat('lack', 'f2b705')        # Warnband
     GU = mat('gummi', '40434a')       # Griffgummi
     GLUT = mat('lichtglut', 'ff7a1a') # Hitze: das Spiel macht sie heller, je heißer das Gewehr
     AUF = mat('aufkleber', 'ffffff')  # Beschriftung (Bildtafel in schuss.js)
@@ -506,11 +508,18 @@ def blaster():
         G.append(drehkoerper('bremsglut', (0.500, 0, ZL), (0.574, 0, ZL), [(0, 0.0265), (1, 0.0265)], GLUT, 12, kante=False))
     R.append(brems)
     R.append(kp('bremsband', okt(0.0445), 0.486, 0.501, P2, seg=1, r=0.003))
-    R.append(rohr('krone', (0.590, 0, ZL), (0.6115, 0, ZL), 0.0335, 0.0215, ME, 16 if FEIN else 10, fase=0.004))
+    R.append(rohr('krone', (0.590, 0, ZL), (0.6115, 0, ZL), 0.0335, 0.0215, KR, 16 if FEIN else 10, fase=0.004))
     if FEIN:
         for q in range(4):
             w = math.pi / 2 * q; R += schraube((0.4935, 0.0445 * math.cos(w), ZL + 0.0445 * math.sin(w)), (0, math.cos(w), math.sin(w)), 0.0042)
     G.append(stab('muendungsglut', (0.574, 0, ZL), (0.5905, 0, ZL), 0.0205, GLUT, 14))
+
+    # --- Rettungswerkzeug (Justin, 31.12.): Brechklaue unter der Mündung, verschraubt in einem Stahlschuh mit Warnband
+    # (Druckflasche und Druckmesser zeichnet funkeanzeige.js)
+    for s in (-1, 1):      # zwei geschmiedete Zinken, nach vorn und unten
+        B.append(prisma('zinke', [(0.418, 0.068), (0.515, 0.064), (0.575, 0.038), (0.600, -0.030), (0.560, 0.008), (0.505, 0.028), (0.418, 0.036)], 0.016, KR, ort=(0, s * 0.020, 0)))
+    B.append(kasten('klauenschuh', (0.064, 0.062, 0.040), (0.430, 0, 0.052), P1M))
+    B.append(kasten('warnband', (0.016, 0.0645, 0.042), (0.430, 0, 0.052), GB))
 
     # --- Schlitten (Kind): der Block obendrauf fährt bei jedem Schuss sichtbar zurück
     S.append(kp('verschluss', rp([(-0.150, 0.139), (-0.144, 0.156), (-0.132, 0.161), (-0.074, 0.161), (-0.054, 0.152), (-0.046, 0.139)], 0.005), -0.022, 0.022, P2, ebene='xz', r=0.005))
