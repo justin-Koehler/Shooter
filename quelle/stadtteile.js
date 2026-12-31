@@ -9,5 +9,6 @@ import { UFER } from './stadt_ufer.js';
 import { GRANDAVENUE } from './stadt_grandavenue.js';
 
 import { FORM } from './stadt_form.js';
+import { REVIER_TEILE } from './stadt_revier_bild.js';
 
-export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM];
+export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM, ...REVIER_TEILE];

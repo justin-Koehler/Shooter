@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **9th Precinct** (Justin, 31.12.): kleines Polizeirevier an Fulton Avenue / Water Street mit Empfang, Zellen, Verhörraum, Büros, Einsatzzentrale, Serverraum, Innenhof mit Garagen und begehbarem Dach. Vor dem Riss gehört es der Polizei, danach AEGIS (Banner, Kontrolle, Roboter, gepanzerte Transporter, Fahndungsbilder der Helden; die AEGIS-Platte sitzt über dem alten Wappen).
 - **Ori: Ultimate und Falten dauern länger** (Justin, 31.12.): SENBAZURU braucht anderthalbmal so viel Schaden, das Falten eines Gegners mit E dauert doppelt so lange. Zahlen: `quelle/ori.js`.
 - **Oris Ich-Sicht aufgeräumt** (Justin, 31.12.): rote Karte und Flieger an den Händen sind weg; Goldstickerei, Falzlinie und Sen zeigen, was bereit ist. Das Magazin steckt in der linken Manschette, dunkelblaue Handschuhe, Hände je nach Lage tiefer. Fähigkeiten und Werte unverändert.
 - **Hinterhof mit drei Wegen** (Justin, 31.12.): hinter Noras Kiosk führen Boden (am Lieferwagen vorbei), Mitte (niedrige Kisten, halb offenes Rolltor) und Oben (Eisentreppe, Laufsteg mit Lücke, Markise) zur Avenue. Chalk flieht in Mission 2 jetzt durch die Hintertür und den Hof.
