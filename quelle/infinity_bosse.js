@@ -1,6 +1,6 @@
 // FRACTURE: the bosses. Each has a rule of its own that beats it faster than shooting does:
 //   schrott    The Scrap King     pulls cars and scrap in as armour – shoot the magnets, then he stands there naked
-//   schaffner  The Conductor      sends trains across the arena, the rails glow first – from a train's roof he takes double damage
+//   schaffner  The Conductor      sends trains across the arena, the rails glow first – get off them (no roof riding, Justin 2026-12-31)
 //   architekt  The Architect      rebuilds the arena: walls grow, the street folds, cover becomes a trap
 //   echo       The Echo           Funke as a mirror: shots, sun, tanks, axe and slide, every attack is announced
 // new Kampf(L, name, level): L is InfinityLauf. schritt(dt), anzeige() for the boss bar, weg().
@@ -8,7 +8,7 @@ import { mauern, zugStoss } from './infinitykoop.js';
 
 export const BOSS = {
   schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'breacher', leben: 1800, ruestung: 220, gross: 1.5, tipp: 'Shoot the magnets' },
-  schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 4500, ruestung: 250, gross: 1.7, tipp: 'Fight him from a train roof' },
+  schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 4500, ruestung: 250, gross: 1.7, tipp: 'Stay off the glowing rails' },
   architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 6500, ruestung: 350, gross: 1.75, tipp: 'Watch the ground' },
   echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 8500, ruestung: 450, gross: 1.06, tipp: 'Every attack is announced' },
 };
@@ -27,16 +27,15 @@ export class Kampf {
     const g = this.g = d.gefecht.setze(B.art, q.x, q.z, { figur: d.figur(wer) });
     g.a = { ...g.a, r: g.a.r * Math.min(1.4, B.gross), h: g.a.h * B.gross, ruestung: 0, schaden: g.a.schaden * (wer === 'echo' ? 0.8 : wer === 'schrott' ? SCHROTT.hieb : 1.3), tempo: g.a.tempo * (wer === 'echo' ? 1.5 : 1.1) }; g.k.r = g.a.r; g.k.h = g.a.h;
     Object.assign(g, { welleN: n, geprueft: true, elite: B.name, zurueckGewesen: true, teile: null, gewarnt: true, leben: Math.round(B.leben * f), ruestung: Math.round(B.ruestung * f) }); g.max = g.leben; this.voll = g.ruestung;
-    g.regel = (k) => this._regel(k); g.bild = wer; g.zaeh = true;
+    g.regel = () => this._regel(); g.bild = wer; g.zaeh = true;
     this.t = 0; this.uhr = 4; this.nr = 0; this.zonen = []; this.zuletzt = 0; this.alt = g.leben + g.ruestung; this.phase = 1; this.magnete = []; this.bau = []; this.zug = null; this.spaet = [];
     this.offen = 0;
     L.A.banner(B.name, B.titel, 4, 'rot'); L.A.ziel(B.tipp); d.bossMusik(true); L.K.warnung(0);
   }
-  // k: who hits (online: the partner)
-  _regel(k = this.L.d.spieler.k) {
+  _regel() {
     const g = this.g;
     if (this.wer === 'schrott') return this.magnete.length ? SCHROTT.nimmt : this.offen > 0 ? 1.8 : 1;
-    if (this.wer === 'schaffner') return k.y > g.k.y + 1.2 ? 2 : 0.8;
+    if (this.wer === 'schaffner') return 1;
     if (this.wer === 'architekt') return this.offen > 0 ? 1.7 : 1;
     return this.offen > 0 ? 1.5 : 1;
   }
@@ -92,8 +91,7 @@ export class Kampf {
   _schaffner(dt, dran) {
     const L = this.L, d = L.d, K = d.kulisse, k = d.spieler.k, Z = K.zug;
     if (Z) {
-      const da = Math.abs(Z.s - this.halt), langsam = this.haelt && da < 14; const v = langsam ? (this.haltUhr > 0 ? Math.max(4, da * 2) : 34) : 34; Z.v = v;
-      if (langsam) this.haltUhr -= dt;
+      const v = Z.v = 34;
       if (K.zugSchritt(dt, v, k) && !(this.stossUhr > 0)) { this.stossUhr = 1; zugStoss(d, Z, v); }
       for (const g of d.gefecht.schlacht.gegner) if (g !== this.g && g.leben > 0 && v > 10) for (const { b } of Z.wagen) if (g.k.x > b.x0 && g.k.x < b.x1 && g.k.z > b.z0 && g.k.z < b.z1) d.gefecht.schlacht.treffe(g, 400, false, false, 3);
       if (Math.abs(Z.s - Z.mitte) > 105) { K.zugWeg(); K.gleise('x', 0, 0, false); this.gleis = null; }
@@ -101,9 +99,9 @@ export class Kampf {
     this.stossUhr = Math.max(0, (this.stossUhr || 0) - dt);
     if (!dran || Z) return;
     const achse = this.nr % 2 ? 'x' : 'z', M = d.mitte, mitte = achse === 'x' ? M[0] : M[1], z0 = this.ziel(), quer = achse === 'x' ? z0.z : z0.x, r = Math.random() < 0.5 ? 1 : -1;
-    this.haelt = this.nr % 2 === 0 || this.phase === 2 && this.nr % 3 === 0; this.gleis = [achse, quer, mitte, this.haelt ? 0x3ddc84 : 0xff3b30]; K.gleise(...this.gleis.slice(0, 3), true, this.gleis[3]); L.K.warnung(0); L.A.hinweis(this.haelt ? 'This train stops – get on!' : 'Off the rails!', 1.7);
-    this.spaeter(1.7, () => { if (this.g.leben <= 0) return; const z = K.zugAn(achse, quer, mitte, r); z.mitte = mitte; this.halt = achse === 'x' ? z0.x + 14 * r : z0.z + 14 * r; this.haltUhr = 6; d.klang.donner && d.klang.donner(0.4); });
-    for (let i = -4; i <= 4; i++) d.bild.gefahr(achse === 'x' ? mitte + i * 9 : quer, achse === 'x' ? quer : mitte + i * 9, 2, 1.7, this.haelt ? 0x3ddc84 : 0xff3b20);
+    this.gleis = [achse, quer, mitte, 0xff3b30]; K.gleise(achse, quer, mitte, true, 0xff3b30); L.K.warnung(0); L.A.hinweis('Off the rails!', 1.7);
+    this.spaeter(1.7, () => { if (this.g.leben <= 0) return; const z = K.zugAn(achse, quer, mitte, r); z.mitte = mitte; d.klang.donner && d.klang.donner(0.4); });
+    for (let i = -4; i <= 4; i++) d.bild.gefahr(achse === 'x' ? mitte + i * 9 : quer, achse === 'x' ? quer : mitte + i * 9, 2, 1.7, 0xff3b20);
     if (this.phase === 2) for (let i = 0; i < 3; i++) this.zone(z0.x + (Math.random() - 0.5) * 12, z0.z + (Math.random() - 0.5) * 12, 2.6, 2.2 + i * 0.4, 20);
     this.uhr = this.phase === 2 ? 4.5 : 6;
   }
@@ -125,7 +123,7 @@ export class Kampf {
       L.A.hinweis('The street folds – step between the stripes', 1.8);
     } else if (art === 3) {   // a cage with one gap
       const x = k.x, z = k.z, luecke = Math.floor(Math.random() * 8); for (let i = 0; i < 8; i++) { if (i === luecke) continue; const w = i / 8 * 6.283; this._wand(x + Math.cos(w) * 7, z + Math.sin(w) * 7, 4.6, 4.6, 3.2, 4.5); }
-      this.zone(x, z, 5.6, 3.4, 40, GOLD); L.A.hinweis('A cage – find the gap, or jump the rising walls', 2.2);
+      this.zone(x, z, 5.6, 3.4, 40, GOLD); L.A.hinweis('A cage – find the gap', 2.2);
     } else {   // he moves: a tower grows under him, then he is open
       const q = L._ort(6, 20); g.k.x = q.x; g.k.z = q.z; this._wand(q.x, q.z, 3, 3, 2.6, 6); this.offen = 5; d.zone(q.x, q.z, 4, GOLD, 1); L.A.hinweis('His plans lie open – hit him', 1.6);
     }

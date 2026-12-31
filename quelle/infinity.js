@@ -16,21 +16,15 @@ export function mische(...z) {
 // a seed from the address bar or a fresh one; always 0 … SEED_MAX - 1
 export const leseSeed = (text, sonst) => (/^\d{1,9}$/.test(text || '') ? parseInt(text, 10) % SEED_MAX : sonst % SEED_MAX);
 
-// What a level asks for. basis: the theme of platzwellen.js
+// What a level is: survive the robots and take them all down. No side tasks (Justin, 2026-12-31). basis: the theme of platzwellen.js
 export const AUFGABEN = {
-  sturm: { name: 'Extermination', text: 'Take down every robot' },
-  ueberleben: { name: 'Survival', text: 'Stay alive until the rift closes' },
-  verteidigen: { name: 'Defense', text: 'Protect the fracture core until it is stable' },
-  halten: { name: 'King of the hill', text: 'Hold the zone – it moves twice' },
-  bergung: { name: 'Salvage', text: 'Collect the unstable cores, then reach the exit' },
+  sturm: { name: 'Survival', text: 'Take down every robot' },
   miniboss: { basis: 'elite', name: 'Mini boss', text: 'The Scrap King' },
   elite: { name: 'Elite fight', text: 'The best AEGIS has' },
   boss: { basis: 'koloss', name: 'Dimension boss', text: 'Beat it, then leave or go deeper' },
 };
-export const AUFTRAEGE = ['sturm', 'ueberleben', 'verteidigen', 'halten', 'bergung'];
-// Extermination comes in four kinds (platzwellen.js themes)
-const STURM = [{ ab: 1, basis: 'sturm' }, { ab: 2, basis: 'bake', name: 'Beacon', text: 'Destroy the beacon – it keeps calling ships' },
-  { ab: 4, basis: 'landung', name: 'Drop-ship assault', text: 'Ships land all around you at once' }, { ab: 6, basis: 'schwarm', name: 'Swarm', text: 'Crawlers everywhere – keep moving' }];
+// how the robots arrive (platzwellen.js themes)
+const STURM = [{ ab: 1, basis: 'sturm' }, { ab: 4, basis: 'landung', name: 'Drop-ship assault', text: 'Ships land all around you at once' }, { ab: 6, basis: 'schwarm', name: 'Swarm', text: 'Crawlers everywhere – keep moving' }];
 
 // what stands at the end of every fifth level
 export const bossArt = (n) => (n % 10 === 0 ? 'boss' : n % 10 === 5 ? (n % 20 === 15 ? 'elite' : 'miniboss') : null);
@@ -38,12 +32,8 @@ export const BOSSE = ['schaffner', 'architekt', 'echo'];
 export const bossName = (n) => (n % 10 ? 'schrott' : BOSSE[(n / 10 - 1) % 3]);
 const aus = (r, L) => L[Math.floor(r() * L.length)];
 
-// the task of level n: drawn from the seed, never the same twice in a row
-export function naechsteAufgabe(seed, n, letzte = null) {
-  if (bossArt(n)) return bossArt(n);
-  if (n <= 1) return 'sturm';
-  return aus(zufall(mische(seed, 13, n)), AUFTRAEGE.filter((a) => a !== letzte));
-}
+// what kind of level n is
+export const aufgabeVon = (n) => bossArt(n) || 'sturm';
 
 // AEGIS squads instead of a ship full of Walkers and Scouts (aegis.js)
 const TRUPPS = [{ ab: 2, wer: ['trooper', 'trooper'] }, { ab: 3, wer: ['hound', 'hound'] }, { ab: 4, wer: ['trooper', 'trooper', 'hound'] }, { ab: 6, wer: ['bulwark', 'trooper', 'trooper'] },
@@ -66,7 +56,7 @@ function neueGegner(frachten, n, r) {
 // the elite of AEGIS: one more of them on a violet level, a whole squad on level 15
 const ELITE_WER = ['bulwark', 'marksman', 'breacher', 'warden', 'commander'];
 const ELITEN = [[['warden'], ['marksman', 'marksman'], ['breacher', 'trooper', 'trooper']], [['commander', 'bulwark', 'trooper', 'trooper'], ['warden'], ['marksman', 'breacher']], [['warden'], ['warden'], ['commander', 'breacher', 'marksman']]];
-export function ebene(seed, n, art = naechsteAufgabe(seed, n)) {
+export function ebene(seed, n, art = aufgabeVon(n)) {
   const r = zufall(mische(seed, 7, n)), A = AUFGABEN[art];
   const wer = art === 'boss' || art === 'miniboss' ? bossName(n) : null, zehner = Math.floor(n / 10);
   const S = art === 'sturm' && n > 1 ? aus(r, STURM.filter((x) => n >= x.ab)) : null;
@@ -80,7 +70,7 @@ export function ebene(seed, n, art = naechsteAufgabe(seed, n)) {
     const F = TRUPPS.filter((t) => n >= t.ab);
     return F.length && d[0] !== 'krabbler' && !d.includes('brecher') && r() < 0.5 ? aus(r, F).wer.slice() : d.slice();
   });
-  if (n > 10 && drops.length && AUFTRAEGE.includes(art)) for (let i = 0; i < Math.min(3, Math.floor(n / 9)); i++) drops.push(aus(r, TRUPPS.filter((t) => t.ab > 5)).wer.slice());   // deeper: longer fights, not tougher robots
+  if (n > 10 && drops.length && art === 'sturm') for (let i = 0; i < Math.min(3, Math.floor(n / 9)); i++) drops.push(aus(r, TRUPPS.filter((t) => t.ab > 5)).wer.slice());   // deeper: longer fights, not tougher robots
   if (elite) drops.push([ELITE_WER[Math.min(ELITE_WER.length - 1, Math.floor(n / 4))]]);
   drops = neueGegner(drops, n, r);
   const anzahl = drops.reduce((s, d) => s + d.length, 0);
@@ -91,9 +81,6 @@ export function ebene(seed, n, art = naechsteAufgabe(seed, n)) {
     boss: !!wer, hauptboss: art === 'boss', verdreht, finale: n === 30,
     // robots with a mark (infinity_wunder.js): from level 6 on, all of them on a twisted level
     marken: wer ? 0 : verdreht ? 99 : Math.min(8, Math.max(0, Math.floor((n - 3) / 3))), doppelt: n >= 16,
-    halten: art === 'halten' ? 24 + Math.min(16, n) : 0,
-    dauer: art === 'ueberleben' ? (n < 4 ? 60 : 90) : art === 'verteidigen' ? 38 + Math.min(27, 2 * n) : 0,
-    scherben: art === 'bergung' ? 5 + Math.min(5, Math.floor(n / 3)) : 0,
     // event: the power fails (from level 6, about every sixth level, never with a boss)
     blackout: drops.length > 0 && n >= 6 && !bossArt(n) && zufall(mische(seed, 11, n))() < 0.18,
   };
@@ -105,7 +92,7 @@ export const ausstiegBonus = (punkte, bosse) => Math.round(punkte * Math.min(1, 
 export class InfinityRegeln {
   // spieler: ids of everybody in the run
   constructor(seed, spieler = ['ich']) {
-    this.seed = seed; this.ebene = 0; this.phase = 'ruhe'; this.bosse = 0; this.grund = null; this.plan = null; this.letzte = null;
+    this.seed = seed; this.ebene = 0; this.phase = 'ruhe'; this.bosse = 0; this.grund = null; this.plan = null;
     this.spieler = new Map(spieler.map((id, nr) => [id, { id, nr, entschieden: 0, raus: false, belohnt: false }]));
   }
   aktive() { return [...this.spieler.values()].filter((p) => !p.raus); }
@@ -113,9 +100,7 @@ export class InfinityRegeln {
   naechste() {
     if (this.phase !== 'ruhe') return null;
     this.phase = 'aufgabe'; this.ebene++;
-    const p = this.plan = ebene(this.seed, this.ebene, naechsteAufgabe(this.seed, this.ebene, this.letzte));
-    this.letzte = p.aufgabe;
-    return p;
+    return this.plan = ebene(this.seed, this.ebene);
   }
   // aufgabe → ausstieg (after a dimension boss) or ruhe. False when this level was already counted
   geschafft() {
