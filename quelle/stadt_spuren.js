@@ -9,6 +9,7 @@ import { hoeheBei, stadtplan, BORD_S, ARTEN } from './stadtplan.js';
 import { HAUS_GA, ave, W_AVE } from './stadt_grandavenue.js';
 import { SPUREN, LAUB } from './stadt_spuren_plan.js';
 
+export const MASTEN_L = [[3.2, -1.6], [2.6, 3.0]];
 const FELD = 80, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 115 };
 export const boden = (x, z) => Math.max(hoeheBei(x, z), BORD_S);
 const EISEN = '#26333a', HOLZ = '#8a5a36', PETROL = '#1f5a5e', CREME = '#f4ead2', ROT = '#d8372c', GELB = '#ffc63e';
@@ -47,9 +48,9 @@ const DINGE = {
   trikot(f) { const c = F('#e8a12c'); for (const z of [-0.075, 0.075]) { f.quad([-0.3, -0.72, z], [0.3, -0.72, z], [0.3, -0.02, z], [-0.3, -0.02, z], c, S.stoff, [0, 0, z]); for (const x of [-0.14, 0.04]) f.k(x, x + 0.09, -0.5, -0.26, z - 0.006, z + 0.006, F('#33246a'), S.stoff, ''); } f.k(-0.3, 0.3, -0.03, 0.04, -0.08, 0.08, c, S.stoff, ''); },
   klappstuhl(f) { const c = F('#2f8f8a'); for (const x of [-0.22, 0.22]) { f.stab([x, 0, -0.2], [x, 0.5, 0.18], 0.028, F(EISEN), S.metall); f.stab([x, 0, 0.22], [x, 0.95, -0.28], 0.028, F(EISEN), S.metall); } f.k(-0.24, 0.24, 0.44, 0.48, -0.16, 0.24, c, S.stoff, ''); f.k(-0.24, 0.24, 0.72, 0.92, -0.29, -0.24, c, S.stoff, ''); },
   grill(f) { const c = F('#2b3040'); for (let i = 0; i < 3; i++) { const a = i * 2.094; f.stab([Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3], [Math.cos(a) * 0.12, 0.62, Math.sin(a) * 0.12], 0.035, F(EISEN), S.metall); } f.zyl(0, 0, 0.6, 0.86, 0.2, 0.34, 10, c, S.lack, 'u'); f.zyl(0, 0, 0.87, 0.89, 0.31, 0.31, 10, F('#8c97a3'), S.metall); for (const [x, z, k] of [[-0.12, 0.05, '#a8501e'], [0.08, -0.1, '#8a3a2a'], [0.12, 0.12, '#c4602a']]) f.k(x - 0.08, x + 0.08, 0.89, 0.93, z - 0.03, z + 0.03, F(k), S.lack, 'u', 0.02); },
-  lichter(f) {   // a chain of bulbs from the tree to two poles
-    for (const [x, z] of [[3.2, -1.6], [2.6, 3.0]]) { f.zyl(x, z, 0, 2.8, 0.04, 0.03, 6, F(EISEN), S.metall); const P = Array.from({ length: 11 }, (_, i) => { const t = i / 10; return [x * t, 3.0 - 0.2 * t - Math.sin(t * 3.1416) * 0.42, z * t]; }); for (let i = 0; i < 10; i++) { f.stab(P[i], P[i + 1], 0.012, F('#1d1f24'), S.stoff); if (i) f.kugel(P[i][0], P[i][1] - 0.07, P[i][2], 0.055, 6, F(['#ffe2a0', '#ffc07a', '#ffd394'][i % 3]), S.leucht); } }
-  },
+  lichter(f) { for (const [x, z] of MASTEN_L) f.zyl(x, z, 0, 2.8, 0.04, 0.03, 6, F(EISEN), S.metall); },   // the poles; the chain of bulbs hangs in stadt_regung.js
+  ballon() {},   // moves: stadt_regung.js
+  boje() {},
   wandbild(f) {   // an old painted advertisement, faded and flaking
     const r = lcg(12), z = 0.02, q = (x0, x1, y0, y1, c, t = 0) => f.quad([x0, y0, z + t], [x1, y0, z + t], [x1, y1, z + t], [x0, y1, z + t], F(c), S.putz, [0, 0, 1]);
     q(-4.6, 4.6, 4.6, 13.4, '#d8c3a2'); q(-4.3, 4.3, 4.9, 13.1, '#5f8a8c', 0.004); q(-4.3, 4.3, 4.9, 6.9, '#a8584a', 0.008);
@@ -64,8 +65,6 @@ const DINGE = {
     f.kugel(0.1, 0.09, -0.3, 0.07, 6, F('#d8372c'), S.lack); f.kugel(-0.05, 0.08, -0.12, 0.06, 6, F('#7fb23a'), S.lack); f.zyl(0.5, 0.4, 0.02, 0.3, 0.05, 0.05, 7, F('#4fc3e8'), S.lack); f.k(-0.1, 0.25, 0.02, 0.06, 0.3, 0.55, F('#2a4f8f'), S.stoff, 'u');
   },
   blumen(f) { const r = lcg(31); for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 2.2, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.1 + r() * 0.16; f.stab([x, 0, z], [x + 0.02, h, z], 0.012, F('#5f8a34'), S.gras); f.kugel(x + 0.02, h, z, 0.035 + r() * 0.02, 4, F(['#ffffff', '#ffd45a', '#b98af0', '#ff8fb0'][r() * 4 | 0]), S.lack); } },
-  boje(f) { f.zyl(0, 0, -0.35, 0.05, 0.3, 0.4, 10, F(ROT), S.lack); f.zyl(0, 0, 0.05, 0.3, 0.4, 0.22, 10, F(CREME), S.lack); f.zyl(0, 0, 0.3, 0.75, 0.05, 0.03, 6, F(EISEN), S.metall); f.kugel(0, 0.8, 0, 0.08, 6, F(GELB), S.leucht); },
-  ballon(f) { f.stab([0, 1.05, 0], [0.12, 2.25, 0.05], 0.008, F(CREME), S.stoff); f.kugel(0.13, 2.52, 0.05, 0.25, 10, F(ROT), S.lack, 1.18); f.zyl(0.12, 0.05, 2.2, 2.27, 0.02, 0.05, 6, F('#a8231c'), S.lack); },
   markierung(f) { const y = 0.012, c = '#e6ae2c'; for (const [a, b] of [[[-3, -2], [3, -2]], [[3, -2], [3, 2]], [[3, 2], [-3, 2]], [[-3, 2], [-3, -2]]]) linie(f, a, b, y, c, 0.12); for (let x = -2.4; x < 2.4; x += 1) linie(f, [x, -1.8], [x + 0.7, 1.8], y, c, 0.07); const r = lcg(5); for (let i = 0; i < 6; i++) fleck(f, -4 + r() * 8, 0.008, -3 + r() * 6, 0.3 + r() * 0.5, 0.2 + r() * 0.4, 8, '#8f8578', r); for (const z of [2.8, 3.2]) linie(f, [-4, z], [3.5, z + 0.6], 0.009, '#6a6570', 0.14); },
   container_offen(f) {   // a container, one leaf of its gate open
     const c = F('#2f7a6a'), d = F('#245f54'); f.k(-2.1, 2.1, 2.3, 2.4, -1.15, 1.15, d, S.metall, '', 0.02); f.k(-2.1, 2.1, 0, 0.1, -1.15, 1.15, d, S.metall, 'u');
@@ -91,10 +90,6 @@ function eingaenge(dazu) {
         const m = mitte(k), art = (i + k * 2) % 5;
         if (art < 3) { const c = F(['#f0d8b0', '#d96a5a', '#6fa8b0', '#b98af0', '#e8b040'][(i * 3 + k) % 5]), breit = art === 1 ? 0.5 : 0.24; for (const s of art === 2 ? [-1] : [-1, 1]) f.quad([m + s * 0.55, 2.1, -0.27], [m + s * (0.55 - breit), 2.1, -0.27], [m + s * (0.55 - breit * 0.7), 3.95, -0.27], [m + s * 0.55, 3.95, -0.27], c, S.stoff, [0, 0, 1]); }
         if ((i + k) % 4 === 0) { f.k(m - 0.55, m + 0.55, 2.1, 2.28, 0.14, 0.36, F(HOLZ), S.stein, '', 0.02); for (let j = 0; j < 6; j++) { f.kugel(m - 0.45 + j * 0.18, 2.34, 0.25, 0.1, 5, F('#5f9a3a'), S.gras); if (j % 2) f.kugel(m - 0.45 + j * 0.18, 2.43, 0.3, 0.05, 4, F(['#ff7f6a', GELB, '#e86a9a'][i % 3]), S.lack); } }
-      }
-      if (i % 6 === 2) {   // washing on a line under the second floor
-        const a = mitte(0) - 0.5, b = mitte(fe - 1) + 0.5, y = 5.0; f.stab([a, y, 0.45], [b, y, 0.45], 0.012, F(EISEN), S.stoff); for (const u of [a, b]) f.stab([u, y, 0], [u, y, 0.45], 0.03, F(EISEN), S.metall);
-        for (let u = a + 0.15; u < b - 0.6; u += 0.62) { const bb = 0.28 + r() * 0.25, hh = 0.35 + r() * 0.35; for (const n of [1, -1]) f.quad([u, y - hh, 0.45 + n * 0.006], [u + bb, y - hh, 0.45 + n * 0.006], [u + bb, y, 0.45 + n * 0.006], [u, y, 0.45 + n * 0.006], F(['#f4ead2', '#2f6f9a', '#d8663c', '#8fae5a', '#e86a9a'][r() * 5 | 0]), S.stoff, [0, 0, n]); }
       }
     });
   });
