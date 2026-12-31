@@ -2,6 +2,7 @@
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
 import { Zugkampf } from './offenzug.js';
 import { Handel } from './handel.js';
+import { Telefon } from './telefonspiel.js';
 import { Ansehenspiel, SPEICHER as ANSEHEN } from './ansehenspiel.js';
 import { Auftragspiel } from './auftragspiel.js';
 import { Dashspiel } from './dashspiel.js';
@@ -58,7 +59,7 @@ export class Offenspiel {
     this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
     this.introbild = new Introbild(this); this.intro = new Intro(this.introbild);
     this.leben = new Leben(this); this.toene = this.leben.klang; this.karte.wahl = (a, w) => this._wahl(a, w); this.finger = {}; this.karte.hand = (id, an) => { if (id === 'of-hand') { this.finger.f = an; if (an) this.fDruck = true; } else if (id === 'of-plan') { if (an) this.oeffneKarte(); } else if (id === 'of-wer') { if (an) this.radTipp = true; } else if (id === 'of-rad' && this.rad) { if (an === null) this.radTipp = true; else this.radFinger = an; } };
-    addEventListener('keydown', (e) => { if (!this.karte.offen || e.repeat) return; if (['Escape', 'KeyM', 'Tab', 'KeyI'].includes(e.code)) { e.preventDefault(); this.schliesse(); } }); this.an = false; this.himmel = null;
+    addEventListener('keydown', (e) => { if (!this.karte.offen || e.repeat) return; if (['Escape', 'KeyM', 'Tab', 'KeyI', 'KeyJ'].includes(e.code)) { e.preventDefault(); this.schliesse(); } }); this.an = false; this.himmel = null;
   }
   stand() { return liesStand(this.d.merk.hol(SPEICHER)); }
   // one line for the main menu
@@ -66,7 +67,7 @@ export class Offenspiel {
 
   beginne({ neu = false } = {}) {
     const d = this.d; if (neu) { d.merk.setz(SPEICHER, ''); d.merk.setz(ANSEHEN, ''); } this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
-    this.handel = new Handel(this); this.auftraege = new Auftragspiel(this); this.wohnen = new Wohnen(this); this.dash = new Dashspiel(this); this.strasse = new Strassenspiel(this); this.ansehen = new Ansehenspiel(this); this._verbinde();
+    this.handel = new Handel(this); this.auftraege = new Auftragspiel(this); this.wohnen = new Wohnen(this); this.dash = new Dashspiel(this); this.telefon = new Telefon(this); this.strasse = new Strassenspiel(this); this.ansehen = new Ansehenspiel(this); this._verbinde();
     Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], streifen: new Streifen(), anfahrt: null, anrufe: 0, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
     this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu();
@@ -195,6 +196,7 @@ export class Offenspiel {
     else if (a.startsWith('g-')) this.handel.wahl(a, w);
     else if (a.startsWith('w-')) this.wohnen.wahl(a, w);
     else if (a.startsWith('d-')) this.dash.wahl(a, w);
+    else if (a.startsWith('t-')) this.telefon.wahl(a, w);
     else if (a === 'marke') { if (typeof w === 'string') { const q = this._zeichen().find((x) => x.id === w); this.zielZeichen = this.zielZeichen === w ? null : w; this.marke = this.zielZeichen && q ? [q.x, q.z] : null; if (this.karte.S.reise && q && q.art === 'sicher') { this.reise(w); return; } } else { this.zielZeichen = null; this.marke = this.marke && weg(this.marke, w) < 12 ? null : w; } this.karte.S.marke = this.marke; this.karte.S.Z = this._zeichen(); this.karte._male(document.querySelector('#of-blatt canvas')); }
     else if (a === 'karte') { this.karte.zu(); d.lauf.pause = false; this.oeffneKarte(true); }
     else if (a === 'reise') this.reise(w);
@@ -250,7 +252,7 @@ export class Offenspiel {
     if (this.wechsel.an) { if (druck || e.war('weiter')) this.wechsel.weiter(); e.einmal.clear(); return; }
     if (this.leben.vor(dt, druck)) return;
     if (d.lauf.tot) { this.karte.griff(null); this.karte.tafel(null); return; }
-    this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('beutel')) { this.handel.oeffne('beutel'); return; } this.handel.schritt(dt); if (e.war('wo')) { this.woFrage = true; } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
+    this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('beutel')) { this.handel.oeffne('beutel'); return; } if (e.war('telefon')) { this.telefon.oeffne(); return; } this.handel.schritt(dt); if (e.war('wo')) { this.woFrage = true; } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
     const nimm = () => e.einmal.delete('schau');
     // 1. things to do with the key held
     if (this._sperre()) for (const h of this.griffe.liste) h.sperre = h.gruppe === 'einsatz'; else for (const h of this.griffe.liste) h.sperre = false;
@@ -303,7 +305,7 @@ export class Offenspiel {
 
   // after everything moved
   schritt(dt) {
-    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); const A = this.alarm, L0 = A.suche.letzte; this.fahndung.schritt(dt, A.stufe, d.spiel.heldId, VIERTEL[viertelBei((L0 || k).x, (L0 || k).z)].name); this._wehr(dt);
+    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt * (this.weltFaktor ?? 1), k); const A = this.alarm, L0 = A.suche.letzte; this.fahndung.schritt(dt, A.stufe, d.spiel.heldId, VIERTEL[viertelBei((L0 || k).x, (L0 || k).z)].name); this._wehr(dt);
     for (const t of TEILE) t.takt?.(this, dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }

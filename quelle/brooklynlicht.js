@@ -5,6 +5,7 @@ import { anLinie } from './brooklynplan.js';
 import { lcg } from './brooklynform.js';
 import { Wanderschatten } from './wanderschatten.js';
 import { SONNENRICHTUNG, WOLKENSCHATTEN } from './comic.js';
+import { v3 } from './farben.js';
 
 export function sonnenbaender() {
   const r = lcg(77), p = [], a = [], ix = [];
@@ -77,7 +78,7 @@ export class Bodenschatten {
   constructor(scene, n = 160) {
     const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
       vertexShader: 'varying vec2 vQ; varying float vA; void main() { vQ = position.xz; vA = instanceMatrix[ 1 ].y; vec4 p = instanceMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * modelViewMatrix * p; }',
-      fragmentShader: 'varying vec2 vQ; varying float vA; void main() { float d = length( vQ ); gl_FragColor = vec4( 0.02, 0.014, 0.075, vA * 0.62 * smoothstep( 1.0, 0.25, d ) ); }' });
+      fragmentShader: `varying vec2 vQ; varying float vA; void main() { float d = length( vQ ); gl_FragColor = vec4( ${v3([0.012, 0.022, 0.04], [0.02, 0.014, 0.075])}, vA * 0.62 * smoothstep( 1.0, 0.25, d ) ); }` });
     this.im = new THREE.InstancedMesh(g, m, n); this.im.name = 'bodenschatten'; this.im.count = 0; this.im.frustumCulled = false; this.im.renderOrder = 1; this.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.n = n; this.i = 0; scene.add(this.im);
   }
   anfang() { this.i = 0; }

@@ -10,6 +10,7 @@ import { GEH, BORDSTEIN, strassenHoehe, schneide, seiten, versetzt, drin, flaech
 import { legeBahn } from './stadt_bahn.js';
 import { MASS } from './stadt_leben.js';
 import { spurenKaesten } from './stadt_spuren_plan.js';
+import { WOHNUNGEN, planMyrtle } from './wohnung.js';
 import { BLOECKE as ROH, HAEUSER, EIGEN, DINGE, LEBENDINGE, MARKISEN } from './stadtdaten.js';
 
 export const KARTE = { gross: false };                                                // set before anything is built (setzeGross in brooklynplan.js)
@@ -35,6 +36,9 @@ for (let i = 0; i < 12; i++) { const n = [3, 4, 2, 5, 3, 4, 3, 5, 2, 4, 3, 4][i]
 for (let i = 0; i < 8; i++) { const n = [3, 3, 4, 3, 2, 3, 4, 3][i]; ARTEN['b' + i] = { art: 'braun', w: [7.5, 8, 8.5, 7, 9, 8, 7.5, 8.5][i], d: 12, n, h: 1.5 + n * HS + 0.7, farbe: ['#9a4a3a', '#8a5a48', '#b8664a', '#7d4650', '#c98a68', '#a85a48', '#94503a', '#d0a080'][i], sims: SI[(i + 1) % 4], tuer: ['#14606a', '#7a2f3a', '#1f3f5a', '#c98a2c'][i % 4] }; }
 for (let i = 0; i < 8; i++) { const n = [14, 22, 11, 28, 17, 9, 24, 13][i]; ARTEN['t' + i] = { art: 'turm', w: [26, 24, 30, 26, 22, 34, 24, 28][i], d: [26, 24, 24, 26, 24, 22, 26, 24][i], n, h: 5.5 + n * 3.6, farbe: ['#d8c0a8', '#5f8fb0', '#c8765a', '#8fa8c8', '#e0cdb4', '#b8584a', '#4f7f98', '#cfb59c'][i], glas: i % 2, stil: i % 4 }; }
 for (let i = 0; i < 4; i++) ARTEN['f' + i] = { art: 'fabrik', w: [36, 28, 44, 24][i], d: [22, 20, 24, 18][i], n: 1, h: [11, 9, 13, 8][i], farbe: ['#a8523f', '#8d8f98', '#93402f', '#5f7f88'][i], schlot: i % 2 === 0 };
+
+// the house under Myrtle Apartment (wohnung.js): like z4, but the flat stands on its roof and its fire escape is a real one
+ARTEN.myrtle = { ...ARTEN.z4, wohnung: true, treppe: 0, erker: 0, ohneSims: true };   // ohneSims: the cornice would stand in the room; myrtle_bild.js draws its own
 
 // a kind with another number of floors: 'z3_6' is z3 with six (same footprint; phase 2, uneven roofline)
 for (const id of new Set(HAEUSER.map((h) => h[0]))) if (!ARTEN[id]) { const [k, n] = id.split('_'), A = ARTEN[k], hs = (A.h - A.n * HS); ARTEN[id] = { ...A, n: +n, h: hs + n * HS, terrasse: +n === 2, tank: A.tank || +n >= 6 }; }
@@ -84,6 +88,7 @@ export function stadtplan() {
       const oben = Math.max(y, b.hof), l = s.l / n; kaesten.push(schraegerKasten(x - s.nx * 0.15, z - s.nz * 0.15, l + 0.04, 0.34, -s.w, Math.min(y, b.hof) - 2, oben, { haus: h > 2.5, art: 'beton', deckung: h <= 2.5 })); if (h > 0.9) kaesten.push(schraegerKasten(x - s.nx * 0.15, z - s.nz * 0.15, l + 0.04, 0.12, -s.w, oben, oben + 1, { gitter: true, art: 'stahl', stahl: true }));
       const Y = (e) => strassenHoehe(s.a[0] + s.dx * e + s.nx * 0.4, s.a[1] + s.dz * e + s.nz * 0.4) + BORDSTEIN; mauern.push({ a: [x - s.dx * l / 2, z - s.dz * l / 2], b: [x + s.dx * l / 2, z + s.dz * l / 2], ya: Y(u - l / 2), yb: Y(u + l / 2), hof: b.hof, nx: s.nx, nz: s.nz, gel: h > 0.9 });
     } }
+  planMyrtle(WOHNUNGEN.myrtle, (x0, x1, z0, z1, y0, y1, e) => kaesten.push({ x0, x1, z0, z1, y0, y1, ...e }));
   for (const [x0, x1, z0, z1] of platten()) kaesten.push({ x0, x1, z0, z1, y0: -1, y1: BORD_S, tritt: true });
   // the edge of the map: the facades across the outer streets, and across the park in the north and south
   const G = GRENZE_S, w = (x0, x1, z0, z1) => kaesten.push({ x0, x1, z0, z1, y0: -2, y1: 26, rand: true });
