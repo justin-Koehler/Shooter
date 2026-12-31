@@ -185,6 +185,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
 | P2 | Oris loses Papier in der Stadt: liegt am Weg, wird im Vorbeilaufen zu Kranichen (Justin, 31.12.); `quelle/resonanzspiel.js`, `resonanz.js` | fertig, Justins Urteil offen |
 | P1 | Ori: E faltet alle markierten Gegner in Reichweite (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
+| P1 | Ori: Kombi aus Papierflieger und Falten, Flieger abschießbar (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |

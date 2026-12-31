@@ -78,13 +78,13 @@ export class Oribild {
     const N = this.nah, s = z.spieler; N.visible = this.an && this.schuss.gelenk.visible && this.faltF < 0.5; if (!N.visible) return;
     const ruhig = !z.feuer && !(z.mag.laedt > 0) && !this.H.geste && z.rueckruf <= 0; if (!ruhig || z.drache.an) this.schuss.ruhe(); const schau = !!this.schuss.schau;   // „Inspect“: Sen landet auf der Fingerspitze
     this.H.schritt(dt, { schau, feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF, lage: z.lage });
-    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE });
+    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: z.flug.an ? 0 : 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE });
     const g = z.sen && !z.sen.da && !z.sen.getroffen && z.sen.ziel; if (g && g !== this.senZiel) this.sen.fliegZu({ get x() { return g.k.x; }, get y() { return g.k.y + g.a.h * 0.75; }, get z() { return g.k.z; } }, ORI.sen.hin, 0.12); this.senZiel = g || null;   // ihr Angriff: dieselbe Sen fliegt hin
     this.sen.schritt(dt, z, z.drache.an || this.ulti.endeT < 90, this.H.hand, ruhig, schau, { bereit: z.faltE >= 1, ziel: z.faltE >= 1 && this.ziele[0] || null });
   }
   // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
   _ziele(dt, z) {
-    if (z.faltE < 1 || z.drache.an) { this.ziele = []; return; } if ((this.zielUhr -= dt) > 0) return; this.zielUhr = 0.1; const o = z.kamera.getWorldPosition(_a);
+    if (z.faltE < 1 || z.drache.an || z.flug.an || z.gleitet) { this.ziele = []; return; } if ((this.zielUhr -= dt) > 0) return; this.zielUhr = 0.1; const o = z.kamera.getWorldPosition(_a);
     this.ziele = faltZiele(o, z.gegner.filter((g) => g.leben > 0 && !g.friedlich && !z.imFalten.has(g)), z.falten, (g) => z.raum.sicht(o.x, o.y, o.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, z.extra)).ziele;
   }
   // Klingen: fliegen aus der Hand auf die Schusslinie, stecken, kommen im Bogen zurück
