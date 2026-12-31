@@ -1,6 +1,8 @@
 // STATION 9 – DIE KAPSEL in the game: the open world (offenspiel.js) with a story of its own. The mission data is in station9.js, the
 // pictures are in station9bild.js; the campaign machine asks szeneAn / szene what happens in a step of type 'szene'. What a step
 // needs it builds itself (_hol), so a fall or a loaded game can start at any step.
+import { LOHN } from './geld.js';
+import { Handel } from './handel.js';
 import * as THREE from 'three';
 import { Offenspiel } from './offenspiel.js';
 import { OffeneWelt, Handgriffe, Alarm, Einsaetze } from './offenwelt.js';
@@ -41,6 +43,7 @@ export class Station9 extends Offenspiel {
 
   beginne({ neu = false } = {}) {
     const d = this.d; if (neu) d.merk.setz(SPEICHER9, ''); const s = neu ? leer9() : lies9(d.merk.hol(SPEICHER9)); this.w = new Welt9(s); this.an = true;
+    this.handel = new Handel(this);
     Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: { neu() {}, schritt: () => 'gut' }, rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 30, radio: [], patrouille: 1e9, sichtUhr: 0, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null, wehr: [], P: [], cache: {}, duo: null, partner: null, tempoF: 1, tabAlt: false });
     this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'dauer9', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu();
@@ -92,7 +95,7 @@ export class Station9 extends Offenspiel {
   }
   gesichert() { const K = this.d.lauf.kampagne; if (K && K.sicherOrt && this.w.s.aktiv) { this.w.sichere(K.sicherNr, K.sicherOrt); this.w.s.sicher.tode = this.d.lauf.verbraucht || 0; this.w.s.sicher.held = this.d.spiel.heldId; this.d.held.heile(60); this.sichere(); } }
   missionFertig() {
-    const d = this.d, m = d.lauf.lockdown; this.w.beende(m.id); d.schw.geschafft(m.id);
+    const d = this.d, m = d.lauf.lockdown; this.w.beende(m.id); d.schw.geschafft(m.id); if (this.w.s.fertig[m.id] === 1) this.handel.lohn(LOHN.haupt);
     if (m.folgt) { this.sichere(); this.starteMission(m.folgt); return; }
     this._frei(); this._stadt(); d.klang.geschafft();
     const n = naechste(this.w.s);

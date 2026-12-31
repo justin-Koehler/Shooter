@@ -1115,7 +1115,7 @@ async function start() {
   const funkeBewegung = (dt) => {
     const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle';
     if (gewehr && darf && eingabe.war('rechts')) funkeBackblast();
-    spieler.tempoF = (brenner.weiss ? W_.tempo : 1) * (bruchspiel ? bruchspiel.tempoF : 1) * ((offen && offen.an && offen.tempoF) || 1); spieler.fovPlus = 0; eingabe.zoomF = 1;
+    spieler.tempoF = (offen && offen.an && offen.handel ? offen.handel.tempoF : 1) * (brenner.weiss ? W_.tempo : 1) * (bruchspiel ? bruchspiel.tempoF : 1) * ((offen && offen.an && offen.tempoF) || 1); spieler.fovPlus = 0; eingabe.zoomF = 1;
     spieler.ruhig = eingabe.feuer;
     slideUhr = Math.max(0, slideUhr - dt);
     // im Axtduell bleiben Shift und C der Seitschritt (axtSchritt)
