@@ -35,15 +35,15 @@ Alle Helden nutzen dieselbe Grundstruktur. Dazu kommt je Held eine Anzeige:
 Hauptmenü, Spielstand, Schwierigkeit, Heldenauswahl, Charakterprofil, Fähigkeiten, HUD, Stadtkarte, Missionsjournal, Dialog, Einstellungen, Pause, Game Over, Missionsabschluss, Laden, Tutorial, Fotomodus. Was davon fehlt, steht in [BILDSCHIRME](BILDSCHIRME.md).
 
 ## Prüfen
-Jede Änderung ansehen: alle fünf Helden, 16:9, 3440 × 1440, 2560 × 1080, Handygröße, niedrige Grafikstufe, heller und dunkler Hintergrund, lange Texte, geänderte Tastenbelegung. Werkzeuge: `node werkzeuge/hudwelt.mjs <Ordner> <Held>` (offene Welt), `node werkzeuge/hudbilder.mjs` (Zustände).
+Jede Änderung ansehen: alle fünf Helden, 16:9, 3440 × 1440, 2560 × 1080, Handygröße, niedrige Grafikstufe, heller und dunkler Hintergrund, lange Texte, geänderte Tastenbelegung.
 
 ## Neuer Held
-- HUD: Zeichen und Waffenbild in `hudzeichen.js`, Teile der Ladung in `hudinstrumente.js`.
+- Anzeige: an Figur oder Waffe (eigene Datei je Held, z. B. `ballastanzeige.js`); Zeichen der Fähigkeiten für die Menüs in `hudzeichen.js`.
 - Menü: Eintrag in `SZENEN` (`menuebuehne.js`), `WAPPEN` (`menue.js`), Angaben in `heldenkonfig.js`, Panelbild über `werkzeuge/kartenbilder.mjs` und `.py`.
 
-Stand: Die HUD-Überarbeitung ist fertig in main (PR 56). Justins Urteil steht aus.
+Stand: Das klassische HUD ist samt Code entfernt (Justin, 31.12.). Auf dem Bildschirm bleiben Fadenkreuz, Treffer, Funk, Hinweise, ein schmaler Lebensbalken bei Verletzung und in der Pause Aufgabe und Punkte.
 
 ## Anzeige in der Welt (Justin, 30.12.)
 - Kein zweites, volles HUD zum Umschalten (Justin, 30.12.: „nein kein normales hud“): keine Minikarte, kein Kompass, die Aufgabe erscheint nur kurz (Taste N holt sie zurück), goldener Lichtstrahl über dem Ziel und goldene Spur am Boden.
-- Je Held (`anFigur` in `heldenkonfig.js`): Figur oder Waffe zeigt die Werte, unten rechts bleibt nichts, Leben ist ein schmaler Balken nur bei Verletzung.
-- Funksprüche behalten ihren Kasten. Verdacht und Gegner-Leben bleiben, bis die Welt sie zeigt; Bosse behalten den Balken.
+- Jeder Held zeigt seine Werte an Figur oder Waffe. Leben ist ein schmaler Balken nur bei Verletzung.
+- Funksprüche behalten ihren Kasten. Schaden sieht man am Gegner selbst; es gibt keine Balken über Gegnern und keine Bossleiste.

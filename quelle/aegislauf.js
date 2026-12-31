@@ -32,13 +32,13 @@ export class AegisLauf {
       d.anzeige.welle(L ? `${P.nr + 1} / ${LAGEN.length}` : '', L ? `Next: ${L.name}` : '');
       if ((P.pause -= dt) > 0) return;
       if (!L) { d.fertig(); return; }
-      P.laeuft = true; d.anzeige.banner(L.name, L.text, 4, L.boss ? 'rot' : ''); d.anzeige.ziel(L.text); d.klang.fanfare();
+      P.laeuft = true; d.anzeige.ziel(L.text); d.klang.fanfare();
       const k = d.spieler.k, q = G.plaetze(L.gegner.length, [k.x, k.z], L.boss ? 18 : 17, L.boss ? 28 : 30);
       L.gegner.forEach((art, i) => { const p = q[i] || q[0]; if (p) G.setze(art, p.x, p.z); });
       return;
     }
     const n = G.schlacht.gegner.filter((g) => g.art !== 'turm').length + G.landungen.wartet().gross;   // the Commander's reinforcements still in the ship count
     d.anzeige.welle(`${P.nr + 1} / ${LAGEN.length} · ${L.name}`, n === 1 ? '1 enemy left' : `${n} enemies left`);
-    if (!n) { P.laeuft = false; P.nr++; P.pause = P.nr < LAGEN.length ? 4 : 7; d.held.heile(60); d.anzeige.banner(P.nr < LAGEN.length ? `${L.name} cleared` : 'Trial complete', '', P.nr < LAGEN.length ? 2 : 5, 'blau'); d.klang.geschafft(); }
+    if (!n) { P.laeuft = false; P.nr++; P.pause = P.nr < LAGEN.length ? 4 : 7; d.held.heile(60); d.klang.geschafft(); }
   }
 }
