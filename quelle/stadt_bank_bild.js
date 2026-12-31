@@ -4,6 +4,8 @@ import { S, F } from './brooklynform.js';
 import { schrift } from './schrift.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
 import { lampe, stuhl, schirm, tasse, stapel, tastatur, tischlampe, foto, pflanze, regal, tafel, an } from './stadt_revier_innen.js';
+import { bankInnen } from './stadt_bank_innen.js';
+import { tafelNetz } from './stadt_ga_tafeln.js';
 import { FL, OG, DACH, BANK, BAU, CREME, MARMOR, GOLD, INNEN, HOLZF, planBank } from './stadt_bank.js';
 
 const PI = Math.PI, EISEN = '#2a2e36', ROT = '#9a2f34', PAPIER = '#f4ecd8', CYAN = '#6af0e0', STAHLF = '#9aa3b0', BARREN = '#f0bc3c', SCHEIN = '#6fae6a';
@@ -23,7 +25,7 @@ function fenster(f, u, y, w, h, innen = true) {
   for (let v = y + 1.1; v <= o + 0.01; v += 1.1) f.k(u - R, u + R, v - 0.035, v + 0.035, 0.02, 0.07, F(MARMOR), S.metall, 'h');
   f.k(u - 0.16, u + 0.16, o + R + 0.02, o + R + 0.42, 0, 0.22, F(CREME), S.stein, 'h', 0.05);   // keystone
   if (!innen) return;
-  f.k(u - R, u + R, y, o, -0.42, -0.41, F('#cfe6f2'), S.leucht, 'v'); for (let i = 0; i < 16; i++) { const a = -PI / 2 + i / 16 * PI, b = -PI / 2 + (i + 1) / 16 * PI; f.dreieck([u, o, -0.42], [u + Math.sin(a) * R, o + Math.cos(a) * R, -0.42], [u + Math.sin(b) * R, o + Math.cos(b) * R, -0.42], F('#cfe6f2'), S.leucht, [0, 0, -1]); }
+  f.k(u - R, u + R, y, o, -0.42, -0.41, F('#cfe6f2'), S.glas, 'v'); for (let i = 0; i < 16; i++) { const a = -PI / 2 + i / 16 * PI, b = -PI / 2 + (i + 1) / 16 * PI; f.dreieck([u, o, -0.42], [u + Math.sin(a) * R, o + Math.cos(a) * R, -0.42], [u + Math.sin(b) * R, o + Math.cos(b) * R, -0.42], F('#cfe6f2'), S.glas, [0, 0, -1]); }
   for (const s of [-1, 0, 1]) f.k(u + s * R * 0.66 - 0.04, u + s * R * 0.66 + 0.04, y, o, -0.47, -0.43, F(MARMOR), S.metall, 'v');
   for (let v = y + 1.1; v <= o + 0.01; v += 1.1) f.k(u - R, u + R, v - 0.04, v + 0.04, -0.47, -0.43, F(MARMOR), S.metall, 'v');
   for (const s of [-1, 1]) f.k(u + s * (R + 0.12) - 0.2, u + s * (R + 0.12) + 0.2, y - 0.1, o + 0.1, -0.52, -0.43, F('#8f2f34'), S.tuch, 'v', 0.04);   // drapes
@@ -103,7 +105,7 @@ function front(f) {
 
 const leuchter = (f, x, y, z) => {
   f.stab([x, DACH - 0.3, z], [x, y + 0.6, z], 0.05, F(GOLD), S.messing); f.kugel(x, y + 0.55, z, 0.16, 9, F(GOLD), S.messing);
-  for (const [r, v, n] of [[1.15, 0, 12], [0.65, 0.42, 8]]) { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI, P = (w) => [x + Math.cos(w) * r, y + v, z + Math.sin(w) * r]; f.stab(P(a), P(b), 0.05, F(GOLD), S.messing); f.stab([x, y + v + 0.35, z], P(a), 0.025, F(GOLD), S.messing); const [px, py, pz] = P(a); f.zyl(px, pz, py, py + 0.18, 0.03, 0.03, 6, F(PAPIER), S.lack); f.kugel(px, py + 0.24, pz, 0.055, 6, F('#ffe9b0'), S.leucht, 1.5); f.stab([px, py, pz], [px, py - 0.22, pz], 0.022, F('#e8f8ff'), S.glas); f.kugel(px, py - 0.26, pz, 0.035, 5, F('#e8f8ff'), S.glas); } }
+  for (const [r, v, n] of [[1.15, 0, 12], [0.65, 0.42, 8]]) { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI, P = (w) => [x + Math.cos(w) * r, y + v, z + Math.sin(w) * r]; f.stab(P(a), P(b), 0.05, F(GOLD), S.messing); f.stab([x, y + v + 0.35, z], P(a), 0.025, F(GOLD), S.messing); const [px, py, pz] = P(a); f.zyl(px, pz, py, py + 0.18, 0.03, 0.03, 6, F(PAPIER), S.lack); f.zyl(px, pz, py + 0.18, py + 0.31, 0.045, 0.004, 5, F('#ffe9b0'), S.leucht, ''); f.stab([px, py, pz], [px, py - 0.18, pz], 0.022, F('#e8f8ff'), S.glas); f.zyl(px, pz, py - 0.3, py - 0.18, 0.004, 0.038, 5, F('#e8f8ff'), S.glas, ''); } }
   f.kugel(x, y - 0.25, z, 0.13, 9, F('#e8f8ff'), S.glas);
 };
 // the decorated ceiling: a gilded coffer grid, sunbursts where the chandeliers hang; the fan and the great clock upstairs
@@ -160,6 +162,7 @@ function galerie(f) {
   // the edge of the upper floor, its gilded rail, the stair's runner and hand rail
   f.k(-23.8, -13.3, OG - 0.32, OG, -66.6, -66.5, F(MARMOR), S.stein); f.k(-23.85, -23.75, OG - 0.32, OG, -66.6, IZ1, F(MARMOR), S.stein);
   for (let x = -23.6; x < -13.3; x += 0.34) f.stab([x, OG, -66.6], [x, OG + 1, -66.6], 0.035, F(GOLD), S.messing);
+  f.k(-23.85, -13.3, OG + 0.98, OG + 1.06, -66.65, -66.55, F(GOLD), S.messing, '', 0.02); f.k(-23.85, -23.75, OG + 0.98, OG + 1.06, -66.6, IZ1, F(GOLD), S.messing, '', 0.02);   // hand rail
   for (let z = -66.4; z < IZ1; z += 0.34) f.stab([-23.8, OG, z], [-23.8, OG + 1, z], 0.035, F(GOLD), S.messing);
   for (let k = 0; k < 16; k++) { const l = 7.6 / 16, s = -59 - k * l; boden(f, -12.9, -11.8, s - l, s, FL + (k + 1) * (OG - FL) / 16, ROT, S.stoff); }
   f.stab([-13.3, FL + 1.2, -59], [-13.3, OG + 1, -66.6], 0.08, F(GOLD), S.messing); for (let i = 0; i <= 5; i++) { const z = -59 - i * 1.52, y = FL + i * (OG - FL) / 5; f.stab([-13.3, y, z], [-13.3, y + 1.15, z], 0.05, F(GOLD), S.messing); }
@@ -199,7 +202,7 @@ function buero(f) {
 const BOXEN = ['#aab2be', '#9aa3b0', '#b9c0ca'];
 function faecher(f, b, reihen, spalten) {   // a wall of deposit boxes: x along, out +z
   const w = b / spalten;
-  for (let i = 0; i < spalten; i++) for (let j = 0; j < reihen; j++) { const x = -b / 2 + i * w, y = 0.2 + j * 0.27; f.k(x + 0.015, x + w - 0.015, y, y + 0.25, 0, 0.03, F(BOXEN[(i * 7 + j * 3) % 3]), S.metall, 'h', 0.008); f.kugel(x + w * 0.5, y + 0.12, 0.045, 0.022, 5, F(GOLD), S.messing); if ((i + j * 5) % 11 === 0) f.k(x + 0.05, x + w - 0.05, y + 0.18, y + 0.21, 0.03, 0.035, F(CYAN), S.leucht, 'h'); }
+  for (let i = 0; i < spalten; i++) for (let j = 0; j < reihen; j++) { const x = -b / 2 + i * w, y = 0.2 + j * 0.27; f.k(x + 0.015, x + w - 0.015, y, y + 0.25, 0, 0.03, F(BOXEN[(i * 7 + j * 3) % 3]), S.metall, 'h', 0.008); f.k(x + w * 0.5 - 0.02, x + w * 0.5 + 0.02, y + 0.1, y + 0.14, 0.03, 0.045, F(GOLD), S.messing, 'h'); f.k(x + w * 0.3, x + w * 0.7, y + 0.18, y + 0.21, 0.03, 0.033, F(PAPIER), S.lack, 'h'); if ((i + j * 5) % 11 === 0) f.k(x + 0.05, x + w - 0.05, y + 0.18, y + 0.21, 0.03, 0.035, F(CYAN), S.leucht, 'h'); }
 }
 const barren = (f, x, y, z, n) => { for (let j = 0, k = n; k > 0; j++, k--) for (let i = 0; i < k; i++) f.k(x + (i - k / 2) * 0.2, x + (i - k / 2) * 0.2 + 0.18, y + j * 0.085, y + j * 0.085 + 0.08, z - 0.09, z + 0.09, F(i % 2 ? BARREN : '#ffd15a'), S.messing, 'u', 0.015); };
 const geld = (f, x, y, z, nx, nz, ny) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < ny - ((i + j) % 2); k++) { const a = x + i * 0.2, c = z + j * 0.12; f.k(a, a + 0.18, y + k * 0.06, y + k * 0.06 + 0.055, c, c + 0.1, F(SCHEIN), S.stoff, 'u'); f.k(a + 0.07, a + 0.11, y + k * 0.06, y + k * 0.06 + 0.057, c - 0.002, c + 0.102, F(PAPIER), S.stoff, 'u'); } };
@@ -238,8 +241,10 @@ const fern = (f) => {
 export const BANK_TEILE = [
   { id: 'bank', x0, x1, z0, z1: -51, h: 12, glas: true, plan: ({ k, haken }) => planBank(k, haken),
     nah: (f, { glas }) => {
-      aussen(f); front(f); logo(f, MX + 3.6, 4.9, z1 + 0.14, 0.45); logo(f, MX - 3.6, 4.9, z1 + 0.14, 0.45); halle(f); galerie(f); buero(f); tresor(f);
+      const tafeln = [];
+      bankInnen(f, tafeln); aussen(f); front(f); logo(f, MX + 3.6, 4.9, z1 + 0.14, 0.45); logo(f, MX - 3.6, 4.9, z1 + 0.14, 0.45); halle(f); galerie(f); buero(f); tresor(f);
       glas.k(-23.8, IX1, FL + 1.2, FL + 2.4, -67.52, -67.5, F('#cfeef4'), S.glas);
       for (const [a, b] of [[-73.2, -71], [-69.5, -68]]) glas.k(-16.41, -16.39, FL, FL + 2.9, a, b, F('#cfeef4'), S.glas);
+      return [tafelNetz(tafeln)];   // the painted signs, one mesh
     }, fern },
 ];
