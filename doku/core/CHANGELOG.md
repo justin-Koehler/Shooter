@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Funkes Gewehr** (Justin, 31.12.): die Nadel zeigt jetzt die Hitze (bisher nur die Druckflasche). Der Flammenwerfer brennt geradeaus zum Fadenkreuz statt nach unten und reicht etwas weiter (Bild und Schaden).
 - **Infinity nur Überleben** (Justin, 31.12.): keine Zusatzaufgaben mehr (Verteidigen, Zone, Bergen, Stoppuhr, Leuchtfeuer), jedes Level sind nur Gegner; der Schaffner schickt nur noch Züge zum Ausweichen.
 - **Aufgeräumte freie Stadt** (Justin, 31.12.): auch mit offenem Himmel stehen ohne Mission keine kaputten Autos, Trümmer, schwebenden Dinge oder Anomalien (samt der sieben Stadtwunder) herum. In Story-Missionen sind sie wieder da.
 - **Weniger Vögel** (Justin, 31.12.): kleine Taubengruppen am Boden und nur noch ein paar Vögel und Möwen am Himmel.
