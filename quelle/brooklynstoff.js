@@ -46,8 +46,8 @@ const MALLICHT = `uniform vec3 uRissDir; uniform float uStufe; vec3 malLicht( ve
     float m = p.z > 44.0 || p.z < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - p.z ) / 73.0 * 6.2831853 ) ), d = p.x - m + 11.0, wand = smoothstep( -0.4, 0.3, d ) * exp( -max( d, 0.0 ) / 5.5 ) * smoothstep( -34.0, -26.0, p.z ) * smoothstep( 82.0, 72.0, p.z );
     return vec3( 1.15, 0.36, 0.2 ) * wand * exp( -max( p.y, 0.0 ) / 7.0 ) * ( 0.2 + 0.8 * saturate( 0.65 * n.y - 0.75 * n.x + 0.1 ) ) * 0.42 + ${v3([0.55, 0.3, 0.75], [0.42, 0.1, 1.0])} * pow( saturate( dot( n, uRissDir ) * 0.9 + 0.1 ), 3.0 ) * ${wahl('0.11', '0.26')} * uStufe
       + ${v3([0.14, 0.5, 0.72], [0.2, 0.42, 0.95])} * smoothstep( -0.2, -0.9, n.y ) * smoothstep( 2.5, 6.0, p.y ) * 0.55; }`;   // cool light from the street under everything that looks down
-const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON;')
-  .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vOP = position; vON = objectNormal; vec4 ortP = vec4( position, 1.0 ); vec3 ortN = objectNormal;\n#ifdef USE_INSTANCING\nortP = instanceMatrix * ortP; ortN = mat3( instanceMatrix ) * ortN;\n#endif\nvWP = ( modelMatrix * ortP ).xyz; vWN = normalize( mat3( modelMatrix ) * ortN );');
+const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; flat varying vec3 vEck; varying float vBrand; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON;')
+  .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vBrand = aStoff; vOP = position; vON = objectNormal; vec4 ortP = vec4( position, 1.0 ); vec3 ortN = objectNormal;\n#ifdef USE_INSTANCING\nortP = instanceMatrix * ortP; ortN = mat3( instanceMatrix ) * ortN;\n#endif\nvWP = ( modelMatrix * ortP ).xyz; vEck = vWP; vWN = normalize( mat3( modelMatrix ) * ortN );');
 
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
@@ -56,7 +56,7 @@ export function bauStoff() {
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON; uniform float uFenster, uAnteil;
+      flat varying float vStoff; flat varying vec3 vEck; varying float vBrand; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON; uniform float uFenster, uAnteil;
       const float RAUH[ 16 ] = float[ 16 ]( 0.86, 0.78, 0.68, 0.42, 0.28, 0.1, 1.0, 0.92, 0.85, 0.82, 1.0, 0.92, 0.9, 0.82, 0.46, 0.3 ); const float METALL[ 16 ] = float[ 16 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.45 );
       // brick, stone, wood, enamel, metal, glass, light, roof, cloth, plaster, grass, bark, awning, concrete, old wood, brass
       const float PINSEL_G[ 16 ] = float[ 16 ]( 2.6, 1.6, 0.9, 0.8, 0.7, 1.0, 1.0, 2.4, 0.6, 2.8, 1.0, 1.0, 0.9, 2.4, 1.0, 1.0 ); const float PINSEL_S[ 16 ] = float[ 16 ]( ${wahl('0.6, 0.8, 0.7, 0.5, 0.45, 0.0, 0.0, 0.6, 0.6, 1.0, 0.0, 0.0, 0.7, 0.9, 0.0, 0.0', Array(16).fill('0.0').join(', '))} ); const float RELIEF[ 16 ] = float[ 16 ]( 0.012, 0.008, 0.006, 0.002, 0.001, 0.0, 0.0, 0.006, 0.004, 0.006, 0.0, 0.0, 0.003, 0.006, 0.0, 0.0 );
@@ -88,13 +88,58 @@ export function bauStoff() {
         float k = rz( q * 0.45 + 4.0 + 0.5 * vec2( rz( q * 2.2 ), rz( q * 2.2 + 7.0 ) ) ) - 0.5, da = viel * step( 0.6, rz( q * 0.23 + 15.0 ) ) * clamp( 1.4 - fwidth( q.y ) * 30.0, 0.0, 1.0 );
         c *= 1.0 - 0.6 * da * smoothstep( 0.007, 0.002, abs( k ) ); return c * ( 1.0 + 0.25 * da * smoothstep( 0.006, 0.002, abs( k - 0.012 ) ) );
       }
+      // a blind wall gets a story (visual overhaul, phase 4): x from its left corner, y above its foot, W its width, s the wall's own number.
+      // Calm brick first; a foot, a downpipe and one large thing: an old painted advertisement, bricked-up windows, a mural or a big repair
+      float kasten( vec2 p, vec2 m, vec2 h ) { vec2 d = abs( p - m ) - h; return 1.0 - smoothstep( -0.015, 0.015, max( d.x, d.y ) ); }
+      vec3 brandwand( vec3 c, float x, float y, float W, float s ) {
+        vec2 p = vec2( x, y ); float alt = smoothstep( 0.3, 0.62, rz( p * vec2( 1.7, 2.6 ) + s * 40.0 ) ), mitte = W * 0.5, b = min( W * 0.34, 3.6 ), wurf = fract( s * 7.31 ), art = wurf < 0.28 ? 0.0 : wurf < 0.64 ? 1.0 : wurf < 0.78 ? 2.0 : 3.0, laden = fract( s * 3.7 );
+        vec3 roh = c;
+        if ( art == 0.0 ) {   // old painted advertisement: a panel with a border, a bottle in a sun and two lines of lettering
+          vec3 grund = laden < 0.34 ? vec3( 0.07, 0.2, 0.2 ) : laden < 0.67 ? vec3( 0.55, 0.36, 0.15 ) : vec3( 0.1, 0.11, 0.24 ), schrift = vec3( 0.82, 0.72, 0.52 );
+          float tafel = kasten( p, vec2( mitte, 9.0 ), vec2( b, 3.1 ) ), rand = tafel - kasten( p, vec2( mitte, 9.0 ), vec2( b - 0.18, 2.92 ) );
+          float sonne = 1.0 - smoothstep( 1.1, 1.14, length( p - vec2( mitte, 9.9 ) ) ), flasche = max( kasten( p, vec2( mitte, 9.55 ), vec2( 0.36, 0.72 ) ), kasten( p, vec2( mitte, 10.55 ), vec2( 0.13, 0.36 ) ) );
+          float zx = ( x - mitte + b ) / 0.46, buchst = step( 0.2, fract( zx ) ) * step( 0.22, hz( vec2( floor( zx ), 4.0 + s * 9.0 ) ) ) * ( 1.0 - 0.75 * step( 0.42, fract( zx ) ) * step( fract( zx ), 0.78 ) * step( abs( fract( ( y - 6.9 ) * 1.6 ) - 0.5 ), 0.22 ) );
+          float zeile = buchst * ( kasten( p, vec2( mitte, 7.55 ), vec2( b - 0.5, 0.42 ) ) + 0.8 * kasten( p, vec2( mitte, 6.62 ), vec2( b * 0.62, 0.24 ) ) );
+          vec3 farbe = mix( grund, vec3( 0.7, 0.3, 0.12 ), sonne ); farbe = mix( farbe, schrift, max( max( rand, flasche * sonne ), min( zeile, 1.0 ) ) ); c = mix( c, farbe * ( 0.7 + 0.6 * dot( roh, vec3( 0.33 ) ) / 0.2 ), tafel * ( 0.5 + 0.38 * alt ) );
+        } else if ( art == 1.0 ) {   // windows someone bricked up, on the lines of the floors
+          float sp = min( 2.0, floor( ( W - 2.4 ) / 3.1 ) ), u = x - ( mitte - sp * 1.55 ), i = floor( u / 3.1 ), fx = u - i * 3.1 - 1.55, fy = mod( y - 4.3, 3.35 ) - 1.9, st = floor( ( y - 4.3 ) / 3.35 );
+          if ( y > 4.3 && i >= 0.0 && i < sp && hz( vec2( i + s * 30.0, st ) ) > 0.22 ) {
+            vec2 f = vec2( fx, fy ); float loch = kasten( f, vec2( 0.0 ), vec2( 0.62, 0.95 ) ), sturz = kasten( f, vec2( 0.0, 1.07 ), vec2( 0.8, 0.13 ) ), bank = kasten( f, vec2( 0.0, -1.05 ), vec2( 0.76, 0.1 ) );
+            vec3 neu = c * ( hz( vec2( i, st + s ) ) > 0.5 ? vec3( 1.28, 1.12, 0.98 ) : vec3( 0.72, 0.74, 0.8 ) ); neu *= 1.0 - 0.45 * smoothstep( 0.74, 0.95, fy ) - 0.3 * smoothstep( -0.46, -0.62, fx );   // it lies a little back
+            c = mix( c, neu, loch ); c = mix( c, vec3( 0.5, 0.36, 0.27 ), max( sturz, bank ) ); c *= 1.0 - 0.35 * kasten( f, vec2( 0.03, -1.24 ), vec2( 0.74, 0.09 ) );
+          }
+        } else if ( art == 2.0 ) {   // a mural: an evening sun, hills of the city and the gold crack of the rift
+          float tafel = kasten( p, vec2( mitte, 7.6 ), vec2( b + 0.4, 3.3 ) );
+          float spiegel = laden < 0.5 ? 1.0 : -1.0; vec3 m = mix( laden < 0.33 ? vec3( 0.62, 0.2, 0.12 ) : laden < 0.66 ? vec3( 0.08, 0.3, 0.3 ) : vec3( 0.66, 0.4, 0.1 ), vec3( 0.1, 0.09, 0.26 ), smoothstep( 4.6, 10.6, y + 0.35 * sin( x * 1.3 + s * 9.0 ) ) );
+          m = mix( m, vec3( 0.9, 0.5, 0.1 ), 1.0 - smoothstep( 1.25, 1.3, length( p - vec2( mitte - b * 0.35 * spiegel, 7.0 + 2.2 * fract( s * 17.0 ) ) ) ) );
+          m = mix( m, vec3( 0.03, 0.17, 0.19 ), step( y, 6.2 + 0.9 * step( 0.5, hz( vec2( floor( x / 0.8 ), 2.0 + s ) ) ) + 0.5 * hz( vec2( floor( x / 0.8 ), 5.0 ) ) ) );
+          float riss = abs( x - mitte - b * ( 0.1 + 0.4 * fract( s * 23.0 ) ) * spiegel - 0.5 * ( abs( fract( y * 0.45 ) - 0.5 ) - 0.25 ) * 3.0 - 0.2 * sin( y * 2.1 ) ); m = mix( m, vec3( 1.0, 0.68, 0.16 ), 1.0 - smoothstep( 0.1, 0.13, riss ) );
+          c = mix( c, m, tafel * ( 0.66 + 0.3 * alt ) );
+        } else {   // a big repair: plaster over the brick, its edge broken
+          vec2 m = vec2( mitte + ( laden - 0.5 ) * W * 0.3, 6.5 + 3.0 * fract( s * 5.3 ) ), rau = 0.42 * ( vec2( rz( p * 1.9 + s ), rz( p * 1.9 + 9.0 ) ) - 0.5 ) + 0.12 * ( rz( p * 7.0 ) - 0.5 );
+          float flaeche = max( max( kasten( p + rau, m, vec2( b * 0.55, 1.25 ) ), kasten( p + rau, m + vec2( b * 0.4, 1.5 ), vec2( b * 0.3, 0.8 ) ) ), kasten( p + rau, m - vec2( b * 0.35, 1.55 ), vec2( b * 0.36, 0.55 ) ) );
+          c = mix( c, c * 0.6, kasten( p + rau, m - vec2( -0.07, 1.33 ), vec2( b * 0.55, 0.09 ) ) ); c = mix( c, putzwand( mix( roh, vec3( 0.42, 0.3, 0.23 ), 0.65 ), p, 1.0 ), flaeche * 0.92 );
+        }
+        // near the ground: where paint was painted over, and pasted posters
+        float ux = x - 1.4 - laden * max( W - 5.0, 0.0 );
+        c = mix( c, roh * vec3( 0.7, 0.78, 0.9 ) + 0.02, 0.8 * kasten( vec2( ux, y ), vec2( 1.3, 1.45 ), vec2( 1.15 + 0.2 * rz( vec2( y * 3.0, s ) ), 0.62 ) ) );
+        for ( int i = 0; i < 3; i++ ) { float fi = float( i ), h = hz( vec2( fi, s * 50.0 ) ); vec2 m = vec2( W * fract( s * 11.0 ) * 0.6 + 1.2 + fi * 0.78, 2.0 + 0.12 * h ); if ( m.x > W - 0.6 || hz( vec2( s * 31.0, 2.0 ) ) > 0.55 ) continue;
+          float blatt = kasten( p, m, vec2( 0.33, 0.47 ) ) * step( 0.06, rz( p * 5.0 + fi ) - 0.12 ); c = mix( c, h < 0.33 ? vec3( 0.72, 0.62, 0.45 ) : h < 0.66 ? vec3( 0.6, 0.17, 0.11 ) : vec3( 0.08, 0.3, 0.32 ), blatt ); c = mix( c, vec3( 0.1, 0.07, 0.1 ), blatt * ( kasten( p, m + vec2( 0.0, 0.16 ), vec2( 0.2, 0.14 ) ) + kasten( p, m - vec2( 0.0, 0.2 ), vec2( 0.24, 0.035 ) ) ) * 0.85 ); }
+        // foot of darker stone, a downpipe with its brackets and shadow
+        float sockel = 1.0 - smoothstep( 0.62, 0.66, y ); c = mix( c, vec3( 0.2, 0.15, 0.16 ) * ( 0.85 + 0.3 * rz( vec2( x * 1.4, 3.0 ) ) ) * ( 1.0 - 0.3 * step( 0.96, fract( x / 1.3 ) ) ), sockel ); c = mix( c, vec3( 0.55, 0.42, 0.33 ), kasten( p, vec2( mitte, 0.68 ), vec2( mitte, 0.045 ) ) );
+        float rx = x - ( fract( s * 13.0 ) > 0.5 ? 0.5 : W - 0.5 );
+        c *= 1.0 - 0.3 * kasten( vec2( rx, 0.0 ), vec2( 0.14, 0.0 ), vec2( 0.09, 1.0 ) );
+        float rohr = 1.0 - smoothstep( 0.075, 0.09, abs( rx ) ); c = mix( c, vec3( 0.05, 0.14, 0.15 ) * ( 1.0 + 1.6 * smoothstep( 0.045, 0.02, abs( rx + 0.03 ) ) ), rohr );
+        c = mix( c, vec3( 0.03, 0.06, 0.07 ), kasten( vec2( rx, fract( y / 1.7 ) ), vec2( 0.0, 0.5 ), vec2( 0.13, 0.025 ) ) );
+        return c;
+      }
       // painted metal answers the sky in hard, drawn bands instead of a soft shine
       float bandglanz( vec3 v, vec3 n, vec2 q ) { vec3 r = reflect( v, n ); float h = r.y + 0.05 * ( rz( q * vec2( 1.5, 5.0 ) ) - 0.5 ); return smoothstep( 0.3, 0.32, h ) * smoothstep( 0.52, 0.5, h ) + 0.6 * smoothstep( 0.58, 0.59, h ) * smoothstep( 0.64, 0.63, h ); }
       vec3 lampe( float h ) { return h < 0.45 ? ${v3([1.0, 0.66, 0.26], [1.0, 0.56, 0.22])} : h < 0.7 ? vec3( 1.0, 0.74, 0.42 ) : h < 0.84 ? vec3( 0.95, 0.9, 0.78 ) : h < 0.94 ? vec3( 0.35, 0.62, 1.0 ) : vec3( 0.85, 0.35, 0.8 ); }   // bulbs, neutral tubes, a TV, a coloured lamp
       float lauf( float y, float oben, float l ) { return step( y, oben ) * smoothstep( oben - l, oben, y ); }
       float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + ZIMMER)   // after the lights: the rooms ask for the sun
       .replace('#include <color_fragment>', `#include <color_fragment>
-      int stoff = int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 2 ) { stoff -= 2; raum = 0; } if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
+      int stoff = vStoff > 31.5 ? 0 : int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 2 ) { stoff -= 2; raum = 0; } if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
       { vec3 nn = normalize( vWN ), an = abs( nn ); float u = an.y > 0.6 ? vWP.x : an.x > an.z ? vWP.z : vWP.x, v = an.y > 0.6 ? vWP.z : vWP.y; vec2 q = vec2( u, v );
         vec3 c = eigen;
         if ( stoff == 5 ) {
@@ -113,7 +158,8 @@ export function bauStoff() {
             if ( eigen.g > eigen.r * 2.2 && eigen.g > 0.05 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 ) { innenLicht += eigen * ${v3([0.55, 0.78, 0.86], [0.6, 0.62, 0.95])} * 0.34 * smoothstep( 1.5, 5.0, vWP.y ); if ( eigen.g > 0.245 || abs( eigen.g - 0.158 ) < 0.01 ) innenLicht += vec3( 0.05, 0.36, 0.36 ) * 0.55; }
           }
           if ( vWP.y > 9.0 && stoff != 4 && nn.y > 0.28 && nn.y < 0.93 ) innenLicht += vec3( 1.0, 0.62, 0.2 ) * 0.5 * uStufe * smoothstep( -0.2, 0.5, dot( nn, uRissDir ) );
-          if ( stoff == 0 ) { c = pow( c, vec3( 0.95 ) ); c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, ${wahl('0.94', '0.8')} ) * ${v3([1.06, 0.99, 0.9], [0.9, 0.95, 1.05])}; c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
+          if ( stoff == 0 ) { c = pow( c, vec3( 0.95 ) ); c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, ${wahl('0.94', '0.8')} ) * ${v3([1.06, 0.99, 0.9], [0.9, 0.95, 1.05])}; c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q );
+            if ( vStoff > 31.5 ) { float k = floor( ( vStoff - 32.0 ) / 16.0 ), t = clamp( ( vBrand - 32.0 - 16.0 * k ) / 15.0, 0.0, 1.0 ), W = 4.0 + 2.0 * k; c = brandwand( c, t * W, vWP.y - bodenBei( vWP.xz ), W, hz( floor( vEck.xz * 1.3 + 0.5 ) * 0.73 + floor( nn.x * 3.0 + nn.z * 5.0 + 0.5 ) ) ); } }
           else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
             c *= mix( 0.9, 1.08, strichP ) * ( 0.95 + 0.1 * smoothstep( 0.42, 0.58, rz( q * vec2( 2.0, 9.0 ) ) ) );
             innenLicht += ( eigen * 0.7 + 0.12 ) * mix( vec3( 0.5, 0.62, 1.0 ), vec3( 1.0, 0.8, 0.55 ), step( 0.0, dot( nn, vec3( 0.77, 0.42, -0.48 ) ) ) ) * bandglanz( normalize( vWP - cameraPosition ), nn, q ) * ( stoff == 3 ? 0.3 : 0.2 );
@@ -200,8 +246,8 @@ export function grundStoff() {
         a *= 0.95 + 0.1 * smoothstep( 0.4, 0.6, rz( q * vec2( 0.5, 2.2 ) + rz( q * 0.8 ) ) );   // the brush
         vec2 z = vec2( 8.3, 9.7 ), i = floor( q / z ), f = fract( q / z ) * z; float h = hz( i + 51.0 );
         if ( h > 0.62 ) {   // a mended place, never cut by its cell
-          vec2 halb = vec2( 0.6 + 1.3 * hz( i + 52.0 ), 0.5 + 2.0 * hz( i + 53.0 ) ), m = halb + 0.3 + ( z - 2.0 * halb - 0.6 ) * vec2( hz( i + 54.0 ), hz( i + 55.0 ) ), d2 = halb - abs( f - m + 0.05 * ( vec2( rz( q * 2.0 ), rz( q * 2.0 + 8.0 ) ) - 0.5 ) ); float d = min( d2.x, d2.y );
-          a = mix( a, a * ( hz( i + 56.0 ) > 0.45 ? vec3( 0.66, 0.68, 0.8 ) : vec3( 1.32, 1.26, 1.16 ) ), smoothstep( 0.0, aa + 0.01, d ) ); a *= 1.0 - 0.5 * smoothstep( 0.05 + aa, 0.03, abs( d ) ) * step( 0.3, rz( q * 1.7 ) ); a *= 1.0 + 0.2 * smoothstep( 0.03, 0.0, abs( d - 0.09 ) ) * nah;
+          vec2 halb = vec2( 0.6 + 1.3 * hz( i + 52.0 ), 0.5 + 2.0 * hz( i + 53.0 ) ), m = halb + 0.3 + ( z - 2.0 * halb - 0.6 ) * vec2( hz( i + 54.0 ), hz( i + 55.0 ) ), d2 = halb - abs( f - m + 0.22 * ( vec2( rz( q * 2.0 ), rz( q * 2.0 + 8.0 ) ) - 0.5 ) ); float d = min( d2.x, d2.y );
+          a = mix( a, a * ( hz( i + 56.0 ) > 0.45 ? vec3( 0.8, 0.82, 0.9 ) : vec3( 1.15, 1.12, 1.07 ) ), smoothstep( 0.0, aa + 0.05, d ) ); a *= 1.0 - 0.35 * smoothstep( 0.05 + aa, 0.03, abs( d ) ) * step( 0.3, rz( q * 1.7 ) ); a *= 1.0 + 0.2 * smoothstep( 0.03, 0.0, abs( d - 0.09 ) ) * nah;
         } else if ( h < 0.16 ) {   // oil where cars stand
           vec2 m = z * ( 0.3 + 0.4 * vec2( hz( i + 57.0 ), hz( i + 58.0 ) ) ); float d = 0.3 + 0.5 * hz( i + 59.0 ) - length( ( f - m ) * vec2( 1.0, 0.7 ) ) + 0.5 * ( rz( q * 2.4 ) - 0.5 ) + 0.12 * ( rz( q * 9.0 ) - 0.5 ), k = smoothstep( 0.0, 0.02 + aa, d ); a *= 1.0 - 0.52 * k - 0.12 * smoothstep( -0.14, -0.12, d ); glatt = max( glatt, 0.45 * k ); }
         vec2 zs = vec2( 13.0, 19.0 ); i = floor( q / zs + 0.37 ); f = ( fract( q / zs + 0.37 ) - 0.5 ) * zs; h = hz( i + 61.0 );
@@ -238,7 +284,7 @@ export function grundStoff() {
           if ( stoff == 0 ) c = a;
           else if ( stoff < 5 ) { float ab = rz( q * 5.2 + 2.0 ) * 0.5 + fein * 0.26 + mittel * 0.3 + 0.07 * spur; c = mix( c * mix( 1.0, 0.82, smoothstep( 0.5, 0.52, ab ) ), a * 1.07, smoothstep( 0.625, 0.635, ab ) ); }   // paint: fresh, dirty, gone (first where wheels run)
           else if ( stoff == 8 ) {   // repair patch: own tone, lighter cut edge, dark seam of bitumen
-            float d = feld.r * 0.3 + 0.035 * ( fein - 0.5 ), t = feld.g; vec3 b = a * ( t < 0.5 ? mix( vec3( 0.42, 0.46, 0.56 ), vec3( 0.92 ), t * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.75, 1.6, 1.5 ), t * 2.0 - 1.0 ) );
+            float d = feld.r * 0.3 + 0.035 * ( fein - 0.5 ), t = feld.g; vec3 b = a * ( t < 0.5 ? mix( vec3( 0.66, 0.69, 0.78 ), vec3( 0.95 ), t * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.35, 1.28, 1.22 ), t * 2.0 - 1.0 ) );
             b *= 1.0 + 0.09 * step( 0.5, fract( ( q.x * 0.9 + q.y * 0.25 ) * 0.62 + feld.b * 5.0 ) ); b *= 1.0 + 0.3 * smoothstep( 0.115, 0.1, d );
             c = mix( vec3( 0.03, 0.034, 0.06 ), b, smoothstep( 0.066, 0.076 + aa, d ) ); glatt = 0.4 * smoothstep( 0.08, 0.06, d ); if ( d < 0.0 ) c = a; }
           else if ( stoff == 9 ) {   // puddle: damp rim, bright edge of the water, sky

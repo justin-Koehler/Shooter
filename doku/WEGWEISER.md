@@ -87,6 +87,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
 | Gemalte Köpfe und Kleidung einzelner Personen (auch Mrs. Alvarez) | `werkzeuge/blender/leute_story.py`, `person_*.py`, `person_spielkopf.py`, `quelle/koepfe.js`, `kleidmalerei.js` | |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
+| Blinde Brandwände und Hofmauern (gemalt, ohne Dreiecke): Wand mit `S.brand` bauen | `quelle/brooklynstoff.js` `brandwand`, `brooklynform.js` `_brand` | `art/ART_BIBLE.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` (Master Shader, Pinselschicht), `farben.js` (Farbdramaturgie, `?farben=alt`) | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 
 ## Spielablauf, Story, Oberfläche, Ton
