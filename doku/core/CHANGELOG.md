@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Ungenutzte Reste entfernt** (31.12.): `gleisnetz`, `gleisplan.json`, `stadtleben_*` und ihre Tests. Im Spiel ändert sich nichts.
 - **Patch und Button archiviert** (Justin, 31.12.): Code, Modelle und Tafeln sind aus dem Spiel, zurückholbar aus `archiv/patch-button`. Patchs drei Funksätze in „Lockdown“ bleiben, sie gehören zur Geschichte.
 - **Infinity ohne Karten und Sonderräume** (Justin, 31.12.): jedes Level ist ein Kampf, das nächste kommt von selbst; Gegner und Bosse wachsen flacher. Dabei behoben: Infinity stürzte seit dem HUD-Abbau in jedem Bild ab (auch der Zug in der Story rief die fehlende Anzeige auf).
 - **Station 9: Figuren in Mission 5** (31.12.): Helm, Schlüssel und Rekorder gehen nach Justins Zeitablauf mit Funkes Hand über den Tisch, Chalk legt dir die Spraydose in die leere Hand, die Kollegen halten erst inne, stellen die Flasche ab und drehen dann den Kopf, Ruiz holt einen zweiten Stuhl.
