@@ -21,19 +21,6 @@ export function taxiSteht(m, v) {
   _a.copy(eul(0, 1.15, 0, a, 0.2, 0.16)).invert().premultiply(eul(0, 0, 0, a)).decompose(_p, _q, _s); m.quaternion.slerp(_q, k); m.position.lerp(_s.set(x, y, z).add(_p), k);
 }
 
-// --- a car cut exactly in the middle; the rear half stands a little beside and above the front half
-function schnittauto(zelle) {
-  const [, x, z, a] = AUTOS_B.find(([t, q]) => t === 'limo' && q < 0), g = new Form(); limousine(g, SEDAN.limo);
-  const ecke = (i) => ({ p: g.p.slice(i * 3, i * 3 + 3), n: g.n.slice(i * 3, i * 3 + 3), c: g.c.slice(i * 3, i * 3 + 3), s: g.s[i] }), misch = (a, b, u) => { const m = (k) => a[k].map((q, i) => q + (b[k][i] - q) * u); return { p: m('p'), n: m('n'), c: m('c'), s: a.s }; };
-  zelle(x, z).in(x, 0, z, a, (f) => { for (const s of [1, -1]) f.mit(eul(s * 0.13, s > 0 ? 0 : 0.36, s * 0.34), () => {
-    const naht = []; for (let i = 0; i < g.i.length; i += 3) {
-      const T = [0, 1, 2].map((k) => ecke(g.i[i + k])), V = [], K = []; for (let k = 0; k < 3; k++) { const A = T[k], E = T[(k + 1) % 3], da = A.p[0] * s, de = E.p[0] * s; if (da >= 0) V.push(A); if ((da >= 0) !== (de >= 0)) { const M = misch(A, E, da / (da - de)); V.push(M); K.push(M.p); } }
-      if (V.length < 3) continue; const n = V.map((v) => f._ecke(v.p, v.n, v.c, v.s)); for (let k = 1; k + 1 < n.length; k++) f.i.push(n[0], n[k], n[k + 1]); if (K.length === 2) naht.push(K);
-    }
-    for (const [p, q] of naht) { if (Math.hypot(p[1] - q[1], p[2] - q[2]) < 0.004) continue; f.dreieck([0, 0.7, 0], p, q, F('#3a1a78'), S.stoff, [-s, 0, 0]); f.stab(p, q, 0.045, F(GOLD), S.leucht, 0.03); }
-    f.k(s > 0 ? -0.012 : 0.002, s > 0 ? -0.002 : 0.012, 0.5, 0.82, -0.7, 0.7, F('#8a4fe0'), S.leucht);   // what shines out of the cut
-  }); });
-}
 
 // --- water that runs up the side wall of the record shop and gathers under the cornice
 function wasserwand(b) {
@@ -112,7 +99,7 @@ function wind(zelle, b) {
 function dachrotor(b, x, y, z) { b.weg(B.rotor, x, 3.4, 9, [x, y, z], () => { for (let i = 0; i < 4; i++) { const e = i * 1.5708, p = (w, r) => [x + Math.cos(w) * r, y, z + Math.sin(w) * r]; b.quad(p(e, 0.05), p(e + 0.1, 0.46), p(e + 0.8, 0.46), p(e + 1.1, 0.06), F('#8fc0cc'), S.lack, [0, 1, 0]); } }); }
 
 export function baueAnomalie({ zelle, bewegt: b, dunst: d }) {
-  schnittauto(zelle); schildschatten(b, d, biege(-3.4, 22), 22); wind(zelle, b);
+  schildschatten(b, d, biege(-3.4, 22), 22); wind(zelle, b);
   // none of these in the prologue, when the world is still whole
   const nacht = (id, i, saat) => { const { h, m } = haus(id); b.ab(4, () => d.ab(4, () => nachtfenster(b, d, id, i, saat)), new THREE.Vector3((i + 0.5) * h.w / Math.round(h.w / 3.1), H0 + 1.9, -0.2).applyMatrix4(m).toArray()); };
   nacht('bodega', 3, 4); nacht('buch', 0, 9); b.ab(4, () => { kaffeebecher(b, biege(3.2, 22), 1.72, 22); zeitungsschleife(b, -5, 60.4); wasserwand(b); });

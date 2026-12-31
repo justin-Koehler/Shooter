@@ -1,8 +1,8 @@
-// Small stories in the Brooklyn block: broken bus, AEGIS barriers, fallen bicycles, bags, emergency cables, places where things float,
+// Small stories in the Brooklyn block: AEGIS barriers, fallen bicycles, bags, emergency cables, places where things float,
 // and high above the street the torn train and pieces of houses round the golden rift.
 import * as THREE from 'three';
 import { F, S, Form, lcg } from './brooklynform.js';
-import { BORD, BUS_B, AEGIS_B, ANOMALIEN, RAEDER_B, TUETEN_B, mitte } from './brooklynplan.js';
+import { BORD, AEGIS_B, ANOMALIEN, RAEDER_B, TUETEN_B, mitte } from './brooklynplan.js';
 import { limousine } from './brooklynplatz.js';
 import { flaechenrisse } from './goldriss.js';
 
@@ -10,19 +10,6 @@ const EISEN = '#23262b', DUNKEL = '#1c2a36';
 const dreh = (x, y, z, a = 0, b = 0, c = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b, a, c, 'YXZ')).setPosition(x, y, z);
 
 function rad(f, x, z, r, y = r) { f.mit(dreh(x, y, z, 0, Math.PI / 2), () => { f.zyl(0, 0, -0.14, 0.14, r, r, 16, F('#1b1d20'), S.stoff, 'ou'); f.zyl(0, 0, -0.15, 0.15, r * 0.55, r * 0.5, 12, F('#a9afb2'), S.metall, 'ou'); }); }
-function bus(f) {   // city bus, 11 m along x, one side torn open by the blast, a flat tyre
-  const L = 5.5, B = 1.25, WEISS = F('#d9d8cf'), BLAU = F('#2b5d92'), GLAS = F(DUNKEL);
-  f.k(-L, L, 0.42, 1.25, -B, B, BLAU, S.lack, 'o', 0.06); f.k(-L, L, 1.25, 2.95, -B + 0.03, B - 0.03, F('#2a2c2e'), S.putz, 'ou'); f.k(-L, L, 2.75, 3.1, -B, B, WEISS, S.lack, '', 0.12); f.k(-L + 1.5, L - 3, 3.1, 3.35, -0.9, 0.9, F('#b9bab4'), S.lack, 'u', 0.06);
-  for (const s of [1, -1]) {
-    for (let i = 0; i <= 8; i++) { const x = -L + i * (2 * L) / 8; f.k(Math.max(-L, x - 0.09), Math.min(L, x + 0.09), 1.2, 2.8, s > 0 ? B - 0.05 : -B, s > 0 ? B : -B + 0.05, WEISS, S.lack); }
-    for (let i = 0; i < 8; i++) { const x = -L + i * (2 * L) / 8, heil = !(s > 0 && (i === 3 || i === 4 || i === 6)) && !(s < 0 && i === 2); if (heil) f.k(x + 0.09, x + 1.28, 1.3, 2.7, s > 0 ? B - 0.03 : -B, s > 0 ? B : -B + 0.03, GLAS, S.glas); else for (const [a, b, c] of [[0.09, 0.5, 0.35], [0.7, 1.28, 0.5], [0.95, 1.28, 0.9]]) f.dreieck([x + a, 1.3, s * (B - 0.02)], [x + b, 1.3, s * (B - 0.02)], [x + (a > 0.5 ? b : a), 1.3 + c, s * (B - 0.02)], GLAS, S.glas, [0, 0, s]); }
-    f.k(-L, L, 0.72, 0.86, s > 0 ? B : -B - 0.02, s > 0 ? B + 0.02 : -B, F('#e3a21f'), S.lack); for (const x of [-3.6, 3.4]) { f.k(x - 0.62, x + 0.62, 0.3, 1.05, s > 0 ? B - 0.05 : -B - 0.015, s > 0 ? B + 0.015 : -B + 0.05, F('#141517'), S.stoff); rad(f, x, s * (B - 0.1), 0.48, x > 0 && s > 0 ? 0.36 : 0.48); }
-  }
-  f.k(-1.1, 0.7, 0.5, 1.24, B - 0.01, B + 0.05, F('#17181a'), S.stoff, 'h', 0.02); for (const [x, y, a] of [[-1.2, 1, 0.5], [0.7, 0.8, -0.4], [-0.3, 1.15, 0.1]]) f.mit(dreh(x, y, B + 0.12, 0.3, 0.4, a), () => f.k(-0.5, 0.5, -0.05, 0.05, -0.3, 0.2, BLAU, S.lack));
-  f.k(L - 0.02, L + 0.03, 1.3, 2.75, -B + 0.12, B - 0.12, GLAS, S.glas); f.k(L, L + 0.05, 2.78, 3.02, -0.85, 0.85, F('#191a1c'), S.lack); f.k(L + 0.05, L + 0.06, 2.83, 2.97, -0.6, 0.6, F('#ffb44a'), S.leucht); f.k(L, L + 0.08, 0.42, 0.62, -B, B, F('#2d2f31'), S.lack, '', 0.03);
-  for (const s of [1, -1]) { f.k(L, L + 0.05, 0.75, 0.98, s * 0.85 - 0.2, s * 0.85 + 0.2, F('#fff0cc'), S.leucht); f.k(-L - 0.04, -L, 0.8, 1.05, s * 0.95 - 0.12, s * 0.95 + 0.12, F('#c8281e'), S.leucht); }
-  for (let i = 0; i < 7; i++) for (const s of [1, -1]) f.k(-4.2 + i * 1.25, -3.75 + i * 1.25, 1.25, 1.95, s > 0 ? 0.35 : -1.1, s > 0 ? 1.1 : -0.35, F('#c06a2c'), S.stoff, 'u', 0.05);
-}
 function aegis(f) {   // AEGIS road block: white shield plates on a dark frame, red warning lamps
   f.k(-1.5, 1.5, 0, 0.28, -0.42, 0.42, F('#2b3038'), S.lack, 'u', 0.05); for (const s of [1, -1]) f.quad([-1.5, 0.28, s * 0.4], [1.5, 0.28, s * 0.4], [1.42, 1.28, s * 0.12], [-1.42, 1.28, s * 0.12], F('#d9dcdf'), S.lack, [0, 0.3, s]);
   for (const s of [1, -1]) { for (const u of [-0.75, 0.25]) f.quad([u, 0.45, s * 0.36], [u + 0.28, 0.45, s * 0.36], [u + 0.68, 1.12, s * 0.17], [u + 0.4, 1.12, s * 0.17], F('#b3261e'), S.lack, [0, 0.3, s]); f.k(s * 1.46 - 0.06, s * 1.46 + 0.06, 0.2, 1.36, -0.3, 0.3, F('#2b3038'), S.lack, '', 0.03); f.zyl(s * 1.46, 0, 1.36, 1.44, 0.09, 0.09, 10, F('#191b1f'), S.metall); f.kugel(s * 1.46, 1.52, 0, 0.1, 10, F('#ff2a1c'), S.leucht); }
@@ -36,7 +23,7 @@ function fahrrad(f, farbe) {   // lies on its side, wheel in the air
 function tuete(f, r) { const c = F(['#d8b98a', '#e6e0d0', '#5f9a72'][r() * 3 | 0]); f.k(-0.17, 0.17, 0, 0.42, -0.11, 0.11, c, S.stoff, 'o'); for (const s of [1, -1]) f.stab([-0.07, 0.42, s * 0.1], [0.07, 0.52, s * 0.1], 0.02, F('#7a5a3a'), S.stoff); f.kugel(0.05, 0.42, 0, 0.09, 7, F('#5f8a3a'), S.stoff); for (let i = 0; i < 3; i++) f.kugel(0.3 + r() * 0.5, 0.055, (r() - 0.5) * 0.7, 0.055, 7, F(['#e4572e', '#f0a21c', '#7aa03a'][i]), S.stoff); }
 
 export function baueGeschichten(zelle) {
-  const r = lcg(41); zelle(BUS_B[0], BUS_B[1]).mit(dreh(BUS_B[0], 0.02, BUS_B[1], BUS_B[2], 0.025, 0.012), bus);
+  const r = lcg(41);
   for (const [x, z, a] of AEGIS_B) zelle(x, z).in(x, Math.abs(x - mitte(z)) < 6 || (z < -34 && z > -46) ? 0 : BORD, z, -a, aegis);
   RAEDER_B.forEach(([x, z, a], i) => zelle(x, z).mit(dreh(x, BORD + 0.06, z, a, Math.PI / 2 - 0.12), (f) => fahrrad(f, ['#c8452c', '#22a8a0', '#d9a21f'][i % 3])));
   for (const [x, z] of TUETEN_B) zelle(x, z).in(x, BORD, z, r() * 6, (f) => tuete(f, r));

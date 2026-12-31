@@ -1,5 +1,6 @@
 // The open world as data (Justin's concept of 30 Dec, doku/open-world-konzept.md): what stands where, what follows what. No code of
 // the game in here. First stage: Station 9, The Heights, Riverside. ort: [x, z]; the height always comes from the ground (offenspiel.js).
+import { ARCHIV } from './heldenkonfig.js';
 
 // Signs on the map, on the compass and, near by, in the world.
 export const SYMBOLE = {
@@ -23,7 +24,7 @@ export const VIERTELNAME = { station: 'Station 9', heights: 'The Heights', river
 
 // The twenty main missions. nach: all of these have to be done first (Justin's section 6: after Goliath three ways are open).
 // gebaut: playable in this stage; the others are shown on the map as "coming", never as something that can be started.
-const M = (nr, akt, id, titel, stelle, ort, v, wer, minuten, nach, gebaut = false) => ({ nr, akt, id, titel, stelle, ort, v, wer, minuten, nach, gebaut, art: 'haupt' });
+const M = (nr, akt, id, titel, stelle, ort, v, wer, minuten, nach, gebaut = false) => ({ nr, akt, id, titel, stelle, ort, v, wer: ARCHIV.includes(wer) ? 'funke' : wer, minuten, nach, gebaut, art: 'haupt' });
 export const HAUPT = [
   M(1, 1, 'first', 'First Response', 'Fire Station 9', [40.5, 38], 'station', 'ruiz', '10–15', [], true),
   M(2, 1, 'sekunden', 'Seven Seconds', 'Fulton Avenue', [16, 30], 'station', 'ruiz', '10–15', ['first'], true),
@@ -160,7 +161,7 @@ export const RUIZ = {   // Captain Ruiz in front of the station, between the mis
 export const HALLE = [
   ['patch', 51.4, 59.4, -1.6, 'I sorted the bolts by personality.'], ['ballast', 33.4, 50, 1.3, 'Mia asked if you wear the helmet in bed.'],
   ['chalk', 52.6, 50.4, -1.8, 'That wall is so grey it hurts.'], ['ori', 44.6, 66.6, 3.1, 'Please do not sit on the paper.'], ['funke', 36.4, 57, 1.5, 'Coffee. Then the rest.'],
-];
+].filter((q) => !ARCHIV.includes(q[0]));
 // METRO 9 reports what the player really did: by mission or event id, spoken a while later on the radio (more screens: later stage).
 export const METRO = {
   first: 'A firefighter from Station 9 pulled a driver out of a burning car on Fulton Avenue this morning.', sekunden: 'We have no pictures of the seven seconds. We have pictures of a man with a glowing axe.',
@@ -187,7 +188,7 @@ export const ALLTAG = [
   { held: 'chalk', zeiten: ['tag', 'abend'], ort: [61.6, 30], szene: 'wand', satz: ['Do not lean on it. It is wet and it is brilliant.', 'They painted this wall grey. On purpose!'] },
   { held: 'ballast', zeiten: ['abend', 'nacht'], ort: [76.4, 79.4], szene: null, gier: 1.6, satz: ['Mia rode the white one. Always the white one.', 'It still turns. Look at that.'] },
   { held: 'funke', zeiten: ['tag', 'nacht'], ort: [31, 44], szene: null, gier: 3, satz: ['Go on. I will keep an eye on the street.', 'Smells like rain. Better than smoke.'] },
-];
+].filter((q) => !ARCHIV.includes(q.held));
 export const KAFFEE = {
   funke: 'Black, two sugars. Put your money away, Keller.', ballast: 'The big cup. No, the really big cup.', patch: 'I warmed up a drop of oil for you. Do not tell the inspector.',
   chalk: 'You drew on my cups again. I sold every one of them.', ori: 'Green tea. And I kept the paper from the sugar for you.',

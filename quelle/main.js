@@ -110,7 +110,7 @@ import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
 import { STURZ } from './brooklynstoff.js';
 import { FOKUS, fokusAn, fokusMissionen } from './fokus.js';
-import { gueltigerHeld, KOERPER, TRIO } from './heldenkonfig.js';
+import { gueltigerHeld, KOERPER, TRIO, ARCHIV } from './heldenkonfig.js';
 import { ladeButton, buttonDa } from './buttonform.js';
 import { buttonModell } from './buttonfigur.js';
 import { baueHeldenspiel } from './heldenspiel.js';
@@ -151,7 +151,7 @@ const url = new URLSearchParams(location.search);
 const fokus = fokusAn(location.search);
 const MISSIONEN = fokus ? fokusMissionen(ALLE_MISSIONEN) : ALLE_MISSIONEN;
 const KAPITEL = fokus ? ALLE_KAPITEL.slice(0, FOKUS.kapitel) : ALLE_KAPITEL;
-const HELDEN_BALD = ['button'], ONLINE_VERSION = 1;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
+const HELDEN_BALD = ['button'].filter((id) => !ARCHIV.includes(id)), ONLINE_VERSION = 1;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
 const KAMPAGNE_SPEICHER = fokus ? FOKUS.speicher : 'kampagne';
 if (fokus) document.body.classList.add('fokus');
 import { Regie } from './szenenregie.js';
