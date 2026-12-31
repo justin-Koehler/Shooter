@@ -54,7 +54,7 @@ export function baueOri(c) {
       const g = a.robot && a.robot.g;
       const t = gefecht.wirke(_p, _n, a, (w, r) => K.schaden * (r && (r.kopf || r.kern) ? K.kopf : 1), { stoss: 0.9, farbe: PAPIER, wucht: 1 });
       if (g) { melde(t.tot, a.robot.kopf || a.robot.kern); linie(g); stoss(0.05, 1500, 0.24, 'bandpass', 2.5); bild.fetzen(t.punkt, 3); if (t.tot) { c.halt(0.02); bild.fetzen(t.punkt, 9); klingen.steckt(q, t.punkt); } else klingen.steckt(q, _q.copy(t.punkt).addScaledVector(_n, 0.04), g); }
-      else if (a.art === 'schiff' || a.art === 'lose') klingen.weg(q);
+      else if (a.art === 'schiff' || a.art === 'lose' || a.art === 'zivil') klingen.weg(q);
       else { klingen.steckt(q, _q.copy(t.punkt).addScaledVector(_n, -0.06)); schuss.funkenWurf(t.punkt, t.normale || _n.clone().negate(), 2, PAPIER, 3); stoss(0.03, 2100, 0.1, 'bandpass', 4); }
     }
   }
