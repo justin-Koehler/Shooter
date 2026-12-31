@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Chalk: Gesicht überarbeitet** (Justin, 31.12.): kleinere Augen mit schwererem Lid, ungleiche Brauen, Nase mit kleinem Höcker, ein Mundwinkel leicht gehoben, Sommersprossen und Pigmentspuren statt drei gleicher Streifen; Türkis nur noch in einer Haarpartie, Kopfhörer petrol statt gelb.
+- **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.
 - **Die sieben Sekunden** (Justin, 31.12.): am Ende von „First Response“ bleibt die Welt stehen; Taube und Kaffeebecher in der Luft, eine zweite, zerbrochene Straße, ein Mädchen hinter einer Scheibe, rote und goldene Risse, Papierkranich, der Riss und Jonas gegenüber; dann kehrt alles auf einmal zurück. Man kann sich dabei umsehen, nicht laufen.
 - **Myrtle Apartment** (Justin, 31.12.): 52 m² an der Myrtle Avenue für 3.500 ₵, vor dem Kauf frei zu besichtigen; Fenster zur Straße, begehbare Feuerleiter vom Gehweg bis auf die Dächer, Schlafzimmer, offene Küche, Spuren der Helden.
 - **Neue Farben und Oberflächen** (Grafik-Umbau Phase 2, 31.12.): bernsteinfarbene Sonne, petrolfarbene Schatten statt Violett, roter Backstein, gemalte Farbfelder und Pinselstriche auf Wänden und Gehwegen, tiefere Fensterlaibungen. Die alte Farbgebung bleibt mit `?farben=alt` zu sehen.
