@@ -130,6 +130,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); offen: Radierer zeigt Häuser durchsichtig | in Prüfung |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
+| P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach Prüfung in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |

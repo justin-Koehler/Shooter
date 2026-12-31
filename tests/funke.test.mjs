@@ -7,6 +7,8 @@ import { Raum } from '../quelle/kollision.js';
 import { Held } from '../quelle/held.js';
 import { HELDEN } from '../quelle/helden.js';
 import { imWeg, mauerbruch } from '../quelle/funkebreach.js';
+import { Blaster } from '../quelle/blaster.js';
+import { Flaschen } from '../quelle/flasche.js';
 import { Spieler } from '../quelle/spieler.js';
 
 const spielerWeit = { x: 0, y: 0, z: 300, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
@@ -161,4 +163,31 @@ test('Hitzering: kalt, glüht, überhitzt (R lässt ab), weiß, nach dem Ablasse
   b.heize(10);
   assert.equal(hitzeZustand(b), 'weiss');
   assert.ok(FUNKE.ablassen.ab / FUNKE.ueberhitzen.stufen <= 0.25, 'the vent is ready from a quarter of the heat (Justin, 10 Dec)');
+});
+
+test('Backblast: kostet 30 Hitze und drückt fest zurück, ohne Hitze schwächer; Abklingzeit, im Flammenwerfer kürzer und frei', () => {
+  const b = new Brenner(); b.heize(5); const p = b.backblast(); assert.ok(p.voll && p.schaden === 45 && p.rueck === 11); assert.equal(b.stufen, 2); assert.equal(b.backblast(), null);
+  b.schritt(2.6); const q = b.backblast(); assert.ok(!q.voll && q.rueck < p.rueck); assert.equal(b.stufen, 2);
+  b.schritt(2.6); b.heize(10); assert.ok(b.weiss && b.backblast().voll); b.schritt(1.3); assert.ok(b.backblast());
+});
+
+test('Perfektes Nachladen: im Fenster 0,35 s schneller, daneben keine Strafe, ein Versuch je Nachladen', () => {
+  const G = FUNKE.gewehr, P = G.perfekt, w = new Blaster(G);
+  w.lade(); w.rest = w.dauer - P.ab * w.dauer - 0.05; const vorher = w.rest; assert.ok(w.perfekt(P)); assert.ok(Math.abs(vorher - P.bonus - w.rest) < 1e-9); assert.ok(!w.perfekt(P));
+  w.lade(); w.rest = w.dauer - 0.1; assert.ok(!w.perfekt(P)); assert.ok(Math.abs(w.rest - (w.dauer - 0.1)) < 1e-9); w.rest = w.dauer - P.ab * w.dauer - 0.05; assert.ok(!w.perfekt(P));
+});
+
+test('Druckflasche: haftet an einem Gegner und geht mit ihm, fällt ab, wenn er stirbt; angeschossen 20 % stärker', () => {
+  const F = new Flaschen(), g = { leben: 50, a: { r: 0.5, h: 2 }, k: { x: 0, y: 0, z: -4 } }, f = F.wirf({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, { wurf: 30, hoch: 0, schwere: 14 });
+  for (let i = 0; i < 30; i++) F.schritt(1 / 60, null, [g]); assert.equal(f.zustand, 'haftet'); g.k.x = 3; F.schritt(1 / 60, null, [g]); assert.ok(Math.abs(f.p.x - 3) < 0.6);
+  g.leben = 0; for (let i = 0; i < 300; i++) F.schritt(1 / 60, null, [g]); assert.equal(f.zustand, 'liegt');
+  const b = new Brenner(); b.heize(5); assert.equal(b.knall(true).schaden, Math.round(b.knall().schaden * 1.2));
+});
+
+test('Zurückgeworfener Schuss trifft Roboter statt den Helden', () => {
+  const S = new Schlacht(new Raum([])), g = { leben: 100, a: { r: 0.5, h: 2 }, k: { x: 0, y: 0, z: -8 } }; S.gegner.push(g); let traf = 0; S.treffe = () => { traf++; };
+  S.geschosse.push({ x: 0, y: 1, z: -3, vx: 0, vy: 0, vz: 40, rest: 2, art: 'bolzen', schaden: 5 });
+  assert.equal(S.reflektiere({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, 6, 0.7), 1);
+  const held = { x: 0, y: 0, z: 0, r: 0.4, h: 1.8 }; S.e = []; for (let i = 0; i < 30; i++) S.fliegen(1 / 60, [held]);
+  assert.equal(traf, 1); assert.equal(S.geschosse.length, 0);
 });

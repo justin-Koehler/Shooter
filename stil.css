@@ -119,6 +119,7 @@
 
 /* crosshair: shape, size, colour and strength from the settings; the gap follows the real spread */
 #kreuz { transform: scale(var(--kreuzmass)); opacity: var(--kreuzkraft); } #kreuz i, #kreuz b { background: var(--kreuzfarbe); }
+#kreuz.perfekt i, #kreuz.perfekt b { background: #5ff5e0; box-shadow: 0 0 8px 2px #5ff5e0; }   /* Funke: Fenster für perfektes Nachladen */
 [data-kreuz="punkt"] #kreuz i, [data-kreuz="kreis"] #kreuz i, [data-kreuz="punkt"] #e-probe i, [data-kreuz="kreis"] #e-probe i { display: none; }
 [data-kreuz="punkt"] #kreuz b { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; left: 0; top: 0; border-radius: 50%; }
 [data-kreuz="kreis"] #kreuz::after, [data-kreuz="kreis"] #e-probe div::after { content: ''; position: absolute; left: calc(-6px - var(--spalt)); top: calc(-6px - var(--spalt)); width: calc(12px + 2 * var(--spalt)); height: calc(12px + 2 * var(--spalt)); box-sizing: border-box; border: 2px solid var(--kreuzfarbe); border-radius: 50%; filter: drop-shadow(0 0 1px rgba(8, 12, 22, 0.9)); }
