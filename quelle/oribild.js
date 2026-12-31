@@ -1,5 +1,6 @@
 // Ori sichtbar: Hände, Fächer aus schwebenden Klingen, Papierflug, Kraniche, Faltlinien, Drache und Anzeige. Liest nur Zustände aus ori.js/orispiel.js.
 import * as THREE from 'three';
+import { RISSE } from './figuren.js';
 import { ORI, faltZiele } from './ori.js';
 import { Orianzeige } from './orianzeige.js';
 import { Orisen } from './orisen.js';
@@ -29,8 +30,8 @@ export class Oribild {
     // ---- Welt
     const w = this.welt = new THREE.Group(); scene.add(w); const inst = (geo, stoff, n, farbig) => { const m = new THREE.InstancedMesh(geo, stoff, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) { m.setMatrixAt(i, NULL); if (farbig) m.setColorAt(i, _c.set(0xffffff)); } w.add(m); return m; };
     this.klingen = inst(form('klinge'), P, FLUG_N); this.streifen = inst(new THREE.PlaneGeometry(0.022, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: 0xffe9bf, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }), FLUG_N);
-    // roter Rand um steckende Klingen, solange der Rückruf bereit ist
-    this.glut = inst(form('klinge'), new THREE.MeshBasicMaterial({ color: 0xff1e0a, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }), FLUG_N); this.glut.renderOrder = 3; this.ziele = []; this.zielUhr = 0;
+    // goldene Mittellinie auf steckenden Klingen, solange der Rückruf bereit ist
+    this.glut = inst(new THREE.PlaneGeometry(0.013, 0.36).rotateX(-Math.PI / 2).translate(0, 0.021, -0.03), new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), FLUG_N); this.glut.renderOrder = 3; this.ziele = []; this.zielUhr = 0;
     this.blatt_ = inst(form('blatt'), papierStoff({ schein: 0.2 }), BLATT_N, true); this.blattNr = 0; for (let i = 0; i < BLATT_N; i++) this.blaetter.push({ t: 9, l: 1, p: V(), v: V(), d: V(), w: V(), g: 0 });
     this.kraniche = inst(form('kranich'), K, KRANICH_N, true);
     this.jKopf = inst(form('drachenkopf'), P, ORI.jung.hoechstens); this.jGlied = inst(form('glied'), P, ORI.jung.hoechstens * JUNG);
@@ -40,7 +41,9 @@ export class Oribild {
   }
   // Handmodell, auch nachträglich aus helden.paket
   haende(teile) { this.H.lade(teile, oriStoff); }
-  zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; if (!an) this.raeume(); }
+  zeige(an) { this.an = an; RISSE.value = an ? 0.35 : 1;   // Oris Knicke zeigen den Schaden, die Risse treten zurück
+    this.schuss.nurSeiten = an;   // „Inspect“ gehört bei Ori immer Sen
+    this.nah.visible = an; this.welt.visible = an; if (!an) this.raeume(); }
   raeume() { this.falz.raeume(); for (const b of this.blaetter) b.t = 9; this.schwarm.length = 0; this.ulti.raeume(); this.flieger.visible = false; this.H.raeume(); this.drachenEnde = 0; this.faltF = 0; }
 
   // ---------- kleine Aufträge aus dem Spiel
@@ -60,7 +63,7 @@ export class Oribild {
   schritt(dt, z) {
     this.zeit += dt; uhr.value = this.zeit; const t = this.zeit, k = z.kamera, luft = z.flug.an || z.gleitet; this.schuss.lcdSichtbar(false);
     this.faltF += ((luft ? 1 : 0) - this.faltF) * (1 - Math.exp(-11 * dt)); this.drachenStart += dt; this.drachenEnde = Math.max(0, this.drachenEnde - dt);
-    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._sen(z.sen); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
+    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
   }
   // Kamera rückt beim Flug hinter den Papierflieger (Einstellung „ego": bleibt vorn)
   _flieger(dt, z, luft) {
@@ -74,10 +77,11 @@ export class Oribild {
   }
   _haende(dt, z) {
     const N = this.nah, s = z.spieler; N.visible = this.an && this.schuss.gelenk.visible && this.faltF < 0.5; if (!N.visible) return;
-    this.H.schritt(dt, { feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF });
-    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE });
-    if (z.sen && !z.sen.da) this.sen.raus = 0;   // sie ist weg, nicht nur geduckt
-    this.sen.schritt(dt, z, !!(z.sen && !z.sen.da) || z.drache.an || this.ulti.sen.visible || this.ulti.endeT < 90);
+    const ruhig = !z.feuer && !(z.mag.laedt > 0) && !this.H.geste && z.rueckruf <= 0; if (!ruhig || z.drache.an) this.schuss.ruhe(); const schau = !!this.schuss.schau;   // „Inspect“: Sen landet auf der Fingerspitze
+    this.H.schritt(dt, { schau, feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF });
+    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE, ziel: this.ziele.length > 0, geste: this.H.geste && this.H.geste.art, weg: this.H.geste ? this.H.geste.t / this.H.geste.sek : 0 });
+    const g = z.sen && !z.sen.da && !z.sen.getroffen && z.sen.ziel; if (g && g !== this.senZiel) this.sen.fliegZu({ get x() { return g.k.x; }, get y() { return g.k.y + g.a.h * 0.75; }, get z() { return g.k.z; } }, ORI.sen.hin, 0.12); this.senZiel = g || null;   // ihr Angriff: dieselbe Sen fliegt hin
+    this.sen.schritt(dt, z, z.drache.an || this.ulti.endeT < 90, this.H.hand, ruhig, schau);
   }
   // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
   _ziele(dt, z) {
@@ -86,13 +90,13 @@ export class Oribild {
   }
   // Klingen: fliegen aus der Hand auf die Schusslinie, stecken, kommen im Bogen zurück
   _klingen(z) {
-    const L = z.klingen.liste, k = z.kamera, bereit = z.klingen.kuehl <= 0; this.glut.visible = bereit; this.glut.material.opacity = 0.8 + 0.2 * Math.sin(this.zeit * 5);
+    const L = z.klingen.liste, k = z.kamera, bereit = z.klingen.kuehl <= 0; this.glut.visible = bereit;
     for (let i = 0; i < FLUG_N; i++) {
       const q = L[i]; if (!q) { this.klingen.setMatrixAt(i, NULL); this.streifen.setMatrixAt(i, NULL); this.glut.setMatrixAt(i, NULL); continue; }
       if (q.neu) { _a.set(0.16 * q.neu, -0.15, -0.6); q.neu = 0; _a.applyQuaternion(k.quaternion); q.ox = _a.x; q.oy = _a.y; q.oz = _a.z; } const v = q.zustand === 'fliegt' ? Math.exp(-q.weg / 7) : 0; _a.set(q.x + (q.ox || 0) * v, q.y + (q.oy || 0) * v, q.z + (q.oz || 0) * v);
       if (q.zustand === 'zurueck' && q.uhr > 0) { const s = Math.sin(Math.min(1, q.uhr * 2.4) * Math.PI) * 0.5 * (q.id % 2 ? 1 : -1); _a.x += -q.dz * s; _a.z += q.dx * s; _a.y += Math.abs(s) * 0.5; }
       _q.setFromUnitVectors(VORN, _b.set(q.dx, q.dy, q.dz)); if (q.zustand !== 'steckt') _q.multiply(_dreh.setFromAxisAngle(VORN, this.zeit * 22 + q.id)); else _q.multiply(_dreh.setFromAxisAngle(VORN, q.id * 1.3));
-      const g = q.zustand === 'steckt' ? klemm(q.rest * 2) * 1.15 : q.zustand === 'fliegt' ? 0.35 + 0.9 * klemm(q.weg / 5) : 1.25; this.klingen.setMatrixAt(i, _m.compose(_a, _q, _s.set(g, g, g))); if (bereit && q.zustand === 'steckt') { const r = g * (1.45 + 0.07 * _a.distanceTo(k.position)); this.glut.setMatrixAt(i, _m.compose(_a, _q, _s.set(r * 1.25, r, r))); } else this.glut.setMatrixAt(i, NULL); const lang = q.zustand === 'fliegt' ? Math.min(3.2, q.weg) : q.zustand === 'zurueck' && q.uhr > 0 ? 2 : 0; if (lang) this.streifen.setMatrixAt(i, _m.compose(_a, _q, _s.set(1, 1, lang))); else this.streifen.setMatrixAt(i, NULL);
+      const g = q.zustand === 'steckt' ? klemm(q.rest * 2) * 1.15 : q.zustand === 'fliegt' ? 0.35 + 0.9 * klemm(q.weg / 5) : 1.25; this.klingen.setMatrixAt(i, _m.compose(_a, _q, _s.set(g, g, g))); if (bereit && q.zustand === 'steckt') { this.glut.setMatrixAt(i, _m.compose(_a, _q, _s.set(g * (0.7 + 0.12 * _a.distanceTo(k.position)), g, g))); } else this.glut.setMatrixAt(i, NULL); const lang = q.zustand === 'fliegt' ? Math.min(3.2, q.weg) : q.zustand === 'zurueck' && q.uhr > 0 ? 2 : 0; if (lang) this.streifen.setMatrixAt(i, _m.compose(_a, _q, _s.set(1, 1, lang))); else this.streifen.setMatrixAt(i, NULL);
     }
     this.klingen.instanceMatrix.needsUpdate = this.glut.instanceMatrix.needsUpdate = this.streifen.instanceMatrix.needsUpdate = true;
   }
@@ -105,14 +109,6 @@ export class Oribild {
     for (let i = n; i < (this.warN || 0); i++) M.setMatrixAt(i, NULL); this.warN = n; M.count = Math.max(1, n); if (!n) M.setMatrixAt(0, NULL); M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true;
   }
   // die kleinen Papierdrachen aus Infinity: Kopf und neun Glieder entlang der Spur
-  // Sen im Angriff: der rote Kranich fliegt durch die Welt, wächst dabei und zieht Schnipsel nach
-  _sen(S) {
-    if (!S || S.da) { if (this.senFlug) this.senFlug.visible = false; this.senAlt = null; return; }
-    if (!this.senFlug) { const m = papierStoff({ schlag: 16, schein: 0.45 }); m.color.set(0xff4a36); this.senFlug = new THREE.Mesh(form('kranich'), m); this.senFlug.frustumCulled = false; this.senFlug.castShadow = true; this.scene.add(this.senFlug); }
-    const M = this.senFlug, a = this.senAlt || (this.senAlt = { ...S.von }), dx = S.p.x - a.x, dy = S.p.y - a.y, dz = S.p.z - a.z, l = Math.hypot(dx, dy, dz); M.visible = true; M.position.set(S.p.x, S.p.y, S.p.z);
-    if (l > 0.01) { M.rotation.set(Math.asin(klemm(dy / l, -1, 1)), Math.atan2(-dx, -dz), 0, 'YXZ'); if (l > 0.05) this.blatt(_a.set(S.p.x, S.p.y, S.p.z), _s.set((Math.random() - 0.5) * 1.2, 0.3, (Math.random() - 0.5) * 1.2), 0.45, false, 0.025); } Object.assign(a, S.p);
-    const u = S.getroffen ? 1 - weich(S.t / ORI.sen.her) : weich(S.t / ORI.sen.hin); M.scale.setScalar(0.3 + 0.6 * u);
-  }
   _junge(L) {
     const n = L.length; this.jKopf.visible = this.jGlied.visible = n > 0; if (!n) return; this.jKopf.count = n; this.jGlied.count = n * JUNG;
     L.forEach((D, j) => {

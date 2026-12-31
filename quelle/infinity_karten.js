@@ -13,7 +13,7 @@ export const KARTEN = [
   { id: 'takt', rang: 1, gruppe: 'Rifle', name: 'Rapid Cycle', text: 'Rifle fires 10% faster', max: 2, b: { feuerrate: 0.1 } },
   { id: 'rueckprall', rang: 1, gruppe: 'Rifle', name: 'Rebound', text: 'Bounced rounds keep a quarter more of their damage', max: 1, b: { prall: 0.25 } },
   { id: 'winkel', rang: 2, gruppe: 'Rifle', name: 'Second Angle', text: 'Rounds bounce one more time', max: 1, b: { winkel: 1 } },
-  { id: 'trick', rang: 2, gruppe: 'Rifle', name: 'Trick Shot', text: 'Bounced hits fill the ember cells much faster', max: 1, b: { trick: 80 } },
+  { id: 'trick', rang: 2, gruppe: 'Rifle', name: 'Trick Shot', text: 'Bounced hits heat the rifle three times as fast', max: 1, b: { trick: 0.14 } },
   { id: 'scherben', rang: 3, gruppe: 'Rifle', name: 'Shatter Rounds', text: 'A bouncing round throws 2 shards at robots near the wall', max: 1, b: { scherben: 2 } },
   { id: 'gewitter', rang: 4, gruppe: 'Rifle', name: 'Bullet Storm', text: 'Precision hits throw 2 extra rounds at other robots', max: 1, b: { gewitter: 2 } },
   { id: 'unendlich', rang: 5, gruppe: 'Rifle', name: 'Infinite Angle', text: 'Rounds bounce 3 more times and lose less each time', max: 1, b: { winkel: 3, prall: 0.1 } },
@@ -21,13 +21,13 @@ export const KARTEN = [
   { id: 'physik', rang: 2, gruppe: 'Rifle', name: 'Physics Lesson', text: 'Bounced rounds bend towards the next robot in sight', max: 1, b: { lenkt: 22 } },
   { id: 'patrone', rang: 2, gruppe: 'Rifle', name: 'One More Round', text: 'Precision hits put 2 rounds back into the magazine', max: 1, b: { rueck: 2 } },
   // heat
-  { id: 'glutherz', rang: 4, gruppe: 'Heat', name: 'Burning Heart', text: 'Kills in White Heat keep it burning 0.6 s longer, up to 6 s', max: 1, b: { glutherz: 0.6 } },
+  { id: 'glutherz', rang: 4, gruppe: 'Heat', name: 'Burning Heart', text: 'Kills with the flamethrower keep it burning 0.6 s longer, up to 6 s', max: 1, b: { glutherz: 0.6 } },
   { id: 'glutkern', rang: 1, gruppe: 'Heat', name: 'Ember Core', text: 'Shots heat the rifle 20% faster', max: 2, b: { hitze: 0.2 } },
-  { id: 'stichflamme', rang: 1, gruppe: 'Heat', name: 'Long Flame', text: 'White-heat flame: +2 m reach, 12% more damage', max: 2, b: { flammeWeit: 2, flamme: 0.12 } },
-  { id: 'restglut', rang: 3, gruppe: 'Heat', name: 'Backdraft', text: 'Venting leaves 2 heat levels in the rifle', max: 1, b: { restglut: 2 } },
-  { id: 'schmelzpunkt', rang: 3, gruppe: 'Heat', name: 'Melting Point', text: 'The rifle keeps its heat when you reload. At 100% it becomes a flamethrower for 3 s', max: 1, b: { schmelz: 3 } },
+  { id: 'stichflamme', rang: 1, gruppe: 'Heat', name: 'Long Flame', text: 'Flamethrower: +2 m reach, 12% more damage', max: 2, b: { flammeWeit: 2, flamme: 0.12 } },
+  { id: 'restglut', rang: 3, gruppe: 'Heat', name: 'Backdraft', text: 'Venting costs no heat', max: 1, b: { restglut: 2 } },
+  { id: 'schmelzpunkt', rang: 3, gruppe: 'Heat', name: 'Melting Point', text: 'The flamethrower burns 3 s longer', max: 1, b: { schmelz: 3 } },
   { id: 'hoellenhund', rang: 3, gruppe: 'Heat', name: 'Hellhound', text: 'Burning robots explode when they fall and set the others on fire', max: 1, b: { hund: 1 } },
-  { id: 'feuersturm', rang: 4, gruppe: 'Heat', name: 'Firestorm', text: 'In White Heat three burning axes circle around you', max: 1, b: { aexte: 3 } },
+  { id: 'feuersturm', rang: 4, gruppe: 'Heat', name: 'Firestorm', text: 'While the flamethrower burns, three burning axes circle around you', max: 1, b: { aexte: 3 } },
   // pressure tank
   { id: 'reserve', rang: 1, gruppe: 'Tank', name: 'Spare Tank', text: 'Carry one more pressure tank', max: 1, b: { reserve: 1 } },
   { id: 'splitter', rang: 3, gruppe: 'Tank', name: 'Double Pressure', text: 'A tank bursts into 3 smaller tanks that blow up, too', max: 1, b: { splitter: 3 } },
@@ -39,10 +39,10 @@ export const KARTEN = [
   { id: 'ernte', rang: 2, gruppe: 'Axe', name: 'Harvest', text: 'Axe kills heal 12', max: 2, b: { ernte: 12 } },
   { id: 'walkuere', rang: 4, gruppe: 'Axe', name: 'Valkyrie', text: 'Hold V and let go: the axe flies, cuts through everybody and comes back', max: 1, b: { wurf: 1 } },
   // slide
-  { id: 'feuerwehr', rang: 2, gruppe: 'Slide', name: 'Firefighter of the Month', text: 'Every slide leaves a wide trail of fire, even with a cold rifle', max: 1, b: { spurImmer: 1 } },
-  { id: 'spur', rang: 2, gruppe: 'Slide', name: 'Fire Trail', text: 'The trail of a hot slide burns 2 s longer and 50% hotter', max: 1, b: { spur: 1 } },
-  { id: 'moment', rang: 2, gruppe: 'Slide', name: 'Momentum', text: 'A hit in a slide brings the next slide 1 s closer, once per slide', max: 1, b: { moment: 1 } },
-  { id: 'bewegung', rang: 3, gruppe: 'Slide', name: 'Kinetic Energy', text: 'After a slide the rifle fires 35% faster for 3 s', max: 1, b: { schwungTakt: 0.35 } },
+  { id: 'feuerwehr', rang: 2, gruppe: 'Slide', name: 'Firefighter of the Month', text: 'Every Breach leaves a wide trail of fire, even with a cold rifle', max: 1, b: { spurImmer: 1 } },
+  { id: 'spur', rang: 2, gruppe: 'Slide', name: 'Fire Trail', text: 'The trail of a hot Breach burns 2 s longer and 50% hotter', max: 1, b: { spur: 1 } },
+  { id: 'moment', rang: 2, gruppe: 'Slide', name: 'Momentum', text: 'A hit right after a Breach brings the next one 1 s closer, once per Breach', max: 1, b: { moment: 1 } },
+  { id: 'bewegung', rang: 3, gruppe: 'Slide', name: 'Kinetic Energy', text: 'After a Breach the rifle fires 35% faster for 3 s', max: 1, b: { schwungTakt: 0.35 } },
   // everybody
   { id: 'panzer', rang: 0, gruppe: 'Hero', name: 'Plating', text: 'Take 10% less damage', max: 3, b: { schutz: -0.1 } },
   { id: 'leben', rang: 0, gruppe: 'Hero', name: 'Thick Coat', text: '+45 max health', max: 3, b: { leben: 45 } },
@@ -85,17 +85,17 @@ export const GESETZE = [
   { id: 'g_spiegel', name: 'Law of the Mirror', text: 'A reflection of you repeats 40% of every hit a moment later' },
   { id: 'g_chaos', name: 'Law of Chaos', text: 'After every level another card is lent to you, up to legendary' },
   { id: 'g_leere', name: 'Law of the Void', text: 'Beaten robots leave a pull behind that drags the others in' },
-  { id: 'g_ewig', name: 'Law of Eternity', text: 'Kills and precision hits keep White Heat burning, up to 12 s longer' },
+  { id: 'g_ewig', name: 'Law of Eternity', text: 'Kills and precision hits keep the flamethrower burning, up to 12 s longer' },
 ].map((g) => ({ ...g, rang: 5, gruppe: 'Law', gesetz: true, max: 1, b: {} }));
 
 // sacrifices (chapter 16): give something up for the rest of the run, get something else. b as with the cards
 export const OPFER = [
   { id: 'o_leben', name: 'Blood', text: 'Lose 40% of your max health. Damage you deal heals you.', b: { lebenF: -0.4, raub: 0.03 } },
-  { id: 'o_ulti', name: 'The great fire', text: 'White Heat is gone. The rifle never cools below 3 heat levels and hits 25% harder.', b: { ohneUlti: 1, glutMin: 3, gewehr: 0.25 } },
+  { id: 'o_ulti', name: 'The great fire', text: 'The flamethrower is gone. The rifle never cools below 3 heat levels and hits 25% harder.', b: { ohneUlti: 1, glutMin: 3, gewehr: 0.25 } },
   { id: 'o_flasche', name: 'The tank', text: 'Pressure tanks take twice as long to refill. Rounds bounce one more time.', b: { flascheLang: 1, winkel: 1 } },
   { id: 'o_haut', name: 'The skin', text: 'Take 25% more damage. Move 15% faster.', b: { schutz: 0.25, tempo: 0.15 } },
   { id: 'o_heil', name: 'The doctor', text: 'You cannot heal above 70%. Everything hits 25% harder.', b: { heilBis: -0.3, wucht: 0.25 } },
-  { id: 'o_panzer', name: 'The coat', text: 'Take 25% more damage. Move 15% faster, one more slide.', b: { schutz: 0.25, tempo: 0.15, ladung: 1 } },
+  { id: 'o_panzer', name: 'The coat', text: 'Take 25% more damage. Move 15% faster, one more Breach.', b: { schutz: 0.25, tempo: 0.15, ladung: 1 } },
 ];
 export const opfer = (id) => OPFER.find((o) => o.id === id) || null;
 
@@ -115,7 +115,7 @@ export const karte = (id) => ALLE.get(id) || null;
 // lower and upper limit of every value, whatever the cards add up to
 export const GRENZE = {
   laden: [-0.5, 0], magazin: [0, 24], gewehr: [0, 1], feuerrate: [0, 0.5], rasend: [0, 1], magazinF: [-0.5, 0], prall: [0, 0.3], winkel: [0, 5],
-  trick: [0, 120], scherben: [0, 3], gewitter: [0, 3], schwungTakt: [0, 0.55], flipper: [0, 0.45], lenkt: [0, 33], rueck: [0, 3], sprung: [0, 4],
+  trick: [0, 0.3], scherben: [0, 3], gewitter: [0, 3], schwungTakt: [0, 0.55], flipper: [0, 0.45], lenkt: [0, 33], rueck: [0, 3], sprung: [0, 4],
   wucht: [0, 1], atem: [0, 2], knall: [0, 1.2], knallWeit: [0, 0.3], gier: [0, 1], zufall: [0, 1], nurBlut: [0, 1], heilBis: [-0.5, 0],
   hitze: [0, 1], flammeWeit: [0, 6], flamme: [0, 0.6], restglut: [0, 3], glutherz: [0, 0.9], glutMin: [0, 5], ohneUlti: [0, 1], schmelz: [0, 4.5], hund: [0, 1], aexte: [0, 3], sonne: [0, 1],
   reserve: [0, 1], splitter: [0, 5], rakete: [0, 1.5], flascheLang: [0, 1],
@@ -181,6 +181,12 @@ export function gesetzWahl(r, stufen, n = 3, held = 'funke') {
 
 // Funke's numbers for this run. T: { FUNKE, AXT } already at their permanent values (fertigkeiten.js wende() puts them
 // back first), blaster and spieler with their values from before the run in basis.
+// Die Grundwerte von Funke und Axt, einmal beim Start gemerkt: die Funktion stellt sie vor jedem neuen Kartenstand wieder her.
+export function grundwerte(...tabellen) {
+  const alt = structuredClone(tabellen);
+  const zurueck = (T, B) => { for (const k of Object.keys(B)) { if (B[k] && typeof B[k] === 'object') zurueck(T[k], B[k]); else T[k] = B[k]; } };
+  return () => tabellen.forEach((T, i) => zurueck(T, alt[i]));
+}
 export const merkeBasis = ({ blaster: b, spieler: s }) => ({ blaster: { groesse: b.groesse, takt: b.takt, ladezeit: b.ladezeit }, spieler: { laufTempo: s.laufTempo, rennTempo: s.rennTempo } });
 export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   const b = basis.blaster, s = basis.spieler;
@@ -188,14 +194,14 @@ export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   Object.assign(spieler, { laufTempo: s.laufTempo * (1 + B.tempo), rennTempo: s.rennTempo * (1 + B.tempo) });
   F.gewehr.schaden *= 1 + B.gewehr; F.gewehr.ladezeitHeiss *= 1 + B.laden; F.gewehr.prall.f *= 1 + B.prall; F.gewehr.prall.max += B.winkel;
   F.gewehr.prall.je += B.flipper; F.gewehr.prall.lenkt = B.lenkt; F.gewehr.prall.sprung = B.sprung;
-  F.ueberhitzen.jeSchuss *= 1 + B.hitze; if (B.schmelz) { F.ueberhitzen.schmelz = B.schmelz; F.ueberhitzen.geladen = 10; }
+  F.ueberhitzen.jeSchuss *= 1 + B.hitze; F.weissglut.dauer += B.schmelz; F.weissglut.aus = B.ohneUlti;
   if (B.spurImmer) { const S = F.rutschen.spur; S.immer = 1; S.r = 1.5; S.dauer += 2; S.dps = 60; }
   F.weissglut.aexte = B.aexte; F.hieb.valkyrie = B.wurf;
   const K = F.flasche.knall; for (const i of [0, 1]) { K.schaden[i] *= 1 + B.knall; K.radius[i] *= 1 + B.knallWeit; }
   F.rutschen.spur.dauer += 2 * B.spur; F.rutschen.spur.dps *= 1 + 0.5 * B.spur;
   F.rutschen.ladungen += B.ladung;
   F.weissglut.reichweite += B.flammeWeit; F.weissglut.dps *= 1 + B.flamme;
-  F.ablassen.rest += B.restglut;
+  if (B.restglut) F.ablassen.kostet = 0;
   F.flasche.reserve += B.reserve; F.flasche.abklingen *= 1 + B.flascheLang; F.flasche.rakete.schaden *= 1 + B.rakete;
   A.leicht.schaden *= 1 + B.axt; A.schwer.schaden *= 1 + B.axt; A.schwer.radius += B.axtWeit;
   A.leicht.dauer /= 1 + B.axtTempo; A.leicht.treffer /= 1 + B.axtTempo;

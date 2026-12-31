@@ -27,7 +27,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Button | `quelle/button.js`, `buttonspiel.js`, `buttonbild.js` | `characters/button.md` |
 | Gefecht, Waffe | `quelle/gefecht.js`, `schuss.js`, `held.js` | `gameplay/GAMEPLAY.md` |
 | Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
-| Goliath | `quelle/goliath.js`, `szene_goliath.js` | |
+| Goliath | `quelle/goliath.js` | |
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
 | Schwierigkeit | `quelle/schwierigkeit.js`, `schwierigspiel.js`, `schwierigbild.js` | `schwierigkeit.md` |
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
@@ -40,9 +40,12 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
 | Viertel | `quelle/stadt_<viertel>.js` (`heights`, `downtown`, `riverside`, `iron`, `zero`, `kraft`, `depot`, `hafen`) | `world/<viertel>.md` |
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
+| Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
+| Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
 | Bewohner | `quelle/leute.js` | `world/BEWOHNER.md` |
+| Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 
 ## Spielablauf, Story, Oberfläche, Ton
@@ -50,9 +53,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `quelle/offenmissionen.js`, `mission01.js` | `missions/erste-20-minuten.md` |
-| Alte Kampagne | `quelle/kampagne.js`, `kampagne_daten.js` | |
+| Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
 | Story | | `story/LORE_BIBLE.md`, `story/heldengeschichten.md` |
-| Zwischensequenzen | `quelle/szene.js`, `szenen.js`, `szenenregie.js` | `zwischensequenzen.md` |
 | Menü, Heldenauswahl | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
 | HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |

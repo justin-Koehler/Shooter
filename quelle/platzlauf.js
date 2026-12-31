@@ -1,6 +1,6 @@
 // Plaza waves, the run (11 Dec): wires platzwellen.js (what comes) and platzspiel.js (score, upgrades) to the fight.
 // d (from main.js): gefecht, anzeige, klang, held, spieler, merk, menue, mitte [x, z], handy,
-//   haltMit(seite), vollesMagazin(), platzAn(an), zeitlupe(s), skillPunkt(welle), marke([x, z] | null), gerettet(),
+//   haltMit(seite), vollesMagazin(), zeitlupe(s), marke([x, z] | null), gerettet(),
 //   fern(m): to the co-op guest (only while hosting); gefuehl(art, info): optional game-feel hook (shake, bursts) – art: welle, geschafft, combo, kraft, bake
 // Co-op (11 Dec): the host runs the waves; announcements, sounds, heals, pick-ups, the beacon, the upgrade offer and the end
 // go to the guest as 'pl' messages {t, ...} and PlatzGast plays them there. Upgrades are team upgrades: both players pick one.
@@ -119,8 +119,7 @@ export class PlatzLauf {
     if (P.welle > P.rekord) { P.rekord = P.welle; d.merk.setz('platzRekord', String(P.welle)); }
     this.H(30); this.Z(1.2); this.K.geschafft(); this._fx('geschafft', { welle: P.welle });
     this.A.banner(`Wave ${P.welle} cleared`, `+${en(r.bonus)}${r.unberuehrt ? '  ·  untouched ×1.5' : ''}`, 2.4, 'blau');
-    if (P.welle % 5 === 0) d.skillPunkt(P.welle);
-    this.d.platzAn(true); this.fern('c');   // torn-down cover stands again
+    this.fern('c');   // torn-down cover stands again
   }
 
   // breather: choose one of three upgrades (the game waits)
@@ -192,39 +191,5 @@ export class PlatzLauf {
     } else A.welle(P.welle ? `${this.wort} ${P.welle} cleared` : this.titel, `${this.wort} ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: ${this.wort.toLowerCase()} ${P.rekord}` : ''}`);
     A.punkte(s.punkte);
     A.combo(s.combo, s.mult, s.combo ? Math.round(s.comboUhr / s.fenster * 20) / 20 : 0, Math.ceil(s.kraftUhr));
-  }
-}
-
-// co-op guest: plays what the host's plaza run sends, picks its own upgrade, shoots the same beacon.
-// d: anzeige, klang, held, gefecht, menue, haltMit(seite), zeitlupe(s), platzAn(an), sende(m)
-export class PlatzGast {
-  constructor(d) {
-    this.d = d; this.max0 = null; this.bake = null;
-    const D = d.gefecht.dinge, treffe = D.treffe.bind(D);
-    D.treffe = (id, s, ...r) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s, ...r); };
-  }
-  nachricht(m) {
-    const d = this.d;
-    if (!m || typeof m.t !== 'string') return;
-    if (this.max0 === null) this.max0 = d.held.max;
-    if (m.t === 'a' && ANZEIGE.includes(m.f) && Array.isArray(m.a)) d.anzeige[m.f](...m.a);
-    else if (m.t === 'k' && KLAENGE.includes(m.f)) d.klang[m.f](0);
-    else if (m.t === 'z') d.zeitlupe(Math.min(2, +m.s || 0));
-    else if (m.t === 'h') d.held.heile(Math.min(999, +m.n || 0));
-    else if (m.t === 'm') d.held.max = this.max0 + Math.min(200, +m.n || 0);
-    else if (m.t === 'c') d.platzAn(true);
-    else if (m.t === 'd' && (m.art === 'kraft' || m.art === 'herz')) d.gefecht.sammler(m.art, +m.x, +m.z, +m.dauer || 15);
-    else if (m.t === 'b') { this.weg(true); this.bake = d.gefecht.objekt('sendemast', +m.x, +m.z, +m.leben || 700); }
-    else if (m.t === 'bw') this.weg(true);
-    else if (m.t === 'o' && Array.isArray(m.liste)) { d.menue.gaben(m.liste.map((id) => GABEN.find((g) => g.id === id)).filter(Boolean), +m.welle || 1); d.haltMit('gabe'); }
-    else if (m.t === 'e' && m.e) { d.menue.ende({ ...m.e, nochmal: '' }); d.haltMit('ende'); }
-  }
-  nimm(id) { this.d.sende({ t: 'gabe', id }); }
-  // nurBake: only take the local beacon away; otherwise also undo the team's max-health upgrade
-  weg(nurBake = false) {
-    const d = this.d, o = this.bake !== null && d.gefecht.dinge.alle.get(this.bake);
-    if (o && !o.weg) { d.gefecht.dinge._weg(o); d.gefecht.bild.entferne(o); }
-    this.bake = null;
-    if (!nurBake && this.max0 !== null) { d.held.max = this.max0; this.max0 = null; }
   }
 }

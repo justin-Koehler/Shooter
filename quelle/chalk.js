@@ -19,11 +19,11 @@ export const CHALK = {
   bau: {
     linie: { name: 'WALL', kurz: 'Blocks shots', tut: 'blocks shots for 7 seconds', kosten: 30, dauer: 7, leben: 650, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
     // Der gemalte Kreis wird ein Ball aus Farbe (20:02 und 20:03): rollt los, überrollt Gegner, zieht eine Farbspur, platzt am Ende. gross: Anteil bei großen Gegnern und Bossen, die ihn abprallen lassen. Zahlen eigen
-    kreis: { name: 'BALL', kurz: 'Rolls over', tut: 'rolls off, flattens enemies and leaves paint', kosten: 45, dauer: 4.5, radius: 1, tempo: 11, lenkt: 1.1, schaden: 105, stoss: 8, platt: 0.9, gross: 0.6, wand: 2, knall: { schaden: 70, radius: 3 }, weit: 4, notweit: 2.2 },
+    kreis: { name: 'BALL', kurz: 'Rolls over', tut: 'rolls off, knocks enemies aside and leaves paint', kosten: 45, dauer: 4.5, radius: 1, tempo: 11, lenkt: 1.1, schaden: 200, stoss: 24, hoch: 6, grossStoss: 0.25, platt: 0.9, gross: 0.6, wand: 2, knall: { schaden: 150, radius: 3.5, stoss: 24 }, weit: 4, notweit: 2.2 },
     dreieck: { name: 'BOUNCE', kurz: 'Jump pad', tut: 'step on it and jump 9 metres', kosten: 20, dauer: 12, hoehe: 9, benutzungen: 3, radius: 0.95, weit: 7, notweit: 3 },
-    stern: { name: 'POP', kurz: 'Paint bomb', tut: 'grins, then blows up', kosten: 35, dauer: 3, zuender: 0.9, radius: 3.4, schaden: 220, weit: 22, notweit: 9 },
+    stern: { name: 'POP', kurz: 'Paint bomb', tut: 'grins, then blows up', kosten: 35, dauer: 3, zuender: 0.9, radius: 3.4, schaden: 220, weit: 7, notweit: 5 },   // ohne HAND landet sie nur knapp vor ihm (Justin, 31.12., 00:57); weit wirft die Hand
     hand: { name: 'HAND', kurz: 'Grabs them', tut: 'grabs enemies and squeezes', kosten: 40, dauer: 18, leben: 700, lockt: 14, knack: 0.55, radius: 2.6, zahl: 2, halt: 6, haltGross: 1, schaden: 65, hoch: 1.5, weit: 16, notweit: 5,
-      wurf: { weit: 28, tempo: 26, ausholen: 0.35 }, schnipp: { schaden: 90, stoss: 26, hoch: 7, radius: 3.4, zeit: 0.3 } },
+      wurf: { weit: 28, ziel: 45, tempo: 32, greifen: 0.3, ausholen: 1.3, schwung: 0.35 }, schnipp: { schaden: 90, stoss: 26, hoch: 7, radius: 3.4, zeit: 0.3 } },
   },
   aufbau: 0.22,
   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten

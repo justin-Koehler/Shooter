@@ -64,14 +64,14 @@ export class Spieler {
   // Körper je Held (heldenkonfig.js): { h, r, auge }
   koerper(K) { this.k.h = this.stehH = K.h; this.slide = null; this.geduckt = false; this.k.r = K.r; this.augeGrund = this.auge = K.auge; }
 
-  // Powerslide in Laufrichtung, ohne Richtung nach vorn. R: { tempo, dauer }
+  // Powerslide in Laufrichtung, ohne Richtung nach vorn. R: { tempo, dauer }. breach: Funkes Rammstoß, aufrecht, gerade, auch in der Luft
   rutsche(R) {
     let vor = this.e.vor, seit = this.e.seit;
     if (Math.hypot(vor, seit) < 0.2) { vor = 1; seit = 0; }
     const l = Math.hypot(vor, seit), sg = Math.sin(this.gier), cg = Math.cos(this.gier);
     vor /= l; seit /= l;
-    this.slide = { t: R.dauer, dauer: R.dauer, max: R.max || 19, v: Math.min(R.max || 19, R.weiter ? Math.hypot(this.vx, this.vz) : Math.max(R.tempo, this.tempo + 3)), dx: -sg * vor + cg * seit, dz: -cg * vor - sg * seit, y: this.k.y, seit };
-    this.k.h = SLIDE_H;
+    this.slide = { t: R.dauer, dauer: R.dauer, max: R.max || 19, v: Math.min(R.max || 19, R.weiter ? Math.hypot(this.vx, this.vz) : Math.max(R.tempo, this.tempo + 3)), dx: -sg * vor + cg * seit, dz: -cg * vor - sg * seit, y: this.k.y, seit, breach: !!R.breach, danach: R.danach || 0 };
+    if (!R.breach) this.k.h = SLIDE_H;
   }
   // Slide zu Ende: aufstehen, sobald über dem Kopf Platz ist
   slideEnde(extra = null) {
@@ -146,8 +146,8 @@ export class Spieler {
       this.kante = k.boden ? this.kanteZeit : Math.max(0, (this.kante || 0) - dt);
       this.merkSprung = e.war('sprung') ? 0.12 : Math.max(0, (this.merkSprung || 0) - dt);
       this.schwungUhr = Math.max(0, this.schwungUhr - dt);
-      if (!this.gesperrt && !this.geduckt && this.merkSprung > 0 && this.kante > 0 && k.vy <= 0.5) {
-        if (this.slide) { const v = this.slide.v * 0.95; this.vx = this.slide.dx * v; this.vz = this.slide.dz * v; this.schwungUhr = 0.7; this.slideEnde(extra); this.slideSprung = true; }   // der Sprung nimmt den Schwung mit
+      if (!this.gesperrt && !this.geduckt && this.merkSprung > 0 && (this.kante > 0 && k.vy <= 0.5 || this.slide && this.slide.breach)) {   // ein Sprung bricht den Breach auch in der Luft ab
+        if (this.slide) { const v = this.slide.breach ? this.slide.danach * 1.25 : this.slide.v * 0.95; this.vx = this.slide.dx * v; this.vz = this.slide.dz * v; this.schwungUhr = 0.7; this.slideEnde(extra); this.slideSprung = true; }   // der Sprung nimmt den Schwung mit
         k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; this.kante = 0; this.merkSprung = 0; }
       // pull up on a ledge: in the air, pushing forward against a wall whose top the hands can reach
       this.hochzieh = Math.max(0, (this.hochzieh || 0) - dt);
@@ -174,8 +174,8 @@ export class Spieler {
         const s = this.slide;
         s.t -= dt;
         const ab = k.boden ? s.y - k.y : 0; s.y = k.y;
-        if (ab > 0.02) { s.v = Math.min(s.max, s.v + ab * 4); s.t = Math.min(s.dauer, s.t + ab * 0.25); }   // bergab schiebt
-        const v = s.v * (0.7 + 0.3 * Math.max(0, s.t / s.dauer));
+        if (ab > 0.02 && !s.breach) { s.v = Math.min(s.max, s.v + ab * 4); s.t = Math.min(s.dauer, s.t + ab * 0.25); }   // bergab schiebt
+        const v = s.breach ? (s.t <= 0 ? s.danach : s.v) : s.v * (0.7 + 0.3 * Math.max(0, s.t / s.dauer)); if (s.breach) k.vy = Math.max(k.vy, 0) + (k.boden ? 0 : 20 * dt);
         this.vx = s.dx * v; this.vz = s.dz * v;
         if (s.t <= 0) this.slideEnde(extra);
       } else if (this.geduckt) this.slideEnde(extra);
@@ -194,7 +194,7 @@ export class Spieler {
       if (this.zug) this.zugSteht = Math.hypot(k.x - x0, k.y - y0, k.z - z0) / Math.max(dt, 1e-4) < this.zug.tempo * 0.25 ? this.zugSteht + dt : 0;
       if (this.tempo < Math.hypot(this.vx, this.vz) * 0.5) { this.vx *= 0.6; this.vz *= 0.6; }   // an der Wand: Schwung abbauen
       // Auge folgt weich (Bordsteinkanten nicht ruckeln lassen), Schritte wippen leicht
-      const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0) - (this.slide || this.geduckt ? this.auge - 0.9 : 0);
+      const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0) - (this.slide && !this.slide.breach || this.geduckt ? this.auge - 0.9 : 0);
       this.augeY += (zielY - this.augeY) * Math.min(1, 16 * dt);
       this._tritt(dt);
     }

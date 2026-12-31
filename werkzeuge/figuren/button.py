@@ -2,7 +2,7 @@
   pip install numpy scipy scikit-image fast-simplification
   python3 werkzeuge/figuren/button.py            schreibt modelle/button.fig, danach npm run bauen
 Blick nach +z, Füße y = 0, Höhe 2,35 m, links = +x. Knochen ohne Ruhedrehung. Aufbau der Datei: quelle/buttonform.js.
-netze: koerper (Fell, mit Feldern für Farbgrenze, Naht und Haarlänge), arme (feiner, für die Ego-Sicht), kram (Garn, Knopf,
+netze: koerper (Fell, mit Feldern für Farbgrenze, Naht und Haarlänge), kram (Garn, Knopf,
 Nase, Perlen), stoff (Flicken und Schal, UV in den Stoffbogen aus buttonstoff.js), watte (drei Bäusche)."""
 import json, os, sys
 import numpy as np
@@ -292,6 +292,9 @@ def baue_stoff(kram, perlen):
             for j in range(ns): b = j / (ns - 1) * 2 * np.pi; e = np.sign(np.cos(b)) * abs(np.cos(b)) ** .8 * dick * kn, np.sin(b) * hoch * (1 + .1 * np.sin(a * 7)); fa = .008 * np.sin(b * 4 + a * 6); P.append(c + d * (e[0] + fa) + A(0, 1, 0) * e[1]); UV.append((j / (ns - 1), a * .9))
         P = np.array(P); UV = np.array(UV); F = [f for i in range(nw) for j in range(ns - 1) for q in [i * ns + j] for f in ([q, q + ns, q + 1], [q + 1, q + ns, q + ns + 1])]; uv = np.stack([UV[:, 0], np.abs((UV[:, 1] % 2) - 1)], -1); t = glatt(1.45, 1.6, P[:, 1]) * .5
         k = np.tile([NAMEN.index('rumpf'), NAMEN.index('kopf'), 0, 0], (len(P), 1)); g = np.stack([1 - t, t, 0 * t, 0 * t], -1); S.dazu(P, F, '#ffffff', .92, (k, g), None, feld(4, uv[:, 0], uv[:, 1], .03))
+        # große Stiche schräg über die Windung, dort wo der Strick geflickt ist
+        for i in range(2, nw, 5):
+            m = P[i * ns:(i + 1) * ns].mean(0); q = [P[(i + v) % nw * ns + j] for v, j in ((0, 10), (0, 11), (1, 1), (1, 2))]; q = [m + (x - m) * 1.12 for x in q]; g1 = t[i * ns]; kram.rohr(q, .0105, HELL if i % 2 else '#e8a63c', .75, (np.tile([NAMEN.index('rumpf'), NAMEN.index('kopf'), 0, 0], (22, 1)), np.tile([1 - g1, g1, 0, 0], (22, 1))), 5)
     windung(1.475, -.05, .05, .07, 0); windung(1.525, -.035, .046, .062, 2)
     kn = A(.17, 1.43, .47); P = np.array([[np.sin(a) * np.cos(b), np.cos(a), np.sin(a) * np.sin(b)] for a in np.linspace(.01, 3.13, 12) for b in np.linspace(0, 2 * np.pi, 17)]); w = P * A(.075, .085, .058) * (1 + .1 * np.sin(P[:, :1] * 9 + P[:, 1:2] * 7)); F = [f for i in range(11) for j in range(16) for q in [i * 17 + j] for f in ([q, q + 1, q + 17], [q + 1, q + 18, q + 17])]
     uv = np.array([[j / 16, i / 11] for i in range(12) for j in range(17)]); S.dazu(w @ drehung((0, 0, 1), .5).T + kn, F, '#ffffff', .92, fest(len(w), 'rumpf'), None, feld(4, uv[:, 0], uv[:, 1], .03))
@@ -305,6 +308,8 @@ def baue_stoff(kram, perlen):
         def hs(tt):
             x = np.clip(tt * 3 - .5, 0, 2); a = np.minimum(np.floor(x), 1).astype(int); f = x - a; ix = np.array([NAMEN.index(f'schal_{q}{i}') for i in range(3)]); return np.stack([ix[a], ix[a + 1], 0 * a, 0 * a], -1), np.stack([1 - f, f, 0 * f, 0 * f], -1)
         S.dazu(P, F, '#ffffff', .92, hs(np.repeat(t, ns)), None, feld(4, uv[:, 0], uv[:, 1], .03))
+        for i in (4, 7, 10, 13, 16):   # breiter Saum aus einzelnen großen Stichen
+            for j, z in ((0, 1), (7, -1)): o = P[i * ns + j]; u = norm(o - bahn[i]); v = T[i] * .016; f = np.cross(T[i], u) * .03; kram.rohr([o - u * .05 + f - v, o + u * .008 + f * .5, o + u * .008 - f * .5, o - u * .05 - f + v], .0095, HELL, .75, tuple(x[:22] for x in hs(np.full(40, t[i]))), 5)
         e = P[-ns:]; Tn = T[-1]
         for j in range(9): f = j / 8 * .5; o = e[int(f * (ns - 1))]; r = Tn * .075 * RNG.uniform(.8, 1.2) + RNG.normal(0, .012, 3); kram.rohr([o - Tn * .015, o + r * .35, o + r * .7 + A(0, -.006, 0), o + r + A(0, -.014, 0)], .0085, '#a81f26', .9, tuple(x[:22] for x in hs(np.ones(40))), 5)
     for i, (o, M, a) in enumerate(perlen): P = np.array([M @ A(x * a, y * a, 0) + o for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); S.dazu(P, [[0, 1, 2], [0, 2, 3]], '#ffffff', .35, gewichte(np.repeat((HAND_ - ARMD * .07)[None], 4, 0)), None, feld(5 + i, np.array([0, 1, 1, 0.]), np.array([0, 0, 1, 1.]), .02))
@@ -358,17 +363,11 @@ def schreibe(pfad, netze, mehr):
 if __name__ == '__main__':
     grob = '--grob' in sys.argv; v = .02 if grob else .011
     P, F = netz(form, (-1.7, -.03, -.62), (1.7, 2.42, .75), v, 13000); koerper = haut(P, F)
-    # Ego-Arme: feiner, ab Mitte Oberarm abwärts
-    lo, hi = (.45, .55, -.32), (1.72, 1.6, .5); Q, G = netz(lambda p: np.maximum(form(p), -(((p - ELLE) @ ARMD) + .12)), lo, hi, .016 if grob else .0085, 9000); G = G[((Q[G].mean(1) - ELLE) @ ARMD) > -.11]
-    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
-    ki, kg = gewichte(Q); arm = [NAMEN.index(n) for n in NAMEN if n in ('arm_l', 'unterarm_l', 'hand_l', 'finger_l', 'daumen_l')]; G = G[((kg * np.isin(ki, arm)).sum(1) > .5)[G].all(1)]   # nur der Arm, nicht was vom Rumpf im Kasten liegt
-    teil = connected_components(coo_matrix((np.ones(len(G) * 2), (G[:, [0, 1]].ravel(), G[:, [1, 2]].ravel())), shape=(len(Q),) * 2), False)[1]; G = G[teil[G[:, 0]] == np.bincount(teil[G[:, 0]]).argmax()]; da = np.unique(G); neu = np.zeros(len(Q), int); neu[da] = np.arange(len(da)); Q, G = Q[da], neu[G]
-    G2 = G[:, ::-1]; Q2 = Q * A(-1, 1, 1); a, b = haut(Q, G), haut(Q2, G2); arme = {k: (np.vstack([a[k], b[k] + (len(Q) if k == 'idx' else 0)])) for k in a}
     kram, perlen = baue_kram(); stoff = baue_stoff(kram, perlen); K, S = kram.fertig(), stoff.fertig(); K.pop('uv'); S.pop('farbe')
     from scipy.spatial import cKDTree
     frei = cKDTree(np.vstack([K['pos']] + [q[0] for q in stoff.l[:8]]))
-    for m in (koerper, arme): m['feld'][:, 3] *= .1 + .9 * glatt(.022, .06, frei.query(m['pos'])[0])
-    netze = dict(koerper=koerper, arme=arme, kram=K, stoff=S)
+    koerper['feld'][:, 3] *= .1 + .9 * glatt(.022, .06, frei.query(koerper['pos'])[0])
+    netze = dict(koerper=koerper, kram=K, stoff=S)
     for i in range(3): p, f, n, ao = bausch(i + 3, 1100); netze[f'watte{i}'] = dict(pos=p, nor=n, ton=np.stack([ao, ao ** 1.05, ao ** .9], -1), idx=f)
     netze['sofa'] = sofa(5200)
     def ort(p): q = auf(p)[0]; return [round(float(x), 4) for x in (*q, *grad(q[None], .03)[0])]

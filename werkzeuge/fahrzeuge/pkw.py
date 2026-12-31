@@ -69,8 +69,8 @@ def tuerblatt(N, B, K, unten, oben, fen, xh, w, s, winkel, farbe, G, gk, glas, c
     N.an(M, ab)
 
 def pkw(N, xr=-2.45, xf=2.45, w=.93, dach=1.53, xw=(-1.5, 1.55), ra=.435, y0=.25, guertel=((-2.45, .92), (-1.8, .985), (0, .965), (1., .985), (1.9, .92), (2.45, .79)),
-        kab=((-1.86, 1.16, .815, .12, .26), (-1.2, .34, .69, .05, .13)), tuer=(-1.05, -.13, 1.0), farbe=PAINT, heck='stufe', stoss='#3a3742', chrom=CHROM, sitzf='#7a4a3a', reling=False, zier=True, nr='BK 1987', kasten_=None, licht='eckig', dachfarbe=None, gitter='rippen', tuerf=None, fen=None, seg=None, hsch=None, hinten=True, innen=True, yl=(.575, .745), zl=(.44, .76), ys=(.33, .52), hoch=1.02, radmass=None, strich=(.545, .6), griff=None, zg=.40, R=.075, xg=None, front='gitter', lack=LACK, ueber=.035, blink='#ff9a2e', glas='#25455a', auf=None):
-    S = f.STUFE; yr, rb = radmass or (RAD['r'], .23); dachfarbe = dachfarbe or farbe; tuerf = tuerf or farbe; blech = lambda N, fl, p, c, st=LACK, **k: f.blech(N, fl, p, c, lack if st == LACK else st, **k); top = kurve(*guertel); H = lambda x, z: top(x) - .055 * (np.asarray(z) / w) ** 2 + .012 * np.exp(-((np.abs(z) - .34) / .07) ** 2) * (np.asarray(x) > .9)
+        kab=((-1.86, 1.16, .815, .12, .26), (-1.2, .34, .69, .05, .13)), tuer=(-1.05, -.13, 1.0), farbe=PAINT, heck='stufe', stoss='#3a3742', chrom=CHROM, sitzf='#7a4a3a', reling=False, zier=True, nr='BK 1987', kasten_=None, licht='eckig', dachfarbe=None, gitter='rippen', tuerf=None, fen=None, seg=None, hsch=None, hinten=True, innen=True, yl=(.575, .745), zl=(.44, .76), ys=(.33, .52), hoch=1.02, radmass=None, strich=(.545, .6), griff=None, zg=.40, R=.075, xg=None, front='gitter', lack=LACK, ueber=.035, blink='#ff9a2e', glas='#25455a', auf=None, wrack=None):
+    S = f.STUFE; aufs = (-1,) if wrack else (1, -1); offen_ = lambda j, s: bool(auf and j in auf and s in aufs); NT = wrack['tuer'] if wrack else N; NS = wrack['sitze'] if wrack else N; yr, rb = radmass or (RAD['r'], .23); dachfarbe = dachfarbe or farbe; tuerf = tuerf or farbe; blech = lambda N, fl, p, c, st=LACK, **k: f.blech(N, fl, p, c, lack if st == LACK else st, **k); top = kurve(*guertel); H = lambda x, z: top(x) - .055 * (np.asarray(z) / w) ** 2 + .012 * np.exp(-((np.abs(z) - .34) / .07) ** 2) * (np.asarray(x) > .9)
     U = Umriss(xr, xf, w - .035, w - .06, .055, .07, .11, .2, .24); bauch = kurve((0, -.055), (.12, -.012), (.3, .012), (.62, .034), (.7, .018), (.86, .004), (1, -.02))
     beule = lambda x, y, z: sum(.035 * np.exp(-((x - q) / .5) ** 2 - ((y - .5) / .28) ** 2) for q in xw)
     B = Band(U, U, y0, H, R, bauch, beule, t=((2, 4, 11, 4, 3), (1, 2, 8, 2, 1), (1, 1, 4, 1, 1)), h=((0, .12, .3, .5, .62, .7, .86, 1, 1.35, 1.7, 2), (0, .3, .65, 1, 2), (0, .65, 2)))
@@ -86,7 +86,7 @@ def pkw(N, xr=-2.45, xf=2.45, w=.93, dach=1.53, xw=(-1.5, 1.55), ra=.435, y0=.25
     for s in (1, -1):
         for q in seiten: blech(N, B, q.difference(bog), farbe, sgn=s, **G)
         for j, q in enumerate((T1, T2)):
-            if not auf or j not in auf: blech(N, B, q.difference(bog), tuerf, sgn=s, **G)
+            if not offen_(j, s): blech(N, B, q.difference(bog), tuerf, sgn=s, **G)
         blech(N, B, box(t0, 0, t2, hs).difference(bog), farbe if S else '#2d2a35', LACK if S else PLASTIK, sgn=s, spalt=.012, tief=.03)
         for b in xw:   # lip of the wheel arch
             r = kreis(b, yr + .02, ra + .045, 24).difference(kreis(b, yr + .02, ra - .004, 24)).intersection(box(-9, y0 + .01, 9, 9))
@@ -95,21 +95,22 @@ def pkw(N, xr=-2.45, xf=2.45, w=.93, dach=1.53, xw=(-1.5, 1.55), ra=.435, y0=.25
             z = B.seite(box(xw[0] + ra + .07, strich[0], xw[1] - ra - .07, strich[1])); blech(N, B, z, '#2d2a35', PLASTIK, heb=.018, fase=.008, tief=.02, sgn=s); blech(N, B, B.seite(box(xw[0] + ra + .08, sum(strich) / 2 - .006, xw[1] - ra - .08, sum(strich) / 2 + .006)), chrom, METALL, heb=.0205, fase=0, tief=0, sgn=s)
         if S == 0:
             for j, q in enumerate(griff or (tuer[1] - .2, tuer[2] - .2)):
-                if auf and j in auf: continue
+                if offen_(j, s): continue
                 gr = B.seite(box(q - .1, .80, q + .05, .832)); blech(N, B, B.seite(box(q - .115, .785, q + .065, .847)), '#2b2833', PLASTIK, heb=.002, fase=.004, tief=0, sgn=s); blech(N, B, gr, chrom, METALL, heb=.03, fase=.008, tief=.022, sgn=s)
     # bumpers: thick bars with a rubber strip, standing proud
     for vorn in (1, 0) if hinten else (1,):
         c = 5 if vorn else 0; lang = 2.0 if vorn else 2.05
-        a, b = hy(ys[0], 5 if vorn else 0), hy(ys[1], 5 if vorn else 0); blech(N, B, box(c - lang, a, c + lang, b), stoss, PLASTIK if stoss != chrom else METALL, heb=.085, fase=.022, tief=.12, kante=1.5)
-        if S < 2 and front != 'glatt': blech(N, B, box(c - lang + .1, a + (b - a) * .36, c + lang - .1, a + (b - a) * .66), '#191722', GUMMI, heb=.1, fase=.006, tief=.02)
+        a, b = hy(ys[0], 5 if vorn else 0), hy(ys[1], 5 if vorn else 0); NB = wrack['stoss'] if wrack and vorn else N; blech(NB, B, box(c - lang, a, c + lang, b), stoss, PLASTIK if stoss != chrom else METALL, heb=.085, fase=.022, tief=.12, kante=1.5)
+        if S < 2 and front != 'glatt': blech(NB, B, box(c - lang + .1, a + (b - a) * .36, c + lang - .1, a + (b - a) * .66), '#191722', GUMMI, heb=.1, fase=.006, tief=.02)
         blech(N, B, box(c - 1.94, 0, c + 1.94, a + .02), '#2d2a35', PLASTIK, heb=.012, fase=.008, tief=.03)
         if S == 0 and front != 'glatt':
-            for z in (-.42, .42): q = B.stirn(box(z - .035, ys[0] - .03, z + .035, ys[1] + .03), bool(vorn)); blech(N, B, q, '#2d2a35', GUMMI, heb=.125, fase=.012, tief=.05)
+            for z in (-.42, .42): q = B.stirn(box(z - .035, ys[0] - .03, z + .035, ys[1] + .03), bool(vorn)); blech(NB, B, q, '#2d2a35', GUMMI, heb=.125, fase=.012, tief=.05)
     # nose: lamps and grille sit in real openings
     hb = hy(ys[1] - .02, 5); (ly0, ly1), (lz0, lz1) = yl, zl
     lampen = [B.stirn(rund(z0, z1, ly0, ly1, .03) if licht == 'eckig' else kreis((z0 + z1) / 2, (ly0 + ly1) / 2, .105, 20)) for z0, z1 in ((lz0, lz1), (-lz1, -lz0))]; bl = [B.stirn(rund(z0, z1, ly0, ly1, .02)) for z0, z1 in ((lz1 + .015, 1.3), (-1.3, -lz1 - .015))]; bl = [q.intersection(box(3.3, 0, 6.7, 2)) for q in bl] if front != 'glatt' else []
     gr = B.stirn(rund(-zg, zg, ly0 - .015, ly1, .03)); gr = Polygon() if front == 'glatt' else gr; maske = box(tn, hb, 10 - tn, 2).difference(unary_union(lampen + bl + [gr]))
     blech(N, B, maske, farbe, **G)
+    if wrack: blech(N, B, lampen[0], '#14121a', MATT, heb=-.07, fase=0, tief=0); lampen = lampen[1:]   # right lamp smashed
     for q in lampen: blech(N, B, q, '#fff0c8', LAMPE, heb=-.012, fase=.012 if S == 0 else 0, tief=0, kante=.7); blech(N, B, q.difference(shapely.affinity.scale(q, .9, .84)), chrom, METALL, heb=.012, fase=.006, tief=.03) if S < 2 else None
     for q in bl if front != 'glatt' else (): blech(N, B, q, '#d9701c', BLINKER, heb=.002, fase=.01, tief=.02); blech(N, B, q.difference(shapely.affinity.scale(q, .88, .84)), chrom, METALL, heb=.012, fase=.005, tief=.03) if S == 0 else None
     if S < 2 and front != 'glatt':
@@ -137,8 +138,8 @@ def pkw(N, xr=-2.45, xf=2.45, w=.93, dach=1.53, xw=(-1.5, 1.55), ra=.435, y0=.25
     felder = [haube]
     if not klappe: q = R.buffer(-.045).intersection(box(-9, -2, kx0 + kbr - .02, 2)).difference(KG.buffer(.035)); felder.append(max(polys(q), key=lambda q: q.area))
     if S < 2:
-        ka = unary_union(felder); lu = unary_union([box(tuer[j] - .004, -2, tuer[j + 1] + .004, 2) for j in auf]) if auf else Polygon(); blech(N, D, R.difference(KG2).difference(ka).difference(lu), farbe, spalt=.012, fase=.009, tief=.03, offen=lambda u, v: ka.boundary.distance(Point(u, v)) > .004)
-        for q in felder: blech(N, D, q, farbe, spalt=.012, fase=.009, tief=.03)
+        ka = unary_union(felder); lu = unary_union([box(tuer[j] - .004, -2, tuer[j + 1] + .004, 0 if wrack else 2) for j in auf]) if auf else Polygon(); blech(N, D, R.difference(KG2).difference(ka).difference(lu), farbe, spalt=.012, fase=.009, tief=.03, offen=lambda u, v: ka.boundary.distance(Point(u, v)) > .004)
+        for q in felder[1 if wrack else 0:]: blech(N, D, q, farbe, spalt=.012, fase=.009, tief=.03)
     else: blech(N, D, R.difference(KG2), farbe)
     # glasshouse
     kt = lambda x, y=None: K.zu([x], [y or dach - .3])[0][0]; tb = kt(tuer[1]); tl, tr, hd, hw0, hw1 = 1.62 if heck == 'stufe' else 1.7, 3.44, .985, .13, .9
@@ -150,13 +151,13 @@ def pkw(N, xr=-2.45, xf=2.45, w=.93, dach=1.53, xw=(-1.5, 1.55), ra=.435, y0=.25
     gk = dict(spalt=.006, fase=.007, tief=.035, innen='#8d8172', offen=lambda u, v: v > 1.99 or v < .001)
     for s in (1, -1):
         for i, ((a, b), l) in enumerate(zip(seg, fen)):
-            if auf and i in auf: tuerblatt(N, B, K, (T1, T2)[i].difference(bog), box(a, .015, b, hd), l, tuer[i + 1], w, s, auf[i], tuerf, G, gk, glas, chrom); continue
+            if offen_(i, s): tuerblatt(NT, B, K, (T1, T2)[i].difference(bog), box(a, .015, b, hd), l, tuer[i + 1], w, s, auf[i], tuerf, G, gk, glas, chrom); continue
             blech(N, K, box(a, .015, b, hd).difference(l) if l else box(a, .015, b, hd), tuerf if len(seg) == 2 else farbe, sgn=s, **gk)
     vorn = unary_union([box(tl, hd, 10 - tl, 2), box(tr, 0, 10 - tr, 2)]).difference(ws); blech(N, K, vorn, dachfarbe, **gk); rh = box(-tl, 0, tl, 2)
     if heck == 'tuer': [blech(N, K, q.difference(unary_union(hsch)), dachfarbe, **gk) for q in (box(-1.02, .0, 0, .95), box(0, .0, 1.02, .95))]; rh = rh.difference(box(-1.02, -1, 1.02, .95))
     blech(N, K, rh.difference(unary_union(hsch)) if hsch else rh, dachfarbe, **gk)
     for s in (1, -1):
-        for q in (q for j, q in enumerate(fen) if q and not (auf and j in auf)):
+        for q in (q for j, q in enumerate(fen) if q and not offen_(j, s)):
             blech(N, K, puff(q, .02) if S < 2 else q, glas, GLAS, heb=-.018, fase=0, tief=0, sgn=s)
             if S == 0: blech(N, K, puff(q, .012).difference(puff(q, -.028)), DUNKEL, GUMMI, heb=-.006, fase=0, tief=0, sgn=s)
     for q in (ws, *hsch):
@@ -168,19 +169,19 @@ def pkw(N, xr=-2.45, xf=2.45, w=.93, dach=1.53, xw=(-1.5, 1.55), ra=.435, y0=.25
     blech(N, Decke(lambda x, z: np.full(np.shape(x), y0 + .012), vz=-1), boden.difference(rk), '#211f2a', MATT, fase=0, tief=0)
     for x in xw: radkasten(N, x, yr + .02, ra - .002, w - rb - .13, w - .02)
     if S < 2 and innen:
-        blech(N, B, box(-5, .02, 5, 1.9).difference(unary_union([*((q for j in auf for q in ((T1, T2)[j], aff.scale((T1, T2)[j], -1, 1, origin=(0, 0)))) if auf else ()), bog, *[aff.scale(q, -1, 1, origin=(0, 0)) for q in polys(bog)]])), '#15131c', MATT, heb=-.034, fase=0, tief=0, innen='#6a5648', grob=2)
+        blech(N, B, box(-5, .02, 5, 1.9).difference(unary_union([*((q for j in auf for s in aufs for q in ((T1, T2)[j] if s > 0 else aff.scale((T1, T2)[j], -1, 1, origin=(0, 0)),)) if auf else ()), bog, *[aff.scale(q, -1, 1, origin=(0, 0)) for q in polys(bog)]])), '#15131c', MATT, heb=-.034, fase=0, tief=0, innen='#6a5648', grob=2)
         blech(N, Decke(lambda x, z: np.full(np.shape(x), y0 + .06)), KG, '#4a3d38', STOFF, fase=0, tief=0)
         xl = kx1 - kbf - .02; yd = top(kx1) - .05; kasten(N, xl - .3, xl + .15, yd - .3, yd, -kw + .06, kw - .06, '#3a3038', PLASTIK, .05); kasten(N, xl - .24, xl - .1, yd - .03, yd + .055, -.56, -.2, '#2b2530', PLASTIK, .03)
         ys0 = y0 + .11; xs = xl - .98
-        for z in (-.38, .38): sitz(N, xs, z, .5, sitzf, y=ys0, h=min(.62, dach - ys0 - .42))
-        if innen == 'pkw' or innen is True: sitz(N, xs - .95, 0, 1.2, sitzf, y=ys0, bank=True); kasten(N, xs - 1.42, xs - 1.16, y0 + .05, .9, -kw + .08, kw - .08, '#3a3038', STOFF, .04) if heck == 'stufe' else None
+        for z in (-.38, .38): sitz(NS, xs, z, .5, sitzf, y=ys0, h=min(.62, dach - ys0 - .42))
+        if innen == 'pkw' or innen is True: sitz(NS, xs - .95, 0, 1.2, sitzf, y=ys0, bank=True); kasten(N, xs - 1.42, xs - 1.16, y0 + .05, .9, -kw + .08, kw - .08, '#3a3038', STOFF, .04) if heck == 'stufe' else None
         elif heck != 'wand': kasten(N, xs - .5, xs - .46, y0 + .07, dach - .1, -kw + .06, kw - .06, '#6d6660', STOFF, 0)
     if S == 0:
         lenkrad(N, xl - .42, yd, -.38); rohr(N, [(dx1 - .06, dach - .13, 0), (dx1 + .02, dach - .2, 0)], .012, DUNKEL, PLASTIK, 4); kasten(N, dx1 - .02, dx1 + .02, dach - .27, dach - .19, -.12, .12, DUNKEL, PLASTIK, .015)
         for z in (-.52, .02):   # wipers
             a, b = K.P(np.array([5 + z * 1.1, 5 + z * 1.1 - .55]), np.array([.06, .2])); rohr(N, [a + [.02, .012, 0], (a + b) / 2 + [.035, .025, 0], b + [.02, .015, 0]], .009, '#1b1924', PLASTIK, 4)
         if hinten: rohr(N, [(xr + .1, .27, .5), (xr - .1, .265, .5)], .032, '#6f6a72', METALL, 8, kappe=False); rohr(N, [(xr + .05, .27, .5), (xr - .098, .265, .5)][::-1], .026, '#0d0c12', MATT, 8)
-    for s in (1, -1) if S < 2 else (): spiegel(N, tuer[2] - .16, hoch, w - .05, farbe, s)
+    for s in ((-1,) if wrack else (1, -1)) if S < 2 else (): spiegel(NT if wrack else N, tuer[2] - .16, hoch, w - .05, farbe, s)
     if S < 2: kennzeichen(N, B.P(np.array([5.]), np.array([hy(sum(ys) / 2, 5)]))[0][0] + .125, sum(ys) / 2, 1, nr); kennzeichen(N, B.P(np.array([0.]), np.array([hy(yk, 0)]))[0][0], yk, -1, nr) if hinten else None
     if reling:
         for s in (-1, 1): rohr(N, [(dx0 + .18, dach - .05, s * (dw - .1)), (dx0 + .24, dach + .035, s * (dw - .1)), (dx1 - .3, dach + .05, s * (dw - .1)), (dx1 - .2, dach - .02, s * (dw - .1))], .02, '#2d2a35', PLASTIK, 6)

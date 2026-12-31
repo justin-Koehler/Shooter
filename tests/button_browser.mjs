@@ -41,7 +41,9 @@ fs.mkdirSync(path.join(wurzel, 'tests/bilder'), { recursive: true });
 let schlecht = 0; const pruef = (was, ok, mehr = '') => { if (!ok) schlecht++; console.log(ok ? 'ok  ' : 'FEHL', was, mehr); };
 
 let r = await s.evaluate(() => { laufe(0.5); const S = __spiel, k = S.spieler.k; return { held: S.heldId, h: k.h, leben: S.gefecht.held.max, x: k.x, z: k.z }; });
-pruef('Button steht im Spiel', r.held === 'button' && r.h === 2.2 && r.leben === 750, JSON.stringify(r)); await bild('01_start');
+pruef('Button steht im Spiel', r.held === 'button' && r.h === 2.2 && r.leben === 1500, JSON.stringify(r)); await bild('01_start');
+r = await s.evaluate(() => { const S = __spiel, A = P().tatzen.anz, K = S.kamera || S.bild.kamera; laufe(1); A.gruppe.updateWorldMatrix(true, true); K.updateMatrixWorld(); const ort = (o) => { const v = o.getWorldPosition(o.position.clone()).project(K); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }; return { nadel: ort(A.nadel), rolle: ort(A.wickel), herz: ort(A.herz), hand: ort(A.K.teil.hand_l) }; });
+pruef('Nadel, Garnrolle und Armband sind in Ruhe im Bild, die Mitte ist frei', [r.nadel, r.rolle, r.herz].every(([x, y]) => x > -0.95 && x < -0.3 && y > -0.95 && y < -0.2), JSON.stringify(r));
 r = await s.evaluate(() => { const S = __spiel, L = S.gefecht.stelleAuf('trooper', { weit: 3.2, ruhig: true }); laufe(0.4); const g = window.__g = L[0]; g.leben = g.max = 900; schau(g.k.x, g.k.y + 1.2, g.k.z); laufe(1.4, { feuer: true }); return { l: g.leben, lad: P().b.ladung }; });
 pruef('Tatzen treffen und laden die Ulti', r.l < 900 && r.lad > 0, JSON.stringify(r)); await s.evaluate(() => { schau(__g.k.x, __g.k.y + 1.2, __g.k.z); laufe(0.45); laufe(0.2, { feuer: true }); }); await bild('02_tatze');
 r = await s.evaluate(() => { const S = __spiel, H = S.gefecht.held; H.leben = H.max; P().b.neu(false); H.schutz = 0; const f = P().b.fuell; H.schaden(40); return { l: H.max - H.leben, f: f - P().b.fuell }; });
@@ -59,6 +61,11 @@ r = await s.evaluate(() => { const S = __spiel, k = S.spieler.k; k.y += 7; laufe
 r = await s.evaluate(() => { const S = __spiel; S.gefecht.stelleAuf(['trooper', 'hound', 'trooper'], { weit: 9, ruhig: true }); P().b.lade(9999); druck('super'); laufe(0.75); return { an: P().b.aktiv, h: S.spieler.k.h }; }); await bild('08_wachsen');
 r = await s.evaluate(() => { const S = __spiel; S.spieler.nick = -0.25; laufe(1.3, { feuer: true }); return { an: P().b.aktiv, h: S.spieler.k.h, auge: S.spieler.augeY - S.spieler.k.y }; }); pruef('fünf Meter groß', r.an && r.h > 3, JSON.stringify(r)); await bild('09_riese');
 r = await s.evaluate(() => { const S = __spiel; laufe(9.5); return { an: P().b.aktiv, h: S.spieler.k.h }; }); pruef('wieder klein', !r.an && r.h <= 2.2, JSON.stringify(r));
-r = await s.evaluate(() => { const S = __spiel, H = S.gefecht.held; P().b.fuell = 300; H.schaden(9999); for (let i = 0; i < 8; i++) { H.leben = Math.min(H.leben, 1); H.schaden(9999); } laufe(0.5); return { tot: H.tot, sperre: S.spieler.gesperrt }; }); pruef('kann fallen', r.tot, JSON.stringify(r));
+r = await s.evaluate(() => { const S = __spiel, H = S.gefecht.held; P().b.fuell = 600; H.schaden(9999); for (let i = 0; i < 8; i++) { H.leben = Math.min(H.leben, 1); H.schaden(9999); } laufe(0.5); return { tot: H.tot, sperre: S.spieler.gesperrt }; }); pruef('kann fallen', r.tot, JSON.stringify(r));
+// Anzeige am Körper: nur Werte aus button.js, Nadel und Garnrolle in Ruhe im Bild, die Mitte frei
+r = await s.evaluate(() => { const A = P().tatzen.anz, L = {}; const b = P().b;
+  b.neu(true); const max = b.fuell, nur = (n, v, m) => { b.fuell = v * max; Object.assign(b, m); for (let i = 0; i < 90; i++) A.schritt(1 / 60, b); L[n] = { ...A.stand }; };
+  nur('voll', 1, { ladung: 0, flickUhr: 0 }); nur('halb', 0.5, { ladung: 0.5, flickUhr: 6 }); nur('leer', 0, { ladung: 0.99, gefangen: 0.7, schutz: true }); b.ladung = 1; let hoch = 0; for (let i = 0; i < 300; i++) { A.schritt(1 / 60, b); hoch = Math.max(hoch, A.stand.herz); } L.bereit = { ...A.stand, hoch }; delete b.gefangen; b.schutz = false; nur('los', 1, { ladung: 1 }); return L; });
+pruef('Anzeige am Körper folgt den Werten', r.voll.fuellung === 1 && r.voll.schleife && r.voll.perlen === 0 && r.halb.fuellung === 0.5 && Math.abs(r.halb.garn - 0.5) < 0.01 && !r.halb.schleife && r.halb.perlen === 5 && r.leer.fuellung === 0 && Math.abs(r.leer.beule - 0.7) < 0.01 && r.leer.perlen === 9 && r.bereit.hoch > 0.9 && r.bereit.herz === 0 && r.bereit.warm === 1 && r.los.beule === 0, JSON.stringify(r));
 const HELL = await hell(); pruef('Bild ist nicht schwarz', HELL > 5, HELL);
 console.log(schlecht ? `${schlecht} FEHLER` : 'alles gut', fehler.length ? fehler.slice(0, 5) : ''); await b.close(); srv.close(); process.exit(schlecht || fehler.length ? 1 : 0);

@@ -20,7 +20,7 @@ export function baueOri(c) {
   if (c.modelle.oriHand) c.modelle.oriHand().then((m) => bild.haende(m && (m.ori_hand || Object.values(m)[0]))).catch((e) => console.warn('ori_hand', e));
   gefecht.bild.falte = (g, o) => bild.an && bild.falz.besiegt(g, o);   // wen Ori besiegt, der faltet sich zusammen
   const S = () => gefecht.schlacht;
-  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0;
+  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0, flogVoll = false, falzNr = 0;
   let sprache = -99, wirft = false; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
@@ -160,7 +160,7 @@ export function baueOri(c) {
 
   // ---------- SENBAZURU
   function ulti() {
-    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', 1.1); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
+    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', ABLAUF.tusche); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
     klang.superkraft(); folge([[220, 0, 0.5], [330, 160, 0.5], [440, 320, 0.6], [659, 520, 1.1]], 'sine', 0.16); papier.drache(); stoss(1.4, 300, 0.35, 'bandpass', 0.6, { bis: 1700 }); beben(0.35); spieler.fovKick = 7; if (c.zeitlupe) c.zeitlupe(0.35);
   }
   // nur Bild und Ton: Brüllen und Standbild nach dem Zeitplan, Dinge am Weg. Kein Schaden, keine Regel hängt daran
@@ -197,7 +197,8 @@ export function baueOri(c) {
       if (g.typ === 'goliath' || g.art === 'goliath') { sprache = -99; sprich('Even steel has its weak points.'); }
     },
     schritt(dt, darf) {
-      zeit += dt; ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
+      zeit += dt; if (flogVoll && flug.kuehl <= 0) papier.wahl(); flogVoll = flug.kuehl > 0;   // the plane on the back of the hand is folded: one soft crease
+      ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
       const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), kraft = eingabe.war('kraft'), sup = eingabe.war('super'), lade = eingabe.war('nachladen'), luft = flug.an || gleitet;
       const s = S().schadenSumme || 0; if (s > summe) drache.lade(s - summe); summe = s; if (drache.bereit && !warBereit) { klang.superBereit(); papier.blaetter(10, 0.5, 0.2); anzeige.hinweis(handy ? 'SENBAZURU – ready' : 'Q: SENBAZURU', 2.4); } warBereit = drache.bereit;
       eingabe.war('nahkampf'); eingabe.war('waffe1'); eingabe.war('waffe2'); eingabe.war('waffeRad');
@@ -219,6 +220,7 @@ export function baueOri(c) {
     bild(dt) {
       blick(); const a = gefecht.anvisiert(_o, _d, 90, 0.03);
       bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, faltE: 1 - faltKuehl / ORI.falten.abklingen, gleitet, drache, junge, sen, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, feuer: wirft, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
+      if (bild.H.falzNr !== falzNr) { falzNr = bild.H.falzNr; if (falzNr > 0 && falzNr < 8) papier.knick(1 + falzNr % 3); }   // Q: every fold of the dragon snaps
       if (bild.ulti.sturm > 0) WIND.value += dt * 3.5 * bild.ulti.sturm;   // Markisen und Laub flattern im Fahrtwind
     },
     anzeige() {

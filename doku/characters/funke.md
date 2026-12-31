@@ -46,7 +46,7 @@ Maske mit zwei Seitenfiltern und Schlauch, Druckflaschen, Axt am Rücken, Funkge
 Feuerwehraxt und das heutige Gewehr. **Justin hat entschieden (30.12., 16:05): „Heutiges Gewehr behalten“.** Die BREAKER-9 kommt nicht ins Spiel, der Entwurf (`claude/project-thread-kt2akh`, 1887bd2) dient als Vorlage für Einzelteile. Nach dem Upload kommen Manometer, Kupferleitungen und türkise Zellen nach und nach ans heutige Gewehr. Unverändert bleiben weiße Panzerung, Warnzeichen, Munitionsanzeige, Handschuhe und roter Ärmel ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
 
 ## Fähigkeiten
-Gewehr, Zielen, Powerslide, Druckflasche, Axt und Schmelzschlag, Entlüften, White Heat. Texte: `quelle/heldenkonfig.js`.
+Gewehr, Backblast, Breach, Druckflasche, Axt, Entlüften und perfektes Nachladen, Flammenwerfer. Texte: `quelle/heldenkonfig.js`.
 
 ## Animationen
 Ruhe: Helm richten, Brille hochschieben, Manometer prüfen, Axt kontrollieren, Gewicht verlagern. Lauf: sportlich, kontrolliert. Haltung: selbstbewusst.
@@ -56,6 +56,9 @@ Hydrant, Dampf, Metalltüren, Rauch und Wärmebild: [Weltinteraktion](../weltint
 
 ## Darstellung in der Ich-Sicht
 Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay, Zustand aus `spiel.lage`.
+Anzeigen an der Figur (`quelle/funkeanzeige.js`, Prüfung `tests/funkeanzeige_browser.mjs`): Display = Munition, Metall = Hitze, Klappen = R (zu: lädt oder zu kalt), Zellen = Hitze bis zum Flammenwerfer (läuft er, sind alle sechs weiß, den Rest zeigt der Balken im Display; Lesart), Flasche mit Druckmesser = E, gelbe Streifen am linken Ärmel = Breach (Shift). Alles steht still; wird etwas bereit, kommt ein Impuls, einmal.
+
+Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
 
 ## Skelett und Griffpunkte
 Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).

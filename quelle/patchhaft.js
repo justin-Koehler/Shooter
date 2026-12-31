@@ -1,11 +1,8 @@
-// Patchs Magnetstiefel: laufen an Stahlwänden und unter Stahldecken. Ohne Grafik; raum = kollision.js.
+// Patchs Haftstiefel: laufen an jeder Wand und unter jeder Decke (Justin, 30. Dezember, 16:55 und 18:00). Ohne Grafik; raum = kollision.js.
 // Der Körper bleibt aufrecht (ruhiger Horizont), nur seine Lage zur Fläche ändert sich. n: Normale der Fläche, zeigt zu Patch.
-import { stoffVon } from './kollision.js';
-
-export const HAFT = { tempo: 6, sprint: 8, reichweite: 2.4, zug: 15, luft: 0.03, abstoss: 8, hoch: 6.6, bereit: 1.6, sperre: 0.18, max: 16, runter: -0.35 };
-// Stahl hält: Träger, Hochbahn, Container, Tore. Fahrende Autos, Roboter und lose Dinge nicht
-export const magnetisch = (b) => !!b && !b.aus && !b.robot && typeof b.ding !== 'number' && !b.auto && b.magnet !== false
-  && (!!(b.magnet || b.stahl || b.viadukt || b.stuetze || b.container) || (b.art !== 'glas' && !b.glas && stoffVon(b) === 'stahl'));
+export const HAFT = { tempo: 6, sprint: 8, reichweite: 2.4, zug: 15, luft: 0.03, abstoss: 8, hoch: 6.6, bereit: 1.6, sperre: 0.18, max: 16, runter: -0.35, sims: 0.5, druecken: 0.22, mindest: 1.5 };   // sims: so weit steht ein Sims vor, über den er steigt; druecken: s gegen die Wand laufen, dann geht er hoch; mindest: so hoch muss sie dafür sein
+// Alles Feste hält. Fahrende Autos, Roboter und lose Dinge nicht
+export const haltbar = (b) => !!b && !b.aus && !b.robot && typeof b.ding !== 'number' && !b.auto && b.magnet !== false;
 
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 // Normale der Kastenseite, auf der p liegt (auch für gedrehte Kästen)
@@ -30,11 +27,11 @@ export class Haft {
   _aus(k, n) { return Math.abs(n.y) > 0.5 ? k.h / 2 : k.r; }
   _strahl(raum, k, d, weit, extra) {
     const y = k.y + k.h / 2, t = raum.strahl(k.x, y, k.z, d.x, d.y, d.z, weit, extra);
-    if (!t || !magnetisch(t.kasten)) return null;
+    if (!t || !haltbar(t.kasten)) return null;
     const p = { x: k.x + d.x * t.t, y: y + d.y * t.t, z: k.z + d.z * t.t }, n = seite(t.kasten, p);
     return n.y > 0.5 ? null : { t: t.t, kasten: t.kasten, n, p };
   }
-  // Nächste magnetische Fläche: zuerst in Blickrichtung, dann ringsum und oben
+  // Nächste Fläche: zuerst in Blickrichtung, dann ringsum und oben
   suche(raum, k, blick, extra = null, weit = HAFT.reichweite) {
     const L = [blick, { x: 0, y: 1, z: 0 }], w0 = Math.atan2(blick.z, blick.x); let best = null, wert = Infinity;
     for (let i = 0; i < 8; i++) L.push({ x: Math.cos(w0 + i * Math.PI / 4), y: 0, z: Math.sin(w0 + i * Math.PI / 4) });
@@ -46,7 +43,7 @@ export class Haft {
     this.e.push({ typ: 'haftet', n: s.n, p: s.p });
   }
   los(grund = 'los') { if (!this.n) return; this.zuletzt = this.kasten; this.sperre = HAFT.sperre; this.n = this.kasten = null; this.zieht = false; this.e.push({ typ: 'los', grund }); }
-  // Vom Magneten abstoßen; liefert die Geschwindigkeit. blick: waagerecht mitgenommener Schwung
+  // Von der Fläche abstoßen; liefert die Geschwindigkeit. blick: waagerecht mitgenommener Schwung
   abstoss(k, blick, vor = 0) {
     const n = this.n, A = HAFT, d = this.decke; let vx = n.x * A.abstoss + this.vx * 0.6, vz = n.z * A.abstoss + this.vz * 0.6;
     const f = d ? 6 : Math.max(0, blick.x * n.x + blick.z * n.z) * 4 + (vor > 0 ? 2 : 0); vx += blick.x * f; vz += blick.z * f;
@@ -89,8 +86,8 @@ export class Haft {
     this._schiebe(k, vx * h, vy * h, vz * h, raum, extra, grenze);
     if (k.boden && vy < -0.5 && !this.decke) { this.los('boden'); return; }
     const t = v > 0.5 ? { x: vx / v, y: vy / v, z: vz / v } : null;
-    // innere Ecke: eine magnetische Fläche genau in Laufrichtung (Wand → Decke, Wand → Wand, mit gesenktem Blick Decke → Wand)
-    if (t && !(this.decke && this.nick >= A.runter)) { const s = this._strahl(raum, k, t, this._aus(k, t) + 0.12, extra); if (s && s.n.x * n.x + s.n.y * n.y + s.n.z * n.z < 0.5 && s.n.x * t.x + s.n.y * t.y + s.n.z * t.z < -0.6) { this._wechsel(k, s, n); return; } }
+    // innere Ecke: eine Fläche genau in Laufrichtung (Wand → Decke, Wand → Wand, mit gesenktem Blick Decke → Wand)
+    if (t && !(this.decke && this.nick >= A.runter)) { const s = this._strahl(raum, k, t, this._aus(k, t) + 0.12, extra); if (s && s.n.x * n.x + s.n.y * n.y + s.n.z * n.z < 0.5 && s.n.x * t.x + s.n.y * t.y + s.n.z * t.z < -0.6) { if (this._sims(k, t, n, raum, extra, grenze)) return; this._wechsel(k, s, n); return; } }
     const soll = this._aus(k, n) + A.luft, s = this._strahl(raum, k, { x: -n.x, y: -n.y, z: -n.z }, soll + (this.zieht ? A.reichweite + 0.4 : 0.35), extra);
     if (s && s.n.x * n.x + s.n.y * n.y + s.n.z * n.z > 0.5) {   // Kontakt halten
       this.kasten = s.kasten; this.n = s.n; const d = s.t - soll, m = klemm(d, -A.zug * h, A.zug * h); if (this.zieht && Math.abs(d) < 0.02) this.zieht = false;
@@ -109,6 +106,12 @@ export class Haft {
     // oben über die Kante: mit Schwung hinauf, sonst einfach loslassen
     if (t.y > 0.5) { k.vy = 6; this.los('kante'); this.drueber = { x: -n.x * 4, z: -n.z * 4 }; return; }
     k.x = vorher.x; k.z = vorher.z; this.los('kante');
+  }
+  // Ein schmaler Vorsprung (Sims, Fensterbank, Pfeiler): steht er weniger als HAFT.sims vor, steigt Patch darüber hinweg
+  _sims(k, t, n, raum, extra, grenze) {
+    if (this.decke) return false; const w = HAFT.sims, y = k.y + k.h / 2, weit = this._aus(k, t) + 0.6;
+    if (raum.strahl(k.x, y, k.z, n.x, n.y, n.z, w + k.r, extra) || raum.strahl(k.x + n.x * w, y + n.y * w, k.z + n.z * w, t.x, t.y, t.z, weit, extra)) return false;
+    this._schiebe(k, n.x * w, 0, n.z * w, raum, extra, grenze); this._schiebe(k, t.x * 0.1, t.y * 0.1, t.z * 0.1, raum, extra, grenze); this.zieht = true; return true;
   }
   // neue Seite: der Schwung läuft in Richtung w weiter
   _wechsel(k, s, w) {

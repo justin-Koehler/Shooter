@@ -72,7 +72,7 @@ export function baueButton(c) {
   const melde = () => { for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e); };
   const auf = (an) => { for (const q of kaesten) q.aus = !an; };
   return {
-    b, sofas, nahkampf: false,
+    b, sofas, tatzen: bild, nahkampf: false,
     neu(ganz) { if (c.modelle.button) c.modelle.button().catch(() => {}); b.neu(ganz); held.schirm = schirm; bild.zeige(true); auf(true); form = ''; koerper(true); hoch = k.y; if (!ganz) sag('wieder', 0.8, true); },
     aufraeumen(grund) { if (grund === 'pause') return; if (b.griff) b.griff.g.gesteuert = false; b.abbruch(); if (grund === 'wechsel' || grund === 'menue') { held.schirm = null; bild.zeige(false); auf(false); form = ''; } if (grund === 'wechsel') Object.assign(spieler, { laufTempo: 5, rennTempo: 8.6 }); },
     schritt(dt, darf) {
@@ -87,7 +87,7 @@ export function baueButton(c) {
       if (k.boden && v > 1) { weg += v * dt; if (weg > (b.aktiv ? 3.4 : 1.7)) { weg = 0; stoff(b.aktiv ? 0.7 : 0.16, b.aktiv ? 90 : 210); if (b.aktiv) { beben(0.14, 0.5); gefecht.bild.rauch.staub(k.x, k.z, 1.6, 1); } } }
     },
     ereignis(e) { if (e.typ === 'tot' && b.griff && b.griff.g === e.g) b.griff = null; },
-    bild(dt) { anzeige.neben([{ an: b.griffUhr <= 0 }]); bild.schritt(dt, b, { kamera, spieler, raum, extra: gefecht.extra, ruhig: !S().gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30) }); },
+    bild(dt) { bild.schritt(dt, b, { kamera, spieler, raum, extra: gefecht.extra, ruhig: !S().gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30) }); },
     anzeige() {
       const B = BUTTON, voll = Math.round(b.aktiv ? 100 : b.voll * 100), a = (uhr, ganz) => 1 - uhr / ganz;
       return {
