@@ -608,7 +608,7 @@ export class Station9 extends Offenspiel {
       [1.15, () => { kam.visible = false; halte(ben, 'kamera', null); this._pfad(ben, [[bx + 1.4, bz + 0.9, by]], 2.4); }],
       [1.9, () => { this.bild.weg(ben); delete this.cache.ben; d.klang.blech(0.8, false); this._sag(['funke', 'Alte Jacke, altes Abzeichen. Feuerwache 9.']); }],
     ]);
-    return (dt) => { t += dt; d.spieler.fovPlus = t < 2.9 ? -38 : 0; if (klappt && klappt < 1) { klappt = Math.min(1, klappt + dt * 2.2); kam.scale.x = 1 - klappt * 0.6; kam.position.y = 1.42 - klappt * 0.35; } if (luke && t > 1.9) luke.rotation.x = Math.min(0, luke.rotation.x + dt * 8); const z = A(dt); return z && t > 3; };
+    return (dt) => { t += dt; if (klappt && klappt < 1) { klappt = Math.min(1, klappt + dt * 2.2); kam.scale.x = 1 - klappt * 0.6; kam.position.y = 1.42 - klappt * 0.35; } if (luke && t > 1.9) luke.rotation.x = Math.min(0, luke.rotation.x + dt * 8); const z = A(dt); return z && t > 3; };
   }
   // 4.3: two ways; the other one takes a sensible one on her own
   _s_verfolgung() {
