@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Station 9: Figuren in Mission 4** (31.12.): das Kind zeigt, der Erwachsene klappt die Zeitung zu, Nora tritt vor; der Mann klappt seine Kamera zusammen; Ben hält die Tür auf und reibt auf der Stufe sein Abzeichen. Behoben: Ben saß im Hochbahnpfeiler.
 - **Station 9: Figuren in Mission 3** (31.12.): Chalk mustert Funke an der Treppe, der Sprung aufs Dach hat Anlauf und Landung, die Verfolger bremsen vor der gemalten Tür, die Balkonlandung läuft nach Justins Zeitablauf (Blumentopf, leichte und schwere Landung, Gießkanne) und am Tisch sitzt dein Partner auf dem Sofa.
 - **Kleinerer erster Download** (31.12.): bis zum Menü etwa 12 statt 31,5 MB. Stimmen, Physik, gemalte Autos und Kampfmusik laden erst, wenn das Menü steht (`quelle/spaeter.js`); Aufnahmen von Sätzen, die das Spiel nicht mehr sagt, sind aus `stimmen.mp3` entfernt (10,3 → 5,4 MB). Das Missionsfeld verdeckt keine Hinweise mehr.
 - **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel. In Mission 2 läuft der Diebstahl als eigene Szene (Rempler, Noras Kaffee, Griff an die leere Tasche), die Diebin landet, schaut sich um und bremst.
