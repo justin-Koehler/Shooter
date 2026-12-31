@@ -22,7 +22,8 @@ test('the Commander reads you: close in = spread out, sit still = flank, white h
 });
 test('spread out: the Troopers really take more room', () => {
   const sum = [0, 0];
-  for (let saat = 1; saat <= 12; saat++) [0, 1].forEach((mit) => { const s = neu(saat), L = [-1, 0, 1].map((x) => da(s, 'trooper', x, -14)); for (const g of L) { g.gewarnt = g.still = true; if (mit) g.befehl = { art: 'verteilen', t: 99 }; } lauf(s, { ...held(), vx: 5 }, 6); sum[mit] += mitte(L) / 12; });
+  for (let saat = 1; saat <= 12; saat++) [0, 1].forEach((mit) => { const s = neu(saat); s.schwer = { ...s.schwer, geist: 0 };   // from HERO on they spread out by themselves
+    const L = [-1, 0, 1].map((x) => da(s, 'trooper', x, -14)); for (const g of L) { g.gewarnt = g.still = true; if (mit) g.befehl = { art: 'verteilen', t: 99 }; } lauf(s, { ...held(), vx: 5 }, 6); sum[mit] += mitte(L) / 12; });
   assert.ok(sum[1] > sum[0] * 1.15, sum.join());
 });
 test('without a Commander nobody gives orders, and his death cancels the running one', () => {

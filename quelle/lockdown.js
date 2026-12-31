@@ -24,7 +24,7 @@ export const LOCKDOWN = {
     { typ: 'setze', zeit: 'gold', bauen: [['tuer', 'stahltuer', ...TUER, 3], ['hinten', 'stahltuer', ...HINTERTUER, 3]],
       stehen: [['trooper', -7.4, 59.4, OST], ['trooper', -7.4, 50.6, OST], ['trooper', -2.6, 57.6, OST]] },
     { typ: 'sicher' },
-    { typ: 'geh', ort: [3.4, -22], radius: 6, text: 'Walk south along the avenue', taste: { k: ['Shift'], t: 'Powerslide' },
+    { typ: 'geh', ort: [3.4, -22], radius: 6, text: 'Walk south along the avenue', taste: { k: ['Shift'], t: 'Breach' },
       dabei: [{ wer: 'voss', text: 'Last street of the shift, Keller. Funke, raus da: out of the truck, and stay out of trouble.' }, { wer: 'funke', text: 'You taught me that line, Chief. It was about fires.' },
         { wer: 'voss', text: 'Your squad holds a bodega at the south end. Clear the avenue on your way there. Hollow only.' }] },
     // 2 · Safe passage: two small fights, cover and reload
@@ -37,8 +37,8 @@ export const LOCKDOWN = {
     // 3 · Refusal
     { typ: 'setze', ereignis: [LEUTE] },
     { typ: 'sicher' },
-    { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Refuse the order: break the steel door with your axe', taste: { k: ['V'], t: 'Axe – hold it for one melt strike' },
-      ereignis: [LEUTE], brand: [[-9.8, 60.2, 1.3], [-9.8, 49.6, 1.3], [-9.6, 47.6, 1]], tipp: 'Stand right in front of the door and swing the axe three times, or hold V for one melt strike. Bullets do nothing to it.',
+    { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Refuse the order: break the steel door with your axe', taste: { k: ['V'], t: 'Axe – three strikes' },
+      ereignis: [LEUTE], brand: [[-9.8, 60.2, 1.3], [-9.8, 49.6, 1.3], [-9.6, 47.6, 1]], tipp: 'Stand right in front of the door and swing the axe three times. Bullets do nothing to it.',
       dabei: [{ wer: 'voss', text: 'Unit Nine. Fall back. The sector is being sealed.' }, { wer: 'funke', text: 'There are still people in there.' },
         { wer: 'voss', text: 'Those losses have been calculated. Confirm your retreat, Nine.' }, { wer: 'funke', text: 'No.' }, { wer: 'voss', text: 'Then the others light it. Step away from that door, Keller.' }, { wer: 'funke', text: 'Funke, raus da, huh? Not today.' }],
       danach: { oeffnet: ['hinten'], feindlich: true, erwacht: true } },

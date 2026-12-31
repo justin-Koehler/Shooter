@@ -151,7 +151,7 @@ ${blicke.length - ohneBlick.length} of ${blicke.length} street ends look at a la
 Without one: ${ohneBlick.map((b) => `${b.s} (${b.ende})`).join(', ') || 'none'}.
 `;
 
-const [ziel = 'doku/phase3-spieltest.md', png] = process.argv.slice(2);
+const [ziel = 'doku/archiv/phase3-spieltest.md', png] = process.argv.slice(2);
 fs.writeFileSync(ziel, md);
 console.log(JSON.stringify(zahlen));
 

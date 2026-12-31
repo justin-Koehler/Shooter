@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Ballast, BALLAST, RAEDER } from './ballast.js';
 import { Ballastbild } from './ballastbild.js';
+import { horn } from './ballastanzeige.js';
 import { GRENZE } from './plan.js';
 
 const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3(), _n = new THREE.Vector3();
@@ -10,7 +11,7 @@ const RADTEXT = { antrieb: 'DRIVE locked in', einschlag: 'IMPACT locked in', tra
 
 export function baueBallast(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, haken = c.haken || [];
-  const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken, handy });
+  const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken, handy, horn: () => horn(klang, 0.32) });
   let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, shiftSeit = 9, hatDarf = true, geruettelt = 0, rammVon = null, chefDa = false;
   const k = spieler.k, S = () => gefecht.schlacht;
   const beben = (v, max = 1.6) => { spieler.beben = Math.min(max, spieler.beben + v); };
@@ -113,7 +114,7 @@ export function baueBallast(c) {
     leer: () => { klang.leer(); const f = RAEDER.filter((r) => !b.rad[r]).map((r) => ({ antrieb: 'DRIVE (keep moving fast)', einschlag: 'IMPACT (ram a robot)', traegheit: 'INERTIA (brake at speed, take hits)' })[r]); anzeige.hinweis('Missing: ' + f[0], 1.8); },
   };
   // Zugpfeife: zwei Töne, leicht verstimmt
-  function pfiff() { if (klang.ctx) for (const f of [311, 370, 466]) { klang._ton('sawtooth', f, f * 1.01, 0.9, 0.05); klang._ton('triangle', f * 2, f * 2.01, 0.9, 0.05); } }
+  function pfiff() { horn(klang); }
   function motor(an) {
     const v = an ? b.tempo : 0;
     klang._dauer('ballastRad', 95, 2.2, 0.05 + 0.35 * Math.min(1, v / 17), an && v > 3, 'lowpass', 0.15);
@@ -170,7 +171,7 @@ export function baueBallast(c) {
     bild(dt) {
       if (!b.seil && b.seilUhr <= 0) { kamera.getWorldPosition(_o); kamera.getWorldDirection(_d); ziel = Ballast.ziel(haken, _o, _d, raum); } else ziel = null;
       const da = gefecht.schlacht.gegner.filter((g) => g.leben > 0), chef = da.some((g) => g.boss); if (chefDa && !chef && !held.tot) bild.nachBoss = 1; chefDa = chef;
-      bild.schritt(dt, b, kamera, spieler, ziel, zug, held.leben / held.max, !da.some((g) => Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30));
+      bild.schritt(dt, b, kamera, spieler, ziel, zug, held, !da.some((g) => Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30));
     },
     anzeige() {
       held.schutz = b.schild ? b.schild.punkte : 0;   // turquoise part of the life bar

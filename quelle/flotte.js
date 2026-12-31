@@ -17,7 +17,34 @@ export function ausModell(modell, mass = 1) {
   return [teil(false), teil(true)];
 }
 
-const GELB = '#f2c21a', GELB_D = '#c9950f', DUNKEL = '#23262c', ROT = '#c8321e', STAHL = '#5c6068', GLUT = '#ff6a1f';
+// HELIOS white (Justin, 30 Dec): the same tones as the AEGIS units in aegisfigur.js; orange only as a mark, sensors red
+const WEISS = '#e6e8ea', WEISS_D = '#b9c0c8', DUNKEL = '#2a2d33', MARKE = '#ff7a1f', STAHL = '#565e69', GLUT = '#f04455';
+const TAUSCH = Object.entries({ f2c21a: WEISS, c9950f: WEISS_D, e8e4da: WEISS_D, c9ced4: WEISS_D, c8321e: MARKE, '14161a': '#1c1f25', '23262c': DUNKEL, '3a3f48': DUNKEL, '5c6068': STAHL, ff7a1f: GLUT, ff5a1f: GLUT, ff3b2f: GLUT, ff4a12: GLUT, ffb020: MARKE, '39d98a': GLUT })
+  .map(([a, b]) => [new THREE.Color('#' + a), new THREE.Color(b)]);
+
+// legion.glb is still yellow: the carriers, the Walkers on their hooks and the escort drones are repainted when it has loaded (once)
+export function weisseFlotte(modelle) {
+  const um = (m) => {
+    for (const t of m.teile) { const c = t.geo.attributes.color; for (let i = 0; i < c.count; i++) { const w = TAUSCH.find(([a]) => Math.abs(a.r - c.getX(i)) + Math.abs(a.g - c.getY(i)) + Math.abs(a.b - c.getZ(i)) < 0.012); if (w) c.setXYZ(i, w[1].r, w[1].g, w[1].b); } c.needsUpdate = true; }
+    for (const k in m.kinder) um(m.kinder[k]);
+  };
+  for (const n of ['skyhook', 'skyhook_last', 'skyhook_fern', 'spaeher']) if (modelle && modelle[n] && !modelle[n].weiss) { um(modelle[n]); modelle[n].weiss = true; }
+  return modelle;
+}
+// Plates: white surfaces get dark joints and slightly different panels (in the space of the ship), everything dark stays as it is
+export function plattenStoff() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPl, vPn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPl = position; vPn = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPl, vPn;').replace('#include <color_fragment>', `#include <color_fragment>
+  { float hell = step( 0.35, min( vColor.r, min( vColor.g, vColor.b ) ) ); vec3 n = abs( normalize( vPn ) ), q = vPl * vec3( 1.05, 1.9, 0.72 ) + vec3( 0.5, 0.31, 0.2 ), w = max( fwidth( q ), 1e-4 ), f = abs( fract( q ) - 0.5 );
+    vec3 l = smoothstep( 0.5 - 0.015 - w, vec3( 0.5 ) - 0.005, f ) * step( n, vec3( 0.75 ) ) * clamp( 0.16 / w, 0.0, 1.0 );
+    float z = fract( sin( dot( floor( q ), vec3( 12.9, 78.2, 37.7 ) ) ) * 43758.5 );
+    diffuseColor.rgb *= mix( 1.0, ( 0.86 + 0.14 * z ) * ( 0.84 + 0.16 * smoothstep( -0.6, 0.4, normalize( vPn ).y ) ), hell );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.045, 0.05, 0.065 ), hell * 0.85 * max( l.x, max( l.y, l.z ) ) ); }`);
+  };
+  m.customProgramCacheKey = () => 'platten'; return m;
+}
 
 function teil(geo, hex, ort = 0, dreh = 0, gr = 0) {
   const [x, y, z] = ort || [0, 0, 0], [rx, ry, rz] = dreh || [0, 0, 0], [sx, sy, sz] = gr || [1, 1, 1];
@@ -37,37 +64,37 @@ const Zy = (r1, r2, h, a = 10) => new THREE.CylinderGeometry(r1, r2, h, a);
 // Skyhook, front is -z (like the landing ships). Returns [body, glow].
 export function skyhookGeo() {
   const k = [], g = [];
-  k.push(teil(K(1.5, 0.8, 7.2), GELB), teil(K(1.53, 0.83, 0.3), ROT, [0, 0, -2.45]), teil(K(1.15, 0.55, 3.6), DUNKEL, [0, 0.6, 0.9]));
-  k.push(teil(Ku(0.95), GELB, [0, -0.15, -3.75], 0, [1.05, 0.8, 1.25]), teil(Ku(0.9), DUNKEL, [0, -0.34, -3.7], 0, [1, 0.75, 1.2]));
+  k.push(teil(K(1.5, 0.8, 7.2), WEISS), teil(K(1.53, 0.83, 0.3), MARKE, [0, 0, -2.45]), teil(K(1.15, 0.55, 3.6), DUNKEL, [0, 0.6, 0.9]));
+  k.push(teil(Ku(0.95), WEISS, [0, -0.15, -3.75], 0, [1.05, 0.8, 1.25]), teil(Ku(0.9), DUNKEL, [0, -0.34, -3.7], 0, [1, 0.75, 1.2]));
   g.push(teil(Ri(1.0, 0.06, 4, 24), GLUT, [0, -0.13, -3.79], [Math.PI / 2, 0, 0], [1.05, 1.27, 1]));
   for (const sx of [1, -1]) for (const z of [-2.4, 2.6]) {
     k.push(teil(K(1.05, 0.3, 0.6), DUNKEL, [1.22 * sx, 0.24, z]));
-    k.push(teil(Ri(1.05, 0.2), GELB, [2.78 * sx, 0.38, z], [Math.PI / 2, 0, 0]), teil(Zy(0.22, 0.22, 0.42, 8), DUNKEL, [2.78 * sx, 0.38, z]));
+    k.push(teil(Ri(1.05, 0.2), WEISS, [2.78 * sx, 0.38, z], [Math.PI / 2, 0, 0]), teil(Zy(0.22, 0.22, 0.42, 8), DUNKEL, [2.78 * sx, 0.38, z]));
     g.push(teil(Ri(0.96, 0.04, 4, 24), GLUT, [2.78 * sx, 0.18, z], [Math.PI / 2, 0, 0]));
   }
-  for (const s of [1, -1]) k.push(teil(K(0.1, 1.3, 1.2), GELB, [0.6 * s, 0.95, 3.25], [0.35, 0, -0.5 * s]));
+  for (const s of [1, -1]) k.push(teil(K(0.1, 1.3, 1.2), WEISS, [0.6 * s, 0.95, 3.25], [0.35, 0, -0.5 * s]));
   k.push(teil(K(0.5, 0.25, 6.4), DUNKEL, [0, -0.5, 0.1]));
-  // five Walkers on the hooks: hard hat, round yellow torso, dark legs pulled up
+  // five Walkers on the hooks: helmet, round white torso, dark legs pulled up
   for (const z of [-2.3, -1.1, 0.1, 1.3, 2.5]) {
-    k.push(teil(Zy(0.06, 0.06, 0.4, 6), STAHL, [0, -0.85, z]), teil(Zy(0.2, 0.2, 0.08, 10), GELB, [0, -1.15, z]));
-    k.push(teil(Ku(0.15, 8, 5), GELB, [0, -1.12, z], 0, [1.1, 0.7, 1.1]), teil(Ku(0.3, 8, 6), GELB, [0, -1.55, z], 0, [1.05, 0.95, 0.9]));
-    for (const s of [1, -1]) k.push(teil(K(0.14, 0.5, 0.16), DUNKEL, [0.15 * s, -2.0, z - 0.12], [0.6, 0, 0]), teil(K(0.16, 0.12, 0.3), GELB_D, [0.15 * s, -2.22, z - 0.3]));
+    k.push(teil(Zy(0.06, 0.06, 0.4, 6), STAHL, [0, -0.85, z]), teil(Zy(0.2, 0.2, 0.08, 10), WEISS, [0, -1.15, z]));
+    k.push(teil(Ku(0.15, 8, 5), WEISS, [0, -1.12, z], 0, [1.1, 0.7, 1.1]), teil(Ku(0.3, 8, 6), WEISS, [0, -1.55, z], 0, [1.05, 0.95, 0.9]));
+    for (const s of [1, -1]) k.push(teil(K(0.14, 0.5, 0.16), DUNKEL, [0.15 * s, -2.0, z - 0.12], [0.6, 0, 0]), teil(K(0.16, 0.12, 0.3), WEISS_D, [0.15 * s, -2.22, z - 0.3]));
     g.push(teil(K(0.17, 0.04, 0.02), GLUT, [0, -1.23, z - 0.19]));
   }
-  // the Riveter swarm clinging to the beam: small dark humps with a yellow back
+  // the Riveter swarm clinging to the beam: small dark humps with a white back
   for (let i = 0; i < 12; i++) {
     const z = -2.8 + (i >> 1) * 1.05, s = i % 2 ? 1 : -1;
-    k.push(teil(Ku(0.17, 6, 4), GELB, [0.52 * s, -0.48, z], 0, [1, 0.6, 1.3]), teil(K(0.32, 0.05, 0.3), DUNKEL, [0.52 * s, -0.42, z]));
+    k.push(teil(Ku(0.17, 6, 4), WEISS, [0.52 * s, -0.48, z], 0, [1, 0.6, 1.3]), teil(K(0.32, 0.05, 0.3), DUNKEL, [0.52 * s, -0.42, z]));
   }
   return [mergeGeometries(k), mergeGeometries(g)];
 }
 
-// Marker drone (escort): yellow body, one big eye, two ducted rotors. 1.2 m wide, shown at double size to read from afar.
+// Marker drone (escort): white body, one big eye, two ducted rotors. 1.2 m wide, shown at double size to read from afar.
 export function drohneGeo() {
-  const k = [teil(Ku(0.26, 10, 7), GELB, 0, 0, [1.25, 0.62, 0.82]), teil(Ku(0.25, 10, 7), DUNKEL, [0, -0.05, 0], 0, [1.2, 0.6, 0.78]),
-    teil(K(0.06, 0.2, 0.14), GELB, [0, 0.22, 0.48], [0.3, 0, 0])];
+  const k = [teil(Ku(0.26, 10, 7), WEISS, 0, 0, [1.25, 0.62, 0.82]), teil(Ku(0.25, 10, 7), DUNKEL, [0, -0.05, 0], 0, [1.2, 0.6, 0.78]),
+    teil(K(0.06, 0.2, 0.14), WEISS, [0, 0.22, 0.48], [0.3, 0, 0])];
   const g = [teil(Ku(0.08, 8, 6), GLUT, [0, 0, -0.32])];
-  for (const s of [1, -1]) k.push(teil(K(0.2, 0.06, 0.1), DUNKEL, [0.28 * s, 0.05, 0]), teil(Ri(0.2, 0.035, 5, 16), GELB, [0.56 * s, 0.07, 0], [Math.PI / 2, 0, 0]));
+  for (const s of [1, -1]) k.push(teil(K(0.2, 0.06, 0.1), DUNKEL, [0.28 * s, 0.05, 0]), teil(Ri(0.2, 0.035, 5, 16), WEISS, [0.56 * s, 0.07, 0], [Math.PI / 2, 0, 0]));
   const s = new THREE.Matrix4().makeScale(2, 2, 2);
   return [mergeGeometries(k).applyMatrix4(s), mergeGeometries(g).applyMatrix4(s)];
 }
@@ -80,7 +107,7 @@ export class Flotte {
   constructor(scene, modelle = null) {
     const M = modelle || {};
     const formen = { skyhook: M.skyhook_fern ? ausModell(M.skyhook_fern) : skyhookGeo(), drohne: M.spaeher ? ausModell(M.spaeher, 3.5) : drohneGeo() };
-    const koerper = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.3 });
+    const koerper = plattenStoff();
     const glut = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
     const mesh = (geo, stoff, n) => { const m = new THREE.InstancedMesh(geo, stoff, n); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
     this.arten = {};

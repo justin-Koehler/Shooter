@@ -125,18 +125,16 @@ export class Musikdirektor extends Musik {
     }
     this.thema.currentTime = 0; this.thema.play().catch(() => {});
   }
-  // the difficulty screen colours the menu theme: STORY far away and soft, HERO as it is, LEGEND with a heartbeat, GODSLAYER over a dark drone. null: as written
+  // the difficulty screen colours the menu theme: STORY far away and soft, HERO as it is, GODSLAYER over a dark drone. null: as written
   stimmung(id) {
-    this.farbe = id; const c = this.k.ctx, F = this.themaF; if (!c || !F) return; const t = c.currentTime, W = { story: 1100, recruit: 3200, legend: 5200, godslayer: 1700 }[id] || 20000;
+    this.farbe = id; const c = this.k.ctx, F = this.themaF; if (!c || !F) return; const t = c.currentTime, W = { story: 1100, godslayer: 1700 }[id] || 20000;
     F.frequency.cancelScheduledValues(t); F.frequency.setTargetAtTime(W, t, 0.35); F.Q.setTargetAtTime(id === 'godslayer' ? 3 : 0.7, t, 0.3);
-    const an = id === 'godslayer' ? 0.16 : id === 'legend' ? 0.3 : 0;
+    const an = id === 'godslayer' ? 0.16 : 0;
     if (this.unter && this.unter.id !== id) { const u = this.unter; this.unter = null; u.g.gain.setTargetAtTime(0, t, 0.2); for (const o of u.o) o.stop(t + 1.2); }
     if (!an || this.unter) return;
     const g = c.createGain(), o = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(an, t, 0.5); g.connect(this.haupt); this.unter = { id, g, o };
-    if (id === 'godslayer') for (const [f, v] of [[36.7, 1], [55, 0.5], [55.4, 0.5], [77.8, 0.18]]) { const q = c.createOscillator(), w = c.createGain(); q.type = f > 60 ? 'triangle' : 'sawtooth'; q.frequency.value = f; w.gain.value = v; const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 160; q.connect(l); l.connect(w); w.connect(g); q.start(t); o.push(q); }
-    else { const n = c.sampleRate, b = c.createBuffer(1, Math.round(n * 0.86), n), a = b.getChannelData(0); for (const [ab, v] of [[0, 1], [0.24, 0.65]]) for (let i = 0; i < n * 0.2; i++) { const s = i / n; a[Math.round(ab * n) + i] += v * Math.sin(2 * Math.PI * (44 * s + 1.6 * (1 - Math.exp(-s * 26)))) * Math.exp(-s * 17); } const q = c.createBufferSource(); q.buffer = b; q.loop = true; q.connect(g); q.start(t); o.push(q); }
+    for (const [f, v] of [[36.7, 1], [55, 0.5], [55.4, 0.5], [77.8, 0.18]]) { const q = c.createOscillator(), w = c.createGain(); q.type = f > 60 ? 'triangle' : 'sawtooth'; q.frequency.value = f; w.gain.value = v; const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 160; q.connect(l); l.connect(w); w.connect(g); q.start(t); o.push(q); }
   }
-  vonVorn() { this.menue({ vorspann: true }); if (this.thema) this.thema.currentTime = 0; }   // for the film of the first start (szene_stadt.js)
   // seconds into the main theme while it plays, for pictures that follow it (doku/umsetzung.md); null: it does not play
   themaZeit() { return this.imMenue && this.themaLaeuft && this.thema && !this.thema.paused ? this.thema.currentTime : null; }
   _ladeSchleife() {

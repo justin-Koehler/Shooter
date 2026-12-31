@@ -83,29 +83,30 @@ function spieler(kaesten = [], e = {}) {
 }
 const lauf = (s, t, dt = 1 / 60) => { for (let i = 0; i < Math.round(t / dt); i++) s.schritt(dt); };
 
+const SLIDE = { tempo: 14, max: 15, dauer: 0.45 };   // der geduckte Slide von spieler.js; Funke selbst rammt (Breach, funke.test.mjs)
 test('Rennen geht von selbst: nach einem Moment geradeaus, nicht beim Schießen', () => {
   const s = spieler([], { vor: 1 }); lauf(s, 1.2); assert.ok(s.rennt && s.tempo > 8, String(s.tempo));
   s.ruhig = true; lauf(s, 0.5); assert.ok(!s.rennt && s.tempo < 6.3);
 });
 
 test('Slide: rund 6 m, der Körper ist niedrig, danach steht er wieder; bei 30 und 120 Bildern gleich weit', () => {
-  const weit = [30, 60, 120].map((b) => { const s = spieler(); lauf(s, 0.1, 1 / b); s.rutsche(FUNKE.rutschen); assert.ok(s.k.h <= 1.01); let n = 0; while (s.slide && n++ < 500) s.schritt(1 / b); assert.equal(s.k.h, 1.8); return -s.k.z; });
+  const weit = [30, 60, 120].map((b) => { const s = spieler(); lauf(s, 0.1, 1 / b); s.rutsche(SLIDE); assert.ok(s.k.h <= 1.01); let n = 0; while (s.slide && n++ < 500) s.schritt(1 / b); assert.equal(s.k.h, 1.8); return -s.k.z; });
   assert.ok(weit[1] > 4.5 && weit[1] < 7, String(weit)); assert.ok(Math.abs(weit[0] - weit[2]) < 0.7, String(weit));
 });
 
 test('Slide gegen die Wand endet früh und steckt nicht fest', () => {
-  const s = spieler([kasten(-5, 0, -3, 5, 4, -2)]); lauf(s, 0.1); s.rutsche(FUNKE.rutschen); lauf(s, 0.35);
+  const s = spieler([kasten(-5, 0, -3, 5, 4, -2)]); lauf(s, 0.1); s.rutsche(SLIDE); lauf(s, 0.35);
   assert.equal(s.slide, null); assert.ok(s.k.z > -2, String(s.k.z)); assert.equal(s.k.h, 1.8);
 });
 
 test('Unter einem niedrigen Träger bleibt er geduckt und steht erst draußen auf', () => {
-  const s = spieler([kasten(-5, 1.2, -9, 5, 3, -1)]); lauf(s, 0.1); s.rutsche(FUNKE.rutschen); lauf(s, 0.6);
+  const s = spieler([kasten(-5, 1.2, -9, 5, 3, -1)]); lauf(s, 0.1); s.rutsche(SLIDE); lauf(s, 0.6);
   assert.equal(s.slide, null); assert.ok(s.geduckt && s.k.h < 1.2 && s.k.z < -1, `${s.k.z} ${s.k.h}`);
   s.e.vor = 1; lauf(s, 4); assert.ok(!s.geduckt && s.k.h === 1.8 && s.k.z < -9, String(s.k.z));
 });
 
 test('Sprung aus dem Slide nimmt den Schwung mit', () => {
-  const s = spieler(); lauf(s, 0.1); s.rutsche(FUNKE.rutschen); lauf(s, 0.15); s.e.einmal.add('sprung'); lauf(s, 0.2);
+  const s = spieler(); lauf(s, 0.1); s.rutsche(SLIDE); lauf(s, 0.15); s.e.einmal.add('sprung'); lauf(s, 0.2);
   assert.ok(!s.slide && !s.k.boden && Math.hypot(s.vx, s.vz) > 9, String(Math.hypot(s.vx, s.vz)));
 });
 
@@ -117,9 +118,9 @@ test('Rückstoßfeder: schwingt über, kommt zur Ruhe und ist bei 30 und 144 Bil
 });
 
 // --- Bewegung nach Justins Testwerten
-test('Funke springt rund 1,4 m hoch und rutscht höchstens 15 m/s', () => {
+test('Funke springt rund 1,4 m hoch und der Slide geht höchstens 15 m/s', () => {
   const s = spieler(); s.sprungKraft = TRIO.funke.sprungKraft; lauf(s, 0.1); s.e.einmal.add('sprung'); let h = 0; for (let i = 0; i < 90; i++) { s.schritt(1 / 60); h = Math.max(h, s.k.y); }
-  assert.ok(Math.abs(h - 1.4) < 0.08, String(h)); s.tempo = 14; s.rutsche(FUNKE.rutschen); assert.ok(s.slide.v <= 15);
+  assert.ok(Math.abs(h - 1.4) < 0.08, String(h)); s.tempo = 14; s.rutsche(SLIDE); assert.ok(s.slide.v <= 15);
 });
 test('Rennt über Niedriges hinweg, nicht über Hohes und nicht über ein Geländer mit Abgrund', () => {
   const s = spieler([kasten(-5, 0, -13, 5, 1.05, -12)], { vor: 1 }); s.rennTempo = 9; lauf(s, 2.4); assert.ok(s.k.z < -14, String(s.k.z)); assert.ok(s.tempo > 6);
@@ -127,7 +128,7 @@ test('Rennt über Niedriges hinweg, nicht über Hohes und nicht über ein Gelän
   const d = spieler([kasten(-5, 0, -12, 5, 6, 5), kasten(-5, 6, -12, 5, 7, -11.8)], { vor: 1 }); d.k.y = 6; lauf(d, 2.4); assert.ok(d.k.z > -11.9 && d.k.y > 5.9, `${d.k.z} ${d.k.y}`);
 });
 test('Der Powerslide geht durch kleine Roboter, große halten ihn auf', () => {
-  const s = spieler(), r = (klein) => { const q = spieler(), b = { ...kasten(-0.4, 0, -2.4, 0.4, 1.8, -1.6), robot: true, klein }; for (let i = 0; i < 6; i++) q.schritt(1 / 60, [b]); q.rutsche(FUNKE.rutschen); for (let i = 0; i < 24; i++) q.schritt(1 / 60, [b]); return q.k.z; };
+  const s = spieler(), r = (klein) => { const q = spieler(), b = { ...kasten(-0.4, 0, -2.4, 0.4, 1.8, -1.6), robot: true, klein }; for (let i = 0; i < 6; i++) q.schritt(1 / 60, [b]); q.rutsche(SLIDE); for (let i = 0; i < 24; i++) q.schritt(1 / 60, [b]); return q.k.z; };
   assert.ok(r(true) < -3.5); assert.ok(r(false) > -2);
 });
 test('Schwung läuft weich aus: nach der Landung nicht abgeschnitten, nach einer halben Sekunde wieder Renntempo', () => {
@@ -135,5 +136,5 @@ test('Schwung läuft weich aus: nach der Landung nicht abgeschnitten, nach einer
   let n = 0; do s.schritt(1 / 60); while (!s.k.boden && n++ < 99); const v = -s.vz; assert.ok(v > 11.5, String(v)); lauf(s, 0.1); assert.ok(-s.vz > v - 2, String(s.vz)); lauf(s, 0.5); assert.ok(-s.vz < 9.2, String(s.vz));
 });
 test('Weiterrutschen nach dem Slide-Sprung gibt kein Tempo dazu', () => {
-  const s = spieler(); lauf(s, 0.1); s.vx = 0; s.vz = -10; s.tempo = 10; s.rutsche({ ...FUNKE.rutschen, weiter: true }); assert.equal(s.slide.v, 10);
+  const s = spieler(); lauf(s, 0.1); s.vx = 0; s.vz = -10; s.tempo = 10; s.rutsche({ ...SLIDE, weiter: true }); assert.equal(s.slide.v, 10);
 });
