@@ -1,10 +1,10 @@
 // The shore between Riverside and the harbour (Justin's "Brooklyn Alive" and the environment review): a curved park behind the
 // Station 9 plaza. The water's edge swings (uferX), the promenade follows it through six parts: sport, quiet, the way in from
 // Station 9, the lookout, families with the carousel, the pier. Here: numbers and collision; the picture is stadt_ufer_bild.js.
-import { B } from './stadt_riverside_bild.js';
 
-export const UX0 = 57.4, UZ0 = -80, UZ1 = 128;
-const PKT = [[-80, 92], [-58, 87], [-34, 76], [-8, 71], [18, 75], [42, 86], [66, 99], [88, 104], [108, 101], [128, 95]], PI = Math.PI;
+export const B = 0.17;   // height of the path at the water
+export const UX0 = 57.4, UZ0 = -168, UZ1 = 128;
+const PKT = [[-168, 93], [-124, 96], [-80, 92], [-58, 87], [-34, 76], [-8, 71], [18, 75], [42, 86], [66, 99], [88, 104], [108, 101], [128, 95]], PI = Math.PI;
 // the water's edge at z (smooth through the points)
 export function uferX(z) {
   let i = 0; while (i < PKT.length - 2 && z > PKT[i + 1][0]) i++; const [za, a] = PKT[i], [zb, b] = PKT[i + 1], h = zb - za, t = Math.min(1, Math.max(0, (z - za) / h)), s = (k) => { const p = PKT[Math.max(0, k - 1)], q = PKT[Math.min(PKT.length - 1, k + 1)]; return (q[1] - p[1]) / (q[0] - p[0]); };
@@ -33,7 +33,7 @@ const frei = (x, z) => !Object.values(PLATZ).some(([a, b, c, d]) => x > a - 1.5 
 // trees [x, z, size]: old ones and young ones
 export const UFER_BAEUME = [[62, -70, 1.1], [80.4, -73.4, 0.85], [66, -46.5, 0.7], [59.8, 27, 0.9], [66.6, -24, 1.25], [59.4, -52, 1.15], [69, 27, 0.75], [60, 47, 1.2], [66, 52, 0.8], [70, 62, 1.15], [62, 70, 0.95], [72, 79, 0.7], [90.6, 96, 1.2], [62, 102, 1.05], [92.6, 60.4, 0.8], [66.4, 111, 1.2], [84, 114, 1.15], [60.5, 81, 0.8], [93, 104, 0.75], [77.5, -51, 0.65], [71.6, -37, 0.6], [90.8, 119, 0.9]].filter(([x, z]) => frei(x, z) && x < uferX(z) - PROM - 1 && !nahWeg(x, z, 2) && Math.hypot(x - KAR[0], z - KAR[1]) > PLATZ_R + 1.8 && Math.hypot(x - PAVILLON[0], z - PAVILLON[1]) > 5 && Math.hypot(x - TEICH[0], z - TEICH[1]) > 5);
 export const LAMPEN = [], BAENKE = [];
-for (let z = -74; z < 126; z += 13) if (!imPier(z)) { LAMPEN.push([uferX(z) - PROM + 0.4, z]); if (Math.abs(z - PIER.z) > 8) BAENKE.push([uferX(z + 5) - PROM + 0.7, z + 5]); }
+for (let z = -165; z < 126; z += 13) if (!imPier(z)) { LAMPEN.push([uferX(z) - PROM + 0.4, z]); if (Math.abs(z - PIER.z) > 8 && z > -136) BAENKE.push([uferX(z + 5) - PROM + 0.7, z + 5]); }
 export const PIERBAENKE = [[112, 8, PI], [112, 20, 0], [114.5, 14, PI / 2]], KARBAENKE = [[KAR[0], KAR[1] - 11.4, 0], [KAR[0], KAR[1] + 11.4, PI]], UFERBAENKE = [...BAENKE.map(([x, z]) => [x, z, PI / 2]), ...PIERBAENKE, ...KARBAENKE];   // all benches [x, z, looks toward]: they face the water; one can sit there (offenleben.js)
 export const STREIFEN = []; for (let z = UZ0; z < UZ1; z += 2) STREIFEN.push([z, z + 2]);
 export const pierRand = () => { const { z, b, x1, kopf: k } = PIER, a = x1 - k * 2; return [[pierX + 0.2, z - b], [a, z - b], [a, z - k], [x1, z - k], [x1, z + k], [a, z + k], [a, z + b], [pierX + 0.2, z + b]]; };
@@ -75,7 +75,7 @@ function plan({ k, haken, knoten, kanten, schraeg }) {
   for (let i = 0; i < 6; i++) { schraeg(KAR[0], KAR[1], r2 + 1.2, r2 * 0.28, i * PI / 6, 4.3, 4.75, { tritt: true, art: 'holz' }); schraeg(KAR[0], KAR[1], 9, 2.4, i * PI / 6, 4.6, 5.6, { tritt: true, art: 'holz' }); } k(KAR[0] - 2.4, KAR[0] + 2.4, KAR[1] - 2.4, KAR[1] + 2.4, 5, 9.4, { tritt: true, art: 'holz' }); haken.push({ x: KAR[0], y: 9.45, z: KAR[1] });
   k(HUETTE[0] - 2.1, HUETTE[0] + 2.1, HUETTE[1] - 1.6, HUETTE[1] + 1.6, 0, B + 3.2, { deckung: true, art: 'holz' });   // the angler's hut on the pier's head
   Object.assign(knoten, { uf_1: [76, -77], uf_2: [82, -56], uf_3: [71, -34], uf_4: [66.4, -8], uf_5: [70, 11], uf_6: [81, 35], uf_6b: [84.6, 48], uf_7: [94.8, 64], uf_8: [98.6, 88], uf_9: [94, 110], uf_a: [80, 125], uf_p: [98, 14], uf_c: [58.6, -30], uf_d: [58.6, 35], uf_e: [73, 34] });
-  kanten.push('rv_s2-uf_1-uf_2-uf_3-uf_4-uf_5-uf_6-uf_6b-uf_7-uf_8-uf_9-uf_a-mb6', 'uf_5-uf_p', 'o3-uf_c-uf_3', 'pl7-uf_d-uf_e-uf_6', 'q4-uf_4');
+  kanten.push('uf_1-uf_2-uf_3-uf_4-uf_5-uf_6-uf_6b-uf_7-uf_8-uf_9-uf_a', 'uf_5-uf_p', 'o3-uf_c-uf_3', 'pl7-uf_d-uf_e-uf_6', 'q4-uf_4');
 }
 export const UFER = [{ id: 'ufer', x0: UX0, x1: PIER.x1, z0: UZ0, z1: UZ1, h: 9, plan, nah: () => {}, fern: () => {} }];
 // where grass grows (gras.js): lawn without paths, grounds, buildings; 0..1, thinner beside the ways

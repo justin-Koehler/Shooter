@@ -739,7 +739,7 @@ async function start() {
     if (online && !online.gast) koop.ruf(); else if (koop.wirt()) netz.sende('start', koop.startDaten());
   };
 
-  const leiseKraefte = () => { if (offen) offen.leise(); funkeKlang.leise(); kulisse.aus(); fracture.aus(); klang._dauer('hitzeZisch', 3000, 1, 0, false); heldenspiel.aufraeumen('pause'); };
+  const leiseKraefte = () => { funkeKlang.leise(); kulisse.aus(); fracture.aus(); klang._dauer('hitzeZisch', 3000, 1, 0, false); heldenspiel.aufraeumen('pause'); };
   const zumMenue = () => {
     if (offen) offen.schluss();
     klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();

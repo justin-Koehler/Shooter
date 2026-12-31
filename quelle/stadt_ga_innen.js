@@ -4,7 +4,7 @@ import { S, F, lcg } from './brooklynform.js';
 import { DING } from './brooklynauslage.js';
 import { waren } from './brooklynhaus.js';
 import { fach, huellen } from './brooklynplatten.js';
-import { schrift } from './stadt_zentrum.js';
+import { schrift } from './schrift.js';
 import { versetzt, schneide } from './gelaende.js';
 import { MOEBEL, DECKE, WAND } from './stadt_grandavenue.js';
 import { stuhl } from './stadt_ga_bild.js';

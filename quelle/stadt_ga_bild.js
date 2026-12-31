@@ -6,7 +6,7 @@ import { stockwerke, fenster, gesims, feuertreppe, markise, wassertank } from '.
 import { scheibe } from './brooklynzimmer.js';
 import { nische, TIEFE } from './brooklynauslage.js';
 import { fahrrad } from './brooklyngehweg.js';
-import { schrift } from './stadt_zentrum.js';
+import { schrift } from './schrift.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
 import { HAEUSER_GA, HAUS_GA, LUECKEN, TREPPE, GRANDAVENUE, H0, HS, DECKE, ave, W_AVE } from './stadt_grandavenue.js';
 import { tafelNetz } from './stadt_ga_tafeln.js';
