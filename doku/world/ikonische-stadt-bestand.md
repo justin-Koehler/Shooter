@@ -33,7 +33,7 @@ Ausbau 31.12.: Carrier (`REVIER.carrier`), Drohnen-Ladeplattformen vorn auf dem 
 Haus x 11..33, z -67..-51, Hof x 11..45, z -81..-67, Garagentrakt x 45..55, Ausfahrt zur Water Street x 33..41. Dafür weichen in der großen Karte die Kulissenhäuser o1, o2 und k4. Startpunkte für die Fahndung (Garagentore, Rolltor, Drohnenplattformen, Funkmast): `REVIER` in `quelle/stadt_revier.js`. Polizei oder AEGIS folgt dem Riss (`rissDa`).
 
 ## Meridian Bank (31.12.)
-Haus x -26,8..-11, z -81..-57, Haupteingang zur Water Street, Hintertür zum Hof. In der großen Karte weichen dafür die Kulissenhäuser n1 und k1. Daten, Personen, Sätze, `tresorZu` und `alarm`: `BANK` in `quelle/stadt_bank.js`; Bild `stadt_bank_bild.js`, Leute `stadt_bank_leute.js`. Konto: `quelle/handel.js`.
+Haus x -26,8..-11, z -81..-57, Haupteingang zur Water Street, Hintertür zum Hof. In der großen Karte weichen dafür die Kulissenhäuser n1 und k1. Daten, Personen, Sätze, `tresorZu` und `alarm`: `BANK` in `quelle/stadt_bank.js`; Bild `stadt_bank_bild.js`, Einrichtung `stadt_bank_innen.js`, eigenes Licht `raumlicht_bank.js`, Leute `stadt_bank_leute.js`. Konto: `quelle/handel.js`.
 
 ## Archiv `archiv/grosse-stadt`
 | Datei dort | Inhalt | Für | Aufwerten |

@@ -254,7 +254,7 @@ async function start() {
   { const g = klang.geschafft.bind(klang); klang.geschafft = () => { g(); schuss.sieg(); }; }   // Funke dreht nach einem Sieg das Gewehr
   anzeige.beiZiel = () => gefuehl.ton('ziel'); anzeige.beiHeil = () => gefuehl.ton('heil'); anzeige.beiUlti = () => gefuehl.ton('einrasten'); anzeige.beiBereit = () => gefuehl.ton('bereit');
   // buildings you can enter: cellars and shafts below 0, and the walk graph for robots
-  for (const b of W.innen || []) raum.gruben.push(...(b.gruben || [])); if (GB && GB.gelaende) raum.gelaende = GB.gelaende;
+  for (const b of W.innen || []) raum.gruben.push(...(b.gruben || [])); raum.gruben.push(...(W.graubox?.gruben || [])); if (GB && GB.gelaende) raum.gelaende = GB.gelaende;
   gefecht.schlacht.innen = W.innen || [];
   gefecht.flaschen = null;   // set below, once Funke's tanks exist
   const held = gefecht.held, schlacht = gefecht.schlacht;
