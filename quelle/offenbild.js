@@ -11,7 +11,8 @@ import { Feuer } from './feuer.js';
 import { Form } from './brooklynform.js';
 import { bauStoff } from './brooklynstoff.js';
 import { limousine } from './brooklynplatz.js';
-import { zeichne } from './offenzeichen.js';
+import { zeichneSchild, zeichneErfolg } from './offenzeichen.js';
+import { SYMBOLE } from './offenplan.js';
 
 const DRINNEN = [[45, 49.5], [50.8, 49.6], [43, 52.5], [50.5, 53.6], [45, 56], [52.4, 57], [41.6, 49.8], [48.8, 56.6]];   // clear of the truck in the left bay and of the columns
 // the relief robots wear blue eyes; when AEGIS turns they go back to the red of every other AEGIS unit (Justin, 30 Dec)
@@ -28,6 +29,8 @@ export const maltafel = (w, h, mal) => { const c = document.createElement('canva
 
 // fire strength per car state: 1 crash, 2 catches, 3 on fire, 4 critical, 5 put out, 6 burnt out
 const BRAND = [0, 0.25, 0.65, 1, 0, 0];
+export const SCHILD_WEIT = 130;   // metres: from here on the sign of a mission is visible
+const ERFOLG_DAUER = 5;
 export class Offenbild {
   constructor(scene, { leute, helden, figurStoff, boden, funken = () => {}, stufe = () => 'mittel', kamera = null, wirkung = null }) { Object.assign(this, { leute, helden, figurStoff, boden, funken, stufe, kamera, wirkung, t: 0, dinge: [], zu: new Map(), schilder: new Map() }); this.g = new THREE.Group(); this.g.name = 'offenewelt'; scene.add(this.g); }
   ort(o, x, z, gier = 0, hoch = 0) { o.position.set(x, this.boden(x, z) + hoch, z); o.rotation.y = gier; return o; }
@@ -146,12 +149,51 @@ export class Offenbild {
     const zeige = u.zustand; u.zustand = (n) => { zeige(n); f.setStaerke(BRAND[n - 1] || 0); };
     const d = this._dazu(u.o, (q, dt) => { u.schritt(dt); f.stufe = this.stufe(); f.schritt(dt, this.kamera, this.wirkung); }, gruppe); d.ende = () => f.weg(); return d;
   }
-  // the sign over a place: small, in the world, only near by
-  schild(id, art, wer, x, z, hoch) {
-    let s = this.schilder.get(id); if (!s) { const c = document.createElement('canvas'); c.width = c.height = 128; zeichne(c.getContext('2d'), art, 64, 64, 50, { wer }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 8; this.g.add(s); this.schilder.set(id, s); s.userData.y = this.boden(x, z) + hoch; }
-    s.position.set(x, s.userData.y + Math.sin(this.t * 1.6 + x) * 0.05, z); s.userData.an = true; return s;
+  // the sign over a place, in the world: far off the shape and its word with a thin column of light under it, close by
+  // also the name and the key. nah: see zeichneSchild
+  schild(id, art, wer, x, z, hoch, nah = null) {
+    let s = this.schilder.get(id);
+    if (s && s.userData.art !== art) { this._schildWeg(id, s); s = null; }
+    if (!s) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 8; s.center.set(0.5, 0.45);
+      const stoffL = new THREE.MeshBasicMaterial({ color: SYMBOLE[art].farbe, transparent: true, depthWrite: false, fog: false, toneMapped: false }), licht = new THREE.Group();
+      const saeule = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, 14, 8, 1, true).translate(0, 7, 0), stoffL), kreis = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.05, 6, 36).rotateX(Math.PI / 2).translate(0, 0.08, 0), stoffL);
+      licht.add(saeule, kreis); licht.position.set(x, this.boden(x, z), z);
+      s.userData = { art, c, licht }; this.g.add(s, licht); this.schilder.set(id, s);
+    }
+    const u = s.userData, stand = JSON.stringify([wer, nah]);
+    if (u.stand !== stand) { u.stand = stand; zeichneSchild(u.c.getContext('2d'), art, wer, nah); s.material.map.needsUpdate = true; }
+    u.licht.position.x = x; u.licht.position.z = z; u.nah = !!nah; u.x = x; u.z = z; u.y = this.boden(x, z) + (nah ? 1.8 : hoch); u.an = true; return s;
   }
-  schilderEnde(kamera) { for (const [id, s] of this.schilder) { if (!s.userData.an) { this.g.remove(s); s.material.map.dispose(); s.material.dispose(); this.schilder.delete(id); continue; } s.userData.an = false; const d = s.position.distanceTo(kamera.position); s.scale.setScalar(0.42 * Math.max(1, d / 13)); s.material.opacity = klemm((48 - d) / 8); } }
+  _schildWeg(id, s) { const { licht } = s.userData; this.g.remove(s, licht); s.material.map.dispose(); s.material.dispose(); licht.children[0].material.dispose(); for (const m of licht.children) m.geometry.dispose(); this.schilder.delete(id); }
+  schilderEnde(kamera) {
+    const vorn = kamera.getWorldDirection(this._vorn || (this._vorn = new THREE.Vector3()));
+    for (const [id, s] of this.schilder) {
+      const u = s.userData; if (!u.an) { this._schildWeg(id, s); continue; } u.an = false;
+      s.position.set(u.x, u.y + Math.sin(this.t * 1.6 + u.x) * 0.05, u.z);
+      let d = Math.hypot(u.x - kamera.position.x, u.z - kamera.position.z);
+      // standing right at it, the board stays in sight in front of the eyes
+      if (u.nah && d < 2.6) { const l = Math.hypot(vorn.x, vorn.z) || 1; s.position.x = kamera.position.x + vorn.x / l * 2.6; s.position.z = kamera.position.z + vorn.z / l * 2.6; d = 2.6; }
+      const b = u.nah ? 0.52 * Math.max(2.6, d) : 0.3 * Math.max(9, d); s.scale.set(b, b * 0.75, 1); s.material.depthTest = !u.nah;
+      const fern = klemm((SCHILD_WEIT - d) / 20); s.material.opacity = fern; u.licht.children[0].material.opacity = 0.75 * fern * klemm((d - 2) / 6);
+    }
+    this._erfolg(kamera, vorn);
+  }
+  // the moment after a race: a board that floats in front of the hero for a few seconds
+  erfolg(e) {
+    this.erfolgWeg();
+    const c = document.createElement('canvas'); c.width = 768; c.height = 420; zeichneErfolg(c.getContext('2d'), e);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 20; this.g.add(s); this.tafel = { s, t0: this.t };
+  }
+  erfolgWeg() { const E = this.tafel; if (!E) return; this.g.remove(E.s); E.s.material.map.dispose(); E.s.material.dispose(); this.tafel = null; }
+  _erfolg(kamera, vorn) {
+    const E = this.tafel; if (!E) return; const alt = this.t - E.t0; if (alt > ERFOLG_DAUER) { this.erfolgWeg(); return; }
+    E.s.position.copy(kamera.position).addScaledVector(vorn, 3); E.s.position.y += 0.75;
+    const b = 1.9 * (1 + 0.35 * Math.max(0, 1 - alt / 0.25)); E.s.scale.set(b, b * 420 / 768, 1); E.s.material.opacity = klemm(alt * 8) * klemm((ERFOLG_DAUER - alt) * 2);
+  }
   // a pages of a comic, turning slowly
   seite(p) { const t = maltafel(128, 180, (x, w, h) => { x.fillStyle = '#f5e9d3'; x.fillRect(0, 0, w, h); x.fillStyle = '#a3423d'; x.fillRect(8, 8, 112, 40); x.fillStyle = '#f5e9d3'; x.font = 'italic 900 22px sans-serif'; x.fillText('IRON', 14, 26); x.font = 'italic 900 16px sans-serif'; x.fillText('PANTHEON', 14, 43); for (const [a, b, c, d, f] of [[8, 54, 54, 56, '#42dccb'], [66, 54, 54, 56, '#ffbc48'], [8, 116, 112, 56, '#813bdb']]) { x.fillStyle = f; x.fillRect(a, b, c, d); x.fillStyle = '#191724'; x.beginPath(); x.arc(a + c / 2, b + d * 0.42, 9, 0, 7); x.fill(); x.fillRect(a + c / 2 - 12, b + d * 0.55, 24, d * 0.4); } }), o = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.48), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 })); o.add(m); this.ort(o, p.ort[0], p.ort[1], 0, 1.1); return this._dazu(o, () => { o.rotation.y = this.t * 0.9; m.position.y = Math.sin(this.t * 1.7) * 0.08; }, 'seite' + p.id); }
   ring(x, z, gruppe) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.09, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.4, 2.6) })), i = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.035, 6, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.7, 1.5) })); const o = new THREE.Group(); o.add(m, i); this.ort(o, x, z, 0, 2); const d = this._dazu(o, () => { const p = this.spieler; if (p) o.rotation.y = Math.atan2(p.x - x, p.z - z); }, gruppe); d.eigen = true; return d; }
