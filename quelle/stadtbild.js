@@ -18,7 +18,7 @@ import { baueSpuren } from './stadt_spuren.js';
 import { baueRegung } from './stadt_regung.js';
 import { rasen, UX0, UZ0, UZ1 } from './stadt_ufer.js';
 import { grundStoff } from './brooklynstoff.js';
-import { sortiere, FEIN, BODEN } from './brooklynferne.js';
+import { sortiere, zerlege, FEIN, BODEN } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
 import { RING } from './stadt_bahn.js';
 import { WOHNUNGEN, grube } from './wohnung.js';
@@ -99,10 +99,12 @@ export class Stadt {
     }
     // landmarks: one mesh each near by, in the far mesh of their field otherwise
     this.teile = TEILE.map((T, i) => { const nr = P.anzahl + i, f = new Form(), g = new Form(), k = 'teil' + Math.floor(T.x0 / KASTEN) + ',' + Math.floor(T.z0 / KASTEN), w = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); const ty = teilHoehe(T), auf = (q, fn) => q.in(0, ty, 0, 0, fn); const dazu = []; auf(f, () => auf(g, () => dazu.push(...(T.nah(f, { schilder, glas: g }) || [])))); auf(w.f, () => T.fern(w.f)); while (w.b.length < w.f.s.length) w.b.push(nr);
-      const geo = f.geometrie(), h = sortiere(geo), me = new THREE.Mesh(geo, stoff); me.name = 'st_teil_' + T.id; if (T.glas) { const s = new THREE.Mesh(g.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.16, depthWrite: false })); s.name = 'st_glas'; dazu.push(s); } if (dazu.length) me.add(...dazu); me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return { T, nr, me, h }; });
+      const me = new THREE.Group(); me.name = 'st_teil_' + T.id;
+      const stuecke = zerlege(f.geometrie(), 32).map((geo) => { const h = sortiere(geo), x = new THREE.Mesh(geo, stoff); x.name = me.name; x.castShadow = x.receiveShadow = true; x.matrixAutoUpdate = false; me.add(x); return { x, h, box: geo.boundingBox }; });
+      if (T.glas) { const s = new THREE.Mesh(g.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.16, depthWrite: false })); s.name = 'st_glas'; dazu.push(s); } if (dazu.length) me.add(...dazu); me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return { T, nr, me, stuecke }; });
     for (const e of P.eigen) { const k = Math.floor(e.P[0][0] / KASTEN) + ',' + Math.floor(e.P[0][1] / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); eigenFern(g.f, e); while (g.b.length < g.f.s.length) g.b.push(e.block); }
     for (const h of umland()) { const hy = strassenHoehe(Math.max(h.x, -430), h.z); const A = ARTEN[h.art], k = 'um' + Math.floor(h.x / 400) + ',' + Math.floor(h.z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, hy, h.z, h.a), () => baueFern(g.f, A, h.art)); while (g.b.length < g.f.s.length) g.b.push(190); }   // 190: a block that is never "near" (Vector4 starts with w = 1, so 191 hid them)
-    for (const g of fern.values()) { const geo = g.f.geometrie(); geo.setAttribute('aBlock', new THREE.Float32BufferAttribute(g.b, 1)); const me = new THREE.Mesh(geo, fs); me.name = 'st_fern'; me.matrixAutoUpdate = false; welt.add(me); }
+    for (const g of fern.values()) { const geo = g.f.geometrie(); geo.setAttribute('aBlock', new THREE.Float32BufferAttribute(g.b, 1)); for (const teil of zerlege(geo, 150)) { const me = new THREE.Mesh(teil, fs); me.name = 'st_fern'; me.matrixAutoUpdate = false; welt.add(me); } }
     // buildings of their own shape, one mesh for each block; walls and stairs of the terraces
     this.eigen = []; for (const b of new Set(P.eigen.map((e) => e.block))) { const L = P.eigen.filter((e) => e.block === b), g = new Form(); for (const e of L) eigenNah(g, e); const geo = g.geometrie(), h = sortiere(geo), me = new THREE.Mesh(geo, stoff); me.name = 'st_eigen'; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); this.eigen.push({ b, me, h }); }
     { const g = new Form(); mauernNah(g, P.mauern, P.treppen); if (P.mauern.length) { const me = new THREE.Mesh(g.geometrie(), stoff); me.name = 'st_mauern'; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); ferne && ferne.nimm && ferne.nimm(me); } }
@@ -130,7 +132,7 @@ export class Stadt {
   }
   setzeStufe(s) { if (s === this.stufe) return; this.stufe = s; this.spuren.setzeStufe(s); this.regung.setzeStufe(s); blickNeu(); }
   _teile(o, weit, grund, fein) {
-    for (const { T, nr, me, h } of this.teile) { const d = Math.hypot(Math.max(T.x0 - o.x, 0, o.x - T.x1), Math.max((T.nord ?? T.z0) - o.z, 0, o.z - T.z1)), da = d < weit + (me.visible ? 8 : 0) && !(T.aus && T.aus()); me.visible = da; this.nahFeld[nr >> 2].setComponent(nr & 3, da ? 1 : 0); if (!da) continue; const grenze = grund + Math.max(0, d - 6) * fein; let a = 0, b = h.length; while (a < b) { const m = (a + b) >> 1; if (h[m] >= grenze) a = m + 1; else b = m; } me.geometry.setDrawRange(0, a * 3); }
+    for (const { T, nr, me, stuecke } of this.teile) { const d = Math.hypot(Math.max(T.x0 - o.x, 0, o.x - T.x1), Math.max((T.nord ?? T.z0) - o.z, 0, o.z - T.z1)), da = d < weit + (me.visible ? 8 : 0) && !(T.aus && T.aus()); me.visible = da; this.nahFeld[nr >> 2].setComponent(nr & 3, da ? 1 : 0); if (!da) continue; for (const { x, h, box } of stuecke) { const e = Math.hypot(Math.max(box.min.x - o.x, 0, o.x - box.max.x), Math.max(box.min.z - o.z, 0, o.z - box.max.z)), grenze = grund + Math.max(0, e - 6) * fein; let a = 0, b = h.length; while (a < b) { const m = (a + b) >> 1; if (h[m] >= grenze) a = m + 1; else b = m; } x.geometry.setDrawRange(0, a * 3); } }
   }
   _nah(o, weite) { this.felder.forEach((f, i) => { const d = Math.hypot(Math.max(f.x0 - o.x, 0, o.x - f.x1), Math.max(f.z0 - o.z, 0, o.z - f.z1)), war = this.nahFeld[i >> 2].getComponent(i & 3) > 0.5; this.nahFeld[i >> 2].setComponent(i & 3, d < weite + (war ? 6 : 0) ? 1 : 0); }); }
   _eigen(o, grund, fein) { for (const { b, me, h } of this.eigen) { me.visible = this.istNah(b); if (!me.visible) continue; const f = this.felder[b], d = Math.hypot(Math.max(f.x0 - o.x, 0, o.x - f.x1), Math.max(f.z0 - o.z, 0, o.z - f.z1)), grenze = grund + Math.max(0, d - 6) * fein; let u = 0, v = h.length; while (u < v) { const m = (u + v) >> 1; if (h[m] >= grenze) u = m + 1; else v = m; } me.geometry.setDrawRange(0, u * 3); } }
