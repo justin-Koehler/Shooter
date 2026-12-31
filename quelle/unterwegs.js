@@ -45,9 +45,4 @@ export class Unterwegs {
     const z = this.bahn.fahrt(); this.uhr = (this.uhr || 0) - dt; if (z) { const h = z.halt && z.zustand === 'fahrt' ? z.halt : null; if (h && h !== this.halt) { this.halt = h; this.hinweis(`Line A · next stop ${h.name}`, 3); } return; } this.halt = null; if (this.uhr > 0) return; this.uhr = 1;
     let da = null; if (k.y > HB.geh - 0.3 && k.y < HB.geh + 1.2) for (const h of this.bahn.orte) if (Math.hypot(h.x - k.x, h.z - k.z) < h.l + 3) da = h; if (da === this.steig) return; this.steig = da; const t = da ? this.bahn.wartet(da.name) : Infinity; if (t < 400) this.hinweis(t < 1 ? `${da.name} · Line A is here` : `${da.name} · next train in ${Math.max(5, Math.round(t / 5) * 5)} s`, 3);
   }
-  // put the player on the platform and let the next train come soon (call it while the picture is black); false: no trains now
-  einsteigen(name) {
-    const B = this.bahn, g = B.gleise.find((q) => q.halte.some((h) => h.name === name)); if (!B.dienst || !g) return false; const s = g.halte.find((h) => h.name === name).s, a = g.punkt(s, { x: 0, z: 0 }), b = g.punkt(s + 1, { x: 0, z: 0 }), dx = b.x - a.x, dz = b.z - a.z, K = B.klang;
-    B.klang = null; B.hoere(null); B.vorspulen(name, g.seite, 9); B.klang = K; this.spieler.setzeOrt(a.x - dz * 3.5, a.z + dx * 3.5, Math.atan2(-dx * 0.5 - dz, -dz * 0.5 + dx), HB.geh + 1); this.mitfahrt.auf = null; this.steig = B.ort(name); this.hinweis(`${name} · Line A is coming`, 3); return true;
-  }
 }

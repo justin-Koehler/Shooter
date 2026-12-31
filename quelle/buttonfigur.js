@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { buttonForm } from './buttonform.js';
 import { buttonStoff } from './buttonstoff.js';
 import { Buttonleben } from './buttonleben.js';
+import { klemm, weich } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (t) => { t = klemm(t); return t * t * (3 - 2 * t); };
 // Wo Watte austritt: [Riss, Form, Größe, sichtbar schon ganz gefüllt (Anteil), ab welcher Füllung sie quillt]
 const WATTE = [['ohr', 0, 0.2, 0.8, 0.9], ['bauch', 1, 0.17, 0.62, 0.98], ['kopf', 2, 0.13, 0, 0.72], ['schulter', 1, 0.17, 0, 0.8], ['ruecken', 0, 0.2, 0, 0.62], ['bein', 2, 0.15, 0, 0.5], ['arm', 0, 0.14, 0, 0.42], ['seite', 1, 0.19, 0, 0.3]];
 export const SCHALEN = { hoch: 14, mittel: 8, niedrig: 0, kartoffel: 0 };

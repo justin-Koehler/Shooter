@@ -2,7 +2,8 @@
 // einer Pfadtextur, Schuppen, Mähne, Beine, Kiefer und Bänder bewegt dasselbe Programm. Farben und Ablauf: Justin, 30.12. 10:54. Liest nur Zustände.
 import * as THREE from 'three';
 import { ORI } from './ori.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, misch = (a, b, f) => a + (b - a) * f;
+import { klemm, weich } from './mathe.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), misch = (a, b, f) => a + (b - a) * f;
 export const FARBEN = { elfenbein: 0xf4e8d0, creme: 0xe2cfae, zinnober: 0xc63832, wein: 0x781d27, gold: 0xd9a441, glanz: 0xffe39a, tusche: 0x24202e, violett: 0x8d7a9c };
 const F = FARBEN, KOPF = 3, LANG = ORI.drache.lang, LG = LANG + 8, PN = 112;
 const saat = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };

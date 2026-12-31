@@ -6,7 +6,7 @@
 //   Same seed and same decisions → same ways, rooms and offers. Every choice and every reward counts exactly once.
 import { zufall } from './zufall.js';
 import { platzWelle } from './platzwellen.js';
-import { angebot, gesetzWahl, karte, opfer, rechne, fusionen, kartenFuer, passt, KARTEN, OPFER, FUSIONEN, FLUECHE } from './infinity_karten.js';
+import { angebot, gesetzWahl, karte, opfer, rechne, fusionen, kartenFuer, passt, OPFER, FUSIONEN, FLUECHE } from './infinity_karten.js';
 
 export const SEED_MAX = 1000000;
 // one number out of several (seed, level, player …): neighbours give unrelated random numbers

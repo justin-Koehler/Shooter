@@ -1,8 +1,8 @@
 // Gemaltes rund um Doodle: Zeichnung auf dem Asphalt, Wandgraffiti, Flügel aus Farbspritzern, Schatten, Comic-Zeichen.
 import * as THREE from 'three';
 import { F, zug } from './chalkkunst.js';
+import { klemm } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 let saat = 5; const zf = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; }, zz = (a) => (zf() - 0.5) * 2 * a;
 function leinwand(b, h = b) { const c = document.createElement('canvas'); c.width = b; c.height = h; const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; return [c, x]; }
 const textur = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }, TX = {}, tex = (n, tu) => TX[n] || (TX[n] = tu());

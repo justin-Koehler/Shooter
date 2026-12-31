@@ -5,7 +5,7 @@
 // Pivots of Funke: bein_l, bein_r, rumpf, arm_l, arm_r, kopf, waffe. Patch: rumpf, kopf, arm_l, arm_r, antenne. Ballast moves himself (figur.leben).
 import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
-import { alsObjekt, ladeGlb } from './modelle.js';
+import { alsObjekt, gesicht, ladeGlb } from './modelle.js';
 import { ladeButton } from './buttonform.js';
 import { buttonModell, SCHALEN } from './buttonfigur.js';
 import { ballastModell } from './ballastfigur.js';
@@ -97,7 +97,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();
     const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : this._stoff(a))); this.zeigt = id; this.geste = this.vor2 = null; this.nah = 0; if (this.mech) this.mech.visible = false;
-    if (this.maler) this.maler(F);
+    gesicht(F, true); if (this.maler) this.maler(F);   // off duty: Funke without helmet and mask
     F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
     for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
@@ -120,7 +120,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   // the second hero in the depot. Now and then Ballast turns to Button, straightens his scarf or mends a seam
   _neben(id) {
     if (this.zweiter) { this.zweiter.removeFromParent(); this.zweiter = null; } const m = this.modelle['held_' + id]; if (!m) { if (id === 'button') this._button().then((da) => { if (da && this.S.neben === id && !this.zweiter) this._neben(id); }); return; }
-    const F = this.zweiter = alsObjekt(m, (a) => this._stoff(a)); F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } }); this.halle.szene.add(F); this.schalUhr = 6; this.schalDreh = 0;
+    const F = this.zweiter = alsObjekt(m, (a) => this._stoff(a)); F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } }); this.halle.szene.add(F); this.schalUhr = 6;
   }
   _zuzweit(dt) {
     const Z = this.zweiter, F = this.figur; if (!Z || !Z.leben) return; Z.visible = this.seite !== 'tafel' && F.visible; if (!Z.visible) return;

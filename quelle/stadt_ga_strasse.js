@@ -2,7 +2,7 @@
 // a food cart, traces of use. Places: STRASSE_GA and AUFBAU (stadt_grandavenue.js).
 import { S, F } from './brooklynform.js';
 import { fahrrad } from './brooklyngehweg.js';
-import { schrift } from './stadt_zentrum.js';
+import { schrift } from './schrift.js';
 import { hoeheBei } from './stadtplan.js';
 import { STRASSE_GA as T, AUFBAU, KIOSK, HAUS_GA, ave, W_AVE } from './stadt_grandavenue.js';
 import { stuhl, strauss } from './stadt_ga_bild.js';

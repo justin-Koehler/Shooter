@@ -7,7 +7,7 @@ import { limousine } from './brooklynplatz.js';
 import { zugdach } from './zugdach.js';
 import { MASSE } from './infinity_raeume.js';
 
-const { sin, cos, PI, min, max } = Math, ROST = '#8a4a35', STAHL = '#4a5a78', ASPHALT = '#565866', BETON = '#b9b0ad', ZIEGEL = '#b4523c', GOLD = '#ffd36a', VIOL = '#a24dff';
+const { sin, cos, PI, min, max } = Math, ROST = '#8a4a35', STAHL = '#4a5a78', BETON = '#b9b0ad', ZIEGEL = '#b4523c', GOLD = '#ffd36a', VIOL = '#a24dff';
 
 // broken edge: lumps of the same stuff all round, a little below the top
 function bruchrand(f, w, d, h, r, farben, st) {
@@ -83,7 +83,7 @@ const TIEFE = `varying vec2 v; uniform float t; uniform float a; float h(vec2 p)
  vec3 c=mix(vec3(.10,.03,.26),vec3(.55,.18,1.),smoothstep(.3,.75,s));c=mix(c,vec3(1.,.55,.95),smoothstep(.72,.9,s)*.8);c+=vec3(1.,.85,.5)*smoothstep(.75,1.,r)*.55;
  vec2 q=v*18.;float st=step(.965,h(floor(q)))*smoothstep(.45,.1,length(fract(q)-.5));c+=st*(.6+.4*sin(t*5.+h(floor(q))*40.));gl_FragColor=vec4(c,a);}`;
 export const tiefe = (a = 1) => new THREE.ShaderMaterial({ transparent: a < 1, depthWrite: a >= 1, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, a: { value: a } }, vertexShader: 'varying vec2 v; void main(){v=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: TIEFE });
-const gold = new THREE.MeshBasicMaterial({ color: 0xffcf5a, toneMapped: false, side: THREE.DoubleSide }), hell = new THREE.MeshBasicMaterial({ color: 0xfff0b8, toneMapped: false }), lila = new THREE.MeshBasicMaterial({ color: 0xb05cff, toneMapped: false });
+const gold = new THREE.MeshBasicMaterial({ color: 0xffcf5a, toneMapped: false, side: THREE.DoubleSide }), hell = new THREE.MeshBasicMaterial({ color: 0xfff0b8, toneMapped: false });
 export class Riss {   // unit size: radius 1; scale it. schritt(t) keeps it alive
   constructor(saat = 1, a = 1) {
     const r = lcg(saat * 7919), n = 22, P = Array.from({ length: n }, (_, i) => { const w = i / n * 2 * PI, q = (i % 2 ? 0.78 : 1) * (0.86 + r() * 0.2); return [cos(w) * q, sin(w) * q]; }), o = this.o = new THREE.Group(); this.m = tiefe(a);

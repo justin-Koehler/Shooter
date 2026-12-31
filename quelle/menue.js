@@ -2,7 +2,7 @@
 import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
 import { zerbrich } from './infinityzeichen.js';
-import { ORDEN, SCHATTEN } from './menuebild.js';
+import { ORDEN } from './menuebild.js';
 import { logoSvg, zeichenSvg } from './logo.js';
 import { NEUES, CREDITS } from './menuetexte.js';
 import { WAHL } from './anzeigewahl.js';
@@ -88,6 +88,7 @@ export class Menue {
     if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
     if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';
     if (d.infinity) $('i-infinity').textContent = d.infinity;
+    if (d.station9 && $('i-station9')) $('i-station9').textContent = d.station9;
   }
 
   // Hero choice, first view: three slanted comic panels side by side. aktiv: the chosen hero; vorschau: not playable yet

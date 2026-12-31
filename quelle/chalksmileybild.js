@@ -1,7 +1,7 @@
 // Die kleinen Smileys sichtbar: Farbkugeln mit gemaltem Gesicht und zwei Füßen, die beim Hüpfen quetschen und dehnen
 import * as THREE from 'three';
 import { SMILEY } from './chalksmiley.js';
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+import { klemm } from './mathe.js';
 
 function haut(farbe) {   // die Mitte des Gesichts liegt bei einem Viertel der Breite (Vorderseite der Kugel)
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'), M = 128, D = '#17132c'; x.fillStyle = farbe; x.fillRect(0, 0, 512, 256);

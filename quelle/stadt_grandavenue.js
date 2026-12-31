@@ -56,7 +56,7 @@ export const MOEBEL = {
   eule: { theke: [1.2, 4.4, -12.4, -11.5, 1.05], regale: [[4.9, 6.1, -10.6, -3.4], [8.0, 9.2, -10.6, -3.4], [11.1, 12.3, -8.6, -3.4]], kuehl: [6.2, 13.4, -13.7, -12.9, 2.3] },
 };
 export const TREPPE = { u: 14.2, t: 15.6, l: 4.4, b: 1.25, st: 11 };                      // iron stair in the yard behind Crown and the barber: middle, flight, width, steps
-export const SITZE = [], STRASSE_GA = { ampeln: [], schilder: [], hydranten: [], uhren: [], buegel: [], kaesten: [], post: [], muell: [], baeume: [], lampen: [], autos: [], baenke: [], tonnen: [], kegel: [], poller: [] };
+export const STRASSE_GA = { ampeln: [], schilder: [], hydranten: [], uhren: [], buegel: [], kaesten: [], post: [], muell: [], baeume: [], lampen: [], autos: [], baenke: [], tonnen: [], kegel: [], poller: [] };
 const P_ = (u, e) => ave(u, -e), T = STRASSE_GA;                                          // e: metres in front of the building line (kerb: 4)
 T.baeume.push(P_(17.6, 3), P_(26.6, 3), P_(41, 3), [-134, 30.1], [-117.5, 30.1], [-96, 8], [-96, -20]); T.lampen.push([...P_(10, 3.2), W_AVE], [...P_(24, 3.2), W_AVE], [...P_(37.5, 3.2), W_AVE], [...P_(50, 3.2), W_AVE], [-126, 30.2, 0], [-108, 30.2, 0], [-95.8, 17, Math.PI / 2], [-95.8, -8, Math.PI / 2], [-106, -32.2, Math.PI], [-118, -32.2, Math.PI]);
 T.hydranten.push(P_(29.6, 3.2), [-122, 30.2], [-95.8, -14]); T.uhren.push(...[6, 12.6, 18.9, 28.8, 34.4, 40.8, 46.6].map((u) => [...P_(u, 3.45), W_AVE])); T.buegel.push([...P_(21, 2.9), W_AVE], [-95.9, 1.6, Math.PI / 2]); T.kaesten.push([...P_(1.2, 3), W_AVE], [-103, -32, Math.PI]); T.post.push([...P_(8, 3), W_AVE], [-129.6, 30, 0]);

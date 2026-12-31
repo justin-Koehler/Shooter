@@ -48,12 +48,6 @@ export const FORM = {
     for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const f = (i + j) % 2, A = P(i, j), B = P(i + 1, j), C = P(i + 1, j + 1), D = P(i, j + 1); if (f) b.drei(A, B, C, WEISS).drei(A, C, D, j === 1 ? ROT : CREME); else b.drei(A, B, D, j === 2 ? ROT : CREME).drei(B, C, D, WEISS); }
     return b.fertig();
   },
-  panzerkanten() {
-    const p = FORM.panzer().attributes.position, L = []; for (let i = 0; i < p.count; i += 3) for (const [a, c] of [[0, 1], [1, 2], [2, 0]]) L.push(p.getX(i + a), p.getY(i + a), p.getZ(i + a), p.getX(i + c), p.getY(i + c), p.getZ(i + c));
-    return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
-  },
-  kroetenkopf: () => new Blatt().paar([0, 0.2, 0.3], [0.17, 0.05, 0.1], [0, 0.08, -0.36], WEISS).paar([0.17, 0.05, 0.1], [0, -0.12, 0.1], [0, 0.08, -0.36], CREME).paar([0, 0.2, 0.3], [0, 0.06, 0.4], [0.17, 0.05, 0.1], CREME).paar([0.09, 0.105, -0.07], [0.13, 0.075, -0.02], [0.08, 0.06, -0.1], 0x2a1a1e).kante([0, 0.205, 0.28], [0, 0.085, -0.34], 0.014).fertig(1.3),
-  kroetenbein: () => new Blatt().paar([0, 0.3, 0.12], [0.16, 0.24, 0], [0, 0, -0.2], CREME).paar([0.16, 0.24, 0], [0.12, 0, -0.02], [0, 0, -0.2], WEISS).fertig(1.4),
   // Kleiner Drache aus Infinity: ein Glied (Länge 0,75, Querschnitt Raute mit Bauch), auf 1 m Dicke; Rückenkamm rot
   glied() {
     const b = new Blatt(), r = (s, z) => [[0, 0.5 * s, z], [0.42 * s, 0.16 * s, z], [0.34 * s, -0.3 * s, z], [0, -0.46 * s, z]], v = r(1.03, -0.34), h = r(0.9, 0.5);
