@@ -174,6 +174,7 @@ export function dach(f, h, o, r) {
   f.quad([0, y - 0.25, 0], [w, y - 0.25, 0], [w, y - 0.25, -d], [0, y - 0.25, -d], F('#5d5a58'), S.dach, [0, 1, 0]);
   const P = []; mauer(-d, 0, L.l, (a, e) => P.push([0, 0.32, a, e])); mauer(-d, 0, L.r, (a, e) => P.push([w - 0.32, w, a, e])); mauer(0, w, L.h, (a, e) => P.push([a, e, -d, -d + 0.32]));
   for (const [x0, x1, z0, z1] of P) { f.k(x0, x1, y - 0.3, y + 0.55, z0, z1, c, S.ziegel, 'u'); f.k(x0 - 0.05, x1 + 0.05, y + 0.55, y + 0.68, z0 - 0.05, z1 + 0.05, F(STEIN, 0.9), S.stein, 'u', 0.03); }
+  if (h.wohnung) return;   // a flat stands there (wohnung.js)
   const hw = w * (0.2 + 0.4 * r()), hx = D.haube || hw; f.k(hx, hx + 2.6, y - 0.25, y + 2.3, -d + 1, -d + 4, F(o.farbe, 0.85), S.ziegel, 'u'); f.k(hx - 0.15, hx + 2.75, y + 2.3, y + 2.45, -d + 0.85, -d + 4.15, F('#4a4a4a'), S.dach); f.k(hx + 0.8, hx + 1.7, y - 0.2, y + 1.8, -d + 4, -d + 4.06, F('#5a6a60'), S.lack);
   for (let i = 0; i < 3; i++) { const rx = 1 + r() * (w - 2), rz = -2 - r() * (d - 4), [x, z] = !D.haube ? [rx, rz] : i ? D.rohr[i - 1] : D.schlot; if (i) f.zyl(x, z, y - 0.3, y + 0.9 + r() * 0.5, 0.14, 0.14, 8, F('#8d8f8c'), S.metall); else { f.k(x - 0.5, x + 0.5, y - 0.3, y + 1.7, z - 0.4, z + 0.4, c, S.ziegel, 'u'); f.k(x - 0.6, x + 0.6, y + 1.7, y + 1.88, z - 0.5, z + 0.5, F(STEIN), S.stein); f.zyl(x, z, y + 1.88, y + 2.3, 0.16, 0.13, 8, F('#b5653f'), S.stein); } }
   if (h.terrasse) {   // roof terrace: deck, parasol, plants, string of lamps
