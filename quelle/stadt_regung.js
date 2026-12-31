@@ -1,5 +1,6 @@
 // What moves (Justin, 31.12., section 2): one wind over the city, animals, small works of the houses. All subtle.
 // Most of it is moved by the graphics card (Bewegt of brooklynriss.js); only the animals are stepped here.
+import { AYDIN } from './stadt_s9raeume.js';
 import * as THREE from 'three';
 import { Bewegt, Dunst, B } from './brooklynriss.js';
 import { Form, F, S, lcg } from './brooklynform.js';
@@ -68,6 +69,7 @@ function technik(dazu, dunst) {
     if (sonderHaus(i) === 'fernseher') { const u = fensterMitte(A, k, 0), [x, z] = welt(u, -0.25), y = h.y + 2.9; dazu(h.x, h.z, (f) => f.weg(B.blinken, i, 0.9, 1, [x, y, z], () => f.in(h.x, h.y, h.z, h.a, () => f.quad([u - 0.34, 2.45, -0.25], [u + 0.34, 2.45, -0.25], [u + 0.34, 2.95, -0.25], [u - 0.34, 2.95, -0.25], F('#7fb8ff'), S.leucht, [0, 0, 1])))); }
     if (i % 13 === 5 && !sonderHaus(i)) { const u = mitte(n - 1) * k, [x, z] = welt(u, -0.27), y = h.y + 3.4; dazu(h.x, h.z, (f) => f.weg(B.blinken, i, 0.23, 1, [x, y, z], () => f.in(h.x, h.y, h.z, h.a, () => f.quad([u - 0.5, 3.08, -0.27], [u + 0.5, 3.08, -0.27], [u + 0.5, 3.95, -0.27], [u - 0.5, 3.95, -0.27], F('#ffdf9f'), S.leucht, [0, 0, 1])))); }
   });
+  dunst.dampf(-160.02, AYDIN.y + 1.3, -79.85, 0.09, 0.55, 5, '#e8e0e4');   // Frau Aydin's teapot
   // one manhole on Water Street steams
   dazu(-106, -38, (f) => f.zyl(-106, -38, 0.005, 0.02, 0.45, 0.45, 12, F('#3a3f48'), S.metall)); dunst.dampf(-106, 0.05, -38, 0.5, 2.4, 6);
   // light (section 7): warm on the pavement before some shop windows, cooler violet in the shaded back yards
