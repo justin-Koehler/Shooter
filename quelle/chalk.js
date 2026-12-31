@@ -27,8 +27,6 @@ export const CHALK = {
   },
   aufbau: 0.22,
   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
-  karte: { haelt: 0, ansteckung: 0, frei: 0, lebendig: 0, geschwister: 0, meister: 0 },
-  auge: { takt: 0.55, weit: 24, schaden: 24, tempo: 85, reicht: 130 },   // Lebendige Kunst: eine Mauer schießt so oft (s) und so weit (eigen)
 };
 export const ARTEN_C = Object.keys(CHALK.bau);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -90,16 +88,15 @@ let naechste = 1;
 // Farbvorrat und alles, was gerade steht
 export class Leinwand {
   constructor() { this.neu(); }
-  neu() { this.farbe = CHALK.farbe.max; this.wechsel = 0; this.zahl = 0; this.liste = []; this.e = []; }
+  neu() { this.farbe = CHALK.farbe.max; this.wechsel = 0; this.liste = []; this.e = []; }
   nimm(menge) { if (this.wechsel > 0 || this.farbe < menge - 1e-6) return false; this.farbe = Math.max(0, this.farbe - menge); this._leer(); return true; }
   // eine neue Dose holen; die alte ist samt Rest weg
   wechsle() { if (this.wechsel > 0 || this.farbe >= CHALK.farbe.max) return false; this.wechsel = CHALK.dose.wechsel; this.e.push({ typ: 'dose', rest: this.farbe }); return true; }
   _leer() { if (this.farbe < CHALK.spray.farbe) this.wechsle(); }
-  get frei() { return CHALK.karte.frei > 0 && this.zahl % 4 === 3; }   // Unbegrenzte Fantasie: jede vierte Zeichnung kostet nichts
-  reicht(art, s = CHALK.groesse.min) { return this.frei || this.farbe >= kostet(art, s) - 1e-6; }
+  reicht(art, s = CHALK.groesse.min) { return this.farbe >= kostet(art, s) - 1e-6; }
   // so groß, wie gemalt; reicht die Farbe dafür nicht, so groß, wie sie reicht. Für die kleinste genügt immer der Rest in der Dose
-  passt(art, s = 1) { if (this.frei) return s; const m = Math.min(s, this.farbe / CHALK.bau[art].kosten); return Math.max(CHALK.groesse.min, m); }
-  zahle(art, s) { if (this.wechsel > 0 || (s > CHALK.groesse.min && !this.reicht(art, s))) return false; if (!this.frei) this.farbe = Math.max(0, this.farbe - kostet(art, s)); this.zahl++; this._leer(); return true; }
+  passt(art, s = 1) { const m = Math.min(s, this.farbe / CHALK.bau[art].kosten); return Math.max(CHALK.groesse.min, m); }
+  zahle(art, s) { if (this.wechsel > 0 || (s > CHALK.groesse.min && !this.reicht(art, s))) return false; this.farbe = Math.max(0, this.farbe - kostet(art, s)); this._leer(); return true; }
   // ort: { x, y, z, n, gier, dreh }. null: zu wenig Farbe oder er holt gerade eine neue Dose
   zeichne(art, ort, s = 1) {
     if (!CHALK.bau[art] || !this.zahle(art, s)) return null; while (this.liste.length >= CHALK.farbe.grenze) this._ende(this.liste[0], 'platz');
@@ -108,7 +105,7 @@ export class Leinwand {
   }
   // ohne Farbe hingestellt (Meister aller Farben). rest: Sekunden
   stelle(art, ort, rest = 0, s = 1) {
-    const B = CHALK.bau[art], M = masse(art, s), b = { ...M, id: naechste++, art, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, dreh: ort.dreh || 0, max: M.leben || 1, leben: M.leben || 1, rest: rest || (M.dauer || B.dauer) * (1 + (art === 'stern' ? 0 : CHALK.karte.haelt)), alter: 0, uebrig: B.benutzungen || 0, uhr: 0 };
+    const B = CHALK.bau[art], M = masse(art, s), b = { ...M, id: naechste++, art, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, dreh: ort.dreh || 0, max: M.leben || 1, leben: M.leben || 1, rest: rest || M.dauer || B.dauer, alter: 0, uebrig: B.benutzungen || 0, uhr: 0 };
     this.liste.push(b); this.e.push({ typ: 'gebaut', b }); return b;
   }
   _ende(b, grund) { const i = this.liste.indexOf(b); if (i < 0) return false; this.liste.splice(i, 1); b.weg = grund; this.e.push({ typ: 'weg', b, grund }); return true; }

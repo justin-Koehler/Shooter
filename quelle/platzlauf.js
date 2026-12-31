@@ -7,9 +7,9 @@
 import { platzWelle, verstaerke } from './platzwellen.js';
 import { PlatzSpiel, KRAFT_DAUER, GABEN } from './platzspiel.js';
 
-export const ANZEIGE = ['banner', 'hinweis', 'ziel', 'welle', 'punkte', 'combo'];
+export const ANZEIGE = ['banner', 'hinweis', 'ziel', 'welle', 'punkte'];
 export const KLAENGE = ['fanfare', 'geschafft', 'funk', 'warnung', 'superBereit', 'superkraft', 'marker'];
-const STETIG = ['welle', 'punkte', 'combo'];   // sent only when they change
+const STETIG = ['welle', 'punkte'];   // sent only when they change
 
 const GROSS = 12, GROSS_HANDY = 8, SCHWARM = 40;   // robots on the field at once: keeps 60 fps and the plaza readable
 const en = (n) => n.toLocaleString('en-US');
@@ -190,6 +190,5 @@ export class PlatzLauf {
       A.welle(`${this.wort} ${P.welle} · ${P.plan.name}`, P.bake ? 'Destroy the beacon!' : rest === 1 ? '1 robot left' : `${rest} robots left`);
     } else A.welle(P.welle ? `${this.wort} ${P.welle} cleared` : this.titel, `${this.wort} ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: ${this.wort.toLowerCase()} ${P.rekord}` : ''}`);
     A.punkte(s.punkte);
-    A.combo(s.combo, s.mult, s.combo ? Math.round(s.comboUhr / s.fenster * 20) / 20 : 0, Math.ceil(s.kraftUhr));
   }
 }

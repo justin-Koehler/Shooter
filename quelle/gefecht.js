@@ -224,12 +224,11 @@ export class Gefecht {
     if (opt && opt.prall) {
       const P = opt.prall, wert = (w, t) => (typeof schaden === 'function' ? schaden(w, t) : schaden);
       let letztes = erg, von = d, weg = erg.weit, f = 1;
-      const da = P.sprung ? new Set() : null;   // robots a jumping round has already met
-      for (let nr = 0, n = 0; n < P.max + 3 + (P.sprung || 0); n++) {
-        const s = da && letztes.robot && da.size < P.sprung ? this._sprung(letztes, da) : null, w = s || this.weiter(letztes, von, P.lenkt);
+      for (let nr = 0, n = 0; n < P.max + 3; n++) {
+        const w = this.weiter(letztes, von);
         if (!w) break;
-        if (s) nr++; else if (!w.durch && ++nr > P.max) break;
-        if (P.je > 1 && !w.durch) f = Math.min(8, f * P.je); else if (!P.voll && !s) f *= w.durch ? w.f : Math.min(1, w.f * P.f);
+        if (!w.durch && ++nr > P.max) break;
+        if (!P.voll) f *= w.durch ? w.f : Math.min(1, w.f * P.f);
         const bis = weg, faktor = f;
         const e = letztes.prall = this.wirke(w.o, w.d, this.abfrage(w.o, w.d, P.weit), (t, r) => wert(bis + t, r) * faktor, opt);
         e.durch = w.durch; e.nr = nr; letztes = e; von = w.d; weg += e.weit;
@@ -251,7 +250,7 @@ export class Gefecht {
   }
 
   // Wie der Schuss hinter einem Kasten weitergeht: { o, d, f, durch } oder null. e: { punkt, normale, kasten } aus abfrage oder feuer
-  weiter(e, d, lenkt = 0) {
+  weiter(e, d) {
     if (!e.normale || !e.kasten) return null;
     const S = STOFFE[stoffVon(e.kasten)];
     if (S.durch) {
@@ -261,8 +260,8 @@ export class Gefecht {
     const r = S.prall ? spiegeln(d, e.normale) : null;
     if (!r) return null;
     const w = { o: e.punkt.clone().addScaledVector(e.normale, 0.02), d: new THREE.Vector3(r.x, r.y, r.z).normalize(), f: S.prall, durch: false };
-    if (S.lenkt || lenkt) {
-      let best = S.lenkt ? 40 : lenkt;
+    if (S.lenkt) {
+      let best = 40;
       for (const g of this.schlacht.gegner) {
         if (g.leben <= 0) continue;
         const x = g.k.x - w.o.x, y = g.k.y + g.a.h * 0.55 - w.o.y, z = g.k.z - w.o.z, l = Math.hypot(x, y, z);
@@ -270,20 +269,6 @@ export class Gefecht {
       }
     }
     return w;
-  }
-
-  // Infinity (fusion): from the robot just hit on to the nearest one that is new and in sight
-  _sprung(e, da) {
-    const g = e.robot.g; da.add(g);
-    let b = null, bw = 18; const y0 = g.k.y + g.a.h * 0.6;
-    for (const o of this.schlacht.gegner) {
-      if (o.leben <= 0 || o.friedlich || da.has(o)) continue;
-      const w = Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z);
-      if (w < bw && this.raum.sicht(g.k.x, y0, g.k.z, o.k.x, o.k.y + o.a.h * 0.6, o.k.z, this.extra)) { bw = w; b = o; }
-    }
-    if (!b) return null;
-    const d = new THREE.Vector3(b.k.x - g.k.x, b.k.y + b.a.h * 0.6 - y0, b.k.z - g.k.z).normalize();
-    return { o: new THREE.Vector3(g.k.x, y0, g.k.z).addScaledVector(d, Math.min(g.a.r + 0.3, bw * 0.5)), d, f: 1, durch: false };
   }
 
   // Die Wirkung einer Abfrage

@@ -1,6 +1,6 @@
 // Patch im Spiel: verbindet die Regeln (patch.js, patchhaft.js) mit Eingabe, Gefecht, Ton und Bild. Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
-import { PATCH, ARTEN_G, WAHL, BONI, Nagler, Geraete, Eigenbau, mediZiel, buddyZiel, buddyFeuer, strahlen, imStrahl, trifftKuppel, trifftKugel, gesicht } from './patch.js';
+import { PATCH, ARTEN_G, WAHL, Nagler, Geraete, Eigenbau, mediZiel, buddyZiel, buddyFeuer, strahlen, imStrahl, trifftKuppel, trifftKugel, gesicht } from './patch.js';
 import { Haft, HAFT } from './patchhaft.js';
 import { Patchbild } from './patchbild.js';
 import { GRENZE } from './plan.js';
@@ -12,7 +12,7 @@ const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 export function bauePatch(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
-  const boni = BONI, nagler = new Nagler(), geraete = new Geraete(boni), bau = new Eigenbau(), haft = new Haft();
+  const nagler = new Nagler(), geraete = new Geraete(), bau = new Eigenbau(), haft = new Haft();
   const bild = new Patchbild({ schuss, scene, modelle: c.modelle.patch() || {}, handy });
   const S = () => gefecht.schlacht, meins = (w) => w / held.mass;
   let kraftUhr = -1, menu = 0, bogen = [], bogenUhr = 0, bogenTon = 0, mediAn = 0, buddyAn = 0, gegen = 0, feuert = false, mg = 0, anlauf = 0, raketen = [], hoechst = null, flugY = 0, zeit = 0, tasten = '', selbst = 0, ohneHilfe = 0;
@@ -43,7 +43,7 @@ export function bauePatch(c) {
       _q.copy(_o).addScaledVector(_d, e.t); bild.nagel(_p, _q); const r = geraete.repariere(e.g.id, H.heilung); schuss.funkenWurf(_q, _n.copy(_d).negate(), 5, MINT, 3);
       if (r > 0) { repariert(r); bild.heilzeichen(_q); ton('sine', 880, 1320, 0.09, 0.07); bild.tut(e.g, 'freude'); } return;
     }
-    const P = S().partner; if (P && !P.tot && c.heilePartner) { const x = P.x - _o.x, y = P.y + (P.h || 1.8) * 0.55 - _o.y, z = P.z - _o.z, t = x * _d.x + y * _d.y + z * _d.z; if (t > 0 && t < a.t && x * x + y * y + z * z - t * t < 0.5) { repariert(c.heilePartner(H.heilung * (1 + boni.heilung)) || 0); bild.nagel(_p, _q.copy(_o).addScaledVector(_d, t)); bild.heilzeichen(_q); return; } }
+    const P = S().partner; if (P && !P.tot && c.heilePartner) { const x = P.x - _o.x, y = P.y + (P.h || 1.8) * 0.55 - _o.y, z = P.z - _o.z, t = x * _d.x + y * _d.y + z * _d.z; if (t > 0 && t < a.t && x * x + y * y + z * z - t * t < 0.5) { repariert(c.heilePartner(H.heilung) || 0); bild.nagel(_p, _q.copy(_o).addScaledVector(_d, t)); bild.heilzeichen(_q); return; } }
     const t = gefecht.feuer(_o, _d, (w, r) => H.schaden * (r && (r.kopf || r.kern) ? H.kopf : 1) * (w > 30 ? Math.max(0.6, 1 - (w - 30) / 60) : 1), { ohneHilfe: true, stoss: 0.5, farbe: STAHL, wucht: 0.5 });
     bild.nagel(_p, t.punkt, F_MINT, !t.robot && !!t.normale); treffer(t, H.schaden);
   }
@@ -86,7 +86,7 @@ export function bauePatch(c) {
     if (l > 1e-4 && raum.strahl(g.x, g.y, g.z, (nx - g.x) / l, (ny - g.y) / l, (nz - g.z) / l, l + 0.15)) { g.fest = (g.fest || 0) + dt; if (g.fest > 1.2) { g.fest = 0; g.x = k.x; g.y = k.y + 1.3; g.z = k.z; } } else { g.x = nx; g.y = ny; g.z = nz; g.fest = 0; }
     g.gier = z ? Math.atan2(g.x - z.x, g.z - z.z) : w; g.heilt = false;
     if (!z || Math.hypot(z.x - g.x, z.z - g.z) > 5) return;
-    const m = G.medi.heilung * (1 + boni.heilung) * dt, r = z.ich ? heile(m) : geraete.repariere(z.ding.id, m); if (r <= 0) return;
+    const m = G.medi.heilung * dt, r = z.ich ? heile(m) : geraete.repariere(z.ding.id, m); if (r <= 0) return;
     g.heilt = true; repariert(r); heilt = { von: _p.set(g.x, g.y, g.z).clone(), bis: new THREE.Vector3(z.x, z.y - (z.ich ? 0.05 : 0), z.z), ich: !!z.ich };
     if ((g.piep = (g.piep || 0) - dt) <= 0) { g.piep = 0.55; bild.heilzeichen(z.ich ? _p.set(k.x - Math.sin(w) * 1.3, k.y + 0.6, k.z - Math.cos(w) * 1.3) : z, 2); ton('sine', 1040, 1240, 0.12, 0.035); ton('sine', 1560, 1580, 0.1, 0.02, { bei: 0.08 }); }
   }
@@ -96,7 +96,7 @@ export function bauePatch(c) {
     const z = g.ziel; if (!z) { g.kopfGier = Math.sin(zeit * 0.7 + g.id) * 0.9; g.kopfNick = 0; buddyFeuer(g, dt, false); return; }
     const x = z.k.x - ox, y = z.k.y + z.a.h * 0.55 - oy, zz = z.k.z - oz, l = Math.hypot(x, y, zz); _n.set(x / l, y / l, zz / l).applyQuaternion(bild.lage(g, _lage).invert()); g.kopfGier = Math.atan2(_n.x, _n.z); g.kopfNick = Math.asin(klemm(_n.y, -1, 1));
     if ((g.dreh = (g.zielAlt === z ? (g.dreh || 0) + dt : 0)) < 0.25) { g.zielAlt = z; return; }
-    for (let n = buddyFeuer(g, dt, true, boni.buddyTempo); n > 0 && z.leben > 0; n--) {
+    for (let n = buddyFeuer(g, dt, true); n > 0 && z.leben > 0; n--) {
       bild.kopfOrt(g, _p); _q.set(z.k.x + (Math.random() - 0.5) * z.a.r, z.k.y + z.a.h * (0.45 + Math.random() * 0.25), z.k.z + (Math.random() - 0.5) * z.a.r); bild.nagel(_p, _q, F_ORANGE); bild.tut(g, 'schuss'); klang.turmSchuss(Math.hypot(g.x - k.x, g.z - k.z));
       S().treffe(z, G.buddy.schaden, false, false, 0.5, { x: x / l * 0.5, z: zz / l * 0.5 }); schuss.funkenWurf(_q, _n.set(-x / l, 0.2, -zz / l), 4, ORANGE, 5); bau.fuelle('waffe', G.buddy.schaden / PATCH.bauteile.schaden); if (z.leben <= 0) { bild.tut(g, 'freude'); ton('sine', 700, 1400, 0.16, 0.05); freude = 1.2; }
     }
@@ -137,7 +137,7 @@ export function bauePatch(c) {
     if (!bau.starte()) { klang.leer(); verwirrt = 1; const f = { antrieb: 'DRIVE (walls, springs)', waffe: 'WEAPON (damage)', modul: 'MODULE (repairs)' }; anzeige.hinweis('Still missing: ' + Object.keys(f).filter((x) => bau.teil[x] < 1).map((x) => f[x]).join(' · '), 2); return; }
     haft.los('mech'); eingabe.war('sprung'); const M = PATCH.mech[bau.wahl.antrieb]; mechPasst(true); Object.assign(spieler, { laufTempo: M.lauf, rennTempo: M.renn, sprungKraft: M.sprung, antritt: bau.wahl.antrieb === 'beine' ? 0.12 : 0.18, luftZug: bau.wahl.antrieb === 'duesen' ? 6 : 3 });
     bild.module = new Set(genutzt); genutzt.clear();
-    bau.max = PATCH.mech.leben * (1 + 0.25 * boni.mechModul); bau.leben = bau.max; flugY = k.y; hoechst = null; anlauf = 0; spieler.fovKick = 8; beben(0.9); c.halt(0.06); if (c.schlagbild) c.schlagbild(); klang.superkraft(); klang.kette(); folge([[196, 0, 0.2], [247, 110, 0.2], [294, 220, 0.2], [392, 330, 0.5]], 'sawtooth', 0.1);
+    bau.max = PATCH.mech.leben; bau.leben = bau.max; flugY = k.y; hoechst = null; anlauf = 0; spieler.fovKick = 8; beben(0.9); c.halt(0.06); if (c.schlagbild) c.schlagbild(); klang.superkraft(); klang.kette(); folge([[196, 0, 0.2], [247, 110, 0.2], [294, 220, 0.2], [392, 330, 0.5]], 'sawtooth', 0.1);
     heldenbild.ring(k.x, k.z, 5, MINT, 0.6, 0.14, k.y); gefecht.bild.rauch.staub(k.x, k.z, 3, 1); if (Math.random() < 0.6) sprich('Repair mode disabled.');
   }
   // so groß wie Platz ist; wächst nach, sobald über ihm frei ist
@@ -196,7 +196,6 @@ export function bauePatch(c) {
     weg: ({ g, grund }) => {
       bild.geraetWeg(g); if (grund === 'raeumen') return; _p.set(g.x, g.y + 0.3, g.z); schuss.funkenWurf(_p, OBEN, grund === 'kaputt' ? 26 : 10, grund === 'kaputt' ? ORANGE : MINT, 6);
       if (grund === 'kaputt') { klang.explosion(_p.distanceTo(spieler.ort), 0.5); trauer = 3; folge([[392, 0, 0.18], [311, 160, 0.3]], 'triangle', 0.1); anzeige.hinweis(`${G[g.art].name} destroyed`, 1.2); } else ton('triangle', 520, 220, 0.3, 0.08);
-      if (g.art === 'buddy' && boni.buddyKnall) { gefecht.wucht(g.x, g.y + 0.6, g.z, 4.5, 60, 10, 2); heldenbild.ring(g.x, g.z, 4.5, ORANGE, 0.4, 0.14, g.y); }
     },
     teil: (e) => { klang.kette(); folge([[440, 0, 0.1], [440 + e.nr * 110, 90, 0.22]], 'triangle', 0.13); anzeige.hinweis(TEILTEXT[e.teil], 1.4); sterne = 1.5; },
     bereit: () => { klang.superBereit(); anzeige.hinweis(handy ? 'SOME ASSEMBLY REQUIRED – ready' : 'Q: SOME ASSEMBLY REQUIRED', 2.4); },
@@ -222,7 +221,7 @@ export function bauePatch(c) {
   function raeume() { bogen = []; haft.los('raeumen'); haft.neu(); geraete.raeume(); geraete.ereignisse().forEach((e) => e.typ === 'weg' && bild.geraetWeg(e.g)); if (bau.aktiv) { koerperZurueck(); bau.neu(false); bau.ereignisse(); } raeumeRaketen(); menu = 0; kraftUhr = -1; spieler.kipp = 0; heilt = null; spieler.fovPlus = 0; spieler.schwebt = spieler.gleitet = false; }
 
   return {
-    boni, geraete, bau, haft, nagler, ansicht: bild, nahkampf: false,
+    geraete, bau, haft, nagler, ansicht: bild, nahkampf: false,
     neu(ganz) {
       raeume(); nagler.neu(); if (ganz) { geraete.neu(); bau.neu(true); genutzt.clear(); } else bau.neu(false); getroffen = freude = trauer = verwirrt = sterne = fern = 0; leben = held.leben; held.schirm = schirm; bild.zeige(true);
       Object.assign(spieler, { antritt: PATCH.antritt, kanteZeit: PATCH.kante, rueck: PATCH.rueck, quer: PATCH.quer }); schuss.tritt = 0;
