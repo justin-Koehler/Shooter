@@ -179,6 +179,8 @@ Die Reihenfolge ist unser Vorschlag.
 | P2 | Koop und Service Worker testen | geplant |
 | | Fünf Leute spielen 15 Minuten ohne Erklärung | geplant |
 
+Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `brooklynplan.js`, `brooklynhof.js`, `brooklyn*.js`).
+
 ## Offene Branches
 | Branch | Inhalt |
 |---|---|
