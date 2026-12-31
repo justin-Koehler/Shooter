@@ -282,6 +282,8 @@ export class Schlacht {
   _ruhen(g, dt, extra) {
     const k = g.k; g.sieht = false; g.salve = 0; g.misst = 0;
     if (g.zustand === 'landet' && (g.uhr -= dt) <= 0) g.zustand = 'jagt';
+    // somebody suspicious (offenspiel.js): it stops and turns towards them
+    if (g.mustert) { g.zustand = 'jagt'; const soll = Math.atan2(k.x - g.mustert.x, k.z - g.mustert.z); g.gier += Math.atan2(Math.sin(soll - g.gier), Math.cos(soll - g.gier)) * Math.min(1, 4 * dt); this.raum.bewege(k, 0, 0, g.a.flug ? 0.0001 : dt, extra, GRENZE); g.tempo = 0; return; }
     // heard something: it goes and looks, then back to its round
     const H = g.horch && (g.horch.t -= dt) > 0 ? g.horch : (g.horch = null);
     const P = H || (g.streife && g.runde);   // a squad of the city (streifen.js): it sets the next spot itself, a post or the one in front

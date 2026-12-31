@@ -11,7 +11,7 @@ const AUSSEHEN = { levin: [0x3f6f86, 0], nora: [0x9a4a6a, 1], aydin: [0x6a5a8a, 
 export function person(name, leute) {
   if (name === 'ruiz') return feuerwehr('ruiz');
   if (name.startsWith('wehr')) return feuerwehr(name);
-  const [farbe, i] = AUSSEHEN[name] || [0x666a7a, 0], f = figurNetz(farbe, leute, null, i, name);
+  const [farbe, i] = AUSSEHEN[name] || [0x666a7a, 0], f = figurNetz(farbe, leute, null, i, name, { fein: true });
   if (name === 'kind') f.scale.setScalar(0.66);
   f.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return f;
 }
