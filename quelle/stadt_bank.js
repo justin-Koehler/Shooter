@@ -79,7 +79,7 @@ function bau() {
   L.push(Z(-23.8, i.x1, FL + 1.2, FL + 2.4, -67.55, -67.47, null, 0, GLAS));
   // the gallery: along the west wall, and the whole upper floor behind the counters; a stair along the east wall leads up
   L.push(Z(i.x0, -23.8, OG - 0.25, OG, -66.6, i.z1, '#8a7a6a', S.holz, TRITT), Z(i.x0, i.x1, OG - 0.25, OG, -73.2, -66.6, '#8a7a6a', S.holz, TRITT));
-  const rail = (p, q, r, s) => L.push(Z(p, q, OG, OG + 1, r, s, GOLD, S.messing, null), Z(p, q, OG, OG + 1, r, s, null, 0, GITTER));
+  const rail = (p, q, r, s) => L.push(Z(p, q, OG, OG + 1, r, s, null, 0, GITTER));   // the balusters are the picture's
   rail(-23.85, -23.75, -66.6, i.z1); rail(-23.8, -13.3, -66.65, -66.55);
   const n = 16, unten = -59, oben = -66.6;
   for (let k = 0; k < n; k++) { const l = (unten - oben) / n, s = unten - k * l; L.push(Z(-13.3, i.x1, FL, FL + (k + 1) * (OG - FL) / n, s - l, s, '#b9ae9c', S.stein, TRITT)); }
@@ -96,6 +96,9 @@ function bau() {
   // the thick wall of the vault with its round door
   const V = BANK.tresorTuer; wand(L, 'z', i.z0, -73.6, V.x - 0.3, V.x + 0.3, FL, OG - 0.25, '#4a5262', S.metall, STAHL, [[V.z0, V.z1, V.h]]);
   L.push(Z(V.x + 0.3, V.x + 2.5, FL, FL + 2.7, V.z1 + 0.02, V.z1 + 0.4, null, 0, STAHL));   // the open leaf
+  // the founder's safe, the old clock, the coat stand and the card drawers upstairs (picture: stadt_bank_innen.js)
+  L.push(Z(i.x0, i.x0 + 0.6, FL, FL + 1.1, -58.55, -57.65, null, 0, STAHL), Z(i.x0, i.x0 + 0.36, FL, FL + 2.4, -63.42, -62.78, null, 0, HOLZ));
+  L.push(Z(-12.15, -11.75, FL, FL + 1.9, -68.7, -68.3, null, 0, HOLZ), Z(i.x0, i.x0 + 0.55, OG, OG + 1.25, -68.0, -65.5, null, 0, DECKUNG));
   // shelves and the table with the gold
   L.push(Z(-16.2, -13.8, FL, FL + 0.9, -78, -76.6, '#4a5262', S.metall, { art: 'stahl', deckung: true }));
   L.push(Z(-17.6, -11.9, FL, FL + 2.2, i.z0, i.z0 + 0.55, null, 0, STAHL), Z(-12, i.x1, FL, FL + 2.2, -80, -74, null, 0, STAHL));
