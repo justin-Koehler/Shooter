@@ -90,7 +90,7 @@ export class Leben {
     this.uhr += dt;
     for (const v of this.v) {
       v.sw *= Math.max(0, 1 - 8 * dt);
-      if (v.angst > 0) { this._angst(v, dt); continue; }
+      if (v.angst > 0) { this.flucht(v, dt); continue; }
       v.t -= dt;
       if (v.weg) { if (v.t <= 0) { v.weg = false; v.x = EINGANG[0]; v.z = EINGANG[1]; v.az = 'zurueck'; } continue; }
       const nah = held && Math.hypot(held.x - v.x, held.z - v.z) < VOLK.schau;
@@ -114,7 +114,8 @@ export class Leben {
       }
     }
   }
-  _angst(v, dt) {
+  // run from v.von, then duck; also for who gets out of a car (fahrer.js)
+  flucht(v, dt) {
     v.angst -= dt; v.lauf -= dt; v.gruss = false;
     if (v.lauf > 0) {
       // away from it; if something is in the way, try to the sides

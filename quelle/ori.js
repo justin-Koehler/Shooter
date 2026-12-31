@@ -3,10 +3,11 @@ import { Blaster } from './blaster.js';
 export const ORI = {
   klinge: { groesse: 18, takt: 1 / 4, schaden: 38, kopf: 1.75, tempo: 110, ladezeit: 1.25, haelt: 14, hoechstens: 36, weit: 120 },
   rueck: { schaden: 20, jeZiel: 5, tempo: 62, abklingen: 5, r: 0.5 },
-  flug: { dauer: 2.5, tempo: 16, abklingen: 9, schutz: 0.75, schaden: 45, falten: 0.18, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
+  // Kombi (Justin, 31.12., 17:52, Zahlen sind Startwerte von uns): haelt = so viel Schaden holt ihn im Flug herunter; spur = so nah an der Bahn wird markiert
+  flug: { dauer: 2.5, tempo: 16, abklingen: 9, haelt: 60, spur: 2.5, schaden: 45, falten: 0.18, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
   // E faltet alle markierten Gegner in Reichweite zu Kranichen, die auf andere fliegen (Justin, 30.12., 18:32 und 31.12., 16:45); Zahlen eigen.
-  // dauer: vorher 0,45 (Justin, 31.12.: „die faltung der gegner muss länger dauern“)
-  falten: { abklingen: 10, weit: 24, dauer: 0.9 },
+  // je: Sekunden, die jeder Gefaltete von der Wartezeit abzieht. dauer: vorher 0,45 (Justin, 31.12.: „die faltung der gegner muss länger dauern“)
+  falten: { abklingen: 10, weit: 24, dauer: 0.9, je: 2 },
   kranich: { je: 1, schaden: 90, tempo: 17, weit: 45, dauer: 9 },
   // Sen, der rote Kranich, greift an, wer Ori zu nahe kommt (Justin, 21:25, ausdrückliche Ausnahme). hin: Sekunden bis zum Treffer; Zahlen eigen
   sen: { nah: 8, schaden: 70, pause: 3.5, hin: 0.42, her: 0.6 },
@@ -97,11 +98,16 @@ export class Klingen {
 // PAPER PLANE
 export class Flieger {
   constructor() { this.neu(true); }
-  neu(ganz) { this.an = false; this.rest = this.vor = 0; if (ganz) this.kuehl = 0; this.schon = new Set(); }
-  starte() { if (this.an || this.kuehl > 0) return false; this.an = true; this.rest = ORI.flug.dauer; this.schon.clear(); return true; }
-  lande() { if (!this.an) return false; this.an = false; this.rest = 0; this.kuehl = ORI.flug.abklingen; return true; }
-  bereit() { const war = this.kuehl > 0; this.kuehl = 0; return war; }   // Rückenwind: ein gefalteter Gegner macht ihn sofort wieder bereit (19:13)
-  schritt(dt) { if (this.an) { this.rest -= dt; return this.rest <= 0; } this.kuehl = Math.max(0, this.kuehl - dt); return false; }
+  neu(ganz) { this.an = this.frei = this.kaputt = false; this.rest = this.wucht = 0; if (ganz) { this.kuehl = 0; this.gerissen = false; } this.schon = new Set(); this.nah = new Set(); }
+  // starten, oder mitten im Flug von vorn beginnen, wenn inzwischen ein Gegner gefaltet wurde
+  starte() { if (this.an ? !this.frei : this.kuehl > 0) return false; this.an = true; this.frei = this.kaputt = this.gerissen = false; this.wucht = 0; this.rest = ORI.flug.dauer; this.schon.clear(); this.nah.clear(); return true; }
+  lande() { if (!this.an) return false; this.an = false; this.rest = 0; this.kuehl = this.frei && !this.kaputt ? 0 : ORI.flug.abklingen; this.frei = false; return true; }
+  // Rückenwind: ein gefalteter Gegner macht ihn sofort wieder bereit (30.12., 19:13), auch im Flug. Nach einem Abschuss nicht: die Kette ist gerissen
+  bereit() { if (this.gerissen) return false; if (this.an) { const war = !this.frei; this.frei = true; return war; } const war = this.kuehl > 0; this.kuehl = 0; return war; }
+  getroffen(w) { this.wucht += w; if (this.wucht >= ORI.flug.haelt) this.kaputt = true; }
+  // abgeschossen: volle Wartezeit
+  stuerze() { this.lande(); this.kaputt = false; this.gerissen = true; this.kuehl = ORI.flug.abklingen; }
+  schritt(dt) { if (this.an) { this.rest -= dt; return this.rest <= 0; } this.kuehl = Math.max(0, this.kuehl - dt); if (!this.kuehl) this.gerissen = false; return false; }
 }
 
 // Welchen Roboter ein Kranich nimmt: den nächsten freien. frei: Sicht; genommen: Set der Ziele anderer Kraniche

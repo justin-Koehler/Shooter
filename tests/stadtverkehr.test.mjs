@@ -55,3 +55,14 @@ test('traffic lights: every lane to a light sees one, no pole stands on a lane',
   await import('../quelle/brooklyn.js'); const { ampelPlan } = await import('../quelle/ampelbild.js'), V = neu(), A = ampelPlan(NETZ, (x, z) => V._frei(x, z, 0.3, 0)), o = {}, da = new Set(A.flatMap((p) => p.koepfe).filter(Boolean)); let ohne = 0; for (const k of NETZ.kreuzungen) if (k.ampel) for (const e of k.rein) if (!da.has(e)) ohne++; assert.ok(ohne <= 2, ohne + ' lanes without a light');
   for (const p of A) if (p.neu) for (const b of NETZ.kanten.concat(NETZ.boegen)) for (let s = 0; s < b.l; s += 0.5) { b.bei(s, o); assert.ok(Math.hypot(o.x - p.x, o.z - p.z) > 1.3, `pole at ${p.x}, ${p.z} on ${b.kante ? b.s.name : 'a curve'}`); }
 });
+test('like in GTA: the drivers flee, get out, shake somebody off the roof and get in again', async () => {
+  const { Leben } = await import('../quelle/volk.js'), { mut } = await import('../quelle/fahrer.js');
+  const auto = (art) => { const V = leer(neu()), b = strasse('Willow Street', 1, 60), w = V.setze('limousine', b, 20, 0); w.saat = art; V.leben = new Leben(1); V.ort = { x: w.x, z: w.z }; V.licht = () => 'gruen'; return { V, w, b }; };
+  assert.deepEqual([mut({ saat: 0 }), mut({ saat: 5 }), mut({ saat: 8 })], ['angst', 'ruhig', 'wut']);
+  // a blast beside a standing car: the anxious driver runs, later comes back and drives on
+  const A = auto(0); A.V.melde('explosion', { x: A.w.x + 6, y: 1, z: A.w.z }); lauf(A.V, da(A.b), 0.5); assert.equal(A.w.leer, true); assert.equal(A.V.zuFuss.length, 1); const p = A.V.zuFuss[0], x0 = p.x, z0 = p.z; lauf(A.V, da(A.b), 2); assert.ok(Math.hypot(p.x - x0, p.z - z0) > 2, 'runs'); assert.equal(A.w.v, 0); lauf(A.V, da(A.b), 45); assert.equal(A.w.leer, false); assert.equal(A.V.zuFuss.length, 0); assert.ok(A.w.v > 1 || A.w.b !== A.b);
+  // on the roof: the calm one drives off jerkily, the angry one gets out and shouts
+  for (const [art, was] of [[5, 'faehrt'], [8, 'schimpft']]) { const T = auto(art), k = { ...FERN, x: T.w.x, z: T.w.z, y: T.w.y + 1.6, boden: true, traeger: T.w.k }; const zeilen = []; T.V.sag = (n, t) => zeilen.push(t); let schnell = 0; lauf(T.V, k, 4, () => { schnell = Math.max(schnell, T.w.v); }); assert.ok(zeilen.length >= 1); if (was === 'faehrt') assert.ok(schnell > 2 && !T.w.leer, 'drives ' + schnell); else { assert.equal(T.w.leer, true); assert.equal(T.V.zuFuss[0].az, 'schimpft'); assert.equal(T.w.v, 0); } }
+  // without the residents' rules (tests, menu) nobody leaves the car
+  const B = auto(0); B.V.leben = null; B.V.melde('explosion', { x: B.w.x + 6, y: 1, z: B.w.z }); lauf(B.V, da(B.b), 1); assert.equal(B.w.leer, false);
+});

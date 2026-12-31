@@ -7,9 +7,13 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
 31.12.: Missionszeichen und Rennabschluss (Justin; `claude/project-thread-jxzb4d`; `quelle/offenzeichen.js`, `offenbild.js`, `offenspiel.js`, `offenwelt.js`): Zeichen mit Art, Name und Taste in der Welt, Tafel im Ziel mit Zeit, Bestzeit, Medaille. Offen: Spielprobe von Hand; Medaillengrenzen (`medaille`, Vorschlag).
+31.12.: Menschen in den Autos und Reaktionen wie in GTA (Justin; `claude/project-thread-0ie6ix`; `quelle/fahrer.js`, `insassen.js`, `stadtverkehr.js`): fertig. Offen: Spielprobe von Hand; die Zurufe der Fahrer sind unser Vorschlag; Bewohner zu Fuß nutzen `Leben.flucht` (`volk.js`).
+31.12.: Marken und Sortimente der Läden (Justin; `claude/project-thread-mhd7mz`; `quelle/waren.js`, `doku/world/marken-und-waren.md`): fertig als Vorschlag. **Justin prüft von Hand.** Offen: Kauf und Inventar (Geldsystem), Verpackungen als Modelle in den Regalen.
+31.12.: Funke: Temperaturnadel und Flammenwerfer (Justin; `claude/project-thread-ucml57`; `quelle/funkeanzeige.js`, Flammen-Teil in `main.js`, `funke.js` Reichweite): fertig. Offen: Spielprobe von Hand.
 31.12.: Infinity nur noch Überleben, keine Zusatzaufgaben (Justin; `claude/project-thread-dzwcv4`; `quelle/infinity*.js`): fertig. Offen: Spielprobe von Hand; Gegnerwerte deckeln bei Leben ×1,6 und Schaden ×1,3, falls es länger härter werden soll.
 31.12.: Treffer und Fähigkeiten haben Gewicht (Justin; `claude/project-thread-845wfc`; `wuchtWerte` in `quelle/gefuehl.js`): fertig. Offen: Spielprobe und Justins Urteil zum Gefühl und Ton.
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
+31.12.: Häuserblock Noras Kiosk, Phase 3 Chalks Hinterhof (Justin; `claude/project-thread-inwkr7`; `quelle/stadt_hof*.js`, `stadt_regung.js` nur `hof()`): fertig. Offen: Spielprobe von Hand; Sonnenflecken (Phase 4); Katze, Tauben, Jugendliche, Klang (Phasen 5 und 6). Lose Dinge für die Zerstörung stehen einzeln in `HOF_DINGE`. Nächste: Phase 4 Material und Licht.
 31.12.: Häuserblock Noras Kiosk, Phase 2 Werkstatt, Kreuzung, RESTWERT (Justin; `claude/project-thread-7rfe8m`; `quelle/stadt_werkstatt.js`, `stadt_restwert.js`, `stadt_heightsgarage.js`): fertig. Offen: Spielprobe von Hand; bewegter Mechaniker, Lieferwagen, wehende Blätter, flackerndes Schild, Klang (Phasen 5 und 6); warmes Licht bei Nacht (Phase 4). Nächste: Phase 3 Hinterhof.
 31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
@@ -184,6 +188,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
 | P2 | Oris loses Papier in der Stadt: liegt am Weg, wird im Vorbeilaufen zu Kranichen (Justin, 31.12.); `quelle/resonanzspiel.js`, `resonanz.js` | fertig, Justins Urteil offen |
 | P1 | Ori: E faltet alle markierten Gegner in Reichweite (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
+| P1 | Ori: Kombi aus Papierflieger und Falten, Flieger abschießbar (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |
