@@ -5,8 +5,9 @@ import { ballastArm, ballastKlaue, finger, risse } from './ballastfigur.js';
 import { GLUT } from './ballastbau.js';
 import { BALLAST } from './ballast.js';
 import { Ballastanzeige } from './ballastanzeige.js';
+import { klemm } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (t) => t * t * (3 - 2 * t);
+const weich = (t) => t * t * (3 - 2 * t);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _hoch = new THREE.Vector3(0, 1, 0), _unten = new THREE.Vector3(0, -1, 0), _m = new THREE.Matrix4();
 const TUERKIS = new THREE.Color('#3fe0d0'), RINGE = 18, SEITEN = 8, MASS = 0.76;
 
@@ -88,7 +89,7 @@ export class Ballastbild {
 
   // ---------- Ereignisse
   ausholen(nr) { this.nr = nr; this.sitz = 0; }
-  schiene(f) { this.nr = 3; this.sitz = 0; this.wuchtig = f; this._puste(1, 5, 1.3); this._puste(0, 1, 0.8); }
+  schiene(f) { this.nr = 3; this.sitz = 0; this._puste(1, 5, 1.3); this._puste(0, 1, 0.8); }
   bremse() { this.stauch = 1; this._puste(0, 3, 1.3); this._puste(1, 3, 1.3); }
   werfen() { this.wurf = 0; this.ruck = 1; }
   ansehen() { if (this.sehen > 3.6) this.sehen = 0; }   // Blick auf Mias Zeichnung

@@ -95,6 +95,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | P1 | Konturen und Lichtkanten aller Figuren gleich | bereit |
 | P1 | 3D-Grasbüschel heller | bereit |
 | P2 | Gemeinsames Windfeld für Bäume, Gras und Laub | geplant |
+| P1 | Gemaltes Feuer mit Rauch, Funken und Licht (`quelle/feuer.js`, brennt am Unfallauto, Probe `?feuer=0.7`; offen: Justins Urteil, Löschszene mit Dampf, Bildrate) | Justin |
 | | Urteil zu Referenzszene, Licht und Rasen | Justin |
 
 ## Stadt

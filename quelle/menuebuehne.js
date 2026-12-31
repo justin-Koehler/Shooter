@@ -120,7 +120,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   // the second hero in the depot. Now and then Ballast turns to Button, straightens his scarf or mends a seam
   _neben(id) {
     if (this.zweiter) { this.zweiter.removeFromParent(); this.zweiter = null; } const m = this.modelle['held_' + id]; if (!m) { if (id === 'button') this._button().then((da) => { if (da && this.S.neben === id && !this.zweiter) this._neben(id); }); return; }
-    const F = this.zweiter = alsObjekt(m, (a) => this._stoff(a)); F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } }); this.halle.szene.add(F); this.schalUhr = 6; this.schalDreh = 0;
+    const F = this.zweiter = alsObjekt(m, (a) => this._stoff(a)); F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } }); this.halle.szene.add(F); this.schalUhr = 6;
   }
   _zuzweit(dt) {
     const Z = this.zweiter, F = this.figur; if (!Z || !Z.leben) return; Z.visible = this.seite !== 'tafel' && F.visible; if (!Z.visible) return;

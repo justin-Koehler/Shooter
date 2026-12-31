@@ -5,6 +5,7 @@
 //   Ulti       drei Schwungräder (Antrieb, Einschlag, Trägheit), dann Entgleisung
 // ballastspiel.js verbindet das mit Eingabe und Welt, ballastbild.js zeigt es. Beide lesen nur diesen Zustand.
 import { kanteFinden, HOPP } from './kante.js';
+import { klemm } from './mathe.js';
 
 const G = 20;   // Schwerkraft wie in kollision.js
 export const BALLAST = {
@@ -25,7 +26,6 @@ export const BALLAST = {
   karte: { abriss: 0, restschwung: 0, doppel: 0, schutzkern: 0, entgleisung: 0 },
 };
 export const RAEDER = ['antrieb', 'einschlag', 'traegheit'];
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 export class Ballast {
   constructor() { this.neu(true); }

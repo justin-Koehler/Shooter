@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pruefe, Kampagne } from '../quelle/kampagne.js';
 import { LOCKDOWN as M, LOCKDOWN_SPRECHER } from '../quelle/lockdown.js';
-import { planeBrooklyn, DEPOT } from '../quelle/brooklynplan.js';
+import { planeBrooklyn } from '../quelle/brooklynplan.js';
 import { Dinge } from '../quelle/dinge.js';
 
 const P = planeBrooklyn(), S = M.schritte;
