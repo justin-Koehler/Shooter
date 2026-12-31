@@ -114,7 +114,7 @@ export class GegnerAudio {
 
   // jeArt / alle: Mindestabstand in s (eine deutlich nähere Quelle kommt trotzdem durch, siehe _frei)
   _spiele(was, art, weit, R, jeArt, alle) {
-    const k = this.klang, a = ARTEN[art];
+    const k = this.klang, a = ARTEN[art === 'jagddrohne' ? 'spaeher' : art]   /* pursuit drones sound like scouts */;
     if (!k.ctx || !a || !(weit < R * 0.9)) return;
     const l = 1 - weit / R;
     if (!k._frei(`gegner_${was}_${art}`, jeArt, l) || !k._frei(`gegner_${was}`, alle, l)) return;
