@@ -7,6 +7,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
 31.12.: Geldsystem mit Kaufen und Verkaufen (Justin; `claude/project-thread-1b3qgg`; `quelle/geld.js`, `handel.js`, Anschlüsse in `offenspiel.js`, `station9spiel.js`, `npc/nora.js`): fertig. Offen: Spielprobe und Justins Details; Kleidung und Figuren haben noch keine sichtbare Wirkung.
+31.12.: Menschen in den Autos und Reaktionen wie in GTA (Justin; `claude/project-thread-0ie6ix`; `quelle/fahrer.js`, `insassen.js`, `stadtverkehr.js`): fertig. Offen: Spielprobe von Hand; die Zurufe der Fahrer sind unser Vorschlag; Bewohner zu Fuß nutzen `Leben.flucht` (`volk.js`).
+31.12.: Marken und Sortimente der Läden (Justin; `claude/project-thread-mhd7mz`; `quelle/waren.js`, `doku/world/marken-und-waren.md`): fertig als Vorschlag. **Justin prüft von Hand.** Offen: Kauf und Inventar (Geldsystem), Verpackungen als Modelle in den Regalen.
 31.12.: Funke: Temperaturnadel und Flammenwerfer (Justin; `claude/project-thread-ucml57`; `quelle/funkeanzeige.js`, Flammen-Teil in `main.js`, `funke.js` Reichweite): fertig. Offen: Spielprobe von Hand.
 31.12.: Infinity nur noch Überleben, keine Zusatzaufgaben (Justin; `claude/project-thread-dzwcv4`; `quelle/infinity*.js`): fertig. Offen: Spielprobe von Hand; Gegnerwerte deckeln bei Leben ×1,6 und Schaden ×1,3, falls es länger härter werden soll.
 31.12.: Treffer und Fähigkeiten haben Gewicht (Justin; `claude/project-thread-845wfc`; `wuchtWerte` in `quelle/gefuehl.js`): fertig. Offen: Spielprobe und Justins Urteil zum Gefühl und Ton.
@@ -186,6 +188,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
 | P2 | Oris loses Papier in der Stadt: liegt am Weg, wird im Vorbeilaufen zu Kranichen (Justin, 31.12.); `quelle/resonanzspiel.js`, `resonanz.js` | fertig, Justins Urteil offen |
 | P1 | Ori: E faltet alle markierten Gegner in Reichweite (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
+| P1 | Ori: Kombi aus Papierflieger und Falten, Flieger abschießbar (Justin, 31.12.); `quelle/ori.js`, `orispiel.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |
