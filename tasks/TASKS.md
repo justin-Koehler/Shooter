@@ -8,6 +8,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 31.12.: Grafik-Umbau Phase 4: Brandwände, Hofmauern, Fahrbahn, Möbelgruppen (Justin; `claude/project-thread-iih4sj`; `quelle/brooklynstoff.js` (`brandwand`), `brooklynform.js` (`S.brand`), `brooklynhaus.js`, `stadthaus.js`, `stadt_form.js`, `stadtbild.js`, `stadt_leben.js` (`MEHR`), `stadt_werkstatt.js`): fertig. **Justin prüft von Hand.** Offen: Sockel, Gesimse und Fensterformen je Viertel (Abschnitte 5, 6, 11), Gehwege, Bildrate auf echter Grafikkarte.
 
+31.12.: Mrs. Alvarez mit eigenem Kopf und eigener Kleidung (Justin, erste 20 Minuten; `claude/project-thread-2o5w8s`; `werkzeuge/blender/leute_story.py`, `person_buerger.py`): fertig. **Justin prüft von Hand.**
 31.12.: Raubzug „The Last Withdrawal“ (Justin; `claude/project-thread-d0rn09`; `quelle/raubzug.js`, `raubzugspiel.js`, Anschlüsse in `offenspiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: eigene Vertonung und Ton für den Riss, Spieldauer (deutlich unter den gewünschten 20 bis 30 Minuten), die Storymission nach „Publish“.
 
 31.12.: Erste 20 Minuten, Handgruß von Jonas und ältere Nachbarin (Justin; `claude/project-thread-1s97l0`; `quelle/erste_wache.js`, `rettunghand.js`): fertig. **Justin prüft von Hand.**
