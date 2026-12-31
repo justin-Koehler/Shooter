@@ -83,7 +83,7 @@ function bau(M, name, farbe, schatten, eigenerKopf = false) {
 
 // a bystander: variant i (0–5) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
 export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = null) {
-  const name = ARTEN[art] || BUERGER[i % BUERGER.length];
+  const name = M && GEMALT.includes(wer) && M[wer] ? wer : ARTEN[art] || BUERGER[i % BUERGER.length];   // story people have their own clothes
   if (!M || !M[name]) return altFigur(farbe);
   const gemalt = GEMALT.includes(wer), innen = bau(M, name, farbe, false, gemalt), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   innen.rotation.y = Math.PI;                          // the models look along −z, bystanders along +z
