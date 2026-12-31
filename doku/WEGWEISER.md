@@ -65,7 +65,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
-| Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
+| Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js`; Frau Aydins Einrichtung in `stadt_aydin_innen.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js`; große Karte: `stadtverkehr.js`, Menschen darin `fahrer.js` (Reaktionen), `insassen.js` (Figuren) | |
