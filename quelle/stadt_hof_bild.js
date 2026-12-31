@@ -60,6 +60,6 @@ function kleinkram(f) {
   for (const [a, b] of [[[-112, 7.6, -1], [-129.6, 7.2, 4]], [[-112, 8.4, 9], [-131, 7.8, 8]]]) { let v = a; for (let i = 1; i <= 10; i++) { const t = i / 10, q = [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t - (k === 1 ? Math.sin(t * PI) * 0.5 : 0)); f.stab(v, q, 0.015, F(EISEN), S.stoff); if (i % 2 && i < 9) { const c = F(['#e0452f', '#fff0d2', '#2f8fd0', '#ffc63e', '#7a4fc0'][(i + (a[2] > 0 ? 2 : 0)) % 5]); f.quad([v[0], v[1], v[2]], [q[0], q[1], q[2]], [q[0], q[1] - 0.7, q[2]], [v[0], v[1] - 0.7, v[2]], c, S.tuch); } v = q; } }
   // Chalk's old arrows on the ground, one colour for every way
   for (const [c, P] of [[TUERKIS, [[-118, 5.6], [-123, 4.2], [-128, 2.6]]], [PINK, [[-114.6, 11.4], [-119.5, 11.8], [-124.4, 10.6]]], [GELB, [[-113.6, 13.6]]]]) P.forEach(([x, z], i) => { const n = P[i + 1] || (c === GELB ? [x - 1, z + 2] : [2 * x - P[i - 1][0], 2 * z - P[i - 1][1]]); f.in(x, Y + 0.01, z, Math.atan2(n[0] - x, n[1] - z), () => { f.stab([0, 0, -0.7], [0, 0, 0.5], 0.14, F(c), S.lack, 0.012); for (const s of [-1, 1]) f.stab([0, 0, 0.6], [s * 0.4, 0, 0.1], 0.14, F(c), S.lack, 0.012); }); });
-  f.in(-121.5, 0, 16.98, PI, () => schrift(f, 'UP!', 0, 1.6, 0.02, 0.11, F(GELB), S.leucht, 0.01));
+  f.in(-121.5, 0, 16.96, PI, () => { f.stab([0, 1.0, 0], [0, 2.1, 0], 0.14, F(GELB), S.leucht, 0.02); for (const x of [-0.4, 0.4]) f.stab([0, 2.2, 0], [x, 1.75, 0], 0.14, F(GELB), S.leucht, 0.02); });   // an arrow: up here
 }
 export function hofBild(f) { steg(f); rolltor(f); kisten(f); lieferwagen(f); garagen(f); kleinkram(f); }
