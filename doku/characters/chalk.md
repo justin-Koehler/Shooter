@@ -23,6 +23,8 @@ Dreiecke.
 ## Sekundäre Formen
 Abgeschrägte Rechtecke. Sekundäre Formen fehlten der alten Figur am meisten.
 
+Gesicht seit dem 31.12. abends nach Justins Figurentext: Werte in `werkzeuge/blender/chalk_frau_kopf.py`; nur den Kopf tauscht `chalk_frau_spiel.py <ordner>/kopf.npz --nur-kopf`. Der leicht gehobene Mundwinkel folgt dem neueren Text; Justins Urteil steht aus.
+
 ## Gesicht
 Jung und kompakt, volle Wangen, größere Augen, kräftige geometrische Brauen mit Schlitz, einseitiges Grinsen mit Zähnen, kleiner Kinnbart, kein Schnurrbart. „Mein wichtigster Punkt ist die Persönlichkeit.“
 

@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Chalk, Gesicht nach Funkes Maßstab (Justin; `claude/project-thread-y1wsth`; `werkzeuge/blender/chalk_frau_kopf.py`, `chalk_frau_spiel.py`, `modelle/chalk.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Jacke, Hose, Farben am Körper, Haltung.
+
 31.12.: Polizeirevier innen auf Kiosk-Qualität, Teil 1 (Justin; `claude/project-thread-pym2im`; `quelle/raumlicht_revier.js`, `stadt_revier_innen.js`, `stadt_revier_bild.js`): eigenes Licht und bemalte Flächen in acht Räumen, Vermisstenwand und Wartebereich im Empfang, Bildschirme mit Inhalt. **Justin prüft von Hand.** Offen als eigene Threads: Zellen, Verhör, Büros, Server, Chefzimmer erzählen lassen (R2); Fassade und Dach (R3); Leben, Zustände und Einsatztisch (R4).
 31.12.: Funke, Jackenschnitt (Justin; `claude/project-thread-j0orwc`; `werkzeuge/blender/funke_koerper.py`, `funke_geraet.py`, `modelle/helden.glb`): in main (PR 221). Materialien und Gebrauchsspuren (dazu `funke_malen.py`, `funke_hand.py`): im Pull Request. Als Nächstes Gewehr und Axt.
 31.12.: Meridian Bank innen auf Kiosk-Qualität (Justin; `claude/project-thread-qyw9nk`; `quelle/stadt_bank_innen.js`, `raumlicht_bank.js`, `stadt_bank*.js`, Eintrag in `raumlicht.js`): fertig. **Justin prüft von Hand.** Offen: Ton, bewegte Kunden und Angestellte; Überfälle (eigener Thread).
