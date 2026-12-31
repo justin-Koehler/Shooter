@@ -27,6 +27,8 @@ export const SPUREN = [
   // the move on Depot Road (the truck stands where a car was parked)
   ['geburtstag', 79.6, 119.4, -0.5, 0.17], ['stammgast', 59.6, 23, 0.4, 0.17], ['klemmball', -34.9, -69.83, 0, 3.27], ['anzeige', -34.9, -67.6, 0, 0.19],
   ['laster', -114, 118.8, 0, 0], ['umzugsgut', -118.4, 120.9, 3.1416],
+  // small puddles in shaded corners and by kerbs
+  ['lache', -58, 24, 0.7], ['lache', -141, -87, 2.1], ['lache', -94.2, -62, 1.571], ['lache', -172.5, 40.2, 0.1], ['lache', -46, -61, 1.1], ['lache', -20, -119.4, 0],
   // what should not be (stadt_wunder.js; the umbrella, the paper, the rising leaves and the hands move in stadt_regung.js)
   ['wasserstrahl', -174.6, -30, 0], ['spiegelung', -55.5, -13, 0.3], ['rueckuhr', -14, -118.6, 0], ['stillballon', -118, 70, 0],
 ];

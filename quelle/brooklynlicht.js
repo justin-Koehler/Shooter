@@ -13,6 +13,8 @@ export function sonnenbaender() {
     for (const [e, s] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { p.push(x, 6.6, zz); a.push(e, s, w, k); }
     ix.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
   }
+  // and between the girders of the line over Water Street, narrower (Justin, 31.12., section 7)
+  for (let x = -170; x < -20; x += 2.5 + r() * 3.5) { const zz = -40 + (r() - 0.5) * 6, w = 0.18 + r() * r() * 0.6, i = p.length / 3, k = r(); for (const [e, s] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { p.push(x, 6.6, zz); a.push(e, s, w, k); } ix.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aBand', new THREE.Float32BufferAttribute(a, 4)); g.setIndex(ix);
   const u = { uSonne: { value: new THREE.Vector3(0, 1, 0) }, uFarbe: { value: new THREE.Color() }, uZeit: { value: 0 } };
   const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
