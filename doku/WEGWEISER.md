@@ -36,11 +36,14 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
 | FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_bosse.js` | `infinity-fracture.md` |
 
+| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js` | `vorgaben/erste-20-minuten.md` (Abschnitt 06), `technical/ERSTE_20_BESTAND.md` |
+
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Open World 2.0: Bestand; World Event Bus (Ereignisse senden und hören) | `doku/technical/OPEN_WORLD_2_BESTAND.md`, `quelle/weltbus.js`, `weltfolgen.js` | `vorgaben/open-world-2.md` |
 | Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
+| Umland hinter dem Kartenrand (Häuserreihen, Kirchen, Werke, Parks); Manhattan und Brücke | `quelle/umland.js`, `umland()` in `stadtbild.js`, `brooklynkulisse.js` | `art/ART_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
