@@ -3,9 +3,11 @@
 import { PROFILE, verfuegbar, pruefe, entscheide, merke, HELDNAMEN } from './regeln.js';
 
 // in front of the kiosk, its door, behind the counter (station9.js ORT.kiosk)
-export const ORTE = { draussen: [-95.6, 11.6], tuer: [-96.6, 9.6], drin: [-102.5, 9.6] };
-const BLICK = Math.PI / 2;   // to the street
-const WEG = ['draussen', 'tuer', 'drin'];
+export const ORTE = { draussen: [-95.6, 11.6], tuer: [-96.6, 9.6], gang: [-100.2, 8.6], ecke: [-100.2, 6.4], drin: [-102, 6.4] };   // drin: behind her counter
+const BLICK = { tuer: Math.PI / 2, drin: 0 };   // to the street; over the counter
+const WEG = ['tuer', 'gang', 'ecke', 'drin'];
+// what she says when somebody presses F inside the shop; nothing is paid yet, she puts it on the slate
+const THEKE = [['Kaffee', 'Ein Kaffee? Setz dich nicht, der ist gleich leer. Ich schreib’s an.'], ['Bagel', 'Nimm den Bagel. Du siehst aus, als hättest du nichts gegessen.'], ['Bonbon', 'Die Bonbons kosten nichts. Aber nur eins.']];
 const SICHER = 7;            // seconds without danger until she comes back
 const MERK = 'pantheon_nora';
 
@@ -15,7 +17,7 @@ export class Nora {
     Object.assign(this, { volk, rede, hinweis, lage, url, hole, speicher, jetzt });
     let alt = []; try { alt = JSON.parse(speicher?.getItem(MERK) || '[]'); } catch {}
     this.erinnerungen = merke(PROFILE.nora.erinnerungen, alt, jetzt());
-    [this.x, this.z] = ORTE.draussen; this.w = BLICK; this.pfad = []; this.ort = 'draussen'; this.tut = 'weiterarbeiten';
+    [this.x, this.z] = ORTE.drin; this.w = BLICK.drin; this.pfad = []; this.ort = 'drin'; this.tut = 'weiterarbeiten';
     this.uhr = 0; this.gefahr = 0; this.durst = 30; this.naechste = 5; this.warNah = false; this.offen = null; this.n = 0; this.nr = 0; this.anbieter = 'regeln'; this.wetter = 'trocken';
   }
   merk(id, text, gewicht) {
@@ -59,9 +61,9 @@ export class Nora {
   }
   tu(e, anlass = 'routine') {
     if (!e) return;
-    const ziel = { rausschauen: 'tuer', reingehen: 'drin' }[e.action] || (e.action === 'ducken' || e.action === 'reden' ? this.ort : 'draussen');
+    const ziel = e.action === 'rausschauen' ? 'tuer' : e.action === 'ducken' || e.action === 'reden' ? this.ort : 'drin';
     if (ziel !== this.ort) {
-      // along the line draussen - tuer - drin, never through the wall
+      // along the line door - aisle - end of the counter - her place, never through the wall or the counter
       const a = WEG.indexOf(this.ort), b = WEG.indexOf(ziel), d = Math.sign(b - a);
       this.pfad = []; for (let i = a + d; i !== b + d; i += d) this.pfad.push(ORTE[WEG[i]]);
       this.ort = ziel;
@@ -79,11 +81,13 @@ export class Nora {
     this.nah = d < 7;
     const wetter = L.wetter || 'trocken', regen = wetter !== this.wetter; this.wetter = wetter;
     const war = this.gefahr > 0; this.gefahr -= dt;
-    if (d < 2.6 && !this.nahDran) this.hinweis('F · mit Nora reden', 1.8);
+    const kauft = k && k.x < ORTE.gang[0] && this.ort === 'drin';
+    if (d < 2.6 && !this.nahDran) this.hinweis(kauft ? 'F · etwas bei Nora holen' : 'F · mit Nora reden', 1.8);
     this.nahDran = d < 2.6;
     if (this.nahDran && this.gefahr <= 0 && taste()) {
       this.merk('gespraech_' + this.held + '_' + Math.floor(this.jetzt() / 6e5), `${HELDNAMEN[this.held]} hat mit mir geredet.`, 3);
-      this._denke('gespraech');
+      if (kauft) { const [was, satz] = THEKE[this.n++ % THEKE.length]; this.tut = 'reden'; this.rede('Nora', satz); this.hinweis(`${was} · angeschrieben`, 2.5); }
+      else this._denke('gespraech');
     } else if (war && this.gefahr <= 0) this._denke('nachher');
     else if (d < 30 && this.gefahr <= 0) {
       this.naechste -= dt;
@@ -98,7 +102,7 @@ export class Nora {
       const [x, z] = this.pfad[0], dx = x - this.x, dz = z - this.z, l = Math.hypot(dx, dz), s = dt * (this.gefahr > 0 ? 3.2 : 1.15);
       if (l <= s) { this.x = x; this.z = z; this.pfad.shift(); } else { this.x += dx / l * s; this.z += dz / l * s; this.w = Math.atan2(dx, dz); geht = 1; }
     } else {
-      const will = this.nah && this.tut !== 'ducken' ? Math.atan2(k.x - this.x, k.z - this.z) : BLICK;
+      const will = this.nah && this.tut !== 'ducken' ? Math.atan2(k.x - this.x, k.z - this.z) : BLICK[this.ort] ?? BLICK.tuer;
       this.w += Math.atan2(Math.sin(will - this.w), Math.cos(will - this.w)) * Math.min(1, 5 * dt);
     }
     if (d > sicht && k) { this.volk.stelle({ wer: 'Nora' }); return; }
