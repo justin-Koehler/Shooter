@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Gemaltes Feuer** (Justin, 31.12., Stilvorgabe Abschnitte 10 bis 12): Flammen als geformte Körper, Glut, Funken, Asche, Rauchsäule, Flimmern und flackerndes Licht, Stärke stufenlos von 0 bis 1 (`quelle/feuer.js`). Er brennt am Unfallauto und folgt dessen Zustand (Löschen geht stufenlos aus); Probe mit `?feuer=0.7`.
 - **Die Stadt reagiert auch auf Funke** (Justin, 31.12.): zehn Reaktionen, darunter Wasserstoß am Hydranten, Lichtgruß von Engine 9 und Streifenwagen, dampfende Pfützen, beschlagende Scheiben, geneigte Kerzenflammen und glühende Fußspuren. Ohne Taste, Meldung oder Wirkung (`resonanzfunke.js`)
 - **Die Stadt reagiert von selbst auf Chalk und Ori** (Justin, 30.12., 21:13 und 22:00): zwölf lebendige Zeichnungen für Chalk (Zebrastreifen hüpfen, Katze läuft an der Wand mit, Kreide-Dino, Schnurrbart auf Plakaten, …), elf Faltungen für Ori (Boot in der Pfütze, Fuchs aus dem Plakat, Küken, Blätterschwarm, …). Alle 9 bis 16 Sekunden höchstens eine, nie im Kampf, ohne Taste, Meldung oder Wirkung; an der Wand der Vermissten wird die Zeichnung still und farblos (`resonanz*.js`, `resonanz=0` schaltet ab)
 - **Neues Unfallauto in „First Response“** (Justin, 31.12., Abschnitt 7): die rote Limousine gegen eine Laterne gefahren, gemalt, mit Innenraum, Umgebungsteilen und sechs Schadenszuständen an einem Objekt; die Fahrertür öffnet getrennt. Lädt erst bei Bedarf. Feuer, Rauch, Rettung und Personen sind eigene Aufgaben.

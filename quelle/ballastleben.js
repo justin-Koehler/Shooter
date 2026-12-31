@@ -105,7 +105,7 @@ export class Leben {
     if (this.luft > 0.01) { const l = this.luft; for (const [n, s] of [['l', 1], ['r', -1]]) { this.dreh('bein_' + n, -0.3 * l * (s > 0 ? 1 : 0.4), 0, 0); this.dreh('unterschenkel_' + n, 0.45 * l, 0, 0); this.dreh('arm_' + n, 0, 0, s * 0.35 * l); } }
     if (Math.abs(this.stauch) > 0.002) { this.hocke(Math.max(0, this.stauch) * 1.1); this.dreh('rumpf', this.stauch * 0.75, 0, 0); this.dreh('kopf', -this.stauch * 0.4, 0, 0); for (const [n, s] of [['l', 1], ['r', -1]]) this.dreh('arm_' + n, 0, 0, s * this.stauch * 0.6); }
     // ---- Geste zuletzt: sie greift in den fertigen Körper
-    if (this.geste) { const G = GESTEN[this.geste], g = weich(this.gt / 0.9) * weich((G.dauer - this.gt) / 0.9); this.lidZu = 0; G.tu(this, this.gt, g); }
+    if (this.geste) { const G = GESTEN[this.geste], g = weich(this.gt / 0.9) * weich((G.dauer - this.gt) / 0.9); G.tu(this, this.gt, g); }
     // ---- Gesicht: Mimik und Augen, die ab und zu wandern
     if ((this.auge[2] -= dt) < 0) { this.auge[2] = 0.8 + 2.6 * Math.random(); this.auge[0] = (Math.random() - 0.5) * 0.12; this.auge[1] = (Math.random() - 0.5) * 0.3; }
     for (const n of ['auge_l', 'auge_r']) if (T[n]) this.dreh(n, -this.bl[0] + this.auge[0] * (this.geste ? 0.3 : 1), this.bl[1] + this.auge[1] * (this.geste ? 0.2 : 1), 0);

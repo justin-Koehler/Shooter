@@ -15,8 +15,6 @@ export function oriKlang(klang, zufall = Math.random) {
     kraniche() { if (!an()) return; for (let i = 0; i < 3; i++) { knack(i * 0.07, 3600 + i * 900, 0.3); raschel(i * 0.07, 0.05, 2600 + i * 600, 4200 + i * 600, 0.2); } for (let i = 0; i < 4; i++) raschel(0.24 + i * 0.085, 0.055, 1300, 900, 0.22 - i * 0.04, 0.9); },
     // fox: a fast zip along one edge
     fuchs() { if (!an()) return; for (let i = 0; i < 6; i++) knack(i * 0.022, 2400 + i * 650, 0.22); raschel(0, 0.16, 1500, 6000, 0.3, 2); knack(0.17, 5800, 0.34); },
-    // turtle: two heavy folds of thick card
-    kroete() { if (!an()) return; for (const bei of [0, 0.19]) { klang._stoss(0.05, 900, 0.4, 'lowpass', 0.8, { bei }); knack(bei, 2000, 0.28, 0.02); raschel(bei + 0.01, 0.12, 1100, 600, 0.26); } },
     // picking another shape: one dry flick
     wahl() { if (an()) knack(0, 4000, 0.16); },
     // Ori folds into a paper plane …
