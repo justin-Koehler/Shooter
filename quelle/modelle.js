@@ -168,7 +168,7 @@ export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name)) {
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), me = new THREE.Mesh(t.geo, meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1); me.castShadow = true; me.userData.art = t.art; o.add(me); }
+  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), me = new THREE.Mesh(t.geo, meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.name === 'schopf' || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
     const k = alsObjekt(modell.kinder[n], mat, meister);
@@ -179,5 +179,5 @@ export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name)) {
   gesicht(o, false);
   return o;
 }
-// Funke hat zwei Köpfe an einem Gelenk: "einsatz" (Helm und Maske) und "offen" (bemaltes Gesicht mit Haaren)
-export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = !!offen; T.einsatz.visible = !offen; } return o; }
+// Funke: "offen" (bemaltes Gesicht) ist immer da; "einsatz" (Helm und Maske) und "schopf" (Deckhaar) wechseln sich ab
+export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = true; T.einsatz.visible = !offen; if (T.schopf) T.schopf.visible = !!offen; } return o; }

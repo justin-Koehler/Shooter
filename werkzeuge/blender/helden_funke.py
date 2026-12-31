@@ -25,7 +25,9 @@ from helden_teile import ellbogen, wurzel, leer
 from gemeinsam import eltern
 
 ST = K.MANTEL                                        # Prüfkörper für helden.py
-HOEHE = 1.85
+HOEHE = 1.83                                         # Helmoberkante; der bloße Kopf endet bei 1,78
+KOPFMASS, KOPFORT = .88, A(0, -.015, 1.67)           # Helm, Maske, Kopf: 7,1 Kopfhöhen statt 5,6
+BEINE = [0, .18, .925, 1.52, 2.5], [0, .18, 1.0, 1.53, 2.51]   # Höhe vorher -> nachher: längere Beine, kürzerer Rumpf, Kinn bleibt
 SPAR = .62                                           # Dreieckshaushalt: Anteil der Ziele je Teil
 rot = lambda a, w: np.array({'x': [[1, 0, 0], [0, math.cos(w), -math.sin(w)], [0, math.sin(w), math.cos(w)]],
                              'y': [[math.cos(w), 0, math.sin(w)], [0, 1, 0], [-math.sin(w), 0, math.cos(w)]],
@@ -103,7 +105,8 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
         T['waffe'], mund = gewehr(Mr); mund = brust(mund)[0]
     # ---- Kopf
     hals = A(0, .012, 1.535); KR = Rc.T @ _dreh(*P['kopf'])        # Kopf blickt unabhängig von der Brust
-    T['kopf'] = KO.kopf(); ziel = ((KUPPLUNG[0] - hals) @ KR + hals - A(0, -.020, 1.709)) / 1.12
+    T['kopf'] = [m for m in KO.kopf() if m.name not in ('gesicht', 'braue', 'haar', 'haarkappe')];   # Gesicht und Haare: funke_neu_kopf.py; die Augen richten den neuen Kopf aus
+    ziel = ((KUPPLUNG[0] - hals) @ KR + hals - KOPFORT) / KOPFMASS
     T['maske'], T['glut_maske'] = MA.maske(ziel, KUPPLUNG[1] @ KR)
     # ---- alles in die Haltung
     huefte = {}
@@ -112,7 +115,7 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
     for g, netze in T.items():
         for m in netze:
             if g in KOPF:
-                m.bewege(lambda V: V * 1.12 + A(0, -.020, 1.709)); m.bewege(lambda V: (V - hals) @ KR.T + hals if m.name != 'gesicht' else _halsdreh(V, hals, KR))
+                m.bewege(lambda V: V * KOPFMASS + KOPFORT); m.bewege(lambda V: (V - hals) @ KR.T + hals if m.name != 'gesicht' else _halsdreh(V, hals, KR))
             m.bewege(starr if g == 'axt' else trage if g == 'rumpf' and m.name in TRAGE else f if g == 'rumpf' else brust); m.R0 = Rc
             if m.name == 'mantel': _ueber_beine(m, huefte)
     # ---- Beine
@@ -141,10 +144,15 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
             print('  %-7s %5d  ' % (g, zahl[g]) + ' '.join('%s:%d' % kv for kv in sorted(z_.items(), key=lambda kv: -kv[1])[:22]))
     alle = [m for g in T for m in T[g]]
     zmin = min(m.V[:, 2].min() for m in alle) if P is STAND else 0.0; k = HOEHE / (max(m.V[:, 2].max() for m in T['kopf']) - zmin) if P is STAND else 1.0
-    for m in alle:
-        m.V = (m.V - A(0, 0, zmin)) * k
-        if m.fein is not None: m.fein = ((m.fein[0] - A(0, 0, zmin)) * k, *m.fein[1:])
-    gel = {g: (p - A(0, 0, zmin)) * k for g, p in gel.items()}
+    lang = lambda V: np.c_[V[..., :2].reshape(-1, 2), np.interp(V[..., 2].ravel() - zmin, *BEINE)].reshape(V.shape) if P is STAND else V
+    hub = {g: A(0, 0, np.interp(gel[g][2] - zmin, *BEINE) - (gel[g][2] - zmin)) if P is STAND else 0 for g in ('waffe', 'axt') if g in gel}   # Waffe und Axt nicht stauchen
+    for g in T:
+        for m in T[g]:
+            neu = (lambda V, g=g: V - A(0, 0, zmin) + hub[g]) if g in hub else lang
+            m.V = neu(m.V) * k
+            if m.fein is not None: m.fein = (neu(m.fein[0]) * k, *m.fein[1:])
+    gel = {g: ((p - A(0, 0, zmin) + hub[g]) if g in hub else lang(p)) * k for g, p in gel.items()}
+    if 'waffe' in T: mund = mund - A(0, 0, zmin) + hub['waffe']
     print('  Maßstab %.3f' % k)
     ordner = tempfile.mkdtemp(prefix='funke_'); lade = lambda b, n: (b.save(os.path.join(ordner, n + '.jpg'), quality=86, subsampling=1), bpy.data.images.load(os.path.join(ordner, n + '.jpg')))[1]
     o = {}
@@ -159,7 +167,7 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
         if g in o: eltern(o[g], o['rumpf'])
     bpy.context.view_layer.update(); eltern(o['maske'], o['kopf']); bpy.context.view_layer.update(); eltern(o['glut_maske'], o['maske'])
     if 'waffe' in o:
-        e = leer('muendung', Vector((mund - A(0, 0, zmin)) * k)); bpy.context.view_layer.update(); eltern(e, o['waffe'])
+        e = leer('muendung', Vector(mund * k)); bpy.context.view_layer.update(); eltern(e, o['waffe'])
     bpy.context.view_layer.update()
     return w, o, ST
 
