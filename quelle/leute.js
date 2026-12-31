@@ -5,6 +5,7 @@
 //   polizistNetz   bl, br, arme, waffe, licht, renne(sw), ziele()            front −z
 //   technikerNetz  bl, br, rumpf, armL, armR, box, kegel, stelle(o, sw, zeit) front −z
 import * as THREE from 'three';
+import { GEMALT, setzeKopf } from './koepfe.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
@@ -56,15 +57,24 @@ function verschmelze(teile, farbe) {
 }
 function geoVon(k, teile, farbe) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe))); return g; }
 
+// torso and head of a node as one list of parts (one mesh, one draw call)
+const GANZ = new WeakMap();
+function mitKopf(m) {
+  let l = GANZ.get(m);
+  if (!l) { const k = m.kinder.kopf, p = k.pos; GANZ.set(m, (l = [...m.teile, ...k.teile.map((t) => ({ art: t.art, geo: t.geo.clone().translate(p.x, p.y, p.z) }))])); }
+  return l;
+}
+
 // model tree from leute.glb: one mesh per node (the police light gets its own, it blinks); o.teil[name] = node
-function bau(M, name, farbe, schatten) {
+function bau(M, name, farbe, schatten, eigenerKopf = false) {
   const T = {};
   const geh = (m, k) => {
     const o = new THREE.Group(); o.name = k;
-    const leucht = k === 'licht' ? m.teile.filter((t) => t.art === 'leucht') : [], rest = m.teile.filter((t) => !leucht.includes(t));
-    if (rest.length) { const me = new THREE.Mesh(geoVon(`${name}:${k}:${farbe}`, rest, farbe), koerperStoff()); me.castShadow = schatten; o.add(me); }
+    const teile = m.kinder.kopf && !eigenerKopf ? mitKopf(m) : m.teile;   // the head is a node of its own only where it gets swapped
+    const leucht = k === 'licht' ? teile.filter((t) => t.art === 'leucht') : [], rest = teile.filter((t) => !leucht.includes(t));
+    if (rest.length) { const me = new THREE.Mesh(geoVon(`${name}:${k}:${farbe}:${eigenerKopf}`, rest, farbe), koerperStoff()); me.castShadow = schatten; o.add(me); }
     if (leucht.length) { T.leucht = new THREE.Mesh(geoVon(`${name}:${k}:leucht`, leucht), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); o.add(T.leucht); }
-    for (const n in m.kinder) { const c = geh(m.kinder[n], n); c.position.copy(m.kinder[n].pos); c.quaternion.copy(m.kinder[n].quat); o.add(c); T[n] = c; }
+    for (const n in m.kinder) { if (n === 'kopf' && !eigenerKopf) continue; const c = geh(m.kinder[n], n); c.position.copy(m.kinder[n].pos); c.quaternion.copy(m.kinder[n].quat); o.add(c); T[n] = c; }
     return o;
   };
   const o = geh(M[name], name); o.teil = T;
@@ -72,11 +82,12 @@ function bau(M, name, farbe, schatten) {
 }
 
 // a bystander: variant i (0–5) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
-export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0) {
+export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = null) {
   const name = ARTEN[art] || BUERGER[i % BUERGER.length];
   if (!M || !M[name]) return altFigur(farbe);
-  const innen = bau(M, name, farbe, false), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
+  const gemalt = GEMALT.includes(wer), innen = bau(M, name, farbe, false, gemalt), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   innen.rotation.y = Math.PI;                          // the models look along −z, bystanders along +z
+  if (gemalt) setzeKopf(T.kopf, wer);
   const g = new THREE.Group(); g.add(innen);
   if (hock) hock.visible = T.hockarme.visible = false;
   g.userData.hocke = (an) => {
@@ -119,8 +130,9 @@ export function polizistNetz(M = null) {
 // Oskar Lenz, grid technician: orange hi-vis jacket, yellow helmet with a headlamp, a toolbox in the right hand
 export function technikerNetz(M = null) {
   if (!M || !M.techniker) return altTechniker();
-  const g = bau(M, 'techniker', undefined, true), T = g.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
+  const g = bau(M, 'techniker', undefined, true, true), T = g.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   hock.visible = false;
+  setzeKopf(T.kopf, 'oskar');
   const kegel = new THREE.SpotLight(0xffe8b0, 30, 22, 0.5, 0.6, 1.4); kegel.target.position.set(0, -1.64, -5.8); T.lampe.add(kegel, kegel.target);
   const u = g.userData;
   Object.assign(u, { bl: T.bein_l, br: T.bein_r, rumpf: R, armL: T.arm_l, armR: T.arm_r, box: T.kiste, kegel });

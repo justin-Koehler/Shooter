@@ -23,6 +23,7 @@ def buerger_a():
     for sx in (-1, 1):
         R += S.klappe('tasche', st, sx * 0.12, 0.94, 0.10, 0.02, Md)
         R.append(S.seitennaht('naht', st, sx, 0.82, 1.40, Md))
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.08, 1.04, 0.35, tiefe=0.3)
     R += Kt
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.075, 0.012, -0.065, 1.4, schlaefe=0.006), 0.011, nu=40, nv=6, rillen=18, rtief=0.5,
@@ -51,6 +52,7 @@ def buerger_b():
     R += S.knoepfe('knopf', st, [(0.03, z) for z in (1.20, 0.98, 0.88)], F['knopf'])
     R.append(huellring('schal', [(1.46, 0, 0.010, 0.108, 0.096, 0.102, 2.2, 0), (1.53, 0, 0.016, 0.098, 0.086, 0.096, 2.2, 0)], 0.03, F['schal'], 16, 0))
     R.append(glied('schalende', [auf_rumpf(st, x, z, True, 0.016)[0] for x, z in ((-0.05, 1.47), (-0.06, 1.36), (-0.065, 1.22))], [(0.026, 0.014)] * 3, F['schal'], (0, -1, 0), 6, 2.0, 'flach', 1))
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.04, 0.94, 0.4, 1.0, tiefe=0.2)
     R += Kt
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.07, -0.01, -0.06, 1.3), 0.010, rillen=20, rtief=0.45, drall=1.2, oben=0.006, scheitel=300))
@@ -89,6 +91,7 @@ def buerger_c():
     for sx in (-1, 1):
         R.append(glied('kordel', [V(sx * 0.05, -0.105, 1.49), V(sx * 0.055, -0.16, 1.40), V(sx * 0.058, -0.17, 1.33)], [0.005] * 3, F['dunkel'], (0, -1, 0), 4, 2.0, True, 1))
         R.append(S.seitennaht('naht', wst, sx, 0.94, 1.40, F['weste_d']))
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.1, 1.1, 0.3, tiefe=0.5)
     R += Kt + [K.vollbart(kst, F, 0.009, 0.012)] + K.schnauzer(F, 1.1, 0.8)
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.05, 0.0, -0.065, 1.4), 0.007, rillen=24, rtief=0.3))
@@ -113,6 +116,7 @@ def buerger_d():
     R.append(glied('riemen', [V(-0.12, -0.02, 1.47), V(-0.06, -0.14, 1.30), V(0.08, -0.14, 1.10), V(0.21, -0.03, 0.94)], [(0.012, 0.004)] * 4, F['tasche'], (0, -1, 0), 4, 2.0, True, 2))
     R.append(klotz('handtasche', (0.07, 0.22, 0.17), V(0.24, -0.02, 0.86), (0, 1, 0), (0, 0, 1), F['tasche'], 0.02, 2, oben=(0.8, 0.85)))
     R.append(klotz('verschluss', (0.012, 0.04, 0.03), V(0.278, -0.02, 0.90), (0, 1, 0), (0, 0, 1), F['metall'], 0.004, 1))
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.02, 0.96, 0.35, 0.8, alter=0.7, tiefe=0.3)
     R += Kt
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.05, -0.055, -0.085, 1.2), 0.010, rillen=13, rtief=0.75, drall=0.5, spitzen=18, spitz_h=0.006,
@@ -141,6 +145,7 @@ def buerger_e():
         R.append(glied('kordel', [V(sx * 0.045, -0.10, 1.52), V(sx * 0.05, -0.12, 1.44), V(sx * 0.052, -0.125, 1.38)], [0.004] * 3, F['dunkel'], (0, -1, 0), 4, 2.0, True, 1))
         R.append(kugelform('hoerer', V(sx * 0.07, -0.06, 1.52), (0.024, 0.03, 0.03), F['dunkel'], ((0, 0, 1), (0, 1, 0), (1, 0, 0)), 8, 5))
     R.append(glied('buegel', [V(-0.07, -0.05, 1.53), V(-0.06, 0.04, 1.56), V(0, 0.09, 1.57), V(0.06, 0.04, 1.56), V(0.07, -0.05, 1.53)], [0.007] * 5, F['gummi_'], (0, 0, 1), 5, 2.0, True, 2))
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.05, 0.92, 0.45, 1.0, tiefe=0.1)
     R += Kt
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.085, 0.0, -0.05, 1.5), 0.009, rillen=20, rtief=0.4, drall=-1.0, oben=0.004, scheitel=90))
@@ -172,6 +177,7 @@ def buerger_f():
         R.append(S.naht('blende', st, [(sx * 0.075, 1.50), (sx * 0.04, 1.40), (sx * 0.008, 1.27), (sx * 0.008, 0.80)], Md, True, 0.006, 0.004))
         R += S.tasche('tasche', st, sx * 0.11, 0.92, 0.10, 0.10, M)
     R += S.knoepfe('knopf', st, [(-0.012, z) for z in (1.22, 1.10, 0.98, 0.86)], F['knopf'], 0.008)
+    F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.03, 1.0, 0.3, alter=1.0, tiefe=0.8)
     R += Kt + K.brille(1.03, F['brille'])
     R.append(K.schopf('haar', kst, F['haar'], K.ansatz(0.0, -0.01, -0.07, 1.2), 0.008, rillen=26, rtief=0.4))
