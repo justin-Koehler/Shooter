@@ -52,5 +52,3 @@ export function zeichne(c, art, x, y, r, o = {}) {
 }
 const _bild = {};
 export function alsUrl(art, wer = null, gross = 96) { const k = art + wer + gross; if (_bild[k]) return _bild[k]; const e = document.createElement('canvas'); e.width = e.height = gross; zeichne(e.getContext('2d'), art, gross / 2, gross / 2, gross * 0.4, { wer }); return (_bild[k] = e.toDataURL()); }
-// AEGIS alert: five shields with a lens, cut from sheet metal
-export const alarmSvg = () => Array.from({ length: 5 }, () => '<svg viewBox="0 0 24 26"><path class="k" d="M3 3.500L12 1l9 2.400-.8 11.400L12 25 3.700 14.800z"/><path class="a" d="M12 7.200l5 3.600-5 3.800-5-3.700z"/></svg>').join('');
