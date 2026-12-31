@@ -19,3 +19,4 @@ test('der Plan hat für jede Tat Orte in Brooklyn', () => {
   for (const o of L) assert.ok(Number.isFinite(o.x + o.y + o.z), o.art); assert.equal(L.filter((o) => o.art === 'vermisst').length, 1); assert.equal(L.filter((o) => o.art === 'plakat').length, 1, 'an der Wand der Vermissten bleibt es still');
 });
 test('jede Tat hat eine Vorführung', () => { const s = ['resonanzspiel', 'resonanzfunke'].map((n) => fs.readFileSync(new URL(`../quelle/${n}.js`, import.meta.url), 'utf8')).join(''); for (const T of Object.values(TATEN)) for (const n of Object.keys(T)) assert.match(s, new RegExp(`\\n  ${n}\\(B,`)); });
+test('Oris Blätter am Weg kommen selten und folgen ihm nicht', () => { const L = laufe(new Resonanz([]), 200, 'ori', false, (a) => (a === 'weg' ? { x: 0, y: 0, z: -8 } : null)); assert.ok(L.length >= 3); for (let i = 1; i < L.length; i++) assert.ok(L[i][0] - L[i - 1][0] >= TATEN.ori.schwarm.ruht - 0.2); });

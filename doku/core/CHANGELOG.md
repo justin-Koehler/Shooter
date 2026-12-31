@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Papier folgt Ori nicht mehr** (Justin, 31.12.): einzelne Blätter liegen am Weg; läuft er daran vorbei, werden zwei oder drei zu Kranichen und fliegen davon. Seltener und kleiner als vorher. `quelle/resonanzspiel.js`
 - **Fahndungsdrohne** (Justin, 31.12.): gemalte HELIOS-Drohne mit orangem Sensor und drehenden Rotoren kreist jetzt bei der Fahndung.
 - **Treffer und Fähigkeiten haben Gewicht** (Justin, 31.12.): getroffene Gegner rucken zurück und sacken ein (auch bei Funkes Gewehr), Kameraruck, Sichtfeld-Stoß, tiefer Körperschlag und kurzes Haltebild bei Abschuss und Panzerbruch; Oris Falten und Senbazuru, Chalks Hand und Doodle mit Beben, Staub und Grollen. Schadenswerte unverändert.
 - **Eigene Kleidung für die Story-Personen** (31.12.): Noras Schürze, Aydins Strickjacke, Maras Trenchcoat mit Presseausweis und Ledertasche, Bens alte Jacke mit dem Abzeichen der Wache 9, Oskars Werkzeuggurt (`leute_story.py`, `modelle/story.glb`).
