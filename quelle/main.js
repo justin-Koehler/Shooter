@@ -92,7 +92,7 @@ import { Kampagne } from './kampagne.js';
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
 import { STURZ } from './brooklynstoff.js';
-import { gueltigerHeld, KOERPER, TRIO } from './heldenkonfig.js';
+import { gueltigerHeld, KOERPER, TRIO, ARCHIV } from './heldenkonfig.js';
 import { ladeButton, buttonDa } from './buttonform.js';
 import { buttonModell } from './buttonfigur.js';
 import { baueHeldenspiel } from './heldenspiel.js';
@@ -125,7 +125,7 @@ import { bildDerSchlacht, schuesse } from './koop.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
-const HELDEN_BALD = ['button'], ONLINE_VERSION = 2;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
+const HELDEN_BALD = ['button'].filter((id) => !ARCHIV.includes(id)), ONLINE_VERSION = 2;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
 import { Regie } from './szenenregie.js';
 import { SZENEN } from './szenen.js';
 import { ruine } from './szene_befehl.js';

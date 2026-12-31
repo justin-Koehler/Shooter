@@ -112,7 +112,9 @@ export const TRIO = {
   },
 };
 export const TRIO_IDS = Object.keys(TRIO);
-export const spielbare = () => TRIO_IDS.filter((id) => TRIO[id].spielbar);
+// Justin, 31.12.: Patch, Ballast and Button are put away for now – shown nowhere, their code stays. Empty the list to bring them back.
+export const ARCHIV = ['patch', 'ballast', 'button'];
+export const spielbare = () => TRIO_IDS.filter((id) => TRIO[id].spielbar && !ARCHIV.includes(id));
 
 // Gespeicherte oder verlangte Wahl → gültige ID. wert: alter Speicherwert oder ?held=; erlaubt: weitere IDs
-export function gueltigerHeld(wert, erlaubt = spielbare()) { return erlaubt.includes(wert) ? wert : 'funke'; }
+export function gueltigerHeld(wert, erlaubt = spielbare()) { return erlaubt.includes(wert) && !ARCHIV.includes(wert) ? wert : 'funke'; }
