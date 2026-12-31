@@ -39,7 +39,7 @@ P0_ = K.punkte(K.p); mz, my = P0_[K.namen.index('mund')][2], P0_[K.namen.index('
 schaedel = koerper([(0,-2.85,3.4),(3.0,-2.75,3.4),(5.3,-1.6,3.0),(0,-2.55,6.2),(2.9,-2.4,6.2),(5.3,-1.1,6.2),(0,-.3,9),(3,0,8.8),(0,4,10.6),(3.4,4.4,9.9),
     (6.3,1.5,6),(6.4,1.2,2.4),(7,5,2.5),(6.7,6,7),(6.7,10,3),(4.5,12.6,6),(0,13.8,5),(4.2,12.2,.5),(0,13,0),(0,10,9.8),(4,9,9),(6.1,8.5,-2.5),(3,9.5,-4),(0,9.5,-4.5)], .6, True)
 gesicht = koerper([(0,-1.5,3),(5.5,-1.0,2),(5.9,.4,-2),(3.3,-.9,-7),(0,-2.0,-7),(6.5,4,-2),(6.4,4,2),(5.4,3.6,-7),(0,4,-8),(4.6,-.6,-4.6)], .2, True)
-braue = koerper([(0,-2.95,1.9),(0,-2.95,3.8),(.8,-3.2,.45),(.9,-3.1,2.8),(3.4,-2.95,1.0),(3.2,-2.85,3.6),(6.0,-1.75,1.6),(5.5,-1.75,2.4),(6.2,-.4,1.8),(6.35,1.5,2.0),(6.2,1.6,1.6),(0,0,1.5),(3,0,1)], .15, True)
+braue = koerper([(0,-2.95,1.9),(0,-2.95,3.8),(.8,-3.2,.45),(.9,-3.1,2.8),(3.4,-2.95,1.0),(3.2,-2.85,3.6),(6.0,-1.75,1.6),(5.5,-1.75,2.4),(6.15,-.3,1.9),(5.9,.4,2.1),(0,0,1.5),(3,0,1)], .15, True)
 joch = koerper([(2.8,-1.65,-2.2),(4.9,-1.35,-1.75),(6.2,-.3,-1.75),(6.6,1.5,-1.4),(6.8,3.6,-1),(6.8,3.6,-2.6),(6.4,.9,-3.3),(5.3,-.9,-3.5),(4.2,-1.2,-4.2),(2.8,-1.5,-3.2),(3,2,-2)], .18)
 wange = koerper([(2.5,-1.8,-3.5),(4.4,-1.05,-4.4),(5.3,-.6,-3.2),(6.5,1.0,-3.0),(6.8,3.2,-3),(6.7,2.9,-7.2),(4.7,-.1,-7.6),(3.4,-1.0,-7.2),(3.2,-.8,-9),(3,3,-5)], .2)
 nase = koerper([(0,-2.8,3.4),(.62,-2.75,3.4),(.5,-3.05,.9),(.7,-3.3,-.2),(.85,-4.2,-2.6),(1.05,-4.85,-5.4),(1.0,-4.65,-6.05),(0,-4.7,-6.15),(0,-5.0,-5.5),
@@ -47,7 +47,8 @@ nase = koerper([(0,-2.8,3.4),(.62,-2.75,3.4),(.5,-3.05,.9),(.7,-3.3,-.2),(.85,-4
 mund = koerper([(0,my+.1,mz+1.8),(1.5,my+.25,mz+1.8),(0,my,mz+.2),(1.5,my+.2,mz+.2),(3.5,-1.0,mz-.1),(3.4,-1.0,mz+1.6),(3.2,-.9,mz-1.7),(0,my+.5,mz-1.4),(1.6,my+.7,mz-1.4),(0,2,-7),(3.4,1,-7)], .18, True)
 kinn = koerper([(0,ky-.55,kz+2.3),(1.9,ky-.35,kz+2.3),(2.9,ky+.3,kz+1.0),(2.4,ky+.25,kz-.05),(0,ky-.1,kz),(0,ky-.5,kz+1),(2.6,ky+3,kz),(3.6,ky+1.6,kz+2.4),(0,ky+3,kz+.3),(1.5,my+.8,mz-1.3),(0,2,-9)], .15, True)
 kiefer = koerper([(3.2,ky+.9,kz+2.6),(2.5,ky+.6,kz-.02),(3.0,ky+2.8,kz-.05),(4.7,-.1,-7.6),(6.95,3.1,-7.4),(6.85,3.7,-3.4),(6.5,4.8,-7.1),(6.5,1.5,-4),(6.3,4.6,0),(5.2,.1,-5.6),(1,3,-9),(1,ky+4,kz+.4)], .15)
-hals = koerper([(0,.6,-9),(3.2,1.5,-9),(5.0,5,-6),(5.2,8.5,-3),(3,10.6,-3),(0,11.2,-3),(0,1.8,-22),(3.6,3.2,-22),(5.3,7,-22),(4.4,11,-22),(0,12,-22)], .3, True)
+hals = koerper([(0,.8,-9),(3.0,1.6,-9),(4.8,5,-6),(4.9,8,-3),(2.8,9.6,-2.5),(0,10.0,-2.5),(0,2.6,-22),(3.8,4.0,-22),(5.8,8,-22),(4.6,12,-22),(0,13.4,-22)], .35, True)
+trapez = koerper([(3.6,8.2,-7),(1.5,9.6,-7),(9.5,8,-21.5),(9,11,-22),(2,13,-20),(4,6.5,-21),(2,7,-12)], .4)
 nicker = koerper([(5.7,5.0,-4),(6.2,6.4,-3),(5.2,7,-4),(1.0,.9,-20.5),(2.6,1.4,-21.5),(1.6,3,-22)], .25)
 f = smin(schaedel, gesicht, .5)
 f = smin(f, wange, .7); f = smin(f, joch, 1.0); f = smin(f, kiefer, .5); f = smin(f, mund, .7); f = smin(f, kinn, .5)
@@ -68,7 +69,7 @@ f = smax(f, -np.maximum(np.maximum(-ober * -1, -unter * -1) if False else np.max
 sack = smax(kugel(AC + [0, .02, -.25], AR + .30), Z - (lid(X) - .80 * np.sqrt(bog) ), .12)
 f = smin(f, smax(smax(sack, -(Z + 1.95), .3), X - 4.7, .3), .22)
 # ---------------------------------------------------------------- Lippen und Mundspalt
-zm = mz - .028 * X ** 2
+zm = mz - .052 * X ** 2
 lo = koerper([(0,my-.12,mz-.1),(1.3,my+.08,mz-.12),(3.3,-1.0,mz-.2),(0,my+.1,mz-.75),(1.2,my+.3,mz-.75),(0,0,mz-.4),(3,.5,mz-.3)], .10, True)
 f = smin(f, lo, .30)
 spalt = np.maximum(np.abs(Z - zm) - .085, np.maximum(X - 3.7, Y - (my + .85 + .16 * X ** 2)))
@@ -76,8 +77,9 @@ f = smax(f, -spalt, .05)
 # Nasenflügel-Unterseite: Nasenloch
 loch = koerper([(.55,-4.0,-6.6),(1.5,-3.4,-6.4),(2.0,-2.5,-6.0),(1.0,-2.6,-6.4),(.7,-3.8,-5.5),(1.4,-3.3,-5.2),(1.8,-2.6,-4.9)], .08)
 f = smax(f, -loch, .08)
-f = smin(f, hals, .8); warze = koerper([(5.8,4.2,-1),(6.2,7.6,-1.5),(5.7,6.2,-5.2),(4.5,8.5,-4),(4,5,-6),(4,8,0)], .3)
+f = smin(f, hals, 1.5); f = smin(f, trapez, 2.4); warze = koerper([(5.8,4.2,-1),(6.2,7.6,-1.5),(5.7,6.2,-5.2),(4.5,8.5,-4),(4,5,-6),(4,8,0)], .3)
 f = smin(f, nicker, .5); f = smin(f, warze, .5)
+f_kopf = f.copy()
 # ---------------------------------------------------------------- Ohr: Umriss aus der Vorlage auf die Ohrebene gelegt
 p = K.p; P = K.punkte(p); idx = [K.namen.index(n) for n in ('ohrO', 'ohrH', 'ohrU', 'ohrV', 'ohrVU')]
 E = P[idx]; c = E.mean(0); n = np.linalg.svd(E - c)[2][2]; n = n * np.sign(n[0])
@@ -114,7 +116,8 @@ def glatt(q, T, n):
     i = np.r_[T[:, 0], T[:, 1], T[:, 2]]; j = np.r_[T[:, 1], T[:, 2], T[:, 0]]; A = sp.coo_matrix((np.ones(len(i)), (i, j)), (len(q),) * 2).tocsr(); A = ((A + A.T) > 0).astype(float); d_ = 1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)
     for a in [.5, -.52] * n: q = q + a * (d_[:, None] * (A @ q) - q)
     return q
-q = glatt(q, T_, 6); q[np.abs(q[:, 0]) < 1e-5, 0] = 0
+q0 = q; q = glatt(q, T_, 6)
+w_ohr = np.clip((np.abs(q[:, 0]) - 6.9) / .5, 0, 1)[:, None] * ((q[:, 2] > -5) & (q[:, 2] < 4))[:, None]; q = q * (1 - w_ohr) + glatt(q0, T_, 22) * w_ohr; q[np.abs(q[:, 0]) < 1e-5, 0] = 0
 def normalen(q):
     g = np.cross(q[T_[:, 1]] - q[T_[:, 0]], q[T_[:, 2]] - q[T_[:, 0]]); m = np.zeros_like(q)
     for a in range(3): m += np.stack([np.bincount(T_[:, a], g[:, b], len(q)) for b in range(3)], 1)
@@ -125,7 +128,7 @@ def treffer(uv):
     r_ = M.T @ np.array([(uv[0] - K.W / 2) / p[6], 1, (K.H / 2 - uv[1]) / p[6]]); h = baum.ray_cast(o_.tolist(), r_.tolist()); return None if h[0] is None else np.array(h[0])
 def kerbe(L, tief, breit, spiegel=True, wulst=.35):
     global q
-    Q = [treffer(np.array(a) * (1 - t) + np.array(b) * t) for a, b in zip(L, L[1:]) for t in np.linspace(0, 1, 14, endpoint=False)]; Q = np.array([h for h in Q if h is not None])
+    Q = [treffer(np.array(a) * (1 - t) + np.array(b) * t) for a, b in zip(L, L[1:]) for t in np.linspace(0, 1, 40, endpoint=False)]; Q = np.array([h for h in Q if h is not None])
     from scipy.spatial import cKDTree
     n_ = len(Q); st = np.sin(np.pi * np.clip((np.arange(n_) + .6) / n_, 0, 1)) ** .6; B = cKDTree(Q); C = q * [1, 1, 1]
     if spiegel: C = np.abs(C * [1, 0, 0]) + C * [0, 1, 1]
@@ -136,4 +139,16 @@ kerbe([(186,195),(192,238),(214,284)], .13, .17, False); kerbe([(224,195),(234,2
 kerbe([(424,428),(470,452),(508,474),(538,500)], .11, .22)
 kerbe([(362,300),(395,318),(435,324),(464,292)], .07, .14); kerbe([(430,238),(465,222),(500,204)], .10, .13)
 q[:, 2] += .05 * np.clip(q[:, 0] / 5, -1, 1) * np.exp(-((q[:, 1] + 2) / 3) ** 2)      # leichte Ungleichheit der Gesichtshälften
+def winkel_z(P): return np.c_[np.arctan2(np.abs(P[..., 0]), -(P[..., 1] - 4)) * 6, P[..., 2]]
+HL = [treffer(a) for a in [(150,48),(250,20),(330,8),(395,4),(412,60),(425,92),(470,97),(522,112),(556,160),(582,205),(584,245)]]
+print('Ansatz', [None if h is None else np.round(winkel_z(h[None])[0], 1).tolist() for h in HL])
+HP = np.array([winkel_z(h[None])[0] for h in HL if h is not None])
+HP = np.r_[[[-1, HP[0, 1] + .1]], HP, [[HP[-1, 0] + 1.3, HP[-1, 1] - .2], [HP[-1, 0] + 1.5, .2], [10.6, .4], [11.4, -.8], [12.2, -3.0], [13.4, -4.9], [20, -5.6], [20, 30], [-1, 30]]]
+th = np.arctan2(np.abs(X), -(Y - 4)) * 6; dh = poly2(th, Z, HP)
+hf = smax(f_kopf - (.04 + .50 * np.clip(-dh / 1.3, 0, 1) ** .7), dh * .8, .12); hf[:, :, 0] = 5
+a, b, _, _ = measure.marching_cubes(hf, 0, spacing=(D, D, D)); a += [xs[0], ys[0], zs[0]]
+def ganz(v, t):
+    v = v.copy(); v[v[:, 0] < D * .5 + 1e-4, 0] = 0; V2 = np.r_[v, v * [-1, 1, 1]]; T2 = np.r_[t, t[:, ::-1] + len(v)]; k, i = np.unique(np.round(V2, 4), axis=0, return_inverse=True); T2 = i.ravel()[T2]
+    return k, T2[(T2[:, 0] != T2[:, 1]) & (T2[:, 1] != T2[:, 2]) & (T2[:, 0] != T2[:, 2]) & (np.abs(k[T2][:, :, 0]).max(1) > 1e-6)]
+kv, kt = ganz(a, b); kv = glatt(kv, kt, 8); np.savez('kappe.npz', v=kv, t=kt, HP=HP)
 np.savez('kopf.npz', v=q, t=T_, auge=np.r_[AC, AR], M=M, p=p); print('Netz', len(q), len(T_))
