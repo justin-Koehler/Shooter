@@ -36,6 +36,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
+| Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
 | Hinterhof hinter Noras Kiosk (drei Wege, Mission 2) | `quelle/stadt_hof.js`, `stadt_hof_bild.js`, Fluchtweg in `station9spiel.js` `_jagdWeg` | `missions/station9.md` |
 | Höfe, Spielplatz, Garagen | `quelle/stadt_heights*.js` (die anderen Viertel: Branch `archiv/grosse-stadt`) | `world/heights.md` |

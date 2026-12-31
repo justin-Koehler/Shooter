@@ -12,6 +12,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: 9th Precinct, das Polizeirevier an Fulton / Water Street (Justin; `claude/project-thread-r3uf4m`; `quelle/stadt_revier*.js`): Haus, Hof, Dach und die Übernahme durch AEGIS stehen. Offen: Fahndung (eigener Thread, Startpunkte in `REVIER`), Mission „Freund und Helfer“, Bürger betreten bzw. meiden das Haus.
 31.12.: Stadt vor dem Riss friedlich (Justin; `claude/project-thread-wln8k2`; `quelle/brooklynriss.js`, `brooklynkulisse.js`, `friede` in `offenspiel.js`, `ruht` in `gegner.js`): fertig. Offen: Spielprobe von Hand; ob auch Zerstörung die Roboter reizt (Fahndung).
 
+31.12.: Kartenrand (Justin; `claude/project-thread-0gn22f`; `quelle/stadt_rand.js`, Randklemme in `kollision.js`, `mitfahrt.js`): Bauzaun und Baustellen an allen offenen Stellen, über die kein Held kommt: fertig. Offen: Spielprobe von Hand. Phase 3 (Umland) baut hinter dem Zaun weiter.
+
 31.12.: Teststrecke 1 bis 3 (Justin): Unfallstelle und Noras Kiosk (`quelle/stadt_laeden*.js`, `station9bild.js`): fertig. Hinterhof mit drei Wegen (`quelle/stadt_hof*.js`): fertig. Offen: Spielprobe von Hand; schließbares Hoftor, Hinterausgänge weiterer Läden.
 Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute, Feuerwache 9, Aydins Wohnung, Daily Pulse (je ein Thread).
 31.12.: Ikonische Stadt, Phase 1 und 2 (Justin; `claude/project-thread-kikcoj`; `quelle/stadt_form.js`, Haushöhen in `stadtdaten.js`): fertig. [Bestand und Dateien je Phase](../doku/world/ikonische-stadt-bestand.md). Phase 3 kann beginnen.

@@ -23,9 +23,9 @@ export class Mitfahrt {
   constructor(raum, spieler) { this.raum = raum; this.s = spieler; this.auf = null; this.luft = 0; }
   _los(schwung) { const g = this.auf, s = this.s; this.auf = null; if (g && schwung) { s.vx += g.vx; s.vz += g.vz; if (Math.hypot(g.vx, g.vz) > 4) s.schwungUhr = 0.9; } }
   vor() {
-    const g = this.auf, s = this.s, k = s.k; this.raum.nurMobil = false; if (!g) return; if (!g.da || s.flug) { this._los(false); return; }
+    const g = this.auf, s = this.s, k = s.k; this.raum.nurMobil = false; k.faehrt = false; if (!g) return; if (!g.da || s.flug) { this._los(false); return; }
     const w = g.a - g.pa, c = Math.cos(w), d = Math.sin(w), x = k.x - g.px, z = k.z - g.pz, y = g.y - g.py; if (Math.hypot(x, z) > g.hl + 6) { this._los(false); return; }   // was put somewhere else
-    k.x = g.x + x * c - z * d; k.z = g.z + x * d + z * c; k.y += y; if (s.augeY !== undefined) s.augeY += y;
+    k.faehrt = true; k.x = g.x + x * c - z * d; k.z = g.z + x * d + z * c; k.y += y; if (s.augeY !== undefined) s.augeY += y;
     if (w) { s.gier -= Math.atan2(d, c); const vx = s.vx, vz = s.vz; s.vx = vx * c - vz * d; s.vz = vx * d + vz * c; }
     // well inside a closed car the city outside is not touched, whatever the curve does
     this.raum.nurMobil = !!(g.raum && g.zu && Math.abs(g.v(k)) < g.hb && k.y > g.y + g.raum[0] - 0.3 && k.y < g.y + g.raum[1] - 0.5);
