@@ -6,7 +6,11 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+<<<<<<< HEAD
 31.12.: Frau Aydins Wohnung auf Kiosk-Niveau (Justin; `claude/project-thread-l72i41`; `quelle/stadt_aydin_innen.js`, `stadt_s9raeume*.js`, Eintrag in `raumlicht.js`): Wohnzimmer, Wohnküche mit zweitem Gedeck, eigenes Licht. **Justin prüft von Hand.** Offen: Ticken und Raumklang, Sitzen/Tee/Alben, Frau Aydins Tätigkeiten.
+=======
+31.12.: Feuerwache 9 innen auf Kiosk-Qualität, Zustand vor der Katastrophe (Justin; `claude/project-thread-tj3lvp`; `quelle/brooklynwacheinnen.js`, `brooklynwacheplan.js`, `raumlicht_wache.js`): fertig. **Justin prüft von Hand.** Offen: Kollegen, bewegte Dinge, Ton, Zustand nach der Katastrophe.
+>>>>>>> origin/main
 31.12.: RESTWERT innen auf Kiosk-Niveau (Justin; `claude/project-thread-bc8nf4`; `quelle/stadt_restwert_innen.js`, `raumlicht.js`, `stadt_laeden.js`): Schritt 1 „der Raum“ fertig, **Justin prüft von Hand.** Offen als Schritt 2: verbotenen Schrank untersuchen, drehende Ventilatoren, Nachrichten auf den Fernsehern, Radio am Riss, wechselnde Fundstücke, Abdecken bei AEGIS-Kontrolle, Besitzer bei der Arbeit.
 31.12.: Funke neu, Schritt 1: Anatomie, Gesicht, Haare (Justin; `claude/project-thread-burztc`; `werkzeuge/blender/funke_*.py`, `helden_funke.py`, `modelle/helden.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: neuer Jackenschnitt, Materialien, Gewehrhitze, Pose.
 
@@ -25,4 +29,5 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Open World 2.0 Phase 4a, Fahndung: Sichtfeld, letzte bekannte Position, Suche, Verdacht ohne Waffen (Justin; `claude/project-thread-pc9k4b`; `quelle/fahndung.js`, `Alarm`, `_alarm` in `offenspiel.js`): fertig. Offen: Drohnen (4b), Trupp-Zusammenspiel (4c).
 31.12.: Open World 2.0 Phase 1, Bestandsaufnahme (Justin; `claude/project-thread-6jo0br`; `doku/technical/OPEN_WORLD_2_BESTAND.md`, `doku/vorgaben/open-world-2.md`): fertig, zwei kleine Fehler behoben. Nächstes: Phase 2 World Event Bus.
 31.12.: Open World 2.0 Phase 2, World Event Bus (Justin; `claude/project-thread-4c9zst`; `quelle/weltbus.js`, `weltfolgen.js`): fertig. Offen: Zeugen mit Phase 3; Fahndungsstufen mit Phase 4.
+31.12.: Erste 20 Minuten, Phase 1 Bestandsanalyse (Justin; `claude/project-thread-gtlynt`; nur `doku/`, `tasks/`): fertig. Nächstes: P2.0 aus [ERSTE_20_BESTAND](../doku/technical/ERSTE_20_BESTAND.md).
 31.12.: Open World 2.0 Phase 3, Bewohner-Alltag (Justin; `claude/project-thread-jkkygn`; `quelle/volk*.js`, Anschluss in `unterwegs.js`): Handlungen, Charaktere, Erinnerung, Zeugen fertig. **Justin prüft von Hand.** Offen: Verkehr und weitere Smart Objects (Automaten, Haltestellen, Basketball), Wohnungen und Namen je Person, Erinnerung speichern.
