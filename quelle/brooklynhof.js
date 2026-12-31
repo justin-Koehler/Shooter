@@ -41,8 +41,8 @@ export const FORMEN = {
 };
 const quer = (z) => Math.atan((mitte(z + 0.05) - mitte(z - 0.05)) / 0.1);
 export const hindernisse = () => [   // [kind, x, z, turn, ground]
-  ['platte', -3.4 + mitte(22), 22, 0.14, 0], ['geruest', 3.5 + mitte(22), 22, -0.12, 0], ['baum', -3.4 + mitte(-10), -10, quer(-10) - 0.1, 0],
-  ['van', 3.7 + mitte(-13), -13, quer(-13) + Math.PI / 2 - 0.16, 0], ['drohne', -20.5, -37.2, 0.5, 0], ['sand', 35.5, 8, -0.6, BORD], ['stand', 50, 12.8, -1.2, BORD], ['sand', -9, -55.5, 0.1, BORD],
+  // Fulton Avenue stays open (Justin, 31.12.): no slab, scaffold, fallen tree or tipped van in the road
+  ['drohne', -20.5, -37.2, 0.5, 0], ['sand', 35.5, 8, -0.6, BORD], ['stand', 50, 12.8, -1.2, BORD], ['sand', -9, -55.5, 0.1, BORD],
 ];
 
 export function planHof({ k, kaesten, haken, spiegel, magnet }) {
