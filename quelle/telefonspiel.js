@@ -12,6 +12,7 @@ export const APPS = [
   { id: 'maps', name: 'MAPS', farbe: '#2f8f83', bild: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/>') },
   { id: 'dash', name: 'DASH', farbe: '#e4631f', bild: svg('<path d="M4 8h16v12H4z M4 8l3-4h10l3 4 M9 13h6"/>') },
   { id: 'bounty', name: 'BOUNTY', farbe: '#a3423d', bild: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v6 M12 17v6 M1 12h6 M17 12h6"/>') },
+  { id: 'ghost', name: 'GHOST', farbe: '#4a3a66', bild: svg('<path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2z M9 10h.01 M15 10h.01"/>') },
   { id: 'vault', name: 'VAULT', farbe: '#41558c', bild: svg('<path d="M2 9l10-6 10 6z M5 11v7 M10 11v7 M14 11v7 M19 11v7 M3 21h18"/>') },
 ];
 const knopf = (w, titel, unter = '', aus = false) => `<button data-o="t-tu" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b>${unter ? `<small>${unter}</small>` : ''}</span></button>`;
@@ -30,7 +31,7 @@ export class Telefon {
   get frei() { return this.o.d.lauf.art === 'offen'; }
   zeige() {
     const a = APPS.find((q) => q.id === this.app), zeit = UHR[this.o.d.spiel.zeit] || '';
-    const laeuft = { dash: !!this.o.dash.lauf, bounty: !!(this.o.auftraege.liefern || this.o.auftraege.jagen) };
+    const laeuft = { dash: !!this.o.dash.lauf, bounty: !!(this.o.auftraege.liefern || this.o.auftraege.jagen), ghost: !!this.o.unterwelt?.lauf };
     const innen = a ? `<button class="heim" data-o="t-heim">‹ Home</button>${this[a.id]()}`
       : `<div class="apps">${APPS.map((q) => `<button data-o="t-app" data-w="${q.id}"><i style="--app:${q.farbe}">${q.bild}${laeuft[q.id] ? '<em></em>' : ''}</i><span>${q.name}</span></button>`).join('')}</div>`;
     this.o.karte._seite('telefon', a ? a.name : 'Brooklyn', zeit, `<div class="inhalt">${innen}</div>`);
@@ -71,6 +72,7 @@ export class Telefon {
       : n ? `<p>Nora has a parcel for ${fuss(n.name)} · ${c(n.lohn)}. Pick it up at her counter.</p>${knopf('nora', 'Show Nora’s on map')}` : '<p>Nora is packing the next one.</p>';
     return `<h3>Bounty</h3>${jagd}<h3>Parcel</h3>${paket}`;
   }
+  ghost() { return this.frei ? this.o.unterwelt.ghost().replaceAll('data-o="u-tu" data-w="zeig:', 'data-o="t-tu" data-w="ziel:') : '<p>Nobody answers during a mission.</p>'; }
   // only to look: paying in and out stays at the bank and its machines
   vault() {
     const h = this.o.handel, s = h.s, beute = Object.entries(s.beute).reduce((n, [b, k]) => n + h.beute(b, k), 0);

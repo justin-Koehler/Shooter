@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Die Unterwelt** (Justin, 31.12.): sieben Kontakte mit eigener Geschichte und Vertrauensstufe, Moths Pakete mit Wahl des Empfängers, Rooks Teile, Mints Ankauf, Junes Lauf gegen die Uhr, Echos Tipps, Mother Mercy; neue Smartphone-App GHOST.
 - **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.
 - **Die sieben Sekunden** (Justin, 31.12.): am Ende von „First Response“ bleibt die Welt stehen; Taube und Kaffeebecher in der Luft, eine zweite, zerbrochene Straße, ein Mädchen hinter einer Scheibe, rote und goldene Risse, Papierkranich, der Riss und Jonas gegenüber; dann kehrt alles auf einmal zurück. Man kann sich dabei umsehen, nicht laufen.
 - **Myrtle Apartment** (Justin, 31.12.): 52 m² an der Myrtle Avenue für 3.500 ₵, vor dem Kauf frei zu besichtigen; Fenster zur Straße, begehbare Feuerleiter vom Gehweg bis auf die Dächer, Schlafzimmer, offene Küche, Spuren der Helden.
