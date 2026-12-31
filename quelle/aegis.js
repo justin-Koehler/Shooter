@@ -35,6 +35,30 @@ export const AEGIS_ARTEN = {
 for (const a of Object.values(AEGIS_ARTEN)) a.aegis = true;
 
 // --- hits: shield, light pushes. Returns the damage that goes on into Schlacht.treffe, and the push it should apply.
+// teamwork (Justin: enemies work together): one goes round you when you dig in, and AEGIS shoots the Hollow that come too close
+export const FLANKE = { lager: 2.5, pause: 12, dauer: 6, weit: 30 };
+export const FEHDE = { weit: 9, heldAb: 9, dauer: 1.8, pause: 7, anteil: 0.3, rest: 0.25 };   // they wear each other down, the kill stays yours
+function flanke(S, g) {
+  if (!(S.lager > FLANKE.lager) || g.umUhr2 > 0 || S.zeit - (S.flankZeit ?? -99) < FLANKE.pause) return;
+  const T = S.gegner.filter((o) => o.art === 'trooper' && o.leben > 0 && o.zustand === 'jagt'); if (T.length < 2 || T[T.length - 1] !== g) return;
+  S.flankZeit = S.zeit; g.umUhr2 = FLANKE.dauer; g.stelle = null; g.stelleUhr = 0; S.absprache.sag(S, g, 'flanke');
+}
+const beisst = (o, max) => { const w = Math.min((o.max || o.a.leben) * FEHDE.anteil, o.leben - (o.max || o.a.leben) * FEHDE.rest); if (w > 0) { o.leben -= w; o.zuck = { t: 0.22, teil: null, s: 1, f: 1 }; } };
+// true while it is busy with a Hollow
+function fehde(S, g, m, weit) {
+  const k = g.k;
+  if (g.az !== 'fehde') {
+    if (weit < FEHDE.heldAb || g.still || S.zeit - (g.fehdeZeit ?? -99) < FEHDE.pause) return false;
+    const o = S.gegner.find((q) => q.a.hollow && !q.boss && q.leben > (q.max || q.a.leben) * FEHDE.rest && q.zustand === 'jagt' && Math.hypot(q.k.x - k.x, q.k.z - k.z) < FEHDE.weit && S.raum.sicht(k.x, k.y + 1.5, k.z, q.k.x, q.k.y + q.a.h * 0.6, q.k.z));
+    if (!o) return false;
+    g.fehdeZeit = S.zeit; zu(g, 'fehde', FEHDE.dauer); g.fehde = o; g.stelle = null; S.absprache.sag(S, g, 'hollow'); ton(S, g, 'laden');
+  }
+  const o = g.fehde; m.vx = m.vz = 0;
+  if (!o || o.leben <= 0) { g.fehde = null; zu(g, 'wechsel', 0); return false; }
+  m.schaut = blickZu(k.x, k.z, o.k.x, o.k.z); g.linie = { x: o.k.x, y: o.k.y + o.a.h * 0.6, z: o.k.z, f: 1, fest: true };
+  if (g.at <= 0) { beisst(o); beisst(g); g.fehde = null; g.linie = null; zu(g, 'wechsel', 0); }
+  return true;
+}
 export function schildZu(g) { return g.art === 'bulwark' && g.schirm !== 0 && g.az !== 'gebrochen' && g.az !== 'offen' && g.az !== 'zielen' && g.az !== 'salve' && !(g.offen > 0) && !(g.starr > 0); }
 export function aegisTreffer(S, g, schaden, wucht, stoss, teil) {
   if (g.a.schwer) return { schaden, stoss: null };
@@ -116,6 +140,8 @@ const DENKEN = {
       return m;
     }
     if (g.schock > 0) { g.schock -= dt; g.duckt = true; return m; }
+    if (fehde(S, g, m, weit)) return m;
+    flanke(S, g);
     if (klug(S, 1) && S.lager > GRANATE.lager && weit > 7 && weit < 26 && g.sieht && g.gewechselt && g.stelle && g.dort > 1.2 && !g.still && S.zeit - (S.granatZeit ?? -99) > GRANATE.pause) {
       S.granatZeit = S.zeit; g.wurf = { x: sp.x, y: sp.y, z: sp.z }; zu(g, 'granate', GRANATE.flug); ton(S, g, 'laden'); return m;
     }
@@ -245,7 +271,8 @@ const DENKEN = {
     }
     // repair: the most damaged unit in reach with a free line – a wall, a car or you standing in the beam stops it
     const reicht = (o) => o && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < a.heilWeit && !imStrahl(k, o.k, sp) && S.raum.sicht(k.x, k.y + 1.2, k.z, o.k.x, o.k.y + o.a.h * 0.6, o.k.z, extra);
-    const fehlt = (o) => 1 - (o.leben + (o.ruestung || 0)) / ((o.max || o.a.leben) + (o.a.ruestung || 0));
+    const schildFehlt = (o) => (o.art === 'bulwark' && o.schirm !== undefined ? 1 - o.schirm / o.a.schirm : 0);
+    const fehlt = (o) => Math.max(1 - (o.leben + (o.ruestung || 0)) / ((o.max || o.a.leben) + (o.a.ruestung || 0)), schildFehlt(o));
     if (g.az === 'reparieren') {
       const o = g.heilZiel;
       if (g.schreck > a.schreck || !reicht(o)) { const weg = o && o.leben > 0; zu(g, 'gestoert', weg ? a.gestoert : 0.4); g.schreck = 0; g.heilZiel = null; if (weg) S.e.push({ typ: 'heilungAus', g }); return m; }
@@ -253,6 +280,7 @@ const DENKEN = {
       g.strahl = { g: o, f: Math.min(1, 1 + -Math.max(0, g.at) / g.atVoll) };
       if (g.at <= 0) {
         const w = a.heilt * dt, l = Math.min(o.max - o.leben, w); o.leben += l; o.ruestung = Math.min(o.a.ruestung || 0, (o.ruestung || 0) + w - l);
+        if (schildFehlt(o) > 0) { o.aufbau = (o.aufbau || 0) + w * 3; if (o.aufbau >= o.a.schirm * 0.5) { o.schirm = Math.min(o.a.schirm, o.schirm + o.aufbau); o.aufbau = 0; } }   // the shield comes back in one piece
         if (fehlt(o) < 0.01) { zu(g, 'folgen', 0); g.heilZiel = null; if (klug(S, 4)) { g.stelle = null; g.stelleUhr = 0; } }
       }
       return m;

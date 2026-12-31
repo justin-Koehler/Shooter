@@ -5,8 +5,6 @@ const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</
 const L = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor"';
 
-export const MAUS_RECHTS = `<svg viewBox="0 0 16 20" aria-label="right mouse button"><rect x="1.2" y="1.2" width="13.6" height="17.6" rx="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.500h1a5.8 5.8 0 0 1 5.8 5.8V9H8z" fill="currentColor"/></svg>`;
-
 // Funke's signs (Justin's HUD design, section 5): white shape, hero colour as accent
 const Z = (i) => `<svg viewBox="0 0 48 48" aria-hidden="true">${i}</svg>`, AKZ = 'fill="var(--akzent, #ff7628)"', DUNKEL = 'fill="#101627"';
 export const SYMBOL = {
@@ -73,20 +71,6 @@ export const SYMBOL = {
   halligan: SVG(`<path d="M5 20L17.5 7.5" ${L} stroke-width="3"/><path d="M13 5.5l3-2.5 5 1.5-2.5 2.5 2 5-3-1z" ${F}/><path d="M3.5 21.5l3-1.5" ${L} stroke-width="2"/>`),
 };
 
-// Waffen-Umrisse: Blick von der Seite, Mündung links, 120 × 40.
-const BILD = (inhalt) => `<svg viewBox="0 0 120 40" aria-hidden="true">${inhalt}</svg>`;
-export const WAFFENBILD = {
-  // Ballast's piston fists and Patch's FIX-IT 9000; the mech's minigun
-  button: BILD(`<path d="M2 14Q14 8 30 12L34 32Q14 36 2 30Z" ${F}/><path d="M30 10Q52 2 64 14T60 34Q46 42 32 34Z" ${F}/><path d="M34 12q-4 10 0 21" stroke="#101627" stroke-width="2" stroke-dasharray="3 3" fill="none"/><circle cx="68" cy="8" r="6" ${F}/><circle cx="76" cy="18" r="6" ${F}/><circle cx="72" cy="30" r="6" ${F}/>`),
-  ballast: BILD(`<path d="M2 10H28V30H2Z" ${F}/><path d="M28 15H52V25H28Z" ${F}/><path d="M52 7H64V33H52Z" ${F}/><path d="M66 9Q68 4 75 4H96Q104 5 104 13V28Q103 36 95 36H76Q67 36 66 30Z" ${F}/><path d="M8 10v20M16 10v20M34 15v10M42 15v10M84 12H104M84 20H104M84 28H104M70 26L82 17" stroke="#101627" stroke-width="2.6"/><path d="M108 10l9-5M109 20h10M108 30l9 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`),
-  patch: BILD(`<path d="M2 14H14V26H2Z" ${F}/><path d="M14 11H22V29H14Z" ${F}/><path d="M24 8H80Q92 8 96 14L112 12Q118 13 118 20 118 27 112 28L96 26Q92 31 80 31H24Z" ${F}/><path d="M44 1H70V7H44Z" ${F}/><path d="M32 13H72V20H32Z" fill="#101627"/><path d="M36 15h4v3h-4zM44 15h4v3h-4zM52 15h4v3h-4zM60 15h4v3h-4z" ${F}/><path d="M34 32H48L46 40H36ZM74 32H86L92 40H80Z" ${F}/><circle cx="84" cy="16" r="4" fill="#101627"/>`),
-  minigun: BILD(`<path d="M2 8H60V13H2ZM2 16H64V22H2ZM2 25H60V30H2Z" ${F}/><path d="M8 5H14V33H8ZM40 5H46V33H40Z" ${F}/><path d="M62 5H96L104 12V28L96 34H62Z" ${F}/><path d="M104 15H118V25H104Z" ${F}/><path d="M70 11H90V17H70Z" fill="#101627"/><path d="M70 34H84L82 40H72Z" ${F}/>`),
-  // Funke's Ember Rifle: muzzle brake, vented barrel, open sight, six cells, magazine, stock
-  funke: BILD(`<path d="M2 12H12V10H15V22H12V20H2Z" ${F}/><path d="M16 13H26V11H58L60 9H84L88 12H118V27L106 29 100 22H88L86 25H40L38 21H16Z" ${F}/><path d="M29 14h4l-3 4h-4ZM36 14h4l-3 4h-4ZM43 14h4l-3 4h-4ZM50 14h4l-3 4h-4Z" fill="#101627"/><path d="M58 0H72V9H69V3H61V9H58Z" ${F}/><path d="M42 26.500H84V29H42Z" ${F}/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${43 + i * 7}" y="30" width="5" height="7" rx="1" fill="#42d9e8"/>`).join('')}<path d="M88 24H97L102 39H92Z" ${F}/><path d="M62 13H82V16H62Z" fill="#101627"/>`.replace('26.500', '26.5')),
-  // Feuerwehraxt: Klinge links, Dorn hinten, langer Stiel mit Griffband
-  axt: BILD(`<path d="M15 17L11 3Q23-1 35 3L31 17z" ${F}/><rect x="13" y="16" width="20" height="10" rx="1.5" ${F}/><path d="M17 26l6 13 6-13z" ${F}/>
-    <rect x="33" y="18" width="82" height="6" rx="3" ${F}/><path d="M94 17.5v7M100 17.5v7M106 17.5v7" fill="none" stroke="#10131b" stroke-width="2"/>`),
-};
 
 // Mission signs, top left
 const MZ = (i) => `<svg viewBox="0 0 32 32" aria-hidden="true">${i}</svg>`;

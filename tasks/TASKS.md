@@ -8,6 +8,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
 
+31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
+
 ## Reihenfolge
 Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
 
@@ -48,7 +50,7 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 ## Technik
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P0 | Unfallauto für „First Response“ (`werkzeuge/fahrzeuge/wrack.py`, `quelle/unfallauto.js`): sechs Zustände, Ansatzpunkte `u.ansatz` für Feuer und Rauch; 790 Tests grün, vier Stufen ohne echte Grafikkarte angesehen | wartet auf Zusammenführen |
+| P0 | Unfallauto für „First Response“ (`werkzeuge/fahrzeuge/wrack.py`, `quelle/unfallauto.js`): sechs Zustände, Ansatzpunkte `u.ansatz` für Feuer und Rauch; 788 Tests grün nach Merge, vier Stufen ohne echte Grafikkarte angesehen | wartet auf Zusammenführen |
 | P0 | PR 100, 102, 105, 106, 109, 111, 112, 113 und 119 nach main zusammengeführt (#118, #120, #121): 1015 Tests und Rauchtest grün, ohne Sichtprüfung auf echter Grafikkarte; offen: 101, 107, 108, 110 | fertig |
 | P0 | Altes Spiel entfernt (Kampagne, alte Stadt, alte Helden, Wellen, Comic-Regal): 790 Tests grün, im Browser auf allen vier Stufen, ohne echte Grafikkarte | fertig |
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |
@@ -147,7 +149,8 @@ Die Reihenfolge ist unser Vorschlag.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
-| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | läuft, in Prüfung |
+| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | fertig (PR 81) |
+| 1b | P1 | Lebendiges Brooklyn: Tauben, Bewohner zum Ansprechen, Gegner als Team, Fahndung in der Welt. Basis und Hound liegen außerhalb der kleinen Karte, gesichert auf Branch `claude/project-thread-juu3xu`. Dateien: `quelle/volk.js`, `stadttauben.js`, `unterwegs.js`, `fahndungswelt.js` | fertig (PR 133) |
 | 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Figuren, Gameplay, Stadt | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Captain Ruiz ist fertig ([Station 9](../doku/characters/feuerwehr.md)), für die übrigen noch kein Modell | bereit |
@@ -162,17 +165,13 @@ Die Reihenfolge ist unser Vorschlag.
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
-| P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen (PR 27) | fertig, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen komplett entfernen (Justin, 31.12., PR 123) | fertig |
 | P1 | Missionen 04 bis 12, danach 13 bis 20 | geplant |
 | P2 | Missionen, die Helden freischalten | geplant |
 | P2 | Fehlende Ereignisse: Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf das AEGIS-HQ, Stromausfall ganzer Viertel | geplant |
 | P2 | Stadtkarte unter der Erde und in Schrägansicht | geplant |
 | P2 | Bossmusik, Musik für Ballast und Patch, Steigerung in FRACTURE | geplant |
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
-| | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
-| P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, Prüfung offen, wartet auf Justins Urteil |
-| P1 | Zwischensequenzen: neue Figuren für Captain Ruiz und die Feuerwehr einsetzen (Justin, 30.12., 19:51) | wartet auf die Figuren |
-| | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
 ## Prüfung
