@@ -1,6 +1,6 @@
 # Bewohnerprofile
 
-**Stand: geplant.** Es gibt weder neue Modelle noch `spiel.volk` im Code. Im Spiel stehen die alten Figuren aus `quelle/leute.js`.
+**Stand: Verhalten gebaut, neue Modelle fehlen.** `spiel.volk` (`quelle/volk.js`) stellt wenige Bewohner mit den alten Figuren aus `quelle/leute.js` auf Station 9, Fulton Avenue, Grand Avenue und den Uferstreifen. Die Profile unten sind noch nicht umgesetzt.
 
 Verhalten und Reaktionen folgen Justins Umgebungs-Review (30.12., Abschnitt 12) und dem Map Redesign 2.0 (Abschnitt 9). Besetzung, Kleidung und alle Zahlen sind unser **Vorschlag**.
 

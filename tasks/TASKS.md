@@ -8,7 +8,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
 
-31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): fertig auf `claude/project-thread-n2kqoq`, Merge wartet auf den Koordinator. Verkauf, Währung, Automat: später.
+31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
 31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
 
 ## Reihenfolge
@@ -133,6 +133,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher | in Prüfung |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
+| P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach Prüfung in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |
@@ -149,7 +150,8 @@ Die Reihenfolge ist unser Vorschlag.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
-| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | läuft, in Prüfung |
+| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | fertig (PR 81) |
+| 1b | P1 | Lebendiges Brooklyn: Tauben, Bewohner zum Ansprechen, Gegner als Team, Fahndung in der Welt. Basis und Hound liegen außerhalb der kleinen Karte, gesichert auf Branch `claude/project-thread-juu3xu`. Dateien: `quelle/volk.js`, `stadttauben.js`, `unterwegs.js`, `fahndungswelt.js` | fertig (PR 133) |
 | 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Figuren, Gameplay, Stadt | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Captain Ruiz ist fertig ([Station 9](../doku/characters/feuerwehr.md)), für die übrigen noch kein Modell | bereit |
