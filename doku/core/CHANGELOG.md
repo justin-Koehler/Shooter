@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Ori: erst treffen, dann falten** (Justin, 31.12.): ein Treffer markiert einen Gegner mit goldenen Falten, E faltet alle markierten in Reichweite auf einmal, auch große. Bosse bleiben unfaltbar, Abklingzeit wie vorher.
 - **Chalk heißt Marisol Rivera** (Justin, 31.12.), auch in den englischen Texten im Spiel.
 - **Chalk, Gesicht und Wechsel** (Justin, 31.12.): schmalere Wangenknochen, die Löcher zwischen Schläfe und Ohr sind geschlossen, runde Kopfhörer. Beim Wechsel zu ihr steht die Kamera nicht mehr in der Wand, sie schaut danach ins Freie, und Hand und Dose erscheinen auch in einem neuen Spielstand.
 - **Chalks Dose und Farbe** (Justin, 31.12.): aufgeräumte Dose mit großem Gesicht und kleinen Zeichen, Spritzer und herunterlaufende Farbe an Wänden, stotternder Strahl bei fast leerer Dose, ab und zu malt sie sich einen Smiley auf den Handschuh.

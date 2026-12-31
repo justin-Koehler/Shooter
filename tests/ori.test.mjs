@@ -11,16 +11,17 @@ test('Magazin: 18 Klingen, 4 je Sekunde, 1,25 s Nachladen', () => {
   let t = 0; while (!m.schritt(1 / 60, {}).includes('geladen')) t += 1 / 60; assert.ok(Math.abs(t - 1.25) < 0.05); assert.equal(m.zahl, 18);
   m.zahl = 10; m.lade(); m.dazu(20); assert.equal(m.zahl, 18); assert.equal(m.laedt, 0);
 });
-test('Goldene Falten zeigen nur das verlorene Leben und verblassen', () => {
-  const f = new Falten(), g = { ...G(), max: 100 }; f.treffer(g); assert.equal(f.stand(g), 0); g.leben = 70; assert.equal(f.stand(g), 1); g.leben = 45; assert.equal(f.stand(g), 2); g.leben = 20; assert.equal(f.stand(g), 3);
-  f.schritt(ORI.linien.dauer - 0.1); assert.equal(f.stand(g), 3); f.schritt(0.2); assert.equal(f.stand(g), 0);
+test('Goldene Falten: ein Treffer markiert, die Marke bleibt, mehr Falten zeigen verlorenes Leben', () => {
+  const f = new Falten(), g = { ...G(), max: 100 }; assert.equal(f.stand(g), 0); f.treffer(g); assert.ok(f.hat(g)); assert.equal(f.stand(g), 1); g.leben = 45; assert.equal(f.stand(g), 2); g.leben = 20; assert.equal(f.stand(g), 3);
+  for (let i = 0; i < 1200; i++) f.schritt([g]); assert.ok(f.hat(g)); f.schritt([]); assert.equal(f.hat(g), false); f.treffer(g); g.leben = 0; f.schritt([g]); assert.equal(f.hat(g), false);
 });
-test('Falten: Kleine sofort, Große erst fast besiegt, Bosse nie', () => {
-  assert.equal(faltbar({ ...G(), max: 100 }), 'ja'); const b = { ...G(0, 0, { schwer: true }), leben: 900, max: 900 }; assert.equal(faltbar(b), 'spaeter'); b.leben = 900 * ORI.falten.gross; assert.equal(faltbar(b), 'ja'); b.boss = true; assert.equal(faltbar(b), 'nie');
+test('Falten: Kleine und Große, Bosse nie', () => {
+  const b = { ...G(0, 0, { schwer: true }), leben: 900, max: 900 }; assert.ok(faltbar({ ...G(), max: 100 }) && faltbar(b)); for (const x of [{ boss: true }, { art: 'koloss' }, { art: 'goliath' }, { friedlich: true }, { leben: 0 }]) assert.equal(faltbar({ ...b, ...x }), false);
 });
-test('Falten: nimmt den Gegner am Fadenkreuz und die nächsten daneben', () => {
-  const o = { x: 0, y: 1, z: 0 }, d = { x: 0, y: 0, z: -1 }, a = G(0, -8), b = G(2, -8), c = G(9, -8), h = G(0, 6), r = faltZiele(o, d, [c, h, b, a], () => true); assert.deepEqual(r.ziele, [a, b]); assert.equal(faltZiele(o, d, [h, c], () => true).ziele.length, 0); assert.equal(faltZiele(o, d, [a], () => false).ziele.length, 0);
-  const gross = { ...G(0, -8, { schwer: true }), max: 900, leben: 900 }; assert.equal(faltZiele(o, d, [gross], () => true).spaeter, gross);
+test('Fold nimmt alle markierten Gegner in Reichweite, auch hinter ihm, keinen anderen', () => {
+  const o = { x: 0, y: 1, z: 0 }, f = new Falten(), a = G(0, -8), b = G(9, -8), h = G(0, 6), ohne = G(1, -8), fern = G(0, -ORI.falten.weit - 3), alle = [a, b, h, ohne, fern], ja = () => true; assert.deepEqual(faltZiele(o, alle, f, ja), { ziele: [], warum: 'marke' });
+  f.treffer(fern); assert.equal(faltZiele(o, alle, f, ja).warum, 'weit'); for (const g of [a, b, h]) f.treffer(g); assert.deepEqual(faltZiele(o, alle, f, ja), { ziele: [a, b, h], warum: null }); assert.equal(faltZiele(o, alle, f, () => false).ziele.length, 0);
+  const chef = { ...G(0, -5), boss: true }, k = new Falten(); k.treffer(chef); assert.deepEqual(faltZiele(o, [chef], k, ja), { ziele: [], warum: 'boss' });
 });
 test('Rückenwind: ein gefalteter Gegner macht den Papierflieger sofort bereit', () => { const f = new Flieger(); f.starte(); f.lande(); assert.equal(f.starte(), false); assert.equal(f.bereit(), true); assert.ok(f.starte()); });
 test('Unfold: alle Klingen zurück, je Ziel höchstens fünf Treffer, 5 s Abklingzeit', () => {
