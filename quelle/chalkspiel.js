@@ -161,7 +161,7 @@ export function baueChalk(c) {
   }
 
   // BALL schiebt sichtbar weg: Kleine fliegen weit, große Gegner und Bosse nur ein Stück. Den Koloss bewegt nichts
-  function schubs(g, x, z, v) { if (!g.stoss || g.leben <= 0) return; const l = Math.hypot(x, z) || 1, st = v * (gross(g) ? B.kreis.grossStoss : 1); g.stoss = { x: x / l * st, z: z / l * st, t: 0.6 }; if (!gross(g) && !g.a.flug) g.k.vy = B.kreis.hoch; }
+  function schubs(g, x, z, v) { if (!g.stoss || g.leben <= 0) return; const l = Math.hypot(x, z) || 1, st = v * (gross(g) || g.art === 'bulwark' || g.art === 'brecher' ? B.kreis.grossStoss : 1); g.stoss = { x: x / l * st, z: z / l * st, t: 0.6 }; if (st === v && !g.a.flug) g.k.vy = B.kreis.hoch; }
 
   // ---------- BALL: rollt in Blickrichtung, lenkt etwas auf Gegner zu, prallt an Wänden ab. Kleine liegen danach platt, große und Bosse stoßen ihn zurück
   function los(b) { const v = B.kreis.tempo; Object.assign(b, { ball: { x: b.x, y: b.y + 0.05, z: b.z, vy: 0, r: b.radius * 0.8, h: b.radius * 2, boden: false }, vx: -Math.sin(b.gier) * v, vz: -Math.cos(b.gier) * v, f: 1, wand: 0, getroffen: new Map(), brumm: 0 }); }
@@ -175,7 +175,7 @@ export function baueChalk(c) {
     if ((b.brumm -= dt) <= 0) { b.brumm = 0.13; male(q.x, boden(q.x, q.y + 0.4, q.z), q.z, b.radius * 1.15); stoss(0.14, 170, 0.3 * klemm(1 - weitWeg(q) / 30), 'lowpass', 0.8); }
     for (const g of S().gegner) {
       if (g.leben <= 0 || g.friedlich || g.inHand || (b.getroffen.get(g) || 0) > b.alter) continue; const x = g.k.x - q.x, z = g.k.z - q.z, l = Math.hypot(x, z) || 1; if (l > b.radius + g.a.r || g.k.y > q.y + b.radius * 2 || g.k.y + g.a.h < q.y) continue;
-      const dick = gross(g), n = b.vx / v, m = b.vz / v, sx = n + x / l, sz = m + z / l; b.getroffen.set(g, b.alter + 1.2);   // weg in Rollrichtung und zur Seite S().treffe(g, b.schaden * b.f * (dick ? K.gross : 1), false, false, 3, { x: n * K.stoss, z: m * K.stoss, y: dick ? 0 : 2 }); schubs(g, sx, sz, K.stoss * b.w); anzeige.treffer(false, g.leben <= 0); klang.marker(g.leben <= 0); klang.faust(true); beben(klemm(0.35 - weitWeg(q) / 60));
+      const dick = gross(g), n = b.vx / v, m = b.vz / v, sx = n + x / l, sz = m + z / l; b.getroffen.set(g, b.alter + 1.2); S().treffe(g, b.schaden * b.f * (dick ? K.gross : 1), false, false, 3, { x: n * K.stoss, z: m * K.stoss, y: dick ? 0 : 2 }); schubs(g, sx, sz, K.stoss * b.w); anzeige.treffer(false, g.leben <= 0); klang.marker(g.leben <= 0); klang.faust(true); beben(klemm(0.35 - weitWeg(q) / 60));   // weg in Rollrichtung und zur Seite
       if (g.leben > 0) { bild.klecksAn(g, farbNr); if (nass.treffer(g, true)) markiert(g); if (!dick) { S().betaeube(g, K.platt); g.geworfen = K.platt; } } bild.comic.los('SPLAT', g.k.x, g.k.y + g.a.h + 0.4, g.k.z, 1.7);
       if (dick) { const u = (b.vx * x + b.vz * z) / (l * l); if (u > 0) { b.vx -= 2 * u * x; b.vz -= 2 * u * z; } }
     }
@@ -199,14 +199,13 @@ export function baueChalk(c) {
     if (wehe > 0) { b.weh = 0.16; blatt.treffe(b, wehe); }
   }
   const handLos = () => { for (const g of S().gegner) if (g.lockt === handOrt) g.lockt = null; };
-  // Wohin die Hand wirft: wohin Chalk zielt. Schaut er noch die Hand an, zum nächsten Gegner; ohne Gegner kurz vor Schluss geradeaus
+  // Wohin die Hand wirft: wohin Chalk zielt. Schaut er noch die Hand an, zum nächsten Gegner, sonst geradeaus
   function wurfZiel(b) {
-    const N = B.hand.wurf, hy = b.y + 2 * b.w; blick(); const x = b.x - _o.x, y = hy - _o.y, z = b.z - _o.z, t = x * _d.x + y * _d.y + z * _d.z, punkt = (px, py, pz) => ({ k: { x: px, y: py, z: pz }, a: { h: 0 }, leben: 1 });
-    if (!(t > 0 && Math.hypot(x - _d.x * t, y - _d.y * t, z - _d.z * t) < 1.8 * b.w)) {
-      const a = gefecht.abfrage(_o, _d, N.ziel); if (a.art === 'robot') return a.robot.g; const l = a.art === 'welt' ? a.t : N.ziel, px = _o.x + _d.x * l, pz = _o.z + _d.z * l; return punkt(px, a.art === 'welt' && l < N.ziel ? _o.y + _d.y * l : boden(px, _o.y + _d.y * l + 0.5, pz), pz);
-    }
-    let w = N.weit, ziel = null; for (const g of S().gegner) { if (g.leben <= 0 || g.friedlich || g.inHand) continue; const l = Math.hypot(g.k.x - b.x, g.k.z - b.z); if (l < w && raum.sicht(b.x, hy, b.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z)) { w = l; ziel = g; } }
-    if (ziel || b.rest > 0.3) return ziel; const gx = b.x - Math.sin(spieler.gier) * N.weit, gz = b.z - Math.cos(spieler.gier) * N.weit; return punkt(gx, boden(gx, hy, gz), gz);
+    const N = B.hand.wurf, punkt = (px, py, pz) => ({ k: { x: px, y: py, z: pz }, a: { h: 0 }, leben: 1 }); blick(); const a = gefecht.abfrage(_o, _d, N.ziel); if (a.art === 'robot') return a.robot.g;
+    const x = b.x - _o.x, y = b.y + 1.5 * b.w - _o.y, z = b.z - _o.z, t = x * _d.x + y * _d.y + z * _d.z, aufHand = t > 0 && Math.hypot(x - _d.x * t, y - _d.y * t, z - _d.z * t) < 1.4 * b.w;
+    const l = a.art === 'welt' ? a.t : N.ziel, px = _o.x + _d.x * l, py = _o.y + _d.y * l, pz = _o.z + _d.z * l; if (!aufHand) return punkt(px, Math.max(py, boden(px, py + 0.5, pz)), pz);
+    let w = N.weit, ziel = null; for (const g of S().gegner) { if (g.leben <= 0 || g.friedlich || g.inHand) continue; const e = Math.hypot(g.k.x - b.x, g.k.z - b.z); if (e < w && raum.sicht(b.x, b.y + 2 * b.w, b.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z)) { w = e; ziel = g; } }
+    if (ziel) return ziel; const gx = b.x - Math.sin(spieler.gier) * N.weit, gz = b.z - Math.cos(spieler.gier) * N.weit; return punkt(gx, boden(gx, b.y + 2, gz), gz);
   }
   function handSchritt(b, dt) {
     handGefahr(b, dt); b.weh = Math.max(0, (b.weh || 0) - dt); if (b.weg) return;
@@ -216,8 +215,7 @@ export function baueChalk(c) {
       const W = b.wurf, N = H.wurf; W.t += dt; b.phase = W.t < N.greifen ? 'greifen' : W.t < N.ausholen - N.schwung ? 'halten' : 'wurf';
       const z = b.phase === 'wurf' ? wurfZiel(b) : null; b.schau = z ? z.k : k;   // beim Halten zeigt sie Chalk den Stern
       if (W.t >= N.ausholen) {
-        if (z) { sterne.push({ x: b.x, y: b.y + 2.5 * b.w, z: b.z, t: 0, g: z, frei: true, tempo: N.tempo, schaden: B.stern.schaden * W.s, radius: B.stern.radius * Math.sqrt(W.s) }); b.wurf = null; b.warf = 0.3; klang.schwung(true); ton('triangle', 300, 1400, 0.25, 0.2); beben(0.15); }
-        else W.t = N.ausholen;   // er schaut noch die Hand an und niemand ist da: sie hält ihn weiter
+        sterne.push({ x: b.x, y: b.y + 2.5 * b.w, z: b.z, t: 0, g: z, frei: true, tempo: N.tempo, schaden: B.stern.schaden * W.s, radius: B.stern.radius * Math.sqrt(W.s) }); b.wurf = null; b.warf = 0.3; klang.schwung(true); ton('triangle', 300, 1400, 0.25, 0.2); beben(0.15);
       }
     } else if (b.schnipp) {   // Dreieck auf der Hand
       const F = b.schnipp, N = H.schnipp, r = N.radius * b.w; b.phase = 'schnipp'; if (F.t < 0 && (b.greift.length || greifbar(b, r).length)) F.t = 0;
