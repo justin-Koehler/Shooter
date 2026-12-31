@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Noras Kiosk und die Unfallstelle** (Justin, 31.12.): aus der Spätschicht wird „Nora’s Kiosk“ mit grün-weißer Markise, Bank, Rad, Zeitungsständer, Getränkekästen, Aushang und Eistafel; innen Fotos, Fernseher, Preisschilder, Regler für Oskar, Dosendeckel und eine Hintertür zum Hof. Um das Wrack stehen nach der Rettung Pylonen, Absperrband, Schlauch und Hydrant.
 - **Ungenutzte Reste entfernt** (31.12.): `gleisnetz`, `gleisplan.json`, `stadtleben_*` und ihre Tests. Im Spiel ändert sich nichts.
 - **Patch und Button archiviert** (Justin, 31.12.): Code, Modelle und Tafeln sind aus dem Spiel, zurückholbar aus `archiv/patch-button`. Patchs drei Funksätze in „Lockdown“ bleiben, sie gehören zur Geschichte.
 - **Infinity ohne Karten und Sonderräume** (Justin, 31.12.): jedes Level ist ein Kampf, das nächste kommt von selbst; Gegner und Bosse wachsen flacher. Dabei behoben: Infinity stürzte seit dem HUD-Abbau in jedem Bild ab (auch der Zug in der Story rief die fehlende Anzeige auf).
