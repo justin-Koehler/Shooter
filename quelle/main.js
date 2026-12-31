@@ -100,6 +100,8 @@ import { baueHeldenspiel } from './heldenspiel.js';
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import { Offenspiel } from './offenspiel.js';
+import { Station9 } from './station9spiel.js';
+import { S9_SPRECHER, SPEICHER9 } from './station9.js';
 import { OFFEN_SPRECHER } from './offenmissionen.js';
 import { GEFUEHL, schussFaktor, Gnade } from './gefuehl.js';
 import { Gefuehlbild } from './gefuehlbild.js';
@@ -366,6 +368,7 @@ async function start() {
   };
   // missions of the new story, each on its own (own checkpoint, own ending); lauf.lockdown is the running one
   const EINZEL = { lockdown: LOCKDOWN, mission01: MISSION01 }, EINZEL_SPRECHER = { ...LOCKDOWN_SPRECHER, ...MISSION01_SPRECHER, ...OFFEN_SPRECHER };
+  if (url.get('modus') === 'station9') Object.assign(EINZEL_SPRECHER, S9_SPRECHER);   // its own names (Ruiz is Ruiz there)
   const lockdownStand = (m = MISSION01) => {
     const n = parseInt(url.get('schritt') || '', 10);   // for tests: begin right after safe point n
     if (n > 0) return { schritt: n, ort: (m.schritte.slice(0, n).reverse().find((d) => d.ort) || {}).ort || m.start };
@@ -401,6 +404,7 @@ async function start() {
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
     griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(), zugLaeuft: () => !!(offen && offen.zug && !offen.zug.aus),   // things to do with [F] held (open world)
+    szeneAn: (d, s) => offen && offen.szeneAn && offen.szeneAn(d, s), szene: (d, s, dt) => !offen || !offen.szene || offen.szene(d, s, dt),
     raeume: () => { if (offen && offen.an) offen.raeumeMission(); gefecht.raeume(); ereignisse.begleiter(null); gefecht.schlacht.schuetzlinge = []; },
     weg: (von, nach) => naechstesZiel(von, nach),
     begleiter: (o) => ereignisse.begleiter(o),
@@ -635,10 +639,12 @@ async function start() {
   });
   // the open world's saved game in one line (the small map has no controller: read the save directly)
   const offenInfo = () => Offenspiel.info(merk.hol('offen'));
+  const insSpiel = (modus, neu) => { const u = new URL(location.href); u.search = ''; for (const [k, v] of [['stadt', 'brooklyn'], ['karte', 'gross'], ['modus', modus], ...(neu ? [['neu', '1']] : [])]) u.searchParams.set(k, v); location.href = u.href; };   // another story: its own page
   const hauptInfo = () => {
     const ld = lockdownStand().schritt;
     menue.haupt({
       offen: offenInfo(),
+      station9: Station9.info(merk.hol(SPEICHER9)),
       lockdown: ld ? 'Continue from the last checkpoint' : 'Break the door, drink the fire, get everyone out', gesichert: !!ld,
       infinity: (() => { const r = liesInfinity(rekordMerk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Draw your cards, build something absurd, get out in time'; })(),
     });
@@ -657,10 +663,11 @@ async function start() {
   // cars, trains and traffic lights of the big map (unterwegs.js)
   const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
-  const offen = spiel.offen = url.get('karte') === 'gross' ? new Offenspiel({
+  const offen = spiel.offen = url.get('karte') === 'gross' ? new (url.get('modus') === 'station9' ? Station9 : Offenspiel)({
     GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
     blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
     schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
+    zeichnungen: () => heldenspiel.aktiv?.blatt?.liste || [],
     taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, blende, leitAus: () => leit.aus(), leise: () => leiseKraefte(),
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
     entferneGegner: (g) => { const L = gefecht.schlacht.gegner, i = L.indexOf(g); if (i >= 0) { L.splice(i, 1); gefecht.bild.weg(g); } },
@@ -807,7 +814,8 @@ async function start() {
     else if (a === 'training') beginne('training');
     else if (a === 'aegis' || a === 'patrouille') beginne(a);
     // the open world lives on the big map: load it, then go straight in
-    else if (a === 'offen' || a === 'offen-neu') { const neu = a === 'offen-neu'; if (!offen) { const u = new URL(location.href); u.search = ''; for (const [k, v] of [['stadt', 'brooklyn'], ['karte', 'gross'], ['modus', 'offen'], ...(neu ? [['neu', '1']] : [])]) u.searchParams.set(k, v); location.href = u.href; return; } beginne('offen', { neu }); }
+    else if (a === 'offen' || a === 'offen-neu') { const neu = a === 'offen-neu'; if (!offen || offen.story) return insSpiel('offen', neu); beginne('offen', { neu }); }
+    else if (a === 'station9') { if (!offen || !offen.story) return insSpiel('station9'); beginne('offen'); }
     else if (a === 'frei') { if (url.get('karte') !== 'gross') { const u = new URL(location.href); u.search = ''; for (const [k, v] of [['stadt', 'brooklyn'], ['karte', 'gross'], ['modus', 'frei']]) u.searchParams.set(k, v); location.href = u.href; return; } beginne('frei'); }   // free roam: the whole city
     else if (a === 'zusammen') koop.zeige();
     else if (a === 'wirt') koop.oeffne();
@@ -1137,7 +1145,7 @@ async function start() {
   const funkeBewegung = (dt) => {
     const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle';
     if (gewehr && darf && eingabe.war('rechts')) funkeBackblast();
-    spieler.tempoF = (brenner.weiss ? W_.tempo : 1) * (bruchspiel ? bruchspiel.tempoF : 1); spieler.fovPlus = 0; eingabe.zoomF = 1;
+    spieler.tempoF = (brenner.weiss ? W_.tempo : 1) * (bruchspiel ? bruchspiel.tempoF : 1) * ((offen && offen.an && offen.tempoF) || 1); spieler.fovPlus = 0; eingabe.zoomF = 1;
     spieler.ruhig = eingabe.feuer;
     slideUhr = Math.max(0, slideUhr - dt);
     // im Axtduell bleiben Shift und C der Seitschritt (axtSchritt)
@@ -1485,7 +1493,7 @@ async function start() {
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
   };
   if (url.get('auto')) {
-    beginne(url.get('modus') || 'frei', { neu: url.get('neu') === '1', welle: parseInt(url.get('welle') || '0', 10) || 0 });
+    beginne((url.get('modus') === 'station9' ? 'offen' : url.get('modus')) || 'frei', { neu: url.get('neu') === '1', welle: parseInt(url.get('welle') || '0', 10) || 0 });
     for (const k of ['x', 'y', 'z']) if (url.get(k)) spieler.k[k] = parseFloat(url.get(k));
     if (url.get('gier')) spieler.gier = parseFloat(url.get('gier'));
     if (url.get('nick')) spieler.nick = parseFloat(url.get('nick'));
@@ -1493,7 +1501,7 @@ async function start() {
   } else {
     zumMenue();
     if (url.get('modus') === 'frei') beginne('frei');
-    if (offen && url.get('modus') === 'offen') { const neu = url.get('neu') === '1'; if (neu) { const u = new URL(location.href); u.searchParams.delete('neu'); history.replaceState(null, '', u.href); } beginne('offen', { neu }); }
+    if (offen && ['offen', 'station9'].includes(url.get('modus'))) { const neu = url.get('neu') === '1'; if (neu) { const u = new URL(location.href); u.searchParams.delete('neu'); history.replaceState(null, '', u.href); } beginne('offen', { neu }); }
     if (url.get('modus') === 'infinity') beginne('infinity', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('modus') === 'training') beginne('training');
     if (EINZEL[url.get('modus')]) beginne(url.get('modus'));
