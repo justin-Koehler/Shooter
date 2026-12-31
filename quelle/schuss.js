@@ -461,6 +461,24 @@ export class Schuss {
     this.kAttrP.needsUpdate = true; this.kAttrS.needsUpdate = true;
   }
 
+  // Bodenriss (Funkes Bodenschlag): sieben gezackte, spitz zulaufende Spalten mit Abzweigen; verblasst nach einigen Sekunden
+  riss(p) {
+    const P = [], band = (x, z, a, l, breit, n) => {
+      for (let i = 0; i < n; i++) {
+        const b0 = breit * (1 - i / n), b1 = breit * (1 - (i + 1) / n), w = a + (i % 2 ? -1 : 1) * (0.25 + Math.random() * 0.45), x1 = x + Math.cos(w) * l, z1 = z + Math.sin(w) * l, sx = -Math.sin(w), sz = Math.cos(w);
+        P.push(x + sx * b0, 0, z + sz * b0, x1 + sx * b1, 0, z1 + sz * b1, x1 - sx * b1, 0, z1 - sz * b1, x + sx * b0, 0, z + sz * b0, x1 - sx * b1, 0, z1 - sz * b1, x - sx * b0, 0, z - sz * b0);
+        x = x1; z = z1;
+        if (i === 2 && breit > 0.05) band(x, z, a + (Math.random() < 0.5 ? -0.9 : 0.9), l * 0.8, b1 * 0.7, 3);
+      }
+    };
+    for (let i = 0; i < 7; i++) band(0, 0, i * 0.9 + Math.random() * 0.35, 0.34 + Math.random() * 0.16, 0.085, 6);
+    this.rissWeg();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const m = this.rissNetz = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x07040c, transparent: true, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    m.position.set(p.x, p.y + 0.025, p.z); m.userData.ab = this.zeit; this.scene.add(m);
+  }
+  rissWeg() { const m = this.rissNetz; if (!m) return; this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); this.rissNetz = null; }
+
   // Ort der Mündung in der Welt (für den Start der Bolzen).
   // h: heat 0..1, weiss: white heat. Steady, no flicker (Justin, 30 Dec)
   hitze(h, weiss = false) {
@@ -623,6 +641,7 @@ export class Schuss {
   // z: Tageszeit-Werte, himmel: für das Licht, spieler: für Wippen; laedt 0..1 = Fortschritt des Nachladens (0 = lädt nicht)
   schritt(dt, kamera, spieler, himmel, laedt, blick, raum) {
     this.zeit += dt; this.uK.uZeit.value = this.zeit;
+    if (this.rissNetz) { const rest = 8 - (this.zeit - this.rissNetz.userData.ab); if (rest <= 0) this.rissWeg(); else this.rissNetz.material.opacity = Math.min(0.92, rest / 2); }
     // Licht wie in der Welt; steht der Spieler im Schatten, bekommt auch die Waffe keine Sonne.
     this.schattenUhr -= dt;
     if (this.schattenUhr <= 0 && raum) {

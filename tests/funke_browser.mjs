@@ -70,6 +70,19 @@ r = await s.evaluate(() => { neu([['trooper', 5, 0], ['bulwark', 8, 3]]); const 
 pruef('Breach rammt den Gegner und trägt rund 9 m', r.weit > 7 && r.weit < 13 && r.schaden >= 24 && r.ladungen === 1, JSON.stringify(r));
 r = await s.evaluate(() => { neu(); const k = __spiel.spieler.k, x = k.x, z = k.z; druck('sprung'); laufe(0.25); const y = k.y; druck('umschalt'); laufe(0.25); return { weit: Math.hypot(k.x - x, k.z - z), y, danach: k.y }; });
 pruef('Breach in der Luft, ohne zu fallen', r.weit > 5 && r.y > 0.8 && r.danach > r.y - 0.4, JSON.stringify(r));
+// Backblast, zweiter Abpraller, perfektes Nachladen, Flasche mit zweitem E
+r = await s.evaluate(() => { neu(); const S = __spiel, k = S.spieler.k; S.spieler.nick = -1.4; laufe(0.05); B.stufen = 5; druck('rechts'); let hoch = 0; laufe(0.9, { je: () => { hoch = Math.max(hoch, k.y); } }); return { hoch, stufen: B.stufen }; });
+pruef('Backblast auf den Boden wirft ihn hoch und kostet Hitze', r.hoch > 2 && r.stufen === 2, JSON.stringify(r)); await bild('backblast');
+r = await s.evaluate(() => { neu([['trooper', 3, 0]]); const g = X().gegner[0], k = __spiel.spieler.k, z = [k.x, k.z], l = g.leben + (g.ruestung || 0); druck('rechts'); laufe(0.5); return { schaden: l - g.leben - (g.ruestung || 0), weg: Math.hypot(k.x - z[0], k.z - z[1]) }; });
+pruef('Backblast trifft, schiebt ihn zurück', r.schaden >= 15 && r.weg > 0.7, JSON.stringify(r));
+r = await s.evaluate(() => { neu(); const S = __spiel; S.spieler.nick = 0; S.blaster.magazin = 10; druck('nachladen'); laufe(S.blaster.ladezeit * 0.5); window.__rest = S.blaster.rest; druck('nachladen'); laufe(1 / 60); return { vorher: __rest, rest: S.blaster.rest }; });
+pruef('perfektes Nachladen verkürzt um 0,35 s', r.vorher - r.rest > 0.33, JSON.stringify(r));
+r = await s.evaluate(() => { neu(); const S = __spiel; S.spieler.nick = -0.15; druck('kraft'); laufe(0.25); const n = S.flaschen.liste.length; druck('kraft'); laufe(0.1); return { n, danach: S.flaschen.liste.length }; });
+pruef('E wirft, nochmal E zündet', r.n === 1 && r.danach === 0, JSON.stringify(r));
+r = await s.evaluate(() => { neu(); const S = __spiel, k = S.spieler.k; S.spieler.nick = -1.4; laufe(0.05); druck('kraft'); laufe(0.35); druck('kraft'); let hoch = 0; laufe(1.2, { je: () => { hoch = Math.max(hoch, k.y); } }); return { hoch }; });
+pruef('Flasche vor den Füßen gezündet trägt ihn weit hoch', r.hoch > 4, JSON.stringify(r));
+r = await s.evaluate(() => { neu(); const k = __spiel.spieler.k; druck('sprung'); laufe(0.2); druck('umschalt'); laufe(0.08); druck('sprung'); laufe(0.05); return { slide: !!__spiel.spieler.slide, vy: k.vy }; });
+pruef('Sprung bricht den Breach in der Luft ab', !r.slide && r.vy > 3, JSON.stringify(r));
 // 4 durch die Mauer: eine dünne Hauswand suchen und davorstellen
 r = await s.evaluate(() => {
   const S = __spiel, R = S.raum, k = S.spieler.k, spots = []; neu();
