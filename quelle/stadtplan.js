@@ -36,6 +36,9 @@ for (let i = 0; i < 8; i++) { const n = [3, 3, 4, 3, 2, 3, 4, 3][i]; ARTEN['b' +
 for (let i = 0; i < 8; i++) { const n = [14, 22, 11, 28, 17, 9, 24, 13][i]; ARTEN['t' + i] = { art: 'turm', w: [26, 24, 30, 26, 22, 34, 24, 28][i], d: [26, 24, 24, 26, 24, 22, 26, 24][i], n, h: 5.5 + n * 3.6, farbe: ['#d8c0a8', '#5f8fb0', '#c8765a', '#8fa8c8', '#e0cdb4', '#b8584a', '#4f7f98', '#cfb59c'][i], glas: i % 2, stil: i % 4 }; }
 for (let i = 0; i < 4; i++) ARTEN['f' + i] = { art: 'fabrik', w: [36, 28, 44, 24][i], d: [22, 20, 24, 18][i], n: 1, h: [11, 9, 13, 8][i], farbe: ['#a8523f', '#8d8f98', '#93402f', '#5f7f88'][i], schlot: i % 2 === 0 };
 
+// a kind with another number of floors: 'z3_6' is z3 with six (same footprint; phase 2, uneven roofline)
+for (const id of new Set(HAEUSER.map((h) => h[0]))) if (!ARTEN[id]) { const [k, n] = id.split('_'), A = ARTEN[k], hs = (A.h - A.n * HS); ARTEN[id] = { ...A, n: +n, h: hs + n * HS, terrasse: +n === 2, tank: A.tank || +n >= 6 }; }
+
 // blocks: a rectangle between kerbs, or what the diagonal left of it; hang: not on level ground or not a rectangle
 // (drawn and walked on through hoeheBei), hof: height of the terrace inside
 export const BLOECKE = ROH.map((b) => ({ ...b, gaenge: (b.gaenge || []).map((g) => ({ ...g })) }));

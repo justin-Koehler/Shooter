@@ -63,7 +63,7 @@ export class Station9 extends Offenspiel {
     if (M !== 's9_5') { for (const [x, z, n, g] of [[53, 62.5, 'wehr1', -1.6], [32.4, 65.4, 'wehr2', 1.2]]) B.steht(this._figur(n, x, z, { gruppe: 'ruiz', gier: g }), g); }
     if (M !== 's9_1') this._russ(f('s9_5') && s.wand ? 2 : 0, 'dauer9');
     // the wreck stays until the city takes it away after the video
-    if (f('s9_1') && !f('s9_4') && M !== 's9_1') { this._wrack('dauer9', 6); }
+    if (f('s9_1') && !f('s9_4') && M !== 's9_1') { this._wrack('dauer9', 6); this._absperrung('dauer9'); }
     if (erwacht(s).farbe && M !== 's9_2') this._tropfen(this._jagdWeg().slice(0, 4), 'dauer9');
     // Frau Aydin's flat: Chalk's little drawing stays on the balcony, and somebody is at home
     if (f('s9_3')) { this._ding(B9.zeichnung(), -169.47, WOHN_HOEHE + 1.0, -73.9, -Math.PI / 2, 'dauer9'); if (M !== 's9_3') { this._wohnung('dauer9'); this._figur('aydin', -164.8, -78.6, { gruppe: 'dauer9', gier: -1.2, y: WOHN_HOEHE }); } }
@@ -141,6 +141,7 @@ export class Station9 extends Offenspiel {
   _da(p, r = 2.5, y = null) { const k = this.d.spieler.k; return weg([k.x, k.z], p) < r && (y === null || Math.abs(k.y - y) < 2); }
   _ton(was, l) { B9.ton(this.d.klang, was, l); }
   _russ(streifen, gruppe) { const m = B9.russ(streifen); this.bild._dazu(m, null, gruppe); m.position.set(ORT.wand[0], 1.45, 71.4); m.rotation.y = Math.PI; return m; }
+  _absperrung(gruppe) { const [x, z] = ORT.unfall; return this._ding(B9.absperrung(), x, this.boden(x, z), z, 0.45, gruppe); }
   _wrack(gruppe, zustand) { const [x, z] = ORT.unfall, q = this.bild.unfall(x, z, 0.45, gruppe, zustand); return q; }
   _tropfen(P, gruppe) { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = P[i], [c, e] = P[i + 1], n = Math.floor(weg(P[i], P[i + 1]) / 1.4); for (let j = 0; j < n; j++) { const x = a + (c - a) * j / n + Math.sin(j * 7) * 0.3, z = b + (e - b) * j / n + Math.cos(j * 5) * 0.3; this._ding(B9.tropfen(), x, this.boden(x, z) + 0.03, z, 0, gruppe).o.rotation.x = -Math.PI / 2; } } }
   _blaetter(gruppe) { const [x, z] = ORT.redaktion; for (let i = 0; i < 6; i++) { const q = B9.zeitung(), a = x - 1.6 + i * 0.66, b = z + 0.9 + (i % 2) * 0.35; this._ding(q, a, this.boden(a, b) + 0.02 + i * 0.004, b, 0, gruppe); q.rotation.set(-Math.PI / 2, 0, i * 0.9 - 2.2); } }
@@ -309,7 +310,7 @@ export class Station9 extends Offenspiel {
       }],
       [1.6, () => this._sag(['levin', 'Wenn die fragen, ich hatte nichts dabei.'])],
       [2.6, () => { halte(L, 'reichen', null); this._pfad(cop, [[x + 0.55, z + 2.9, this.boden(x, z)]], 1.2, () => this._schau(cop, k.x, k.z)); }],
-      [3.4, () => { const f = this.cache.feuer; if (f) { const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 2.5); alt(q, dt); if (q.t > 3.2) this.bild.weg(f); }; f.t = 0; } this.bild.wagen.zustand(5); d.klang.zischen(1); const [ux, uz] = ORT.unfall; for (const [n, a, b] of [['wehr1', ux - 3, uz - 2.5], ['wehr2', ux + 3.5, uz - 1.5]]) { const q = this._figur(n, a - 7, b - 3); this._pfad(q, [[a, b]], 3, () => { this._schau(q, ux, uz); q.fig.userData.beuge?.(0.8); geste(q, 'buecken', 60); }); } if (!this.w.s.gerettet.includes('levin')) this.w.s.gerettet.push('levin'); }],
+      [3.4, () => { const f = this.cache.feuer; if (f) { const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 2.5); alt(q, dt); if (q.t > 3.2) this.bild.weg(f); }; f.t = 0; } this.bild.wagen.zustand(5); this._hol('sperre', () => this._absperrung('mission')); d.klang.zischen(1); const [ux, uz] = ORT.unfall; for (const [n, a, b] of [['wehr1', ux - 3, uz - 2.5], ['wehr2', ux + 3.5, uz - 1.5]]) { const q = this._figur(n, a - 7, b - 3); this._pfad(q, [[a, b]], 3, () => { this._schau(q, ux, uz); q.fig.userData.beuge?.(0.8); geste(q, 'buecken', 60); }); } if (!this.w.s.gerettet.includes('levin')) this.w.s.gerettet.push('levin'); }],
     ]);
     this.P = [];
     return (dt) => {
