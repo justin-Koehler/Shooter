@@ -92,7 +92,7 @@ export class Chalkbild {
   // ---------- Farbe in der Welt
   klecks(p, n, farbe, gross = 0.4, dauer = 14, wirkt = 0) { const i = this.klecksNr = (this.klecksNr + 1) % KLECKS_N, k = this.kleckse[i]; k.rest = dauer; k.gross = gross; k.wirkt = wirkt; k.farbe = farbe; k.p = _a.copy(p).addScaledVector(n, 0.012 + (i % 9) * 0.0016).clone(); const wand = Math.abs(n.y) < 0.5; k.q = wand ? new THREE.Quaternion().setFromAxisAngle(OBEN, Math.atan2(n.x, n.z)) : new THREE.Quaternion().setFromUnitVectors(VORN, _b.copy(n).normalize()); k.q.multiply(_q.setFromAxisAngle(VORN, wand ? (Math.random() - 0.5) * 0.3 : Math.random() * 6.283)); k.t = 0; k.form = wand ? 3 : i % 3; this.lagen.setze(i, k.form, 0); this.klecksM.setColorAt(i, _f.set(HEX[farbe])); this.klecksM.instanceColor.needsUpdate = true; }
   // ein Stoß aus der Dose: Farbnebel, der sich öffnet und an der getroffenen Stelle endet
-  sprueh(p, d, farbe, weit) { for (let i = 0; i < 2; i++) { const q = this.nebel[this.nebelNr = (this.nebelNr + 1) % NEBEL_N]; q.t = -i * 0.03; q.weit = weit; q.material.color.set(HEX[(farbe + (i && Math.random() < 0.3 ? 1 : 0)) % 3]); q.material.rotation = Math.random() * 6; q.ab = (q.ab || V()).copy(p); q.v.set((Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22).add(d).normalize(); q.visible = false; } }
+  sprueh(p, d, farbe, weit) { weit *= 0.12 + 0.88 * klemm((this.ego.druckZeit - 0.03) / 0.12); for (let i = 0; i < 2; i++) { const q = this.nebel[this.nebelNr = (this.nebelNr + 1) % NEBEL_N]; q.t = -i * 0.03; q.weit = weit; q.material.color.set(HEX[(farbe + (i && Math.random() < 0.3 ? 1 : 0)) % 3]); q.material.rotation = Math.random() * 6; q.ab = (q.ab || V()).copy(p); q.v.set((Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22).add(d).normalize(); q.visible = false; } }
   loch(L) { const l = new LochBild(L); L.bild = l; this.loecher.push(l); this.scene.add(l.o); }
   lochZu(L, sofort = false) { if (L.bild) L.bild.weg = sofort ? 9 : 0; }
   klecksAn(g, farbe) { this.kleben.set(g, { farbe, t: 0 }); }
@@ -100,6 +100,7 @@ export class Chalkbild {
 
   // ---------- Die Zeichnungen
   neu(b) {
+    this.ego.kram.zeige('froh');
     const F = new KUNST[b.art](b), o = F.o, w = F.wurzel = new THREE.Group(); F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') w.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); w.add(o); w.position.set(b.x, b.y, b.z);
     if (b.art === 'linie') { w.rotation.y = -b.dreh; w.scale.set(b.s, b.w, Math.sqrt(b.w)); } else w.scale.setScalar(b.w * (b.art === 'dreieck' ? B.dreieck.radius / 0.95 : 1)); if (b.art === 'dreieck') o.rotation.y = b.gier;
     F.lauf = 0; this.welt.add(w); this.figuren.set(b.id, F);
@@ -144,12 +145,12 @@ export class Chalkbild {
   ansehen() { if (this.ego.sehen > 3 && !this.kick && !this.wisch) this.ego.sehen = 0; }
   _losDose(kam) {
     if (!this.ego.vorlage) return; if (!this.leerDose) { const o = this.leerDose = new THREE.Group(), m = this.ego.vorlage.clone(); m.scale.setScalar(2.2); m.position.set(0, -0.1, 0); o.add(m, o.beine = beine()); o.beine.position.y = -0.09; o.traverse((q) => { q.frustumCulled = false; }); this.welt.add(o); }
-    const o = this.leerDose, d = this.wurfD || VORN, a = o.art = this.ego.art; o.t = 0; o.scale.setScalar(1); o.rotation.set(0, 0, 0); o.beine.visible = a === 'beine'; o.ab = a === 'hoch' ? 0.5 : 0.3; o.v = V(); if (a === 'hoch') o.v.set(d.x * 2.5, 0.5, d.z * 2.5); else if (a === 'leer') o.v.set(-d.x * 4, 2.5, -d.z * 4); else o.v.set(d.x * 3.2 - d.z * 0.5, 0, d.z * 3.2 + d.x * 0.5);
-    o.position.set(a === 'beine' ? 0.42 : 0.45, a === 'hoch' ? 0.75 : -0.3, a === 'leer' ? 0.5 : -1.1).applyQuaternion(kam.quaternion).add(kam.position); o.visible = false;
+    const o = this.leerDose, d = this.wurfD || VORN, a = o.art = this.ego.art; o.t = 0; o.scale.setScalar(1); o.rotation.set(0, 0, 0); o.beine.visible = a === 'beine'; o.ab = a === 'seite' ? 0.45 : 0.3; o.klecks = a === 'seite' && this.wechselNr % 3 === 1; o.v = V(); if (a === 'seite') { o.v.set(3, 0.5, -1.5).applyQuaternion(kam.quaternion); o.v.y = 0.5; } else o.v.set(d.x * 3.2 - d.z * 0.5, 0, d.z * 3.2 + d.x * 0.5);
+    o.position.set(a === 'beine' ? 0.42 : 0.7, -0.3, -1.1).applyQuaternion(kam.quaternion).add(kam.position); o.visible = false;
   }
   _leerDose(dt, z) {
     const o = this.leerDose; if (!o || o.t > 6) return; o.t += dt; if (o.t < o.ab) return; o.visible = o.t < 6; const v = Math.hypot(o.v.x, o.v.y, o.v.z), beine_ = o.art === 'beine', h = z.boden(o.position.x, o.position.y + 0.4, o.position.z) + (beine_ ? 0.25 : 0.07); o.v.y -= 16 * dt; o.position.addScaledVector(o.v, dt);
-    if (o.position.y < h) { o.position.y = h; if (beine_) o.v.y = 1.1; else { o.v.y = Math.abs(o.v.y) > 1.2 ? -o.v.y * 0.4 : 0; o.v.x *= 0.6; o.v.z *= 0.6; } }
+    if (o.position.y < h) { o.position.y = h; if (beine_) o.v.y = 1.1; else { if (o.klecks && o.v.y < -2) { o.klecks = false; this.klecks(_a.set(o.position.x, h - 0.05, o.position.z).clone(), OBEN, this.wechselNr % 3, 0.45, 8); } o.v.y = Math.abs(o.v.y) > 1.2 ? -o.v.y * 0.4 : 0; o.v.x *= 0.6; o.v.z *= 0.6; } }
     if (beine_) { o.rotation.set(0.22, Math.atan2(o.v.x, o.v.z), 0.16 * Math.sin(o.t * 22), 'YXZ'); o.beine.b.forEach((b, i) => { b.rotation.x = Math.sin(o.t * 22 + i * 3.14) * 0.9; }); } else { o.rotation.x += v * 2.4 * dt; o.rotation.z += (1.57 - o.rotation.z) * Math.min(1, dt * 5); } if (o.t > 5.5) o.scale.setScalar(Math.max(0.01, (6 - o.t) * 2));
   }
   radiere() { this.wisch = 1; }
@@ -160,8 +161,8 @@ export class Chalkbild {
     this.kick += ((z.waffe.an ? 0.45 + 0.2 * Math.sin(t * 47) : 0) - this.kick) * Math.min(1, dt * 18); if (this.kick < 0.01) this.kick = 0; this.hieb = Math.max(0, this.hieb - dt * 3.4); this.wisch = Math.max(0, this.wisch - dt * 1.7); this.malF += ((z.malt ? 1 : 0) - this.malF) * Math.min(1, dt * (z.malt ? 16 : 7));
     this.nah.position.set(-0.1 + 0.08 * this.malF - this.hieb * 0.1, 0.115 - 0.14 * this.malF + 0.05 * Math.sin(this.hieb * 3.1), -0.05 + 0.035 * this.kick + 0.05 * this.malF - 0.22 * Math.sin(this.hieb * 3.14)); this.nah.rotation.set(0.06 * this.kick - 0.12 * this.malF, 0.12 * this.malF, 0.5 * Math.sin(this.hieb * 3.14));
     const D = CHALK.dose, W = z.blatt.wechsel > 0 ? (D.wechsel - z.blatt.wechsel) / D.wechsel : 0;
-    Object.assign(this.ego.werte, { farbe: z.blatt.farbe, ulti: z.ulti ? z.ulti.voll : 0, bereit: !!(z.ulti && z.ulti.bereit), gummi: 1 - (z.radierer || 0) }); this.ego.stand = z.blatt.farbe / CHALK.farbe.max; this.ego.wechsel = W; this.ego.wurf = D.wurf / D.wechsel;
-    if (W > 0 && !this.warW) { this.wechselNr = (this.wechselNr || 0) + 1; this.ego.art = this.wechselNr % 5 === 0 ? 'beine' : z.blatt.farbe < 1 ? 'leer' : 'hoch'; this._losDose(kam); } this.warW = W; this._leerDose(dt, z);
+    Object.assign(this.ego.werte, { farbe: z.blatt.farbe, ulti: z.ulti ? z.ulti.voll : 0, bereit: !!(z.ulti && z.ulti.bereit), gummi: 1 - (z.radierer || 0) }); this.ego.stand = z.blatt.farbe / CHALK.farbe.max; this.ego.wechsel = W; this.ego.wurf = D.wurf / D.wechsel; Object.assign(this.ego.werte, { tempo: z.spieler.tempo, rennt: z.spieler.rennt, boden: z.spieler.k.boden, vy: z.spieler.k.vy });
+    if (W > 0 && !this.warW) { this.wechselNr = (this.wechselNr || 0) + 1; this.ego.art = this.wechselNr % 5 === 0 ? 'beine' : 'seite'; this._losDose(kam); } this.warW = W; this._leerDose(dt, z);
     const kampf = this.wisch || z.waffe.an || z.malt || W || z.gegner.some((g) => g.leben > 0 && !g.friedlich); this.friede = kampf ? 0 : (this.friede || 0) + dt; this.ego.werte.ruhig = this.friede > 2.5; this.ego.werte.auftritt = z.doodle && z.doodle.phase === 'auf' ? z.doodle.t : -1; if (kampf || this.kick) this.ego.sehen = 9;
     this.ego.schritt(dt, this.ego.stand, kam, this.nah, this.kick, z.waffe.an, this.wisch > 0);
     // linke Hand mit der Kreide folgt dem Strich
@@ -171,6 +172,8 @@ export class Chalkbild {
     if (this.linksG.visible) { const w = 0.6, q = 2 * w * Math.tan(S.kamera.fov * Math.PI / 360) / innerHeight, e = Math.min(1, dt * 40), P = z.malt && this.spitze; let x = this.lx || 0, y = this.ly || 0; if (P) { x = P.x * q; y = -P.y * q; } else if (luft) { x = -0.2 + (luft[0] - 0.5) * 0.26; y = 0.03 + (0.5 - luft[1]) * 0.26; } this.lx = (this.lx || 0) + (x - (this.lx || 0)) * e; this.ly = (this.ly || 0) + (y - (this.ly || 0)) * e; this.linksG.position.set(this.lx, this.ly - 0.5 * (1 - hoch), -w); this.linksG.rotation.set(0, 0, -this.lx * 0.4); }
     // Radiergummi: schnappt ihn sich an der Dose und rubbelt unter der Bildmitte zwei Mal hin und her
     if (this.wisch > 0 && this.an) { const w = 1 - this.wisch, hin = klemm((w - 0.04) / 0.22), weg = klemm((w - 0.84) / 0.16), r = Math.sin((w - 0.26) * 34) * (w > 0.26 && w < 0.86 ? 1 : 0); this.linksG.visible = S.gelenk.visible; this.ego.hin = w > 0.26 && w < 0.86 ? Math.cos((w - 0.26) * 34) : 0; this.linksG.position.set(0.10 * (1 - hin) - 0.03 + 0.085 * r, -0.16 * (1 - hin) - 0.075 - 0.42 * weg + 0.03 * r, -0.66); this.linksG.rotation.set(0, 0, 0.18 * r - 0.12); this.lx = this.ly = 0; }
+    // Nachladen: die linke Hand kommt von unten links und reicht die neue Dose
+    { const sek = W * D.wechsel; if (sek > 0.45 && sek < 0.95 && this.an && this.ego.art !== 'beine') { const h = klemm((sek - 0.45) / 0.2), weg = klemm((sek - 0.75) / 0.2); this.linksG.visible = S.gelenk.visible; this.linksG.position.set(-0.3 + 0.16 * h - 0.12 * weg, -0.34 + 0.2 * h - 0.22 * weg, -0.62); this.linksG.rotation.set(0, 0, -0.35); this.lx = this.ly = 0; } }
     this.farbZeit.value += dt;
     for (let i = 0; i < KLECKS_N; i++) { const k = this.kleckse[i]; if (k.rest <= 0) { if (k.da) { k.da = false; this.klecksM.setMatrixAt(i, _m.makeScale(0, 0, 0)); this.neuK = true; } continue; } k.rest -= dt; k.t += dt; if (k.wirkt && k.t > k.wirkt) { k.wirkt = 0; this.lagen.setze(i, k.form, 1); this.klecksM.setColorAt(i, _f.set(HEX[k.farbe]).lerp(_matt, 0.55)); this.klecksM.instanceColor.needsUpdate = true; }   // getrocknet: nur noch Graffiti
       const g = k.gross * 2 * Math.min(1, 0.3 + k.t * 9) * Math.min(1, k.rest); if (k.g !== g) { k.g = g; k.da = true; this.klecksM.setMatrixAt(i, _m.compose(k.p, k.q, _s.setScalar(g))); this.neuK = true; } }
