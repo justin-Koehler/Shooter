@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: RESTWERT innen auf Kiosk-Niveau (Justin; `claude/project-thread-bc8nf4`; `quelle/stadt_restwert_innen.js`, `raumlicht.js`, `stadt_laeden.js`): Schritt 1 „der Raum“ fertig, **Justin prüft von Hand.** Offen als Schritt 2: verbotenen Schrank untersuchen, drehende Ventilatoren, Nachrichten auf den Fernsehern, Radio am Riss, wechselnde Fundstücke, Abdecken bei AEGIS-Kontrolle, Besitzer bei der Arbeit.
 31.12.: Funke neu, Schritt 1: Anatomie, Gesicht, Haare (Justin; `claude/project-thread-burztc`; `werkzeuge/blender/funke_*.py`, `helden_funke.py`, `modelle/helden.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: neuer Jackenschnitt, Materialien, Gewehrhitze, Pose.
 
 31.12.: Aufträge zum Geldverdienen (Justin; `claude/project-thread-d9uwi8`; `quelle/auftraege.js`, `auftragspiel.js`, Anschlüsse in `handel.js`, `offenspiel.js`): Lieferung für Nora, Kopfgeld bei RESTWERT, fertig. **Justin prüft von Hand.** Offen: Werttransport, Schrott sammeln als Auftrag, mehr Ziele.
