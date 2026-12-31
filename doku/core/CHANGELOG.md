@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.
+- **Funke: Materialien** (Justin, 31.12.): Canvas, Leder und Stahl lesen sich verschieden (ausgeblichener Stoff, glänzendes Leder, hart spiegelnder Stahl), dazu Ruß an Saum und Ärmeln, Hitzeschaden an der linken Schulter, Flicken am Ärmel, durchgescheuerte Knie, Lederhandschuhe.
 - **Meridian Bank innen neu** (Justin, 31.12.): eigenes Licht (Sonne durch die hohen Fenster, Kronleuchter, kalter Tresor, nachts blaue Fenster), Steinwände, geäderter Marmor, grüne Kassettendecke, offenes Galeriegeländer, Fahnen, Plakate, Standuhr, Tresor des Gründers, Werkzeug auf den Schaltern, Karteischränke, offenes Schließfach.
 - **The Basement** (Justin, 31.12.): Kellerwohnung für 1.200 ₵ unter der Hochbahn, vor dem Kauf frei zu besichtigen, dauerhafter Besitz; Fenster auf Gehweghöhe, Fernseher, Kühlschrank, Sofa, Schrank, Werkbank, Spuren der Helden.
 - **Straßenereignisse** (Justin, 31.12.): beim Herumlaufen liegt eine verlorene Brieftasche, ein Getränkeautomat ist kaputt, jemand ist gestürzt oder ein Taschendieb rennt los; 20–150 ₵, ohne Menü und Kartenmarke.
