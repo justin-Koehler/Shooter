@@ -14,7 +14,6 @@ Alles Übrige hier ist das Verfahren dahinter, kein Wortlaut von Justin.
 | `funke_grau_bild.py`, `funke_grau_licht.py` | Funkes Bilder, grau und bemalt |
 | `funke_spielkopf.py` | Vereinfachen, Textur, Einsetzen ins Spiel |
 
-`funke_stil*.py` ist der verworfene Weg (Runden 1 bis 3), nicht übernehmen.
 
 Einrichten: `pip install bpy scipy numpy pillow scikit-image`.
 
