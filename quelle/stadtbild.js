@@ -21,6 +21,7 @@ import { grundStoff } from './brooklynstoff.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
 import { RING } from './stadt_bahn.js';
+import { WOHNUNGEN, grube } from './wohnung.js';
 
 const TEIL = { kartoffel: 45, hoch: 170, mittel: 110, niedrig: 60 }, WEIT = { kartoffel: 15, hoch: 62, mittel: 40, niedrig: 20 }, KLEIN = { kartoffel: 34, hoch: 95, mittel: 65, niedrig: 42 };
 const KASTEN = 270;   // the far city in fields of this size
@@ -29,7 +30,7 @@ const KASTEN = 270;   // the far city in fields of this size
 function boden() {
   const f = new Form(), ASPHALT = F('#4a4c55'), GEH_F = F('#d2c0ab'), KANTE = F('#bdb8c4'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c'), HOF = { heights: ['#8f9a52', 7], iron: ['#8f8a7c', 6], downtown: ['#c4b4a8', 1], station: ['#9c9284', 2], zero: ['#6a5f78', 6], kraft: ['#8a8a86', 6], depot: ['#7f766c', 6], hafen: ['#8d8f96', 6] };
   // rectangle minus the hand-made block, cut into pieces so that the light of the fog stays smooth
-  const HK = [HUEGEL.x0, HUEGEL.x1, HUEGEL.z0, HUEGEL.z1], K = [HK, [KERN.x0 + 11, 6.3, KERN.z0, KERN.z1], [6.3, KERN.x1, KERN.z0, KERN.suedOst]];
+  const HK = [HUEGEL.x0, HUEGEL.x1, HUEGEL.z0, HUEGEL.z1], K = [HK, [KERN.x0 + 11, 6.3, KERN.z0, KERN.z1], [6.3, KERN.x1, KERN.z0, KERN.suedOst], grube(WOHNUNGEN.keller)];   // the last: a basement flat (wohnung.js)
   const rest = (R) => { let L = [R]; for (const [a, b, c, d] of K) L = L.flatMap(([x0, x1, z0, z1]) => { if (x1 <= a || x0 >= b || z1 <= c || z0 >= d) return [[x0, x1, z0, z1]]; return [[x0, x1, z0, c], [x0, x1, d, z1], [x0, a, Math.max(z0, c), Math.min(z1, d)], [b, x1, Math.max(z0, c), Math.min(z1, d)]].filter(([p, q, u, v]) => q - p > 0.01 && v - u > 0.01); }); return L; };
   const eben = (x0, x1, z0, z1, y, c, st) => { for (const [a, b, u, v] of rest([x0, x1, z0, z1])) f.quad([a, y, v], [b, y, v], [b, y, u], [a, y, u], c, st, [0, 1, 0]); };
   for (const [x0, x1, z0, z1] of LAND) eben(x0, x1, z0, z1, 0, ASPHALT, 0);

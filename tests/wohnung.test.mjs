@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leer, lies } from '../quelle/geld.js';
-import { WOHNUNGEN, stufe, baueAus, fensterDach, terrasse, terrassenTuer } from '../quelle/wohnung.js';
+import { leer, lies, lagere } from '../quelle/geld.js';
+import { WOHNUNGEN, stufe, baueAus, fensterDach, terrasse, terrassenTuer, grube } from '../quelle/wohnung.js';
 
 test('a flat: buy, furnish, done; no money, nothing happens; it stays in the save', () => {
   const s = leer(), [kauf, moebel] = WOHNUNGEN.zimmer.stufen;
@@ -24,4 +24,15 @@ test('every room has room for its door, and its windows stay inside their walls'
     const [x0, x1, z0, z1] = w.raum, lang = { hinten: x1 - x0, vorn: x1 - x0, rechts: z1 - z0, links: z1 - z0 };
     for (const [wand, L] of Object.entries(fensterDach(w))) for (const [a, b, u, o] of L) assert.ok(a > 0 && b > a + 0.5 && b < lang[wand] && o < w.decke && u < o, wand);
   }
+});
+
+test('The Basement: bought for 1200, the pit holds the room, the fridge keeps only what is eaten', () => {
+  const s = leer(), w = WOHNUNGEN.keller; s.bar = 1200;
+  assert.equal(baueAus(s, 'keller'), 'ok'); assert.equal(s.bar, 0); assert.equal(stufe(s, 'keller'), 1);
+  s.tasche = { kaffee: 1 };
+  assert.ok(lagere(s, 'kaffee', true)); assert.ok(!lagere(s, 'kaffee', true));
+  assert.deepEqual(lies(JSON.stringify(s)).kuehl, { kaffee: 1 });
+  assert.ok(lagere(s, 'kaffee', false)); assert.equal(s.tasche.kaffee, 1);
+  const [x0, x1, z0, z1] = grube(w);
+  for (const [x, z] of [w.innen, w.tuer, w.bett, w.plan]) { const wx = w.s.a[0] - x, wz = w.s.a[1] + z; assert.ok(wx > x0 && wx < x1 && wz > z0 && wz < z1); }
 });

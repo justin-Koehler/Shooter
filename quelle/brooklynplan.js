@@ -2,7 +2,7 @@
 // x east, z south, metres. The road runs north under a green elevated railway that bends west over the crossing.
 // West: bodega and brick houses with a courtyard behind them (second safe route). East: station, plaza, depot, river.
 // kaesten: collision; netz/punkte: robots; haken/spiegel/magnet: surfaces for the heroes (hook points, ricochet, wall walk).
-import { amKern, planRaum } from './wohnung.js';
+import { amKern, amKeller, planRaum, planKeller, grube } from './wohnung.js';
 import { ohne, schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
 import { planOben, DACH, dachHoehe } from './brooklynoben.js';
@@ -179,6 +179,7 @@ export function planeBrooklyn() {
     for (let z = -29; z < 44 - 0.01; z += 73 / 48) weg(biege(x0, z + 0.76), biege(x1, z + 0.76), z, z + 73 / 48);
   }
   // houses; the bodega is open: four walls with doors and a ceiling
+  const gruben = [];
   for (const h of HAEUSER) {
     const l = lage(h);
     if (KARTE.gross && amKern(h.id)) planRaum(amKern(h.id), (x0, x1, z0, z1, y0, y1, ex) => { const m = l.welt((x0 + x1) / 2, (z0 + z1) / 2); kaesten.push(schraegerKasten(m.x, m.z, x1 - x0, z1 - z0, -l.a, hoehe(h) + y0, hoehe(h) + y1, ex)); }, h.w);   // a flat on the roof (wohnung.js)
@@ -188,6 +189,13 @@ export function planeBrooklyn() {
       wk(0, 0.4, -h.d, 0); wk(h.w - 0.4, h.w, -h.d, 0); wk(0, h.w, -h.d, 0, H0 - 0.35, hoehe(h)); wk(...C.theke, 0, BORD + 1.05, { deckung: true }); for (const [x, z] of C.tische) wk(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, BORD + 0.75, { ding: true }); continue;
     }
     if (h.a !== undefined) { const m = l.welt(h.w / 2, -h.d / 2); kaesten.push(schraegerKasten(m.x, m.z, h.w, h.d, -h.a, 0, hoehe(h), { haus: true, art: 'ziegel' })); continue; }
+    if (KARTE.gross && amKeller(h.id)) {   // a flat in the cellar: the house stands on its ceiling there
+      const W = amKeller(h.id), G = grube(W), oben = W.boden + W.decke, stein = { haus: true, art: 'ziegel' };
+      for (const q of ohne([l.x0, l.x1, l.z0, l.z1], [G])) k(...q, 0, hoehe(h), stein);
+      k(...G, oben, hoehe(h), { ...stein, unter: true });
+      planKeller(W, (x0, x1, z0, z1, y0, y1, ex) => { const p = l.welt(x0, z0), q = l.welt(x1, z1); k(Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.z, q.z), Math.max(p.z, q.z), y0, y1, ex); });
+      gruben.push({ x0: G[0], x1: G[1], z0: G[2], z1: G[3], tief: -W.boden }); continue;
+    }
     if (!h.offen) { k(l.x0, l.x1, l.z0, l.z1, 0, hoehe(h), { haus: true, art: 'ziegel' }); continue; }
     const wand = (x0, x1, z0, z1, y0 = 0, y1 = H0) => { const p = l.welt(x0, z0), q = l.welt(x1, z1); k(Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.z, q.z), Math.max(p.z, q.z), y0, y1, { haus: true, art: 'ziegel' }); };
     const [t0, t1] = BODEGA.tuer, [r0, r1] = BODEGA.hinten;
@@ -303,6 +311,6 @@ export function planeBrooklyn() {
   if (KARTE.gross) { const R = (x0, x1, z0, z1) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]; teile.unshift(...LAND.map((q) => ({ art: 'boden', umriss: R(...q) })), { art: 'park', umriss: R(...STREIFEN.park) }, { art: 'boden', umriss: UFER_LINIE.map(([x, z]) => ({ x, z })) }, { art: 'park', umriss: UFER_LINIE.map(([x, z]) => ({ x: Math.max(57.4, x - 5), z })) }, ...STRASSEN.filter((q) => q[1] || q[0] === 'z').map(([ax, p, h, v, b]) => ({ art: 'strasse', breite: h * 2, punkte: ax === 'x' ? [{ x: p, z: v }, { x: p, z: b }] : [{ x: v, z: p }, { x: b, z: p }] })), { art: 'strasse', breite: 12, punkte: [{ x: 0, z: -420 }, { x: 0, z: -70 }] }, { art: 'strasse', breite: 12, punkte: [{ x: 0, z: 70 }, { x: 0, z: 380 }] }); }
   const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 }, ...Object.assign({}, ...mehr.map((q) => q.ziele)) };
   if (KARTE.gross) teile.push(...DIAGONALEN.map(([, h, L]) => ({ art: 'strasse', breite: h * 2, punkte: L.map(([x, z]) => ({ x, z })) })));
-  _p = { gelaende: KARTE.gross ? hoeheBei : null, teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
+  _p = { gelaende: KARTE.gross ? hoeheBei : null, teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []), gruben };
   return _p;
 }

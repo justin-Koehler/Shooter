@@ -11,6 +11,7 @@ import { HAUS_GA } from './stadt_grandavenue.js';
 import { HAEUSER, lage, hoehe } from './brooklynplan.js';
 import { BORDSTEIN } from './gelaende.js';
 import { fensterDach, terrasse, terrassenTuer, WAND_DACH } from './wohnung.js';
+import { bauKeller } from './keller_bild.js';
 
 const EISEN = '#23262b', HOLZ = '#7a4228', HELL = '#c98a4a', CREME = '#fff0d2', GOLD = '#e8b04a', PI = Math.PI;
 const BUNT = ['#c4322c', '#2f6a7a', '#e8a03a', '#5a7a3a', '#7a4a8a'];
@@ -149,6 +150,7 @@ const HELD = {
 
 // the house of a flat: its front as a side (as gelaende.js seiten), the pavement and the floor of the room
 export function hausVon(w) {
+  if (w.keller) return { s: w.s, y: BORDSTEIN, raum: w.boden };
   if (!w.kern) { const h = HAUS_GA[w.haus]; return { s: h.S[0], y: h.y, raum: w.dach ? h.dach : h.y + w.hoch }; }
   const h = HAEUSER.find((q) => q.id === w.haus), a = lage(h).a, c = Math.cos(a), d = Math.sin(a);
   return { s: { a: [h.x, h.z], dx: c, dz: -d, nx: d, nz: c, w: a }, y: BORDSTEIN, raum: hoehe(h) };
@@ -170,6 +172,7 @@ export function trophaeen(w, liste) {
 // → { id: { stufen: [mesh, …], helden: { id: mesh }, schild } }, all invisible; o: the group they hang in
 export function bauWohnungen(o, W) {
   return Object.fromEntries(Object.entries(W).map(([id, w]) => {
+    if (w.keller) return [id, bauKeller(o, w, BORDSTEIN)];
     const h = hausVon(w), s = h.s, hoch = h.raum - h.y;
     const stufen = w.stufen.map((_, i) => { const f = new Form(); LAMPEN.length = 0; f.in(s.a[0], h.raum, s.a[1], s.w, () => raum(f, w, i + 1)); licht(f, 0); if (w.terrasse) f.in(s.a[0], h.raum, s.a[1], s.w, () => terrasseBild(f, w, i > 0)); return netz(f); });
     const helden = Object.fromEntries(Object.entries(HELD).map(([held, male]) => { const f = new Form(); LAMPEN.length = 0; f.in(s.a[0], h.y + hoch, s.a[1], s.w, () => { lampe(f, w.raum[0] + 2, 2.4, w.raum[2] + 1.1, 1.6); male(f, w.raum[0], w.raum[2], w.decke); }); licht(f, 0); return [held, netz(f)]; }));
