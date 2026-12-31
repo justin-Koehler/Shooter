@@ -164,7 +164,7 @@ export class Offenspiel {
   // ---------- pages ----------
   _halt(an) { const d = this.d; d.lauf.pause = an; d.eingabe.aktiv = !an; d.eingabe.feuer = false; d.eingabe.einmal.clear(); if (an) { d.eingabe.freigeben(); d.leise(); } else d.eingabe.sperren(); }
   schliesse() { this.karte.zu(); this._halt(false); }
-  _zeichen() { const ziel = this.zielZeichen; return this.w.zeichen().map((q) => ({ ...q, ziel: ziel === q.id })).concat(this.ein.jetzt ? [this._einsatzZeichen()] : [], this.rennen && this.rennen.ziel ? [{ id: 'ring', art: 'sport', x: this.rennen.ziel[0], z: this.rennen.ziel[1], name: 'Ring', ziel: true }] : [], this.auftraege.zeichen(), this.dash.zeichen()); }
+  _zeichen() { const ziel = this.zielZeichen; return this.w.zeichen().map((q) => ({ ...q, ziel: ziel === q.id })).concat(this.ein.jetzt ? [this._einsatzZeichen()] : [], this.rennen && this.rennen.ziel ? [{ id: 'ring', art: 'sport', x: this.rennen.ziel[0], z: this.rennen.ziel[1], name: 'Ring', ziel: true }] : [], this.auftraege?.zeichen() || [], this.dash?.zeichen() || []); }
   _einsatzZeichen() { const J = this.ein.jetzt, e = J.e, fremd = !J.da && !e.eilig && !e.gesucht && weg([this.d.spieler.k.x, this.d.spieler.k.z], e.ort) > 120; return { id: e.id, art: fremd ? 'unbekannt' : e.art, x: e.ort[0], z: e.ort[1], name: fremd ? 'Something is going on here' : e.titel, zustand: 'aktiv', ziel: this.zielZeichen === e.id }; }
   oeffneKarte(reise = false) { if (this.karte.offen || this.wechsel.an || this.d.lauf.tot) return; const k = this.d.spieler.k; this._halt(true); this.toene.karte(); this.karte.karte({ welt: this.w, k: { x: k.x, z: k.z }, gier: this.d.spieler.gier, Z: this._zeichen(), marke: this.marke, reise }); }
   oeffneSicher(p) { this._halt(true); this.w.s.zeit = this.d.spiel.zeit; this.sichere(); const da = SICHER.filter((q) => q.id === 'wache' || (this.w.fertig('sekunden') && this.w.s.entdeckt.includes(q.id))); this.hier = p; this.karte.sicher(p, { dorthin: da, helden: this.helden(), held: this.d.spiel.heldId, zeiten: ZEITEN_OFFEN, zeit: this.d.spiel.zeit }); }
@@ -266,7 +266,7 @@ export class Offenspiel {
     else if (w.id === 'labor') this._blende(() => { this.schluss(); d.fracture(); });
   }
   _reden(ort) {
-    const laden = this.dash.nah(this.d.spieler.k) || this.handel.nah(this.d.spieler.k) || this.wohnen?.nah(); if (laden) return laden;
+    const laden = this.dash?.nah(this.d.spieler.k) || this.handel.nah(this.d.spieler.k) || this.wohnen?.nah(); if (laden) return laden;
     const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && this.w.offen && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
     if (h) return { text: `Talk to ${this.d.name(h[0])}`, tu: () => this.d.anzeige.rede(this.d.name(h[0]), h[4], 3.4) };
     if (this.ruizDrin && weg(ort, this.ruizOrt) < 2.8) return { text: 'Report to Captain Ruiz', tu: () => this.oeffneRuiz() };
@@ -302,7 +302,7 @@ export class Offenspiel {
     // mission area
     if (L.art === 'kampagne') { const s = !L.tot ? this.leine.schritt(dt, L.marke ? weg(ort, L.marke) : null) : 'gut'; this.fern = s !== 'gut'; this.karte.leine(this.fern ? `<b>You are leaving the mission</b><span>Go back to the marker, or hold <kbd>${d.taste('schau')}</kbd> to leave it</span>` : null); }
     if ((this.langsam -= dt) <= 0) { this.langsam = 0.25; this._selten(0.25, ort, frei); }
-    if (frei) { this.auftraege.schritt(dt, ort); this.dash.schritt(dt); this._einsatz(dt, ort); this._alarm(dt, ort); this._laufen(dt, ort); this._stimmen(dt, ort); this._ansage(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
+    if (frei) { this.auftraege?.schritt(dt, ort); this.dash?.schritt(dt); this._einsatz(dt, ort); this._alarm(dt, ort); this._laufen(dt, ort); this._stimmen(dt, ort); this._ansage(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
     this._flach(ort);
   }
   // the signs of missions, races and rescues in the world
@@ -317,7 +317,7 @@ export class Offenspiel {
     }
     // a call from the city starts by walking there, so it has no key
     if (this.ein.jetzt) { const z = this._einsatzZeichen(); if (weg(ort, [z.x, z.z]) > 8 && weg(ort, [z.x, z.z]) < SCHILD_WEIT) this.bild.schild('einsatz', z.art, null, z.x, z.z, 3.2); }
-    this.auftraege.schilder(ort); this.dash.schilder(ort);
+    this.auftraege?.schilder(ort); this.dash?.schilder(ort);
   }
   // what the residents can notice (their own reactions: spiel.volk)
   _melde(dt) {
