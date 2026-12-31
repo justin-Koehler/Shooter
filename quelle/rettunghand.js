@@ -1,0 +1,66 @@
+// Jonas' own hands in the rescue (rettung.js): reaching under the frame, carrying the weight, the two knocks, pulling the
+// driver out and holding him up. The gloves are the ones on the rifle (waffe.py: hand_r, hand_l), in the weapon's camera.
+// handPose says where they belong (no picture in it), Rettungshaende eases them there.
+import * as THREE from 'three';
+import { klemm, weich } from './mathe.js';
+
+export const KLOPF_DAUER = 0.32;   // seconds of one knock, out and back
+
+// a pose is [x, y, z, rx, ry, rz] in the camera's space (−z ahead, +y up): where the glove is and how it is turned
+const BEREIT = { l: [-0.24, -0.27, -0.55, 0.5, 0.2, 0.3], r: [0.24, -0.27, -0.55, 0.5, -0.2, -0.3] };
+const TRAGEN = { l: [-0.27, 0.02, -0.6, 1.15, 0.15, 0.25], r: [0.27, 0.02, -0.6, 1.15, -0.15, -0.25] };
+const ZIEHEN = { l: [-0.13, -0.2, -0.68, 0.15, -0.2, 0.7], r: [0.15, -0.22, -0.68, 0.15, 0.2, -0.7] };
+const STUETZEN = { l: [0.05, -0.21, -0.5, 0.2, -0.9, 0.5], r: [0.3, -0.27, -0.55, 0.1, 0.5, -0.9] };   // his wrist, his back
+
+const plus = (p, d) => p.map((v, i) => v + (d[i] || 0));
+
+// szene: 'last' | 'trage', s: the running step, t: seconds, nah: one stands close enough → { l, r } or null (hands away)
+export function handPose(szene, s, t, nah) {
+  if (szene === 'last') {
+    const u = s.last; if (!u.gegriffen) return nah ? BEREIT : null;
+    const z = Math.sin(t * 31) * 0.004 + Math.sin(t * 2.3) * 0.01, L = plus(TRAGEN.l, [0, z]);   // the weight trembles in both
+    const k = s.klopfZeit > 0 ? 1 - s.klopfZeit / KLOPF_DAUER : 0;                               // the right one knocks: back, then against the metal
+    const aus = k < 0.6 ? weich(k / 0.6) : 1 - weich((k - 0.6) / 0.4);
+    return { l: L, r: plus(TRAGEN.r, [-0.09 * aus, z - 0.06 * aus, 0.12 * aus, -0.5 * aus]) };
+  }
+  if (szene === 'trage') {
+    if (!s.traegt) {
+      if (!nah) return null;
+      const w = weich(klemm(s.zug)), zurueck = [0, -0.04 * w, 0.22 * w, 0.25 * w];
+      return { l: plus(ZIEHEN.l, zurueck), r: plus(ZIEHEN.r, zurueck) };
+    }
+    const schritt = -Math.abs(Math.sin(t * 3.7)) * 0.025;                                         // his uneven steps pull at both
+    return { l: plus(STUETZEN.l, [0, schritt]), r: plus(STUETZEN.r, [0, schritt * 0.6]) };
+  }
+  return null;
+}
+
+// hand_r is modelled round the pistol grip at the origin, hand_l under the handguard: these points become the glove's middle
+const MITTE = { r: [0, 0, 0], l: [0.18, 0, 0.05] };
+
+export class Rettungshaende {
+  constructor(schuss) { this.schuss = schuss; this.h = null; this.da = 0; }
+  _bau() {
+    const von = { l: this.schuss.handL, r: this.schuss.handR }; if (!von.l || !von.r) return null;
+    return Object.fromEntries(['l', 'r'].map((s) => {
+      const g = new THREE.Group(), dreh = new THREE.Group(), o = von[s].clone(true);
+      o.position.sub(new THREE.Vector3(...MITTE[s])); dreh.rotation.y = Math.PI / 2; dreh.add(o); g.add(dreh);
+      g.traverse((q) => { q.frustumCulled = false; q.visible = true; });
+      g.visible = false; this.schuss.halter.add(g); return [s, g];
+    }));
+  }
+  // pose: from handPose, or null – then they sink out of the picture
+  schritt(dt, pose) {
+    if (!pose && !this.da) return;
+    if (!(this.h ||= this._bau())) return;
+    const neu = !this.da; this.da = klemm(this.da + (pose ? dt : -dt) / 0.3);
+    if (pose) this.letzte = pose;
+    const tief = (1 - weich(this.da)) * 0.35, q = neu ? 1 : Math.min(1, 14 * dt);
+    for (const s of ['l', 'r']) {
+      const g = this.h[s], [x, y, z, rx, ry, rz] = this.letzte[s]; g.visible = this.da > 0;
+      g.userData.y = neu ? y : g.userData.y + (y - g.userData.y) * q;
+      g.position.set(neu ? x : g.position.x + (x - g.position.x) * q, g.userData.y - tief, neu ? z : g.position.z + (z - g.position.z) * q);
+      g.rotation.set(rx, ry, rz);
+    }
+  }
+}
