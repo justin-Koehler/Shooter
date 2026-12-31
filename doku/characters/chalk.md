@@ -32,13 +32,13 @@ Jung und kompakt, volle Wangen, größere Augen, kräftige geometrische Brauen m
 Kurze Locs oder Twists nach oben, verschieden groß, türkise Spitzen, rasierte Muster an den Seiten (Character Design Bible 4.2). Die ältere Vorgabe V3 nennt 12 bis 18 Lockengruppen und einen Fade. Welche Form gilt, wird am neuen Modell gegen das Konzeptbild geprüft.
 
 ## Kleidung
-Übergroße türkise Bomberjacke mit Bündchen, Reißverschluss, Innenfutter, Aufnähern; weite Cargohose; zwei verschiedene Sneaker. Die Jacke staucht sich an den Ellenbogen.
+Seit Justins Figurentext vom 31.12. abends (geht vor den älteren Angaben in V3 und Bible): leicht übergroße, runde Bomberjacke in entsättigtem Petrolgrün mit Saumbund, rechter Ärmel hochgeschoben, links ein weiter gerippter Abschluss; schlichtes dunkles Oberteil; lockere gerade Hose aus schwerem, dunklem Stoff ohne Seitentaschen; eine Werkzeugtasche mit Kreiden an der linken Hüfte; zwei Sneaker desselben Modells. Ihr Motiv ist der unvollendete Kreis (Oberarm, Oberschenkel). Kreidespuren nur an Fingern, Ärmelenden, rechtem Oberschenkel und Tasche. Im Stand: Gewicht links, Hüfte verschoben, rechtes Knie angewinkelt (`quelle/chalkleben.js`). Noch da, aber im Text nicht genannt: der Rucksack. Justins Urteil steht aus.
 
 ## Materialien
 Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Nylon, Baumwolle, Canvas, Leder und Gummi klar trennen.
 
 ## Farbpalette
-`#19BDB1` Jacke, `#ED508E` Akzente, `#FFD35A` Technik, `#292439` Hose und Shirt, `#ECE3D4` Sohlen (15:07, neuer als die Palette in V3).
+Nach Justins Figurentext vom 31.12. (neuer als die Palette davor): Petrol Jacke, Anthrazit Hose, warmes Creme, Pink nur an Kreide und Pigment, kein Gelb. Werte: `GRUND` in `werkzeuge/blender/chalk_malen.py`.
 
 ## Ausrüstung
 Kopfhörer, Sprühdosenhalterung, Farbkartuschen, Umhängetasche, fingerlose Handschuhe, eigenes Zeichen: gekröntes Grinsen.

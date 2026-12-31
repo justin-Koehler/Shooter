@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk: Jacke, Hose, Haltung** (Justin, 31.12.): runde Bomberjacke in Petrol mit zwei verschiedenen Ärmeln, gerade dunkle Hose, kein Gelb mehr, wenige Kreidespuren, der unvollendete Kreis als Zeichen; im Stand Gewicht auf einem Bein. Ärmel in der Ich-Sicht passend.
 - **Chalk: Gesicht überarbeitet** (Justin, 31.12.): kleinere Augen mit schwererem Lid, ungleiche Brauen, Nase mit kleinem Höcker, ein Mundwinkel leicht gehoben, Sommersprossen und Pigmentspuren statt drei gleicher Streifen; Türkis nur noch in einer Haarpartie, Kopfhörer petrol statt gelb.
 - **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.
 - **Die sieben Sekunden** (Justin, 31.12.): am Ende von „First Response“ bleibt die Welt stehen; Taube und Kaffeebecher in der Luft, eine zweite, zerbrochene Straße, ein Mädchen hinter einer Scheibe, rote und goldene Risse, Papierkranich, der Riss und Jonas gegenüber; dann kehrt alles auf einmal zurück. Man kann sich dabei umsehen, nicht laufen.

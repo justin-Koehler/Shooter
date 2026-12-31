@@ -2,6 +2,7 @@
 
     KOERPER_DATEN=<anny/data/mpfb2> SCHMIER=/tmp/frau python3 chalk_frau_spiel.py kopf.npz [ziel.glb]
 Vorher: chalk_frau.py koerper hose hemd jacke kleid kram kopf, t_kopf.pkl leeren, hoerer/kabel aus t_kram.pkl nehmen, backen, malen.
+Pakete: skimage, scipy, xatlas, anny (mit bpy 5.3 gebaut, das Ergebnis war bis aufs Bild gleich).
 
 Nur den Kopf tauschen (Körper, Skelett und Texturen bleiben, keine Vorarbeit nötig):
 
