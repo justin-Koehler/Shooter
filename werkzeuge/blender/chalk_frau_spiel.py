@@ -14,7 +14,7 @@ HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 import held_chalk as H, held_skelett as K
 from chalk_frau_mimik import forme
 
-E = np.load(sys.argv[1]); ZIEL_GLB = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HIER, '..', '..', 'modelle', 'chalk.glb'); ROH = H.S + 'leib.glb'
+E = np.load(sys.argv[1]); ZIEL_GLB = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HIER, '..', '..', 'modelle', 'chalk.glb'); ROH = H.S + 'chalk.glb'
 MASS, VOR, AUGE = .0108, -.050, 1.650                 # wie chalk_frau_bild.py
 GR = 1024
 FORMEN = ('blinzeln', 'grinsen', 'kampfgrinsen', 'lachen', 'ueberrascht', 'schmerz', 'konzentriert', 'stolz', 'laecheln', 'staunen')
@@ -37,7 +37,7 @@ K.baue(H.S, ROH, t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r',
 bpy.ops.wm.open_mainfile(filepath=H.S + 'figur.blend'); co = np.zeros(len(bpy.data.objects['figur'].data.vertices) * 3); bpy.data.objects['figur'].data.vertices.foreach_get('co', co); boden = co.reshape(-1, 3)[:, 2].min()
 
 # ---- Kopf vereinfachen
-BUDGET = dict(haut=(4600, 900), kappe=(1100, 300), locke=(260, 70), dutt=(150, 40), braue=(160, 40), wimper=(40, 0), zahn=(24, 0), zunge=(60, 0), auge=(260, 60), creole=(100, 30), band=(200, 60), ph_=(90, 30))
+BUDGET = dict(haut=(6500, 900), kappe=(1100, 300), locke=(260, 70), dutt=(150, 40), braue=(160, 40), wimper=(40, 0), zahn=(24, 0), zunge=(60, 0), auge=(260, 60), creole=(100, 30), band=(200, 60), ph_=(280, 60))
 
 
 def weniger(v, t, n):

@@ -10,7 +10,7 @@ export const CHALK = {
   feld: { dauer: 20, bleibt: 60, radius: 1.15, abstand: 0.75, max: 240, gegner: 0.6, lauf: 1.3, rutsch: { alle: 3.2, liegt: 0.7 }, zurueck: 14 },
   farbe: { max: 200, grenze: 30 },   // grenze: nur gegen Überlast, im Spiel nicht zu erreichen
   // Nichts fließt nach: Ist die Dose leer oder drückt er R, wirft er sie weg und holt eine neue volle (20:07). wechsel: Sekunden, davon wurf: so lange fliegt die alte weg (eigen)
-  dose: { wechsel: 1.2, wurf: 0.42 },
+  dose: { wechsel: 1.4, wurf: 0.5 },
   malen: { zeit: 0.35, nah: 16, gegner: 0.45 },   // beim Zeichnen läuft alles langsamer; zu zweit nur die Gegner in der Nähe (19:05)
   groesse: { bezug: 210, min: 0.5, max: 2 },   // größer gemalt = stärker und teurer (19:04). bezug: Bildpunkte für Größe 1 (eigen)
   // Radierer: ein Loch in die Welt (18:46), wischt dabei Geschosse weg. boden: kleine Gegner fallen hinein, große stecken fest

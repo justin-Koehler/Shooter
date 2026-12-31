@@ -71,6 +71,15 @@ export function radiergummi() {
   const a = g.augen = new THREE.Mesh(new THREE.PlaneGeometry(0.022, 0.011).rotateY(Math.PI), flach(augenBild())); a.position.set(0, -0.013, -0.0092); a.visible = false; k.add(a); g.add(k); g.koerper = k; return g;
 }
 
+// Das kleine Gesicht auf der Dose (Justin, 31.12.): es grinst, schaut genervt, trägt eine Krone oder ist erschöpft
+const LAUNEN = {
+  froh: ['M38 56Q50 42 62 56M98 56Q110 42 122 56', 'M34 88Q80 148 126 88Q80 104 34 88Z'],
+  genervt: ['M34 56L68 62M92 62L126 56M44 70L58 70M102 70L116 70', 'M50 116Q80 100 112 110'],
+  krone: ['M46 66L48 70M112 66L114 70M52 34L50 6L66 20L80 2L94 20L110 6L108 34Z', 'M42 96Q80 138 118 96'],
+  muede: ['M36 62Q50 74 64 66M96 66Q110 74 124 62', 'M60 118Q80 100 100 118M128 36Q140 52 130 58Q120 52 128 36'],
+};
+function launeBild(n) { const x = leinwand(160, 160); x.fillStyle = F.gelb; x.beginPath(); x.ellipse(80, 82, 72, 68, -0.1, 0, 7); x.fill(); x.lineWidth = 8; x.strokeStyle = F.tinte; x.stroke(); for (const d of LAUNEN[n]) strich(x, new Path2D(d), F.tinte, 9, 1.5); return bild(x); }
+
 // Doodle im Glas: Augen, Brauen, breites Grinsen
 function gesichtBild() { const x = leinwand(384, 320); for (const [f, w] of [[F.tinte, 34], ['#fffaf0', 15]]) for (const d of ['M50 70L150 112', 'M330 58L240 108', 'M118 138L122 142', 'M264 134L268 138', 'M36 178Q190 232 350 166Q330 300 196 304Q62 300 36 178Z', 'M104 204L110 278M166 214V300M228 214L226 300M288 200L276 280']) strich(x, new Path2D(d), f, /138|134/.test(d) ? w * 1.9 : w); return bild(x); }
 function handBild() { const x = leinwand(256, 384), d = new Path2D('M96 384C92 300 84 250 70 214C30 196 22 150 34 140C52 132 66 158 82 168C74 120 64 60 88 52C112 46 112 110 120 142C122 90 124 26 150 26C176 28 164 96 162 142C174 100 190 58 212 68C232 82 208 142 198 178C190 230 176 300 176 384'); x.fillStyle = F.tuerkis; x.fill(d); strich(x, d, F.tinte, 17, 3); strich(x, new Path2D('M104 190Q134 206 166 188'), F.tinte, 8, 2); strich(x, new Path2D('M90 72L98 116M148 48L144 96'), '#c9fff8', 7); return bild(x); }
@@ -81,6 +90,7 @@ export class DosenKram {
     for (const [n, [w, y]] of Object.entries(PLATZ)) { const m = this.skizzen[n] = auf('skizze_' + n, new THREE.Mesh(bogen(R + 0.0004, HOCH, w, BREIT), skizzenStoff(skizze(arten[n], farben[n], kosten[n]))), 4); m.position.y = y; this.an[n] = 1; }
     const s = auf('fuellstriche', new THREE.Mesh(bogen(R + 0.0003, SAEULE * 0.75, 0.94, 0.34), flach(striche(), { opacity: 0.85 })), 4); s.position.y = BODEN + SAEULE * 0.625; this.warn = auf('warnung', new THREE.Mesh(bogen(R + 0.0005, 0.0165, 0.76, 0.56), flach(warnung())), 5); this.warn.position.y = 0.0400; this.warn.visible = false;
     const K = this.krone = new THREE.Group(); K.name = 'krone'; this.kronenort = new THREE.Vector3(0.0035, 0.1445, -0.0015); K.position.copy(this.kronenort); this.kronenlage = new THREE.Vector3(-0.05, 0, 0.13); this.KU = kroneStoff(kroneBild()); K.add(new THREE.Mesh(kroneNetz(), this.KU)); K.children[0].renderOrder = 5; this.o.add(K); this.seit = 9;
+    this.launen = Object.fromEntries(Object.keys(LAUNEN).map((n) => [n, launeBild(n)])); const lm = this.laune = auf('laune', new THREE.Mesh(bogen(R + 0.0012, 0.022, -0.62, 0.74), flach(this.launen.froh)), 7); lm.position.y = 0.033; lm.visible = false; this.launeUhr = 0; this.launeArt = 'froh';
     // Doodle innen am Glas und seine Hände, die oben herausgreifen
     this.gesicht = auf('gesicht', new THREE.Mesh(bogen(R - 0.0008, 0.062, 0, 2.05, 20), flach(gesichtBild(), { opacity: 0 })), 2); this.gesicht.position.y = 0.074; const hm = flach(handBild(), { side: THREE.DoubleSide }), hg = new THREE.PlaneGeometry(0.050, 0.075).translate(0, 0.0375, 0).rotateY(VORN); this.haende = [-1, 1].map((q) => { const m = auf('doodlehand', new THREE.Mesh(hg, hm), 6); m.scale.x = q; m.userData.q = q; m.visible = false; return m; });
     // Radiergummi an der gelben Kugelkette, aufgehängt an einer Öse links am Deckelrand
@@ -89,7 +99,9 @@ export class DosenKram {
   }
   // farbe: Vorrat in Einheiten, stand 0..1; ulti 0..1; gummi: nachgewachsen 0..1; rubbelt: er hält ihn gerade in der Hand; oben: Richtung „oben“ im Raum der Dose
   // ruhig: kein Kampf (Augen am Radiergummi); auftritt: Sekunden seit dem Ruf nach Doodle oder −1; klopft 0..1: Doodle ist beim Ansehen im Glas, poch: sein Klopfen
-  schritt(dt, { farbe, stand, ulti, bereit, gummi, rubbelt, oben, stoss, ruhig, auftritt = -1, klopft = 0, poch = 0 }) {
+  // kurz zeigen, wie die Zeichnung ausging
+  zeige(art) { this.launeArt = art; this.launeUhr = 1.4; }
+  schritt(dt, { leer, farbe, stand, ulti, bereit, gummi, rubbelt, oben, stoss, ruhig, auftritt = -1, klopft = 0, poch = 0 }) {
     const e = Math.min(1, dt * 9), A = auftritt, ruf = A >= 0 && A < 2, innen = Math.max(klopft, ruf ? ein((A - 0.2) / 0.14) * ein((1.12 - A) / 0.16) : 0);
     for (const n in this.skizzen) { const q = klemm(farbe / this.kosten[n]), U = this.skizzen[n].material.uniforms; this.an[n] += ((q >= 1 ? 1 : 0.5 * q) - this.an[n]) * e; U.uDa.value = q >= 1 && this.an[n] > 0.98 ? 1 : this.an[n]; U.uAlle.value = 1 - 0.85 * innen; } this.warn.visible = stand <= 0.25 && innen < 0.5;
     // Krone: füllt sich Zacke für Zacke; ist sie voll, wackelt sie ein Mal und leuchtet dann ruhig. Beim Ruf springt sie ab
@@ -97,6 +109,7 @@ export class DosenKram {
     const ab = ruf ? klemm((A - 0.46) / 0.5) : 0; K.visible = !(ruf && ab >= 1 && A < 1.75); K.position.copy(this.kronenort); K.position.y += 0.004 * Math.abs(z) + 0.34 * ab; K.position.x += 0.05 * ab; K.rotation.set(this.kronenlage.x, this.kronenlage.y + ab * 9, this.kronenlage.z + 0.2 * z + ab * 2.4); K.scale.setScalar(1 + 0.08 * w);
     this.gesicht.visible = innen > 0.01; this.gesicht.material.opacity = innen; const druck = ruf ? 0.5 + 0.5 * Math.sin(A * 34) : poch; this.gesicht.scale.setScalar(1 + 0.022 * druck); this.gesicht.scale.y = 0.72 + 0.28 * innen + 0.07 * druck; const gr = ruf ? ein((A - 0.55) / 0.2) * ein((1.4 - A) / 0.22) : 0;
     for (const h of this.haende) { const q = h.userData.q, r = q * (0.020 + 0.012 * gr); h.visible = gr > 0.02; h.position.set(Math.cos(VORN) * r, 0.128 + 0.012 * gr, -Math.sin(VORN) * r - 0.004); h.scale.set(q * (0.6 + 0.6 * gr), 0.05 + 1.15 * gr, 1); h.rotation.set(0, 0, -q * (0.22 + 0.16 * Math.sin(A * 15 + q))); }
+    this.launeUhr -= dt; const art = this.launeUhr > 0 ? this.launeArt : leer ? 'muede' : bereit ? 'krone' : null, L = this.laune; L.visible = !!art && innen < 0.5; if (art) { L.material.map = this.launen[art]; const p = this.launeUhr > 1.2 ? (this.launeUhr - 1.2) * 1.2 : 0; L.scale.set(1 + p * 0.3, 1 + p, 1 + p * 0.3); }
     // Kette: hängt nach unten und schwingt nach
     for (let i = 0; i < 2; i++) { this.tempo[i] += (-this.schwung[i] * 120 - this.tempo[i] * 5 + stoss[i] * 60) * Math.min(dt, 0.03); this.schwung[i] = klemm(this.schwung[i] + this.tempo[i] * Math.min(dt, 0.03), -0.7, 0.7); }
     this.pendel.quaternion.setFromUnitVectors(AB, _u.copy(oben).negate().normalize()).multiply(_q.setFromEuler(_e.set(this.schwung[0], 0.35, this.schwung[1]))); this.gummi.visible = !rubbelt; this.gummi.augen.visible = ruhig && gummi > 0.6;

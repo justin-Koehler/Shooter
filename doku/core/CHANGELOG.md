@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk ist eine Frau** (Justin, 31.12.): neuer gemalter Kopf mit Locken, Mimik und Kopfhörern, neues Spielmodell.
+- **Chalks Ich-Sicht lebt** (Justin, 31.12.): Atmen, Gehen, Sprinten, Springen; nach längerer Ruhe dreht, schüttelt, prüft und wirft sie die Dose. Tropfen an der Düse, neues Nachladen (1,4 s), kleines Gesicht auf der Dose, drei Armbänder, Metallkante und Dellen.
 - **Oris Ich-Sicht aufgeräumt** (Justin, 31.12.): rote Karte und Flieger an den Händen sind weg; Goldstickerei, Falzlinie und Sen zeigen, was bereit ist. Das Magazin steckt in der linken Manschette, dunkelblaue Handschuhe, Hände je nach Lage tiefer. Fähigkeiten und Werte unverändert.
 - **Hinterhof mit drei Wegen** (Justin, 31.12.): hinter Noras Kiosk führen Boden (am Lieferwagen vorbei), Mitte (niedrige Kisten, halb offenes Rolltor) und Oben (Eisentreppe, Laufsteg mit Lücke, Markise) zur Avenue. Chalk flieht in Mission 2 jetzt durch die Hintertür und den Hof.
 - **Nora, erste Bewohnerin mit eigenem Kopf** (Justin, 31.12.): steht vor dem Kiosk an der Grand Avenue, grüßt, redet (F), geht bei Regen hinein, duckt sich bei Kampf und merkt es sich. Ohne Dienst nach Regeln; mit `npm run spiel` und `?ki=1` entscheidet Ollama oder Claude ([ki/LIESMICH](../../ki/LIESMICH.md)).
