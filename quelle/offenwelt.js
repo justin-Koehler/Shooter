@@ -3,7 +3,7 @@
 import { HAUPT, NEBEN, EINSAETZE, LAEUFE, SICHER, SEITEN, VIERTEL_OFFEN, ALARM, VERTRAUEN } from './offenplan.js';
 
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x)), weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-export const NAH = 3.4, SEHEN = 45, ENTDECKT = 38;   // metres: [F] works, the sign appears in the world, the place counts as found
+export const NAH = 3.4, ENTDECKT = 38;   // metres: [F] works, the place counts as found
 
 export const leererStand = () => ({ v: 1, fertig: {}, entdeckt: [], seiten: [], vertrauen: Object.fromEntries(VIERTEL_OFFEN.map((v) => [v, 0])), rekord: {}, aktiv: null, sicher: null, ort: null, held: 'funke', zeit: 'gold', gesagt: {} });
 // a saved game from the browser; anything broken falls back to its default
@@ -139,6 +139,12 @@ export class Einsaetze {
   }
   nimm(e) { this.gemacht[e.id] = (this.gemacht[e.id] || 0) + 1; this.seitGross = e.groesse === 3 ? 0 : this.seitGross + 1; this.jetzt = { e, da: false, wartet: 0, rest: null }; }
   ende() { const J = this.jetzt; if (!J) return; this.zuletzt = [J.e.id, ...this.zuletzt].slice(0, 3); this.jetzt = null; this.pause = 45 + this.r() * 60; }
+}
+
+// Medal for a finished race, from the length of the course at sprint speed (9 m/s); our proposal, not Justin's numbers
+export function medaille(d, t) {
+  let m = 0, von = d.ort; for (const p of d.punkte) { m += weg(von, p); von = p; }
+  return t <= m / 9 * 1.15 ? 'gold' : t <= m / 9 * 1.4 ? 'silver' : 'bronze';
 }
 
 // A race through rings.

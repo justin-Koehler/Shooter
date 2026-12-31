@@ -45,5 +45,6 @@ Stand: Das klassische HUD ist samt Code entfernt (Justin, 31.12.). Auf dem Bilds
 
 ## Anzeige in der Welt (Justin, 30.12.)
 - Kein zweites, volles HUD zum Umschalten (Justin, 30.12.: „nein kein normales hud“): keine Minikarte, kein Kompass, die Aufgabe erscheint nur kurz (Taste N holt sie zurück), goldener Lichtstrahl über dem Ziel und goldene Spur am Boden.
+- Missionen, Rennen und Rettungen tragen ihr Zeichen in der Welt (Form und Wort je Art, `zeichneSchild`); Name und Starttaste stehen dort, nicht in einer Bildschirmkarte (nur am Handy und bei sicheren Orten). Nach einem Rennen schwebt kurz die Ergebnistafel vor dem Helden.
 - Jeder Held zeigt seine Werte an Figur oder Waffe. Leben ist ein schmaler Balken nur bei Verletzung.
 - Funksprüche behalten ihren Kasten. Schaden sieht man am Gegner selbst; es gibt keine Balken über Gegnern und keine Bossleiste.
