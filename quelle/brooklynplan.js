@@ -131,21 +131,20 @@ export const BRUNNEN = [40, 22, 2.6];                           // Atlas monumen
 // small places where time and weight go wrong (brooklynzeichen.js)
 export const ZEICHEN_B = { tassen: [-12.2 + mitte(24.4), 24.4], rad: [56.3, 5, Math.PI / 2], wolke: [13.6 + mitte(11.8) - 4.2, 11.8], uhr: [22.6, 32.2, -0.5] };
 export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
-// small stories (brooklyngeschichte.js): broken bus, AEGIS road blocks, fallen bicycles, shopping bags, cables, floating things
-export const BUS_B = [3.9, -60.5, 1.42];
+// small stories (brooklyngeschichte.js): AEGIS road blocks, fallen bicycles, shopping bags, cables, floating things
 export const AEGIS_B = [[-3.9, -54.5, 0.12], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3]];
 export const ANOMALIEN = [{ x: 3.6, y: 0, z: 47, taxi: true, a: 1.75 }, { x: 45.4, y: BORD, z: 5.4 }, { x: -40, y: BORD, z: 1 }];
-export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [55, 2, 1.2]], 0);
-export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [55, 26, 0]], 0);
+export const RAEDER_B = mit([[-7.9, 22.4, 2.0], [55, 2, 1.2]], 0);   // the first one lies at the coffee shop
+export const TUETEN_B = mit([[55, 26, 0]], 0);
 // what the rift does to the street (brooklynriss.js) and the scenes (brooklynszenen.js)
 export const RISS_B = { streifen: [4.5, 60.9], ampel: [6.75, 53.1], lampen: mit([[-6.9, -4.6], [7.1, 8.2]]) };
-export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: biege(4.3, 28), z: 28, a: drall(28), w: 2.7, l: 5 }, tuete: [-7.6, 50.6], kinderwagen: [55, 30, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[-2.4, 48.5, 1], [biege(1.6, 9), 9, 1.2], [biege(-2.2, -11.5), -11.5, 1.2]] };
-export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
+export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], kinderwagen: [55, 30, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[biege(-2.2, -11.5), -11.5, 0.5]] };
+export const KABEL_B = [[[-11, 9, -30], [16, 9.4, -51.2]]];
 export const CONTAINER_B = [[-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the second one is the fire engine of Station 9
 export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
 // forecourt of Station 9 (brooklynvorplatz.js): brush truck on its jack, Funke's motorbike, Patch's charging station [x, z, turn]
 export const VORPLATZ_B = { brush: [54.0, 41.35, Math.PI / 2 + 0.1], motorrad: [29.05, 50.4, Math.PI / 2 + 0.1], laden: [29.95, 62.55, -Math.PI / 2] };
-export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -68.5, -44.8, 3.13], ['polizei', -3.6, 14.6, 1.15], ['transporter', 45.5, -10.2, GASSE_A], ['polizei', -19.6, -43.2, 0.5]]);
+export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -68.5, -44.8, 3.13], ['transporter', 45.5, -10.2, GASSE_A], ['polizei', -19.6, -43.2, 0.5]]);
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 // what the shops put on the pavement, and HELIOS (brooklynladen.js): [kind, house, x and z in the space of its front, turn, width, depth, height]
 export const LADEN_D = [['roller', 'eckhaus', 3.1, 1.15, 0.12, 1.8, 0.7, 1.15], ['tafel', 'schmal', 4.1, 1.75, 0.25, 0.7, 0.6, 1.05], ['kuehl', 'bodega', 12.4, -12.2, 0, 1.9, 0.75, 2.2], ['generator', 'o3', -0.1, 0.85, 0, 2, 1, 1.4], ['plan', 'eck', 11.5, 4.2, -0.5, 1, 0.35, 2.2], ['behaelter', 'q1', 10.4, -15.2, 3.4, 2.3, 1.3, 1.3]];
@@ -256,11 +255,10 @@ export function planeBrooklyn() {
   k(BRUNNEN[0] - 0.7, BRUNNEN[0] + 0.7, BRUNNEN[1] - 0.7, BRUNNEN[1] + 0.7, 0, 4, { art: 'beton' });
   k(ZEICHEN_B.uhr[0] - 0.3, ZEICHEN_B.uhr[0] + 0.3, ZEICHEN_B.uhr[1] - 0.3, ZEICHEN_B.uhr[1] + 0.3, 0, 4.5, { laterne: true });
   kaesten.push(schraegerKasten(WAGEN_B[0], WAGEN_B[1], 2, 1.1, -WAGEN_B[2], 0, BORD + 1.3, { deckung: true }));
-  kaesten.push(schraegerKasten(BUS_B[0], BUS_B[1], 11, 2.5, -BUS_B[2], 0, 3.1, { deckung: true, art: 'stahl', stahl: true }));
   for (const [bx, bz, a] of AEGIS_B) kaesten.push(schraegerKasten(bx, bz, 3, 0.8, a, 0, BORD + 1.3, { deckung: true, art: 'stahl', stahl: true }));
   for (const A of ANOMALIEN) if (A.taxi) kaesten.push(schraegerKasten(A.x, A.z, 5.2, 2, -A.a, 0, 2.9, { deckung: true, art: 'stahl', stahl: true })); else k(A.x - 0.8, A.x + 0.8, A.z - 0.8, A.z + 0.8, 0, 3.2, { ding: true });
   for (const [typ, cx, cz, a] of AUTOS_B) if (SEDAN[typ]) kaesten.push(schraegerKasten(cx, cz, 5.2, 1.9, -a, 0, 1, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(cx - 0.33 * Math.cos(a), cz + 0.33 * Math.sin(a), 2.1, 1.5, -a, 1, 1.46, { art: 'stahl', stahl: true }));
-  { const [rx, rz] = RISS_B.streifen, Q = SZENEN_B.baustelle; k(rx - 0.75, rx + 0.75, rz - 3, rz + 2.8, 0, 1.2, { ding: true }); kaesten.push(schraegerKasten(Q.x, Q.z, Q.w, Q.l, -Q.a, 0, 1.1, { ding: true, deckung: true }), schraegerKasten(SZENEN_B.telefon[0], SZENEN_B.telefon[1], 1.05, 1.05, 0, 0, BORD + 2.7, { ding: true, deckung: true })); }
+  { const [rx, rz] = RISS_B.streifen; k(rx - 0.75, rx + 0.75, rz - 3, rz + 2.8, 0, 1.2, { ding: true }); kaesten.push(schraegerKasten(SZENEN_B.telefon[0], SZENEN_B.telefon[1], 1.05, 1.05, 0, 0, BORD + 2.7, { ding: true, deckung: true })); }
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
   for (const [lx, lz] of [...LAMPEN, ...RISS_B.lampen, RISS_B.ampel]) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
   for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, deckung: g[2] > 0.9 })); }
