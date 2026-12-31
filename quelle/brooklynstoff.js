@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
 import { INNEN, ZIMMER } from './brooklynzimmer.js';
+import { RAUMFARBE, raumUniforms } from './raumlicht.js';
 
 export const RAUSCH = `
   float cNaht = 0.0;   // where a joint runs: comic.js draws it with the pencil when the paint is gone
@@ -49,13 +50,13 @@ const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribu
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
+    bodenfeldAn(sh); raumUniforms(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON; uniform float uFenster, uAnteil;
       const float RAUH[ 16 ] = float[ 16 ]( 0.86, 0.78, 0.68, 0.42, 0.28, 0.1, 1.0, 0.92, 0.85, 0.82, 1.0, 0.92, 0.9, 0.82, 0.46, 0.3 ); const float METALL[ 16 ] = float[ 16 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.45 );
-      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + BODENFELD + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + LICHTNETZ + WIESE + `
+      float rauhPlus = 0.0; ` + RAUMFARBE + RAUMLICHT + MALLICHT + BODENFELD + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + LICHTNETZ + WIESE + `
       // painted bricks (doku/artbible.md, 7 and 10; Justin, 30 Dec, 13:44, section 12.1): several reds, a hand-painted light edge, uneven joints, faded areas,
       // repairs with newer stones, water marks, single broken bricks. Far away only the big tones stay
       vec3 ziegelwand( vec3 c, vec2 q ) {
@@ -155,7 +156,8 @@ export function bauStoff() {
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ float bd = bankDunkel( vWP ); reflectedLight.indirectDiffuse *= bd; reflectedLight.directDiffuse *= bd; }')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, normalize( vWN ) ) );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, normalize( vWN ) ) );')
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif ( stoff != 6 ) raumFarbe( gl_FragColor.rgb, eigen, stoff, vWP, normalize( vWN ) );');   // rooms with a light of their own
   };
   m.customProgramCacheKey = () => 'brooklyn_bau';
   return m;
