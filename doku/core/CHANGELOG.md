@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Kein Absturz mehr am Endbildschirm kurz nach dem Start** (31.12.): „Something went wrong“, wenn die Heldenmodelle noch luden. `quelle/lobby.js`
 - **Station 9, vier Fehler behoben** (31.12.): Missionsfelder nennen Auftraggeber und Ort statt „undefined“; die Stadtkarte stürzt nicht mehr ab; bei der Kapselübergabe wartet Ruiz am Kiosk und der Mann im Anzug steht auf dem Gehweg; Hinweise liegen nicht mehr unter den Untertiteln.
 - **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel.
 - **Station 9: zwei neue Räume** (31.12.): Frau Aydins Wohnung mit Balkon und Außentreppe in der Willow Street und die Redaktion Daily Pulse sind begehbar; die Szenen der Missionen 3 und 4 spielen jetzt dort.
