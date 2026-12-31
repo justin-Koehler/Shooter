@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Straßenereignisse** (Justin, 31.12.): beim Herumlaufen liegt eine verlorene Brieftasche, ein Getränkeautomat ist kaputt, jemand ist gestürzt oder ein Taschendieb rennt los; 20–150 ₵, ohne Menü und Kartenmarke.
 - **Fehler behoben, Station 9:** ohne laufende Mission blieb im Story-Modus das Bild stehen (seit den Geldaufträgen, mit DASH erneut).
 - **Spielanfang** (Justin, 31.12.): New Game beginnt „First Response“ sofort in der Wache.
 - **Redaktion des Daily Pulse neu** (Justin, 31.12.): Maras voller Schreibtisch und eine Ermittlungswand als Blickfänge, dazu Empfang, Schreibtische, Kaffeeecke, Besprechungstisch, Aktenarchiv, Foto- und Aufnahmeecke und die Leiter zum Dach; Tageslicht durch Jalousien, Bürolampen, Backstein und Dunkelblau mit Senfgelb. Die Wand ist noch nicht bedienbar.
