@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
 import { CHALK, ARTEN_C, Spray, Nass, Felder, Leinwand, Probe, strichGroesse, absprung, wandDrehung, inWand, aufbau } from './chalk.js';
 import { erkenne, weglaenge, ERKENNUNG } from './chalkzeichen.js';
-import { bohre, schacht, drin, hinaus } from './chalkloch.js';
+import { bohre, sauber, schacht, drin, hinaus } from './chalkloch.js';
 import { GRENZE } from './plan.js';
 import { schraegerKasten } from './kollision.js';
 import { SMILEY, Smileys } from './chalksmiley.js';
@@ -333,9 +333,15 @@ export function baueChalk(c) {
     const R = CHALK.radierer; if (radUhr > 0) { klang.leer(); return; } wischt = R.zeit; bild.radiere(); klang.schwung(true); stoss(0.28, 1100, 0.3, 'bandpass', 0.5); for (let i = 0; i < 4; i++) stoss(0.06, 2600, 0.14, 'highpass', 0.7, { bei: i * 0.07 }); blick();
     const a = gefecht.abfrage(_o, _d, R.weit), g = a.art === 'robot' ? a.robot.g : null, n = a.normale; let L = null;
     if (g && !(g.a.flug > 1)) L = schacht({ x: g.k.x, y: boden(g.k.x, g.k.y + 0.5, g.k.z), z: g.k.z }); else if (a.art === 'welt' && a.t < R.weit - 1e-3 && n && !(a.kasten && a.kasten.chalk)) L = n.y > 0.7 ? schacht(a.punkt) : Math.abs(n.y) < 0.5 ? bohre(raum, a.punkt, n, gefecht.extra, GRENZE) : null;
-    if (!L) { radUhr = 1; anzeige.hinweis('Aim at a wall, a car or the ground', 1.2); return; }
-    radUhr = R.abklingen; for (const alt of [...loecher]) if (!!alt.boden === !!L.boden) alt.rest = Math.min(alt.rest, 0); loecher.push(L); if (!L.boden) raum.loecher.push(L); else L.drin = new Map(); bild.loch(L); ton('sine', 700, 160, 0.4, 0.2); schuss.funkenWurf(_p.set(L.x, L.boden ? L.y + 0.1 : L.y0 + 1.2, L.z), L.boden ? OBEN : _n.set(L.nx, 0.2, L.nz), 40, WEISS, 5);
-    if (!L.boden && !L.zu) anzeige.hinweis('Through the wall!', 1.2);
+    const zuDick = L && !L.boden && !sauber(raum, L, gefecht.extra);   // kein sauberes Loch: nichts passiert und es kostet keine Abklingzeit
+    if (!L || zuDick) { wischt = 0; klang.leer(); anzeige.hinweis(zuDick ? 'No way through here' : 'Aim at a wall, a car or the ground', 1.2); return; }
+    radUhr = R.abklingen; L.davor = { x: k.x, y: k.y, z: k.z }; for (const alt of [...loecher]) if (!!alt.boden === !!L.boden) alt.rest = Math.min(alt.rest, 0); loecher.push(L); if (!L.boden) raum.loecher.push(L); else L.drin = new Map(); bild.loch(L); ton('sine', 700, 160, 0.4, 0.2); schuss.funkenWurf(_p.set(L.x, L.boden ? L.y + 0.1 : L.y0 + 1.2, L.z), L.boden ? OBEN : _n.set(L.nx, 0.2, L.nz), 40, WEISS, 5);
+    if (!L.boden) anzeige.hinweis('Through the wall!', 1.2);
+  }
+  // aus dem Loch hinaus, bevor es zugeht. Landet er dabei in einer Wand oder unter der Erde, steht er wieder dort, wo er radiert hat
+  function raus(L) {
+    hinaus(L, k); k.y = Math.max(k.y, raum.grund(k.x, k.z));
+    if (raum.innen(k.x, k.y + 0.6, k.z) || raum.innen(k.x, k.y + 1.6, k.z)) { Object.assign(k, L.davor); k.vy = 0; }
   }
   function lochSchritt(dt) {
     for (let i = loecher.length - 1; i >= 0; i--) {
@@ -345,7 +351,7 @@ export function baueChalk(c) {
         for (const [g, h] of L.drin) { h.t += dt; if (h.dick) { if (h.t < R.boden.steckt && g.leben > 0) S().betaeube(g, 0.2); if (!h.aua) { h.aua = true; S().treffe(g, R.boden.schaden, false, false, 3); } continue; } if (g.leben <= 0) continue; g.k.faellt = true; g.k.x += (L.x - g.k.x) * Math.min(1, dt * 8); g.k.z += (L.z - g.k.z) * Math.min(1, dt * 8); S().betaeube(g, 0.3); if (h.t > R.boden.fall) { g.k.faellt = false; g.k.y = L.y; g.k.vy = 0; g.ruestung = 0; g.schild = 0; g.leise = true; S().treffe(g, g.leben + 1, false, false, 3); anzeige.treffer(false, true); klang.marker(true); bild.comic.los('BLOP', L.x, L.y + 1.6, L.z, 1.8); } }
         if (L.rest <= 0) { for (const g of L.drin.keys()) g.k.faellt = false; loecher.splice(i, 1); bild.lochZu(L); }
       } else if (L.rest <= 0) {   // wer noch darin steckt: Helden hält es offen, Gegner quetscht es hinaus
-        if (drin(L, k) && L.rest > -6) continue; if (drin(L, k)) hinaus(L, k); raum.loecher.splice(raum.loecher.indexOf(L), 1); loecher.splice(i, 1); bild.lochZu(L); ton('sine', 160, 640, 0.3, 0.14);
+        if (drin(L, k) && L.rest > -6) continue; if (drin(L, k)) raus(L); raum.loecher.splice(raum.loecher.indexOf(L), 1); loecher.splice(i, 1); bild.lochZu(L); ton('sine', 160, 640, 0.3, 0.14);
         for (const g of S().gegner) if (g.leben > 0 && drin(L, g.k)) { hinaus(L, g.k); S().treffe(g, 120, false, false, 3); bild.klecksAn(g, 1); }
       }
     }
@@ -355,7 +361,7 @@ export function baueChalk(c) {
     for (let i = Q.length - 1; i >= 0; i--) { const s = Q[i]; if (s.freund || s.art === 'rakete') continue; const x = s.x - _o.x, y = s.y - _o.y, z = s.z - _o.z, l = Math.hypot(x, y, z) || 1; if (l > R.weit || ((x * _d.x + y * _d.y + z * _d.z) / l < c0 && l > 1.5)) continue; Q.splice(i, 1); schuss.funkenWurf(_p.set(s.x, s.y, s.z), OBEN, 6, WEISS, 2); ton('sine', 900, 500, 0.05, 0.04); }
   }
 
-  function raeume() { zischen(false); spieler.tempoF = 1; if (malt) beende(false); eingabe.strich = null; blatt.raeume(); melde(); gefecht.heldKaesten.length = 0; schuesse = []; felder.L.length = 0; smileys.neu(); spaeter = null; for (const g of [...klebt]) loese(g); for (const g of zaeh) g.zeitF = 0; zaeh.clear(); for (const L of loecher) { if (L.boden) for (const g of L.drin.keys()) g.k.faellt = false; else { raum.loecher.splice(raum.loecher.indexOf(L), 1); if (drin(L, k)) hinaus(L, k); } bild.lochZu(L, true); } loecher = []; kampf = { tote: 0, ruhe: 0 }; nass.neu(); lockeAus(); doodle = klein = null; sterne = []; bild.leeren(); kratzen(false); wischt = 0; }
+  function raeume() { zischen(false); spieler.tempoF = 1; if (malt) beende(false); eingabe.strich = null; blatt.raeume(); melde(); gefecht.heldKaesten.length = 0; schuesse = []; felder.L.length = 0; smileys.neu(); spaeter = null; for (const g of [...klebt]) loese(g); for (const g of zaeh) g.zeitF = 0; zaeh.clear(); for (const L of loecher) { if (L.boden) for (const g of L.drin.keys()) g.k.faellt = false; else { raum.loecher.splice(raum.loecher.indexOf(L), 1); if (drin(L, k)) raus(L); } bild.lochZu(L, true); } loecher = []; kampf = { tote: 0, ruhe: 0 }; nass.neu(); lockeAus(); doodle = klein = null; sterne = []; bild.leeren(); kratzen(false); wischt = 0; }
   const melde = () => { for (const e of blatt.ereignisse()) TU[e.typ](e); };
 
   return {
