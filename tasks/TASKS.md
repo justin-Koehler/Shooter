@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Bewohner zu Fuß wie in GTA (Justin; `claude/project-thread-kujxwq`; `quelle/volk.js`, `volk_wege.js`, `unterwegs.js`, `hochbahn.js`): erster Teil fertig (Menge, Hotspots, Ziele, Bahn, Gefahr, Autos). Offen: Bewohner treffen (eigener Pull Request), Spielprobe von Hand, echte Bildrate.
 31.12.: Menschen in den Autos und Reaktionen wie in GTA (Justin; `claude/project-thread-0ie6ix`; `quelle/fahrer.js`, `insassen.js`, `stadtverkehr.js`): fertig. Offen: Spielprobe von Hand; die Zurufe der Fahrer sind unser Vorschlag; Bewohner zu Fuß nutzen `Leben.flucht` (`volk.js`).
 31.12.: Marken und Sortimente der Läden (Justin; `claude/project-thread-mhd7mz`; `quelle/waren.js`, `doku/world/marken-und-waren.md`): fertig als Vorschlag. **Justin prüft von Hand.** Offen: Kauf und Inventar (Geldsystem), Verpackungen als Modelle in den Regalen.
 31.12.: Funke: Temperaturnadel und Flammenwerfer (Justin; `claude/project-thread-ucml57`; `quelle/funkeanzeige.js`, Flammen-Teil in `main.js`, `funke.js` Reichweite): fertig. Offen: Spielprobe von Hand.
