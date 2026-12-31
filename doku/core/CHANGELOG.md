@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Ori: erst treffen, dann falten** (Justin, 31.12.): ein Treffer markiert einen Gegner mit goldenen Falten, E faltet alle markierten in Reichweite auf einmal, auch große. Bosse bleiben unfaltbar, Abklingzeit wie vorher.
 - **Papier folgt Ori nicht mehr** (Justin, 31.12.): einzelne Blätter liegen am Weg; läuft er daran vorbei, werden zwei oder drei zu Kranichen und fliegen davon. Seltener und kleiner als vorher. `quelle/resonanzspiel.js`
 - **Werkstatt, Kreuzung und RESTWERT, Häuserblock Phase 2** (Justin, 31.12.): Familienwerkstatt an der Station Street mit halb offenem Tor, Auto auf der Hebebühne, Mechanikerbeinen und Werkzeug; Kreuzung mit Flickstellen, Deckeln, Abläufen, Laub, Fußgängerampeln, Hydrant und Plakaten; RESTWERT mit neuem Schild und zwei Schaufenstern.
 - **Fahndungsdrohne** (Justin, 31.12.): gemalte HELIOS-Drohne mit orangem Sensor und drehenden Rotoren kreist jetzt bei der Fahndung.

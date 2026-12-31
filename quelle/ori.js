@@ -2,11 +2,11 @@
 import { Blaster } from './blaster.js';
 export const ORI = {
   klinge: { groesse: 18, takt: 1 / 4, schaden: 38, kopf: 1.75, tempo: 110, ladezeit: 1.25, haelt: 14, hoechstens: 36, weit: 120 },
-  linien: { dauer: 6 },   // die goldenen Falten zeigen nur noch, wie viel Leben ein Gegner verloren hat (Knick weg: Justin, 19:13)
   rueck: { schaden: 20, jeZiel: 5, tempo: 62, abklingen: 5, r: 0.5 },
   flug: { dauer: 2.5, tempo: 16, abklingen: 9, schutz: 0.75, schaden: 45, falten: 0.18, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
-  // E faltet Gegner zu Kranichen, die auf andere fliegen (Justin, 18:32). gross: Große erst ab diesem Rest an Leben (Vorschlag); alle Zahlen eigen. dauer: vorher 0,45 (Justin, 31.12.: „die faltung der gegner muss länger dauern“)
-  falten: { abklingen: 10, weit: 24, winkel: 0.14, zahl: 2, nah: 5, dauer: 0.9, gross: 0.25, abLeben: 250 },
+  // E faltet alle markierten Gegner in Reichweite zu Kranichen, die auf andere fliegen (Justin, 30.12., 18:32 und 31.12., 16:45); Zahlen eigen.
+  // dauer: vorher 0,45 (Justin, 31.12.: „die faltung der gegner muss länger dauern“)
+  falten: { abklingen: 10, weit: 24, dauer: 0.9 },
   kranich: { je: 1, schaden: 90, tempo: 17, weit: 45, dauer: 9 },
   // Sen, der rote Kranich, greift an, wer Ori zu nahe kommt (Justin, 21:25, ausdrückliche Ausnahme). hin: Sekunden bis zum Treffer; Zahlen eigen
   sen: { nah: 8, schaden: 70, pause: 3.5, hin: 0.42, her: 0.6 },
@@ -35,28 +35,22 @@ export class Magazin {
   }
 }
 
-// Goldene Falten auf getroffenen Gegnern: eine reine Anzeige, wie nah sie am Ende sind. Kein Bonus
+// Goldene Falten auf getroffenen Gegnern: ein Treffer markiert, die Marke bleibt, bis er weg ist, und E kann ihn dann falten (Justin, 31.12.,
+// 16:45). Die Zahl der Falten zeigt weiter, wie nah er am Ende ist. Kein Bonus auf Schaden
 export class Falten {
-  constructor() { this.m = new Map(); }
+  constructor() { this.m = new Set(); }
   neu() { this.m.clear(); }
-  treffer(g) { this.m.set(g, ORI.linien.dauer); }
-  stand(g) { return this.m.has(g) ? Math.min(3, Math.floor((1 - g.leben / (g.max || g.leben || 1)) * 4)) : 0; }
-  schritt(dt) { for (const [g, t] of this.m) if (g.leben <= 0 || t <= dt) this.m.delete(g); else this.m.set(g, t - dt); }
+  treffer(g) { this.m.add(g); }
+  hat(g) { return this.m.has(g); }
+  stand(g) { return this.m.has(g) ? Math.max(1, Math.min(3, Math.floor((1 - g.leben / (g.max || g.leben || 1)) * 4))) : 0; }
+  schritt(gegner) { for (const g of this.m) if (g.leben <= 0 || !gegner.includes(g)) this.m.delete(g); }
 }
-// Lässt sich g falten? Kleine sofort, Große erst fast besiegt, Bosse nie. Liefert 'ja' | 'spaeter' | 'nie'
-export function faltbar(g) {
-  if (g.leben <= 0 || g.friedlich || g.boss || g.art === 'koloss' || g.art === 'goliath') return 'nie';
-  const gross = g.a.schwer || g.a.r > 1 || (g.a.leben || 0) > ORI.falten.abLeben; return !gross || g.leben <= (g.max || g.leben) * ORI.falten.gross ? 'ja' : 'spaeter';
-}
-// Wen E faltet: den anvisierten Gegner (oder den nächsten am Fadenkreuz) und die nächsten neben ihm
-export function faltZiele(o, d, gegner, frei) {
-  const F = ORI.falten, mitte = (g) => ({ x: g.k.x - o.x, y: g.k.y + g.a.h * 0.5 - o.y, z: g.k.z - o.z }); let best = null, wert = Infinity, spaeter = null;
-  for (const g of gegner) {
-    const m = mitte(g), l = Math.hypot(m.x, m.y, m.z) || 1; if (g.leben <= 0 || l > F.weit) continue; const w = Math.acos(klemm((m.x * d.x + m.y * d.y + m.z * d.z) / l, -1, 1)); if (w > F.winkel + Math.atan2(g.a.r + 0.3, l) || !frei(g)) continue;
-    const f = faltbar(g); if (f === 'spaeter') spaeter = g; if (f === 'ja' && w * l < wert) { wert = w * l; best = g; }
-  }
-  if (!best) return { ziele: [], spaeter }; const rest = gegner.filter((g) => g !== best && faltbar(g) === 'ja').map((g) => [Math.hypot(g.k.x - best.k.x, g.k.y - best.k.y, g.k.z - best.k.z), g]).filter(([l, g]) => l < F.nah && frei(g)).sort((a, b) => a[0] - b[0]);
-  return { ziele: [best, ...rest.slice(0, F.zahl - 1).map((x) => x[1])], spaeter };
+// Lässt sich g falten? Jeder, auch Große; nur Bosse, Koloss und Goliath nie
+export function faltbar(g) { return !(g.leben <= 0 || g.friedlich || g.boss || g.art === 'koloss' || g.art === 'goliath'); }
+// Wen E faltet: alle markierten Gegner in Reichweite und Sicht, gleich wohin er schaut. warum: null | 'marke' | 'boss' | 'weit'
+export function faltZiele(o, gegner, falten, frei) {
+  const M = gegner.filter((g) => g.leben > 0 && falten.hat(g)), K = M.filter(faltbar), ziele = K.filter((g) => Math.hypot(g.k.x - o.x, g.k.y + g.a.h * 0.5 - o.y, g.k.z - o.z) <= ORI.falten.weit && frei(g));
+  return { ziele, warum: ziele.length ? null : K.length ? 'weit' : M.length ? 'boss' : 'marke' };
 }
 
 // Schnitt der Strecke a→b mit dem stehenden Zylinder eines Roboters (Fuß k, Radius r, Höhe h). Liefert 0..1 oder -1
