@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Kleinerer erster Download** (31.12.): bis zum Menü etwa 12 statt 31,5 MB. Stimmen, Physik, gemalte Autos und Kampfmusik laden erst, wenn das Menü steht (`quelle/spaeter.js`); Aufnahmen von Sätzen, die das Spiel nicht mehr sagt, sind aus `stimmen.mp3` entfernt (10,3 → 5,4 MB). Das Missionsfeld verdeckt keine Hinweise mehr.
 - **Kein Absturz mehr am Endbildschirm kurz nach dem Start** (31.12.): „Something went wrong“, wenn die Heldenmodelle noch luden. `quelle/lobby.js`
 - **Station 9, vier Fehler behoben** (31.12.): Missionsfelder nennen Auftraggeber und Ort statt „undefined“; die Stadtkarte stürzt nicht mehr ab; bei der Kapselübergabe wartet Ruiz am Kiosk und der Mann im Anzug steht auf dem Gehweg; Hinweise liegen nicht mehr unter den Untertiteln.
 - **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel.
