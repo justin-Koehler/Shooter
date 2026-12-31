@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Ferne Bewohner auf Niedrig und Kartoffel vereinfacht (Justin; `claude/project-thread-ivlvbu`; `quelle/fernfigur.js`, `volk.js`, `leute.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Fahrer in den Autos, grobe Häuser für die Nähe.
+
 31.12.: Leistung auf Mittel, Niedrig, Kartoffel (Justin; `claude/project-thread-lebyyk`; `quelle/brooklynferne.js`, `stadtbild.js`, `brooklynferndaecher.js`, `stadt_regung.js`): fertig, Mittel im Dreiecksbudget. Offen: Niedrig und Kartoffel darüber ([PERFORMANCE](../doku/technical/PERFORMANCE.md)); nächster Schritt einteilige Fernfigur für Bewohner.
 
 31.12.: Erste 20 Minuten, Sieben Sekunden vollendet (Justin; `claude/project-thread-t7k6v8`; `quelle/risssequenz*.js`, `hochbahn.js`, `stimme.js`, `schuss.js`): Zug steht und entgleist, Schaufenster-Spiegelung, Blick auf die Hand, fünf Stimmen: fertig. **Justin prüft von Hand** (Ton ungehört). Offen: Musik, Spiegelbild bewegt den Mund, Fenster zeigen andere Innenräume.

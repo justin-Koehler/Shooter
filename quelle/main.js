@@ -25,6 +25,7 @@ import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
 import { richteKoepfeEin } from './koepfe.js';
 import { ohneKleidMalerei } from './leute.js';
+import { fernStufe } from './fernfigur.js';
 import { setzeDrohne } from './drohne.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
@@ -163,7 +164,7 @@ async function start() {
     if (!STUFEN[stufe]) { probe2 = leistungstest(probe); stufe = startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory, ...probe2 }); merk.setz('profil2', stufe); }
   }
   const S = STUFEN[stufe];
-  leichteFiguren(stufe === 'kartoffel'); if (S.spar) { sparshader({ kartoffel: stufe === 'kartoffel' }); ohneKleidMalerei(); }
+  leichteFiguren(stufe === 'kartoffel'); fernStufe(stufe); if (S.spar) { sparshader({ kartoffel: stufe === 'kartoffel' }); ohneKleidMalerei(); }
   document.body.classList.toggle('handy', handy);
 
   // die Modelle kommen als eigene Datei und laden schon, während die Texturen entstehen
