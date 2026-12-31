@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk radiert überall** (Justin, 31.12.): „No way through here“ ist weg. Der Gang geht durch bis zur anderen Seite, auch durch ganze Häuser; liegt sie höher, führt er hinauf. Am Kartenrand bleibt es eine Nische.
 - **Oris Ich-Sicht aufgeräumt** (Justin, 31.12.): rote Karte und Flieger an den Händen sind weg; Goldstickerei, Falzlinie und Sen zeigen, was bereit ist. Das Magazin steckt in der linken Manschette, dunkelblaue Handschuhe, Hände je nach Lage tiefer. Fähigkeiten und Werte unverändert.
 - **Hinterhof mit drei Wegen** (Justin, 31.12.): hinter Noras Kiosk führen Boden (am Lieferwagen vorbei), Mitte (niedrige Kisten, halb offenes Rolltor) und Oben (Eisentreppe, Laufsteg mit Lücke, Markise) zur Avenue. Chalk flieht in Mission 2 jetzt durch die Hintertür und den Hof.
 - **Nora, erste Bewohnerin mit eigenem Kopf** (Justin, 31.12.): steht vor dem Kiosk an der Grand Avenue, grüßt, redet (F), geht bei Regen hinein, duckt sich bei Kampf und merkt es sich. Ohne Dienst nach Regeln; mit `npm run spiel` und `?ki=1` entscheidet Ollama oder Claude ([ki/LIESMICH](../../ki/LIESMICH.md)).
