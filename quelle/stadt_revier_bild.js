@@ -25,7 +25,7 @@ function fenster(f, u, y, w, h) {   // outside: stone surround and dark glass; i
   f.k(u - w / 2, u + w / 2, y, y + h, 0, 0.03, F('#31566e'), S.glas, 'h');
   for (const s of [-1, 0, 1]) f.k(u + s * w / 2 - 0.04, u + s * w / 2 + 0.04, y, y + h, 0.03, 0.07, F(CREME), S.holz, 'h');
   f.k(u - w / 2, u + w / 2, y + h * 0.55, y + h * 0.55 + 0.07, 0.03, 0.07, F(CREME), S.holz, 'h');
-  f.k(u - w / 2, u + w / 2, y, y + h, -0.42, -0.4, F('#bcd8ea'), S.leucht, 'v');
+  f.k(u - w / 2, u + w / 2, y, y + h, -0.42, -0.4, F('#a8b8bc'), S.leucht, 'v');
   for (const s of [-1, 0, 1]) f.k(u + s * w / 2 - 0.05, u + s * w / 2 + 0.05, y - 0.05, y + h + 0.05, -0.46, -0.42, F(EISEN), S.metall, 'v');
   f.k(u - w / 2 - 0.1, u + w / 2 + 0.1, y - 0.12, y, -0.55, -0.4, F(HOLZ), S.holz, 'v');
 }
