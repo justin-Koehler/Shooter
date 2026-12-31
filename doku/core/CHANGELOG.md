@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Die Unterwelt** (Justin, 31.12.): sieben Kontakte mit eigener Geschichte und Vertrauensstufe, Moths Pakete mit Wahl des Empfängers, Rooks Teile, Mints Ankauf, Junes Lauf gegen die Uhr, Echos Tipps, Mother Mercy; neue Smartphone-App GHOST.
 - **Bewohner miteinander** (Justin, 31.12.): Paare und Eltern mit Kind gehen zusammen, warten aufeinander und helfen sich auf; Köpfe drehen sich zu Held, Begleitung, Passanten und Lärm; auf der Flucht wird gestolpert; kurze Schlange an Noras Kiosk; nach einem Vorfall kommen Schaulustige; bei Regen eiligere Leute, nachts keine Kinder.
 - **Funke: Gewehr als Rettungswerkzeug** (Justin, 31.12.): Brechklaue unter der Mündung, dunkler Stahl, der über Dunkelrot und Orange hell glüht, 09 am Schaft.
 - **Skyline, Grün und Fahrzeuge** (Grafik-Umbau Phase 6, 31.12.): die Ferne ist nicht mehr rosa, sondern kühl blau mit dunklen Dächern; hinter dem Kartenrand stehen Kirchen, Werke mit Schornsteinen, Parks und unterschiedlich hohe Häuser; die Brücke hat Backsteintürme, türkisen Stahl und eine helle Kante; Gras in hohen und kurzen Flecken mit ausgetretenen Stellen und kurzen Rändern, Baumkronen in eigenen Tönen; ruhigere Autoscheiben, manche Wagen ausgeblichen und schmutziger.
