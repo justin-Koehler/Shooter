@@ -6,6 +6,7 @@ ansicht = vorn|seite|hinten|schraeg (ganze Figur) oder kopf_vorn|kopf_schraeg|ko
 import sys, os, numpy as np, bpy
 from mathutils import Vector
 
+FILM = bool(os.environ.get('FILM'))                   # Vorzeigelicht: warm von links oben, kühl aufgehellt, goldene Kante
 blend, farbe, kopf, ordner = map(os.path.abspath, sys.argv[1:5]); os.makedirs(ordner, exist_ok=True)
 MASS, VOR, AUGE = .0108, -.050, 1.650                 # Kopf-cm in Meter, Lage der Kopfmitte
 RAU = dict(haut=(.72, .28), braue=(.85, .12), haar=(.70, .25), stoff=(.82, .15), auge=(.12, .5), zahn=(.35, .4), gold=(.35, .5), metall=(.4, .5), plastik=(.52, .4), gummi=(.75, .25), polster=(.8, .15))
@@ -37,7 +38,8 @@ for n in sorted({k.split('|')[0] for k in E.files}):
 boden = bpy.data.meshes.new('boden'); boden.from_pydata([(-6, -6, -.045), (6, -6, -.045), (6, 6, -.045), (-6, 6, -.045)], [], [(0, 1, 2, 3)])
 g = bpy.data.materials.new('grund'); g.use_nodes = True; g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.16, .13, .15, 1); g.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; boden.materials.append(g); S.collection.objects.link(bpy.data.objects.new('boden', boden))
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.20, .17, .19, 1)
-S.render.engine = 'CYCLES'; S.cycles.samples = 32; S.cycles.max_bounces = 4; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Standard'
+S.render.engine = 'CYCLES'; S.cycles.samples = 32; S.cycles.max_bounces = 4; S.cycles.use_denoising = True; S.view_settings.view_transform = 'AgX' if FILM else 'Standard'
+if FILM: S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = .35
 cam = bpy.data.cameras.new('c'); c = bpy.data.objects.new('c', cam); S.collection.objects.link(c); S.camera = c; lampen = []
 GRAD = dict(vorn=0, schraeg=32, seite=90, hinten=180)
 for name in sys.argv[5:]:
@@ -48,6 +50,6 @@ for name in sys.argv[5:]:
     res = (720, 800) if nah else (640, 1200); cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = 36 * weit / hoch
     for o in lampen: bpy.data.objects.remove(o)
     lampen = []
-    for ort, gr, en, fa in (((-1.8, -1.4, 1.3), .9, 70, (1, .91, .80)), ((1.7, -1.6, -.1), 1.8, 14, (1, .84, .78)), ((1.3, 1.2, .7), .5, 55, (1, .74, .50)), ((-1.5, 1.3, .2), .8, 25, (.62, .70, 1))):
+    for ort, gr, en, fa in (((-1.8, -1.4, 1.3), .9, 70, (1, .91, .80)), ((1.7, -1.6, -.1), 1.8, 21 if FILM else 14, (.66, .66, 1) if FILM else (1, .84, .78)), ((1.3, 1.2, .7), .5, 90 if FILM else 55, (1, .72, .36) if FILM else (1, .74, .50)), ((-1.5, 1.3, .2), .8, 25, (.62, .70, 1))):
         l = bpy.data.lights.new('l', 'AREA'); l.size = gr; l.energy = en; l.color = fa; q = bpy.data.objects.new('l', l); q.location = ziel + dreh(*ort); q.rotation_euler = (ziel - q.location).to_track_quat('-Z', 'Y').to_euler(); S.collection.objects.link(q); lampen.append(q)
     S.render.resolution_x, S.render.resolution_y = res; S.render.filepath = os.path.join(ordner, name + '.png'); bpy.ops.render.render(write_still=True)

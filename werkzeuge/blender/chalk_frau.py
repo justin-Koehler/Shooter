@@ -40,7 +40,19 @@ import held_chalk as H
 import chalk_kleid as KL, chalk_kram as KR
 KL.facette = lambda X, F, ziel, weichheit=2, st=1.: KL.glaette(X, F, 5, .5)
 _falten = KL.zellfalten
-KL.zellfalten = lambda X, F, mass, tiefe, saat, wo=1.: KL.glaette(_falten(X, F, mass, tiefe * .75, saat, wo), F, 7, .5)
+KL.zellfalten = lambda X, F, mass, tiefe, saat, wo=1.: KL.glaette(_falten(X, F, mass, tiefe * (1.15 if saat == 9 else .75), saat, wo), F, 7, .5)   # saat 9 = Jacke: größere Falten
+_jacke = KL.jackenteile
+
+
+def jackenteile(f, ja, he):
+    te, x = _jacke(f, ja, he)
+    for t in te:
+        if t.name == 'kragen':                      # der Kragen steht links höher
+            z0 = t.P[:, 2].min(); li = t.P[:, 0] > f.J['neck_01'][0]; t.P[:, 2] = z0 + (t.P[:, 2] - z0) * KL.np.where(li, 1.18, .82)
+    return te, x
+
+
+KL.jackenteile = jackenteile
 H.SPAR.update(jacke=.85, hose=.85, kragen=1., bund=.8, hemd=.5)
 _taschen = KR.taschen
 
