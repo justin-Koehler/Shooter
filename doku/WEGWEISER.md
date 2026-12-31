@@ -92,6 +92,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemalter Figurenstil | `werkzeuge/blender/stil_figur.py`, `werkzeuge/blender/funke_grau_farbe.py` | `art/gemalter-stil.md` |
 | Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
 | Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |
+| Vorher-Nachher-Bilder und Messwerte der Grafik (60 feste Blicke) | `werkzeuge/grafikpruefung.mjs`, `grafikblicke.json` | `vorgaben/visual-master-overhaul.md` |
 | Filme | `werkzeuge/szenenfilm.mjs`, `szenenton.mjs`, `drachenfilm.mjs` (Aufruf im Dateikopf) | |
 | Aufgaben, Fehler, Verlauf | `tasks/TASKS.md`, `tasks/KNOWN_BUGS.md` | `core/CHANGELOG.md` |
 | Stand der Umsetzung | `umsetzung.md` (lang, nur den Abschnitt lesen) | |

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Referenzbilder und Messwerkzeug** (Grafik-Umbau Phase 1, 31.12.): 60 feste Blicke auf allen vier Stufen, mit Zeichenaufrufen und Dreiecken; die Referenzszene lässt sich wieder aufnehmen. Im Spiel ändert sich nichts.
 - **Bewohner mit Alltag** (Open World 2.0 Phase 3, 31.12.): sie lesen Zeitung, essen, telefonieren, trinken Kaffee, fotografieren, stehen verschieden; acht Charaktere, Zeugen erinnern sich und helfen Gestürzten auf.
 - **Loft und Penthouse** (Justin, 31.12.): Loft (5.000 ₵) auf dem Lagerhaus, Penthouse (15.000 ₵) mit Dachterrasse auf dem Haus mit dem Plattenladen an der Water Street, beide mit echten Fenstern auf die Stadt. In allen Wohnungen neu: Trophäenregal (400 ₵) und Werkbank (800 ₵, beides Vorschlag).
 - **Noras Kiosk innen neu** (Justin, 31.12.): Verpackungen mit eigener Form und Marke in Regalfächern, eigenes Licht (Sonne durch die Schaufenster mit Markisenschatten, Lampen, türkise Kühlschränke), dunkles Holz und Kirschrot, Kasse mit ihren Kleinigkeiten, Katze, Pinnwand des Viertels, rot-weiße Markisen.
