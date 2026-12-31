@@ -4,6 +4,7 @@ Alle vom 30. und 31.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unve
 
 | Zeit | Text | Gilt für |
 |---|---|---|
+| 31.12., 20:02 | [Die ersten 20 Minuten (Masterprompt)](erste-20-minuten.md) | Gilt für den Spielanfang, hat Vorrang. Bestand und Widersprüche: [ERSTE_20_BESTAND](../technical/ERSTE_20_BESTAND.md). |
 | 31.12., 18:58 | [Open World 2.0 (Masterprompt)](open-world-2.md) | Übergeordnete Richtlinie für die offene Welt, zwölf Phasen. Bestand und Widersprüche: [OPEN_WORLD_2_BESTAND](../technical/OPEN_WORLD_2_BESTAND.md). Oris Fähigkeiten bleiben unverändert. |
 | 21:13 | [Living Resonance: die Welt reagiert auf den Helden](living-resonance.md) | Konzept für passive Weltreaktionen je Held. Ori bleibt Papier mit seinen heutigen Fähigkeiten. |
 | 21:02 | [Story, Antagonist und Zusammenhalt des Spiels](story-welt-helden.md) | Konzept für Story, Akte, Gegenspieler und Heldenentwicklung. Nennt Namen und Rollen, die vom heutigen Stand abweichen können; vor dem Umsetzen abgleichen. |

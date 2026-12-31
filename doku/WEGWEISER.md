@@ -43,6 +43,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
+| Feuerwache 9 innen (Einrichtung, Licht, Möbelmaße) | `quelle/brooklynwacheinnen.js`, `raumlicht_wache.js`, `brooklynwacheplan.js` | `world/station-9.md` |
 | Chalks Hinterhof hinter Noras Kiosk (drei Wege, Mission 2, lose Dinge `HOF_DINGE`) | `quelle/stadt_hof.js`, `stadt_hof_bild.js`, Fluchtweg in `station9spiel.js` `_jagdWeg` | `missions/station9.md` |
 | Höfe, Spielplatz, Garagen | `quelle/stadt_heights*.js` (die anderen Viertel: Branch `archiv/grosse-stadt`) | `world/heights.md` |
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
@@ -78,7 +79,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `quelle/offenmissionen.js`, `mission01.js` | `missions/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/offenmissionen.js` | `vorgaben/erste-20-minuten.md` |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
@@ -97,6 +98,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemalter Figurenstil | `werkzeuge/blender/stil_figur.py`, `werkzeuge/blender/funke_grau_farbe.py` | `art/gemalter-stil.md` |
 | Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
 | Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |
+| Vorher-Nachher-Bilder und Messwerte der Grafik (60 feste Blicke) | `werkzeuge/grafikpruefung.mjs`, `grafikblicke.json` | `vorgaben/visual-master-overhaul.md` |
 | Filme | `werkzeuge/szenenfilm.mjs`, `szenenton.mjs`, `drachenfilm.mjs` (Aufruf im Dateikopf) | |
 | Aufgaben, Fehler, Verlauf | `tasks/TASKS.md`, `tasks/KNOWN_BUGS.md` | `core/CHANGELOG.md` |
 | Stand der Umsetzung | `umsetzung.md` (lang, nur den Abschnitt lesen) | |

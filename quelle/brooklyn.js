@@ -16,6 +16,7 @@ import { baueHaus } from './brooklynhaus.js';
 import { EIGENE } from './bruchplan.js';
 import { baueHochbahn, baueRest } from './brooklynbau.js';
 import { STUFE, bauStoff, grundStoff, laubStoff, schilderNetz } from './brooklynstoff.js';
+import { tafelNetz } from './stadt_ga_tafeln.js';
 import { flussStoff } from './brooklynwasser.js';
 import { Laub, baum, laubBild, bodenBlaetter } from './brooklyngruen.js';
 import { baueAtlas, baueUnfall, baueZeichen } from './brooklynzeichen.js';
@@ -92,7 +93,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     const a = lage(h).a, f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); baueRest(zelle, schilder, glas, bilder); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
+  baueHochbahn(zelle); const tafeln = []; baueRest(zelle, schilder, glas, bilder, tafeln); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
   const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
   const nah = [], nahe = (weit) => { const f = new Form(); nah.push([f, weit]); return f; };   // goods of a walkable room: own mesh, only drawn near it
@@ -111,7 +112,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   if (haelt) revier?.(haelt === 'aegis');
   if (stadt) richteBankEin(welt, { leute });
   welt.add(bewegt.netz(), dunst.netz());
-  const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
+  const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), tafelNetz(tafeln), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), flussStoff(P.kaesten)), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); if (KARTE.gross) n.position.z = -160; w.receiveShadow = n.receiveShadow = true; w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
   const baender = sonnenbaender(); welt.add(baender);
