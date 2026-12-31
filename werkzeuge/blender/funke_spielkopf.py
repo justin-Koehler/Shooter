@@ -1,6 +1,6 @@
 """Funkes bemalter Kopf fürs Spiel: vereinfachen, Farben auf ein Texturblatt übertragen, in modelle/helden.glb einsetzen.
 
-Aufruf: python3 funke_spielkopf.py teile.npz [ziel.glb]   (teile.npz aus funke_grau_farbe.py; nach helden.py und glb_klein.py)
+Aufruf: python3 funke_spielkopf.py teile.npz [ziel.glb]   (teile.npz aus funke_neu_kopf.py; nach helden.py und glb_klein.py)
 Danach hat der Knoten "kopf" zwei Kinder: "einsatz" (Helm und Maske wie bisher) und "offen" (der bemalte Kopf).
 """
 import io, json, os, struct, sys
@@ -14,7 +14,7 @@ HIER = os.path.dirname(os.path.abspath(__file__)); GLB = os.path.join(HIER, '..'
 quelle, ziel = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else GLB
 GR, GUETE = 1024, 88
 E = np.load(quelle); namen = sorted({k.split('|')[0] for k in E.files})
-ZIEL = dict(haut=4600, kappe=700, braue=420, schnurrbart=460, h=330, s=110, auge=240); ART = dict(haut='haut', braue='haar', haar='haar', auge='auge')
+ZIEL = dict(haut=6000, kappe=900, braue=420, bart=1600, h=330, s=110, auge=240); ART = dict(haut='haut', braue='haar', haar='haar', auge='auge')
 norm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 
@@ -70,11 +70,11 @@ def lies(a):
 
 kopf = j['nodes'][K['kopf']]; alt = {j['materials'][p['material']]['name'].split('_')[0]: lies(p['attributes']['POSITION']) for p in j['meshes'][kopf['mesh']]['primitives']}
 au = alt['auge']; mi = np.median(au[:, 0]); L_, R_ = [au[s].mean(0) for s in (au[:, 0] > au[:, 0].mean(), au[:, 0] <= au[:, 0].mean())]; m = (L_ + R_) / 2; print('alte Augen', L_, R_, 'alte Haut', alt['haut'].min(0), alt['haut'].max(0))
-G = json.loads(os.environ.get('LAGE', '{}')); s = G.get('s', .0133); sys.path.insert(0, HIER); import math
+G = json.loads(os.environ.get('LAGE', '{}')); s = G.get('s', .0101); sys.path.insert(0, HIER); import math
 def dreh(gier, nick, roll):
     a, b, c = map(math.radians, (gier, nick, roll)); Y = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); X = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]]); Z = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]]); return Y @ X @ Z
 quer = norm(L_ - R_); D = dreh(G.get('gier', math.degrees(math.atan2(-quer[2], quer[0]))), G.get('nick', 4), G.get('roll', math.degrees(math.asin(quer[1])))); print('Lage', G, 'quer', quer)
-welt = lambda p: (np.c_[p[:, 0], p[:, 2], -p[:, 1]] * s) @ D.T; auge = welt(np.array([[0, -1.0, -.42]]))[0]; sch = m - auge + np.array(G.get('schub', [0, .022, .006]))
+welt = lambda p: (np.c_[p[:, 0], p[:, 2], -p[:, 1]] * s) @ D.T; auge = welt(np.array([[0, -1.0, -.42]]))[0]; sch = m - auge + np.array(G.get('schub', [0, .017, .0045]))
 def anhang(b):
     while len(bn) % 4: bn.append(0)
     j['bufferViews'].append({'buffer': 0, 'byteOffset': len(bn), 'byteLength': len(b)}); bn.extend(b); return len(j['bufferViews']) - 1
