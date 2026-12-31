@@ -2,6 +2,7 @@
 // Everything belongs to the figures of the open world (offenbild.js, group 'mission') and goes with them.
 import * as THREE from 'three';
 
+const UNTEN = new THREE.Vector3(0, -1, 0);
 const TUER = new THREE.Vector3(0.45, 0, -0.93);   // the driver door in the car's own space (unfallplan.js)
 const lokal = (S, x, y, z) => S.bild.wagen.o.localToWorld(new THREE.Vector3(x, y, z));
 export const tuerPunkt = (S) => lokal(S, TUER.x, 1, TUER.z);
@@ -85,6 +86,23 @@ function scherben(S, p, anzahl) {
   }, 'mission'); d.eigen = true;
 }
 
+// while Jonas pulls: out of the seat bit by bit (zug 0..1), his arms towards him
+export function zieht(S, zug) {
+  const f = fahrer(S).fig, sitz = lokal(S, 0.35, 0, -0.45), raus = lokal(S, 0.35, 0, -1.05), T = f.children[0].teil;
+  f.position.x = sitz.x + (raus.x - sitz.x) * zug; f.position.z = sitz.z + (raus.z - sitz.z) * zug;
+  if (T) for (const s of ['l', 'r']) if (T['arm_' + s]) T['arm_' + s].rotation.x = 1.5 * Math.min(1, zug * 3);
+  f.rotation.z = Math.sin(zug * 9) * 0.06 * zug;
+}
+
+// his body while he is held: one arm over Jonas' shoulder, the head down, one leg that barely carries
+function haengt(f, an, t = 0, handgelenk) {
+  const T = f.children[0].teil; if (!T?.arm_l) return;
+  if (!an) { T.arm_l.rotation.set(0, 0, 0); T.arm_r.rotation.set(0, 0, 0); if (T.kopf) T.kopf.rotation.set(0, 0, 0); return; }
+  const a = T.arm_l; a.parent.updateWorldMatrix(true, false);
+  a.quaternion.setFromUnitVectors(UNTEN, a.parent.worldToLocal(handgelenk).sub(a.position).normalize()); T.arm_r.rotation.set(0.25 + Math.sin(t * 3.7) * 0.12, 0, 0.12);
+  T.bein_r.rotation.x *= 0.3; if (T.kopf) T.kopf.rotation.set(0.3 + Math.sin(t * 3.7) * 0.08, 0, -0.12);
+}
+
 // pulled out: on his feet, leaning on Jonas; the frame stays behind
 export function raus(S) {
   const R = S.rettung, f = fahrer(S).fig; f.userData.hocke?.(false); R.getragen = true;
@@ -97,6 +115,7 @@ export function stuetzen(S, t, dt) {
   f.position.x += (x - f.position.x) * q; f.position.z += (z - f.position.z) * q; f.position.y = k.y - 0.06 - Math.abs(Math.sin(t * 3.7)) * 0.05;   // he sinks with every second step
   f.rotation.set(0.12, Math.atan2(vx, vz), -0.12 + Math.sin(t * 3.7) * 0.05, 'YXZ');   // towards the shoulder on his left
   f.userData.gehe?.(weg > 0.004 ? Math.sin(t * 5) * 0.3 : 0);
+  haengt(f, true, t, new THREE.Vector3(k.x + vx * 0.45 - vz * 0.06, k.y + 1.36, k.z + vz * 0.45 + vx * 0.06));   // his wrist, in Jonas' left glove
 }
 
 // where he is taken: a paramedic waits there
@@ -106,7 +125,7 @@ export function ziel(S, ort) {
 }
 export function abgeben(S, ort) {
   const R = S.rettung, d = R.fahrer, f = d.fig;
-  R.getragen = false; f.rotation.set(0, 0, 0, 'XYZ'); f.userData.gehe?.(0); f.userData.hocke?.(true); S.bild.ort(f, ort[0] + 0.8, ort[1] + 1.2); blickZu(f, S.d.spieler.k);
+  R.getragen = false; f.rotation.set(0, 0, 0, 'XYZ'); haengt(f, false); f.userData.gehe?.(0); f.userData.hocke?.(true); S.bild.ort(f, ort[0] + 0.8, ort[1] + 1.2); blickZu(f, S.d.spieler.k);
   d.gruppe = 'nach'; if (R.sani) R.sani.gruppe = 'nach';   // both stay
   R.fahrer = null;
 }

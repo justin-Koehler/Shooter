@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Rettung am Auto: Greifen und Stützen** (Justin, 31.12.): Jonas' Hände greifen unter den Rahmen, die rechte klopft zweimal, beide ziehen den Fahrer heraus und halten ihn; Daniel legt den Arm über Jonas' Schulter, der Kopf hängt, ein Bein trägt kaum.
 - **Die sieben Sekunden, zweiter Teil** (Justin, 31.12.): der Zug über der Straße bleibt ruckartig stehen und springt am Ende halb aus dem Gleis; im Schaufenster bewegt sich das Spiegelbild weiter; Jonas sieht auf seine Hand; in der sechsten Sekunde reden mehrere Menschen durcheinander.
 - **Die Unterwelt** (Justin, 31.12.): sieben Kontakte mit eigener Geschichte und Vertrauensstufe, Moths Pakete mit Wahl des Empfängers, Rooks Teile, Mints Ankauf, Junes Lauf gegen die Uhr, Echos Tipps, Mother Mercy; neue Smartphone-App GHOST.
 - **Bewohner miteinander** (Justin, 31.12.): Paare und Eltern mit Kind gehen zusammen, warten aufeinander und helfen sich auf; Köpfe drehen sich zu Held, Begleitung, Passanten und Lärm; auf der Flucht wird gestolpert; kurze Schlange an Noras Kiosk; nach einem Vorfall kommen Schaulustige; bei Regen eiligere Leute, nachts keine Kinder.

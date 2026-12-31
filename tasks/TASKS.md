@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Erste 20 Minuten, Greifen und Stützen bei der Rettung (Justin; `claude/project-thread-1s97l0`; `quelle/rettunghand.js`, `rettungbild.js`, `rettung.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Jonas' Handgruß, ältere Nachbarin, Kameraannäherung.
+
 31.12.: Erste 20 Minuten, Sieben Sekunden vollendet (Justin; `claude/project-thread-t7k6v8`; `quelle/risssequenz*.js`, `hochbahn.js`, `stimme.js`, `schuss.js`): Zug steht und entgleist, Schaufenster-Spiegelung, Blick auf die Hand, fünf Stimmen: fertig. **Justin prüft von Hand** (Ton ungehört). Offen: Musik, Spiegelbild bewegt den Mund, Fenster zeigen andere Innenräume.
 31.12.: Unterwelt mit Kontakten und Aufträgen (Justin; `claude/project-thread-84amc6`; `quelle/unterwelt.js`, `unterweltspiel.js`, Anschlüsse in `offenspiel.js`, `telefonspiel.js`, `ansehen.js`): fertig. **Justin prüft von Hand.** Offen: eigene Figuren für die sieben, Rooks Fahrzeuge, THE PIT, Fahrzeugrennen, Gründe statt Kisten an den Ecken.
 31.12.: Funke, Jackenschnitt (Justin; `claude/project-thread-j0orwc`; `werkzeuge/blender/funke_koerper.py`, `funke_geraet.py`, `modelle/helden.glb`): in main (PR 221). Materialien und Gebrauchsspuren (dazu `funke_malen.py`, `funke_hand.py`): im Pull Request. Gewehr als Rettungswerkzeug (`waffe.py`, `schuss.js`): im Pull Request. Axt mit 09 und Halterung unverändert.
