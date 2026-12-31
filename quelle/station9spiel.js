@@ -326,28 +326,50 @@ export class Station9 extends Offenspiel {
   _jagdWeg() { return [ORT.kioskDrin, [-99.6, 9.6], [-95.6, 7], [-95.2, -8], [-95.2, -26], [-96.5, -33], [-108, -36.5], [-120, -37], ORT.hochbahn]; }
   _s_diebstahl() {
     const d = this.d, [kx, kz] = ORT.kioskDrin, nora = this._hol('nora', () => this._figur('nora', -108.6, 12.2, { gier: 1.4 })), k = d.spieler.k;
-    const y = () => this.boden(kx, kz); this._hol('kaffee', () => { for (const [i, dz] of [[0, 0], [1, 0.3]]) this._ding(B9.tasse(), -107.6, y() + 1.12, 11.1 + dz, i); return true; });
-    const chalk = this._hol('dieb', () => this._figur('chalk', -101, 7.5, { gier: -0.6 }));
-    let fertig = false;
-    this._schau(nora, k.x, k.z); this._sag(['nora', 'Deiner ist der linke. Der rechte ist meiner.']);
-    const A = this._ablauf([
-      [2.4, () => { this._ton('dose'); this._pfad(chalk, [[k.x + 0.9, k.z - 0.3]], 2.2, () => this._schau(chalk, k.x, k.z)); }],
-      [3.9, () => { d.spieler.beben = 0.35; d.klang.schwung(true); this.w.s.kapsel = 'chalk'; d.anzeige.hinweis('Jemand rempelt dich an. Deine Tasche ist leer.', 3); }],
-      [4.5, () => this._pfad(chalk, this._jagdWeg().slice(1, 3), 3.4)],
-      [4.9, () => this._sag(['chalk', 'Den hab ich gesucht.'], ['nora', 'Das war meiner!'])],
-      [6.4, () => { fertig = true; }],
-    ]);
-    return (dt) => { A(dt); return fertig; };
+    const y = () => this.boden(kx, kz), tassen = this._hol('kaffee', () => [0, 1].map((i) => this._ding(B9.tasse(), -107.6, y() + 1.12, 11.1 + i * 0.3, i)));
+    const chalk = this._hol('dieb', () => this._figur('chalk', -101, 7.5, { gier: -0.6, y: k.y }));   // on the shop floor, not on whatever stands there
+    let fertig = false, A = null, gesehen = false, H = null, t = 0; d.welt.marke(null);   // the beam would stand in the thief's way
+    this._schau(nora, k.x, k.z); geste(nora, 'greifen'); this._sag(['nora', 'Deiner ist der linke. Der rechte ist meiner.']);
+    // the theft itself, on Justin's clock: side step, a look at the pocket, the bump, the coffee, out of the door
+    const diebstahl = () => {
+      const g = d.spieler.gier, rx = Math.cos(g), rz = -Math.sin(g), boden = k.y, bei = (seite, vor = 0) => [k.x + rx * seite - Math.sin(g) * vor, k.z + rz * seite - Math.cos(g) * vor, boden];
+      A = this._ablauf([
+        [0, () => this._pfad(chalk, [bei(0.55, 0.95)], 1.9, () => this._schau(chalk, k.x, k.z))],
+        [0.5, () => { blick(chalk, [k.x, k.z]); geste(chalk, 'nicken', 0.4); }],   // the chalk nine on your pocket
+        [0.8, () => { geste(chalk, 'rempeln'); this._pfad(chalk, [bei(0.3, 0.8)], 1.6); }],
+        [0.95, () => { d.spieler.beben = 0.35; d.klang.schwung(true); this.w.s.kapsel = 'chalk'; d.anzeige.hinweis('Jemand rempelt dich an. Deine Tasche ist leer.', 3); H = this._ding(hand(), 0, 0, 0); t = 0; }],
+        [1.05, () => { geste(chalk, 'greifen'); this._schau(chalk, -107.6, 11.4); }],
+        [1.3, () => { const c = tassen[1].o, arm = chalk.fig.teil && (chalk.fig.teil.hand_l || chalk.fig.teil.arm_l); if (arm) { arm.add(c); c.position.set(0, chalk.fig.teil.hand_l ? -0.05 : -0.62, 0.06); c.rotation.set(0, 0, 0); } halte(chalk, 'kaffee', { arm_l: [0.7, 0] }); }],
+        [1.6, () => { blick(chalk, null); this._pfad(chalk, this._jagdWeg().slice(1, 3), 3.4); geste(nora, 'schreck', 0.8); }],
+        [2.1, () => this._sag(['nora', 'Das war meiner!'])],
+        [3.2, () => { fertig = true; }],
+      ]);
+    };
+    let warte = 0;
+    return (dt) => {
+      warte += dt; if (!A && warte > 2.4 && (this._gesagt() || warte > 9)) { this._ton('dose'); diebstahl(); }
+      if (A) A(dt);
+      const c = chalk.fig.position, dx = c.x - k.x, dz = c.z - k.z, l = Math.hypot(dx, dz) || 1;
+      if (A && !gesehen && l < 6 && l > 0.5 && (-Math.sin(d.spieler.gier) * dx - Math.cos(d.spieler.gier) * dz) / l > 0.85 && this.w.s.kapsel === 'chalk') { gesehen = true; blick(chalk, [k.x, k.z]); this._sag(['chalk', 'Den hab ich gesucht.']); }
+      if (H) {   // Funke pats the empty pocket
+        t += dt; const g = d.spieler.gier, fx = -Math.sin(g), fz = -Math.cos(g), ab = (vor, seite, hoch) => [k.x + fx * vor - fz * seite, k.y + hoch, k.z + fz * vor + fx * seite];
+        const klopf = Math.max(0, Math.sin((t - 0.35) * 14)) * 0.05, rein = Math.min(1, t / 0.3, (1.5 - t) / 0.3);
+        H.o.userData.setze(ab(0.05, -0.34, 1.2), zwischen(ab(0.3, -0.4, 0.8), ab(0.62 - klopf, -0.14, 1.36), rein), 0.3); if (t > 1.5) { this.bild.weg(H); H = null; }
+      }
+      return fertig && !H;
+    };
   }
   // 2.2: she never gets faster; you can catch her
   _s_jagd() {
     const d = this.d, P = this._jagdWeg().slice(1), chalk = this._hol('dieb', () => this._figur('chalk', ...P[1])), J = new Jagd(P.slice(1), { tempo: 7.0 });
-    let tropf = [J.x, J.z], t = 0, lost = false; chalk.lauf = null; this._sag(['funke', 'Hey! Bleib stehen!']); this.w.s.variante = null;
+    let tropf = [J.x, J.z], t = 0, lost = false, abschnitt = J.i, umschau = 0; chalk.lauf = null; halte(chalk, 'kaffee', null); this._sag(['funke', 'Hey! Bleib stehen!']); this.w.s.variante = null;
     return (dt) => {
       t += dt; const k = d.spieler.k, f = chalk.fig, r = t < 0.8 ? 'laeuft' : J.schritt(dt, k), vx = J.x - f.position.x, vz = J.z - f.position.z;
       if (r === 'entwischt' && !lost) { lost = true; this._tropfen(P, 'mission'); d.anzeige.hinweis('Sie ist weg. Folge der frischen Farbe zur Hochbahn.', 4); }
       const y = this.boden(J.x, J.z), v = Math.hypot(vx, vz) / Math.max(dt, 1e-3); if (v > 0.3) f.rotation.y = Math.atan2(vx, vz); else this._schau(chalk, k.x, k.z);
-      const huepf = (J.i === 4 || J.i === 6) ? Math.abs(Math.sin(t * 4)) * 0.6 : 0; f.position.set(J.x, y + (r === 'wartet' && lost ? 0 : huepf), J.z); f.userData.gehe && f.userData.gehe(v > 0.5 ? Math.sin(t * 17) * 0.75 : 0);
+      const huepf = (J.i === 4 || J.i === 6) ? Math.abs(Math.sin(t * 4)) * 0.6 : 0;
+      if (J.i !== abschnitt) { if (abschnitt === 4 || abschnitt === 6) { geste(chalk, 'landen'); umschau = 1.1; } abschnitt = J.i; }
+      umschau -= dt; blick(chalk, umschau > 0 || r === 'wartet' ? [k.x, k.z] : null); chalk.ernst = true; f.position.set(J.x, y + (r === 'wartet' && lost ? 0 : huepf), J.z); f.userData.gehe && f.userData.gehe(v > 0.5 ? Math.sin(t * 17) * 0.75 : 0);
       if (!lost && weg([J.x, J.z], tropf) > 2.2) { tropf = [J.x, J.z]; this._ding(B9.tropfen(), J.x, y + 0.03, J.z).o.rotation.x = -Math.PI / 2; }
       this._marke(Math.round(J.x), Math.round(J.z));
       if (r === 'gefangen') { this.w.s.variante = lost ? 'entwischt' : 'gefangen'; return true; }
@@ -358,10 +380,12 @@ export class Station9 extends Offenspiel {
     const d = this.d, chalk = this._hol('dieb', () => this._figur('chalk', ...ORT.hochbahn)), k = d.spieler.k; chalk.lauf = null; chalk.fig.userData.gehe && chalk.fig.userData.gehe(0);
     // caught at arm's length: step back so there is a face to look at, and turn to it
     const c = chalk.fig.position; if (weg([k.x, k.z], [c.x, c.z]) < 2.2) { const x = k.x - Math.sin(d.spieler.gier) * 2.2, z = k.z - Math.cos(d.spieler.gier) * 2.2; c.set(x, this.boden(x, z), z); }
-    d.spieler.gier = blickt([k.x, k.z], [c.x, c.z]); d.spieler.nick = -0.1; this._schau(chalk, k.x, k.z);
+    d.spieler.gier = blickt([k.x, k.z], [c.x, c.z]); d.spieler.nick = -0.1; this._schau(chalk, k.x, k.z); chalk.ernst = false;
+    if (this.w.s.variante !== 'entwischt') { geste(chalk, 'bremsen'); d.klang.schwung(true); }
     if (this.w.s.variante === 'entwischt') this._sag(['chalk', 'Du suchst die?'], ['funke', 'Die gehört nicht dir.'], ['chalk', 'Dir auch nicht. Levin hat sie mir versprochen.']);
     else { this.w.s.kapsel = 'funke'; this._sag(['chalk', 'Du kennst die Abkürzung?'], ['funke', 'Ich kenn jede. Her damit.'], ['chalk', 'Die wurde mir gestohlen, nicht dir.']); }
-    return () => this._gesagt();
+    let t = 0; const weg9 = this.w.s.variante === 'entwischt' ? 0 : 0.45, a = chalk.fig.rotation.y, von = [c.x, c.z];
+    return (dt) => { if (t < 0.6) { t += dt; const u = 1 - (1 - Math.min(1, t / 0.6)) ** 2; c.x = von[0] - Math.sin(a) * weg9 * u; c.z = von[1] - Math.cos(a) * weg9 * u; } return this._gesagt(); };
   }
   _s_wagen() {
     const d = this.d, [hx, hz] = ORT.hochbahn, chalk = this._hol('dieb', () => this._figur('chalk', ...ORT.hochbahn));
@@ -369,9 +393,9 @@ export class Station9 extends Offenspiel {
     const a = wagen(hx - 45, hx - 9), b = wagen(hx + 45, hx + 10); let t = 0;
     const A = this._ablauf([
       [0, () => this._ton('reifen')], [0.55, () => this._ton('reifen', 0.7)], [0.9, () => d.klang.blech(0.6, false)],
-      [1.2, () => [[hx - 8, hz - 1.6], [hx + 9, hz - 1.6]].forEach(([x, z], i) => { const q = this._hol('mann' + i, () => this._figur('gegner', x, z - 0.6)); this._pfad(q, [[x + (i ? -2.5 : 2.5), hz + 0.4]], 1.6, () => this._schau(q, hx, hz + 2.6)); })],
+      [1.2, () => [[hx - 8, hz - 1.6], [hx + 9, hz - 1.6]].forEach(([x, z], i) => { const q = this._hol('mann' + i, () => this._figur('gegner', x, z - 0.6)); geste(q, 'landen'); this._pfad(q, [[x + (i ? -2.5 : 2.5), hz + 0.4]], 1.6, () => { this._schau(q, hx, hz + 2.6); geste(q, 'zeig', 2); }); })],
       [1.4, () => this._sag(['gegner', 'Die Kapsel! Beide mitnehmen!'])],
-      [1.75, () => { this._pfad(chalk, [[hx + 1.5, hz + 2.6]], 5); this._sag(['chalk', 'Hinter den Pfeiler! Jetzt!']); }],
+      [1.75, () => { chalk.ernst = true; geste(chalk, 'zeig'); this._sag(['chalk', 'Hinter den Pfeiler! Jetzt!']); this._spaeter(0.7, () => this._pfad(chalk, [[hx + 1.5, hz + 2.6]], 5, () => geste(chalk, 'landen'))); }],
     ]);
     return (dt) => { t += dt; const z = A(dt); a(t, 0, 0.85); b(t, 0.55, 0.8); return z && t > 2.4; };
   }

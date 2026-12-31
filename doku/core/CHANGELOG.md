@@ -4,7 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
-- **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel.
+- **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel. In Mission 2 läuft der Diebstahl als eigene Szene (Rempler, Noras Kaffee, Griff an die leere Tasche), die Diebin landet, schaut sich um und bremst.
 - **Station 9: zwei neue Räume** (31.12.): Frau Aydins Wohnung mit Balkon und Außentreppe in der Willow Street und die Redaktion Daily Pulse sind begehbar; die Szenen der Missionen 3 und 4 spielen jetzt dort.
 - **Die Stadt erinnert sich an Station 9** (Justin, 31.12.): nach jeder Mission bleibt etwas zurück, und mit dem Fortschritt kommt Leben dazu (Briefe an der Wache, Nachbarn, Händler, Café, Basketball, Park, Karussell, Gegendarstellung). `quelle/stadt_erwacht*.js`
 - **Station 9 – Die Kapsel** (Justin, 31.12.): neue Geschichte mit fünf Missionen in der offenen Stadt, im Menü unter „Station 9“, mit eigenem Spielstand ([Stand und Lücken](../missions/station9.md)).
