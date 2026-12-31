@@ -5,6 +5,7 @@ tests/bilder/
 .DS_Store
 .env
 .env.*
+!ki/.env.example
 *.pem
 secrets/
 __pycache__/
