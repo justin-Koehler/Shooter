@@ -9,6 +9,7 @@ import { UFER_BAEUME, uferX, UZ0, UZ1 } from './stadt_ufer.js';
 import { GEH, BORDSTEIN, strassenHoehe, schneide, seiten, versetzt, drin, flaeche } from './gelaende.js';
 import { legeBahn } from './stadt_bahn.js';
 import { MASS } from './stadt_leben.js';
+import { spurenKaesten } from './stadt_spuren_plan.js';
 import { BLOECKE as ROH, HAEUSER, EIGEN, DINGE, LEBENDINGE, MARKISEN } from './stadtdaten.js';
 
 export const KARTE = { gross: false };                                                // set before anything is built (setzeGross in brooklynplan.js)
@@ -89,6 +90,7 @@ export function stadtplan() {
   for (const [x0, x1, z0, z1] of [[G.x0 - 1, G.x0, -46, -34], [7.5, 19.5, G.z1, G.z1 + 1]]) kaesten.push({ x0, x1, z0, z1, y0: -2, y1: 6.3, rand: true });
   const leben = { dinge: LEBENDINGE.map((d) => ({ ...d })), markisen: MARKISEN.map((d) => ({ ...d })) };
   for (const d of leben.dinge) { const [w, t, h] = MASS[d.art]; kaesten.push(schraegerKasten(d.x, d.z, w, t, -d.a, d.y - 0.3, d.y + h, { ding: true, deckung: h > 0.9 })); }
+  kaesten.push(...spurenKaesten((x, z) => Math.max(hoeheBei(x, z), BORD_S)));
   const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { kaesten.push({ x0, x1, z0, z1, y0, y1, ...extra }); }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
   for (const T of TEILE) if (T.plan) { const y = teilHoehe(T); if (!y) { T.plan({ k, schraeg, haken, knoten, kanten, prisma, hoehe: hoeheBei }); continue; } const hk = []; T.plan({ k: (x0, x1, z0, z1, y0, y1, e) => k(x0, x1, z0, z1, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), schraeg: (x, z, w, t, a, y0, y1, e) => schraeg(x, z, w, t, a, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), haken: hk, knoten, kanten }); haken.push(...hk.map((q) => ({ ...q, y: q.y + y }))); }
   return (_s = { leben, eigen, mauern, treppen, haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: BLOECKE.length + 3 });

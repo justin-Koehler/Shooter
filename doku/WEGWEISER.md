@@ -40,6 +40,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
 | Höfe, Spielplatz, Garagen | `quelle/stadt_heights*.js` (die anderen Viertel: Branch `archiv/grosse-stadt`) | `world/heights.md` |
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
+| Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
