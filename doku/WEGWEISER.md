@@ -75,7 +75,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js`; große Karte: `stadtverkehr.js`, Menschen darin `fahrer.js` (Reaktionen), `insassen.js` (Figuren) | |
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
-| Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände), `leute.js` (Figuren) | `world/BEWOHNER.md` |
+| Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände, Überblenden), `leute.js` (Figuren, gemalter Stoff), `lider.js` (Blinzeln) | `world/BEWOHNER.md` |
 | Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` (Master Shader, Pinselschicht), `farben.js` (Farbdramaturgie, `?farben=alt`) | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
@@ -84,7 +84,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `risssequenz.js`, `erste_sekunden.js` | `vorgaben/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js`, `erste_sekunden.js` | `vorgaben/erste-20-minuten.md` |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |

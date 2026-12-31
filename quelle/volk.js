@@ -10,6 +10,7 @@ import { ave, W_AVE } from './stadt_grandavenue.js';
 import { UFERBAENKE } from './stadt_ufer.js';
 import { hoeheBei } from './stadtplan.js';
 import { figurNetz } from './leute.js';
+import { zwinkert } from './lider.js';
 import { ziele, route, naechster, TREPPE_HOCH, EINGANG } from './volk_wege.js';
 import { steckbrief, zug, taetigkeit, merke, meinung, erzaehlt } from './volk_alltag.js';
 import { pose, HOCKT } from './volk_dinge.js';
@@ -180,6 +181,7 @@ export class Leben {
     this.uhr += dt; const h = this.held, eile = held && h && dt > 0 ? Math.hypot(held.x - h.x, held.z - h.z) / dt : 0; this.held = held && { x: held.x, z: held.z };
     if (this.W && (this.treffUhr -= dt) <= 0) { this.treffUhr = 0.4; this._treffen(); }
     for (const v of this.v) {
+      v.an = v.sw > 0.5 ? Math.min(1, (v.an || 0) + 2.5 * dt) : Math.max(0, (v.an || 0) - 5 * dt);   // gets going, not at full speed at once
       v.sw *= Math.max(0, 1 - 8 * dt); v.zuck -= dt; v.hinkt -= dt;
       if (v.fort) continue;
       v.strasse = !!this.W && !v.weg && v.y === undefined && this.W.strasse(v.x, v.z);
@@ -245,7 +247,7 @@ export class Leben {
     }
     // at the kerb: look first
     if (p.quer && !v.drueber) { if (v.wartet < 6 && this._kommt((v.x + p.x) / 2, (v.z + p.z) / 2)) { v.wartet += dt; v.az = 'wartet'; this._dreh(v, Math.atan2(p.x - v.x, p.z - v.z), dt); return; } v.drueber = true; v.wartet = 0; }
-    v.az = 'geht'; const s = (v.hinkt > 0 ? 0.55 : v.tempo) * (p.quer ? 1.25 : 1);
+    v.az = 'geht'; const s = (v.hinkt > 0 ? 0.55 : v.tempo) * (p.quer ? 1.25 : 1) * (v.route.length === 1 ? Math.max(0.4, Math.min(1, d / 0.9)) : 1);   // slows down at the goal
     if (p.y !== undefined) { const t = Math.min(d, s * dt); v.y = (v.y ?? this.boden(v.x, v.z)) + (p.y - (v.y ?? this.boden(v.x, v.z))) * t / d; this._direkt(v, p, t, dt); return; }
     // round small things in the way; whoever is stuck for good slips past
     if (v.steck > 1.2 || (this._geh(v, p.x, p.z, s, dt) && d >= 0.3)) { v.steck += dt; this._direkt(v, p, Math.min(d, s * dt), dt); if (v.steck > 2.4) v.steck = 0; }
@@ -304,7 +306,7 @@ export class Leben {
   // returns true on arrival; a blocked way ends the leg
   _geh(v, x, z, s, dt) {
     const dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz); if (d < 0.15) return true;
-    const t = Math.min(d, s * dt), nx = v.x + dx / d * t, nz = v.z + dz / d * t;
+    const t = Math.min(d, s * (0.35 + 0.65 * (v.an || 0)) * dt), nx = v.x + dx / d * t, nz = v.z + dz / d * t;
     if (!this.frei(v.x, v.z, v.x + dx / d * Math.min(d, 0.5), v.z + dz / d * Math.min(d, 0.5))) {
       // step round it
       for (const k of [1.1, -1.1]) { const w = Math.atan2(dx, dz) + k, ax = v.x + Math.sin(w) * 0.6, az = v.z + Math.cos(w) * 0.6; if (this.frei(v.x, v.z, ax, az)) { v.x += Math.sin(w) * t; v.z += Math.cos(w) * t; v.w = w; v.sw = 1; return false; } }
@@ -373,12 +375,18 @@ export class Volk {
       const sitzt = v.az === 'sitzen', az = this._zeigt(v), tief = HOCKT.has(az), rennt = v.az === 'flieht';
       // who sits is on the bench: the ground is the one in front of it
       const vor = sitzt ? 0.9 : 0;
-      g.position.set(v.x, (v.y ?? this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor)) - (sitzt ? 0.42 : 0), v.z); g.rotation.set(0, v.w, 0, 'YXZ'); koerperlage(g, v, this.uhr);
+      u.sitz = (u.sitz ?? +sitzt) + (sitzt - (u.sitz ?? +sitzt)) * Math.min(1, dt * 6);   // sits down and gets up, no jump
+      g.position.set(v.x, (v.y ?? this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor)) - 0.42 * u.sitz, v.z); g.rotation.set(0, v.w, 0, 'YXZ'); koerperlage(g, v, this.uhr);
       if (u.tief !== tief) u.hocke((u.tief = tief));
-      u.gehe(Math.sin(this.uhr * (rennt || v.tempo > 2 ? 13 : 7 * Math.min(1.3, v.tempo || 1)) + v.nr) * v.sw * (rennt || v.tempo > 2 ? 0.8 : 0.45));
+      // the stride grows and dies away; the legs only step as fast as the figure really moves
+      const lauf = rennt || v.tempo > 2;
+      u.weite = (u.weite || 0) + (v.sw - (u.weite || 0)) * Math.min(1, dt * 7);
+      u.phase = (u.phase ?? v.nr) + dt * (lauf ? 13 : 7 * Math.min(1.3, v.tempo || 1)) * (0.45 + 0.55 * (v.an ?? 1));
+      u.gehe(Math.sin(u.phase) * u.weite * (lauf ? 0.8 : 0.45));
       const T = g.children[0] && g.children[0].teil; pose(g, v, az, this.uhr, dt);
       const kopf = T && T.kopf && T.kopf.userData;
       if (kopf && kopf.nah) { const nah = !!auge && Math.hypot(v.x - auge.x, v.z - auge.z) < this.nah_; kopf.nah.visible = nah; kopf.fern.visible = !nah; }
+      if (kopf && kopf.lider) kopf.lider.visible = zwinkert(this.uhr, v.nr) || v.sturz > 0;   // eyes also shut while lying there
       if (v.hinkt > 0 && v.sw && T && T.bein_r) T.bein_r.rotation.x *= 0.25;
       g.updateMatrixWorld(true); g.traverseVisible((o) => this._lege(o));
     });
