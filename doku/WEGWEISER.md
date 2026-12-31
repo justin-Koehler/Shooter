@@ -53,6 +53,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
 | Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
 | Wind, Tiere, bewegte Kleinigkeiten | `quelle/stadt_regung.js`, Bewegungsarten in `brooklynriss.js` | |
+| Hunde an der Leine, Ratten; Tauben | `quelle/stadt_vierbeiner.js`, `stadttauben.js`, Anschluss in `unterwegs.js` | |
 | Häuser mit Eigenheiten, kleine Geschichten | `quelle/stadt_geschichten.js` | |
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |
 | Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js`, `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_innen.js` (Einrichtung), `raumlicht_revier.js` (Licht und bemalte Flächen je Raum) | `world/ikonische-stadt-bestand.md` |
