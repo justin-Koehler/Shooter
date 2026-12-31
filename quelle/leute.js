@@ -6,6 +6,7 @@
 //   technikerNetz  bl, br, rumpf, armL, armR, box, kegel, stelle(o, sw, zeit) front −z
 import * as THREE from 'three';
 import { GEMALT, setzeKopf, statur } from './koepfe.js';
+import { FIGUREN, BREITE, ZEILE, TEILE, male, feld } from './kleidmalerei.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
@@ -15,6 +16,43 @@ const GLUEHT = { reflex: 0.3, signal: 0.06, leucht: 2.2 };   // self-lit share p
 // roughness and metalness per art (= leute_bild.RAUH): skin and hair softer, eyes glossy, leather and lacquer shine
 export const RAUH = { matt: 0.82, mantel: 0.8, manteld: 0.8, mantelh: 0.8, haut: 0.6, haar: 0.5, glanz: 0.2, leder: 0.45, gummi: 0.9, lack: 0.35, metall: 0.32, reflex: 0.55, signal: 0.7, leucht: 0.5 };
 const TON = { mantel: 1, manteld: 0.72, mantelh: 1.2 };  // coat tones follow the tint farbe
+
+// Painted cloth (kleidmalerei.js): one atlas for everybody, a row painted when its figure is first built. The low levels
+// switch it off before anything is built (ohneKleidMalerei) and keep geometry and shader as they were.
+let _bemalt = true, _atlas = null; const _zeilen = new Set();
+export function ohneKleidMalerei() { _bemalt = false; }
+function kleidAtlas() {
+  if (_atlas) return _atlas;
+  const H = FIGUREN.length * ZEILE, t = new THREE.DataTexture(new Uint8Array(BREITE * H * 4).fill(128), BREITE, H);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return (_atlas = t);
+}
+// per vertex: where it lies round the axis of its part (x, height in the field 0..1, z) and the field in the atlas
+function malLage(g, name, knoten) {
+  const teil = /^rumpf$|^kommissar$/.test(knoten) ? 'rumpf' : /^arm_/.test(knoten) ? 'arm' : /^bein_/.test(knoten) ? 'bein' : null;
+  const p = g.attributes.position, n = p.count, mal = new Float32Array(n * 3), wo = new Float32Array(n * 4);
+  if (teil && FIGUREN.includes(name)) {
+    if (!_zeilen.has(name)) { const t = kleidAtlas(); male(t.image.data, name); _zeilen.add(name); t.needsUpdate = true; }
+    const [y0, y1] = TEILE[teil].y, f = feld(name, teil);
+    let tief = 0, hx = 0, hz = 0, m = 0;                                // an arm leans outwards: its axis goes to the hand
+    if (teil === 'arm') { for (let i = 0; i < n; i++) tief = Math.min(tief, p.getY(i)); for (let i = 0; i < n; i++) if (p.getY(i) < tief + 0.09) { hx += p.getX(i); hz += p.getZ(i); m++; } hx /= m || 1; hz /= m || 1; }
+    for (let i = 0; i < n; i++) {
+      const y = p.getY(i), a = tief ? Math.min(1, y / tief) : 0;
+      mal[i * 3] = p.getX(i) - hx * a; mal[i * 3 + 1] = (y - y0) / (y1 - y0); mal[i * 3 + 2] = p.getZ(i) - hz * a;
+      wo.set(f, i * 4);
+    }
+  }
+  return [new THREE.BufferAttribute(mal, 3), new THREE.BufferAttribute(wo, 4)];
+}
+// the fragment turns the position into the atlas: across = angle round the part, so the seam at the back cannot smear
+const MALEN = `#include <color_fragment>
+if (vFeld.z > 0.0) {
+  float rund = atan(vMal.x, -vMal.z) / 6.2831853 + 0.5;
+  vec2 q = vFeld.xy + vec2(rund, clamp(vMal.y, 0.0, 1.0)) * vFeld.zw;
+  vec2 dx = dFdx(vec2(rund, vMal.y)), dy = dFdy(vec2(rund, vMal.y));
+  dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5);
+  diffuseColor.rgb *= textureGrad(uKleid, q, dx * vFeld.zw, dy * vFeld.zw).rgb * 1.9921875;
+}`;
 
 // one material for every person: vertex colours; per vertex 'glueht' (self-lit share) and 'stoff' (roughness, metalness)
 let _koerper = null;
@@ -30,7 +68,14 @@ export function koerperStoff() {
       .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vGlueht;')
       .replace('float roughnessFactor = roughness;', 'float roughnessFactor = vStoff.x;')
       .replace('float metalnessFactor = metalness;', 'float metalnessFactor = vStoff.y;');
+    if (!_bemalt) return;
+    sh.uniforms.uKleid = { value: kleidAtlas() };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 mal;\nattribute vec4 malfeld;\nvarying vec3 vMal;\nvarying vec4 vFeld;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMal = mal;\nvFeld = malfeld;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uKleid;\nvarying vec3 vMal;\nvarying vec4 vFeld;')
+      .replace('#include <color_fragment>', MALEN);
   };
+  m.customProgramCacheKey = () => 'leute' + _bemalt;
   return (_koerper = m);
 }
 
@@ -50,7 +95,7 @@ export function malton(knoten, x, y, z, ny, leder = false) {
 
 // all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe, or with menge the instance colour
 const _c = new THREE.Color(), LAGER = new Map();
-function verschmelze(teile, farbe, menge, knoten) {
+function verschmelze(teile, farbe, menge, knoten, name) {
   const liste = teile.map(({ art, geo }) => {
     const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
     g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
@@ -76,13 +121,14 @@ function verschmelze(teile, farbe, menge, knoten) {
     const st = new Float32Array(n * 2), rau = RAUH[art] ?? 0.72, met = art === 'metall' ? 0.6 : 0.02;
     for (let i = 0; i < n; i++) { st[i * 2] = rau; st[i * 2 + 1] = met; }
     g.setAttribute('stoff', new THREE.BufferAttribute(st, 2));
+    if (_bemalt) { const [mal, wo] = malLage(g, STOFFE.test(art) ? name : null, knoten); g.setAttribute('mal', mal); g.setAttribute('malfeld', wo); }
     return g;
   });
   const g = liste.length > 1 ? mergeGeometries(liste) : liste[0];
   g.computeBoundingSphere();
   return g;
 }
-function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge, k.split(':')[1]))); return g; }
+function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge, k.split(':')[1], k.split(':')[0]))); return g; }
 
 // Elbows: the model's arm is one piece hanging from the shoulder; it is cut at the elbow so that it can bend
 // (crossed arms, hands in pockets, a phone at the ear). A ball in the joint closes the gap. -> { oben, unten, e, hand }
