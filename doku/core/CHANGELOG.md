@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Redaktion des Daily Pulse neu** (Justin, 31.12.): Maras voller Schreibtisch und eine Ermittlungswand als Blickfänge, dazu Empfang, Schreibtische, Kaffeeecke, Besprechungstisch, Aktenarchiv, Foto- und Aufnahmeecke und die Leiter zum Dach; Tageslicht durch Jalousien, Bürolampen, Backstein und Dunkelblau mit Senfgelb. Die Wand ist noch nicht bedienbar.
 - **Fahndung: Sicht, Suche, Verdacht** (Justin, 31.12.): AEGIS weiß nur, was sie sehen. Ohne Sichtkontakt suchen sie am letzten bekannten Ort; wer den Suchkreis verlässt oder lange genug versteckt bleibt, hängt sie ab. Ein Schuss nahe einer Streife macht sie erst misstrauisch, ein Treffer löst die Verfolgung aus. Bildschirme zeigen „Last seen“ statt Stufensymbole.
 
 - **Aufträge zum Geldverdienen** (Justin, 31.12.): Bei Nora ein Paket ausliefern (50–120 ₵, je nach Weg), bei RESTWERT ein Kopfgeld auf eine AEGIS-Einheit annehmen (80–250 ₵, gibt Fahndung). Lichtsäule und Karte zeigen das Ziel.
