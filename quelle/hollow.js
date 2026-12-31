@@ -10,6 +10,8 @@ export const HOLLOW_ARTEN = {
   // slow and heavy, three glowing cores: each one still whole when it dies becomes a Shard
   splinter: { leben: 130, tempo: 2.7, r: 0.65, h: 1.5, reichweite: 40, schaden: 20, punkte: 190, kopf: 1, hollow: true, nah: 2.6, hieb: 0.8, erholung: 1.3, kern: 26, knall: 1.1 },
   splitter: { leben: 28, tempo: 6.2, r: 0.32, h: 0.75, reichweite: 40, schaden: 6, punkte: 30, kopf: 1, hollow: true, kreis: 3.5, sprungAb: 1.2, sprungBis: 5, ducken: 0.55, fest: 0.14, rutschen: 0.9, pause: [0.9, 1.8], zugleich: 2, knall: 0.4 },
+  // the first one the player meets (erstes_hollow.js): a man a minute ago. Slow and jerky, one lunge it shows long before; forgiving on purpose
+  erster: { leben: 160, tempo: 2.4, r: 0.4, h: 1.8, reichweite: 40, schaden: 8, punkte: 120, kopf: 1.5, hollow: true, nah: 4.5, ducken: 0.9, satz: 0.4, sturz: 9, erholung: 1.6, knall: 0.8 },
   // floats, loads a scream. Counter: enough damage while it loads, or a wall between you and it
   screamer: { leben: 100, flug: 2.3, tempo: 3.4, r: 0.55, h: 2.05, reichweite: 45, halte: 15, schaden: 12, punkte: 210, kopf: 1.5, hollow: true, laden: 1.9, stopp: 24, weit: 17, pause: [3.4, 5], gestoert: 2.2, rufe: 2, ruftN: 2, hoechstens: 10, knall: 0.9 },
 };
@@ -136,6 +138,27 @@ function springer(S, g, dt, sp, extra, weit) {
 
 export const HOLLOW_DENKEN = {
   crawler: springer, splitter: springer,
+
+  erster(S, g, dt, sp, extra, weit) {
+    const a = g.a, k = g.k, m = { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) };
+    if (g.zoegert > 0 && g.az !== 'ducken' && g.az !== 'sprung') { g.zoegert -= dt; return m; }   // somebody said the name it had
+    if (g.az === 'ducken') {   // the spot is fixed when it crouches: stepping aside works
+      const L = g.landung; g.warn = { art: 'kreis', x: L.x, z: L.z, y: k.y, r: 1.1, f: 1 - Math.max(0, g.at) / g.atVoll }; m.schaut = blickZu(k.x, k.z, L.x, L.z);
+      if (g.at <= 0) { zu(g, 'sprung', a.satz); g.traf = false; ton(S, g, 'sprung'); }
+      return m;
+    }
+    if (g.az === 'sprung') {
+      const h = hinzu(k, g.landung.x, g.landung.z, a.sturz);
+      if (!g.traf && weit < a.r + sp.r + 0.5 && Math.abs(sp.y - k.y) < 1.5) { g.traf = true; treffeSpieler(S, g, sp, a.schaden, 'schlag'); }
+      if (g.at <= 0) zu(g, 'erholung', a.erholung);
+      return { ...h, schaut: g.gier };
+    }
+    if (g.az === 'erholung') { m.schaut = g.gier; if (g.at <= 0) zu(g, 'jagen', 0); return m; }
+    if (weit < a.nah && g.sieht && !g.still && Math.abs(sp.y - k.y) < 1.5) { zu(g, 'ducken', a.ducken); g.landung = { x: sp.x, z: sp.z }; ton(S, g, 'ausholen'); return m; }
+    g.gang2 = (g.gang2 || 0) + dt;
+    const z = g.sieht ? sp : wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo * (Math.sin(g.gang2 * 3.1) > -0.3 ? 1 : 0.1));   // stops and starts like a man who forgot how
+    return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) };
+  },
 
   splinter(S, g, dt, sp, extra, weit) {
     const a = g.a, k = g.k, m = { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) };

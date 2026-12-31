@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Das erste Hollow** (Justin, 31.12.): nach den sieben Sekunden steht ein Mann hinter einer HELIOS-Werbetafel, eine Frau nennt ihn Ben; er greift an, der Kampf zeigt Schießen, Bewegen, Rutschen, Axt und Hitze nacheinander, danach bleibt sein Mitarbeiterausweis liegen. Speicherpunkt CP06.
 - **Raubzug „The Last Withdrawal“** (Justin, 31.12.): bei Moth; drei Betroffene besuchen, das Team in der Wache, die Meridian Bank im Riss (wandernde Wände, AEGIS, eingeschlossene Kunden, eine Aufgabe je Held, Zahlenrad, Tresor mit HELIOS-Datenkapsel), Flucht zu Fuß, vier Entscheidungen mit 800 bis 8.000 ₵ und Folgen für den Ruf.
 - **Handgruß und Mrs. Alvarez** (Justin, 31.12.): geht Jonas an einem Kollegen vorbei, hebt er kurz die Hand und der Kollege erwidert den Gruß; die Nachbarin am Weg ist jetzt sichtbar alt (grauer Bob, gebeugt, Gehstock).
 - **Rettung am Auto: Greifen und Stützen** (Justin, 31.12.): Jonas' Hände greifen unter den Rahmen, die rechte klopft zweimal, beide ziehen den Fahrer heraus und halten ihn; Daniel legt den Arm über Jonas' Schulter, der Kopf hängt, ein Bein trägt kaum.
