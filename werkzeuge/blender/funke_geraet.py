@@ -75,9 +75,6 @@ def vorne():
         q = (T_.Q - m) @ R2.T; c = np.where((np.maximum(np.abs(q[:, 0]) - .0505, np.abs(q[:, 1]) - .0140) > 0)[:, None], hexf('d9a53e'), c)
         return mix(c, hexf('ffe9b8') + 0 * c, text('KELLER', q[:, 0], q[:, 1], 0.0190) * (q[:, 2] > 0))
     T.append(dose(m, (.110, .037, .009), R2, .0025, 'kunst', '1c2440', .0018, 90, mal_n, 'namensschild', dichte=2.4))
-    # Karabiner rechts am Gurt mit Schlaufe
-    k = g[-1].C[60] + g[-1].NN[60] * .010; T += karabiner(k, (0, -.10, -1), norm(np.cross(g[-1].NN[60], (0, 0, 1))), 'd9a53e', .070)
-    k = g[-1].C[66] + g[-1].NN[66] * .010; T += karabiner(k, (0, -.02, -1), norm(np.cross(g[-1].NN[66], (0, 0, 1))), 'c8242a', .060)
     return T
 
 
@@ -105,7 +102,7 @@ def guertel():
     T.append(relief('9', p + n * .0072, R, .036, .004, name='neun', art='metall', farbe='f2bd4b', ziel=200))
     for x in (-.075, .080):
         a = 40 if x > 0 else -34; q, nn = auf(a, 1.006, st, .008), aussen(a, 1.006, st); T.append(dose(q, (.020, .064, .011), rahmen(np.cross((0, 0, 1), nn), nn), .004, 'leder', '3b241c', .003, 60, None, 'schlaufe'))
-    return T + gluecksbringer(auf(24, .985, st, .016)) + leistenhaken()
+    return T + leistenhaken()
 
 
 def leistenhaken():
