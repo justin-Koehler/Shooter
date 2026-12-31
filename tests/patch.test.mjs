@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PATCH, Nagler, Geraete, Eigenbau, WAHL, mediZiel, buddyZiel, buddyFeuer, trifftKuppel, reparatur, gesicht, keineBoni, strahlen, imStrahl } from '../quelle/patch.js';
+import { PATCH, Nagler, Geraete, Eigenbau, WAHL, mediZiel, buddyZiel, buddyFeuer, trifftKuppel, reparatur, gesicht, strahlen, imStrahl } from '../quelle/patch.js';
 import { Haft, HAFT, haltbar, seite } from '../quelle/patchhaft.js';
 import { Raum, schraegerKasten } from '../quelle/kollision.js';
 
@@ -26,7 +26,6 @@ test('Ein Heiler und drei Geschütze; das älteste gleicher Art zieht um', () =>
   const G = new Geraete(), o = { x: 0, y: 0, z: 0 }, m = G.baue('medi', o), b = [0, 1, 2].map((x) => G.baue('buddy', { x, y: 0, z: 0 }));
   assert.equal(G.liste.length, 4); assert.equal(G.weicht('medi'), m); assert.equal(G.weicht('buddy'), b[0]);
   G.baue('buddy', { x: 9, y: 0, z: 0 }); assert.deepEqual(G.liste.filter((g) => g.art === 'buddy').map((g) => g.x), [1, 2, 9]); assert.ok(G.da(m.id));
-  const H = new Geraete({ ...keineBoni(), plaetze: 1 }); for (let i = 0; i < 6; i++) H.baue('buddy', o); assert.equal(H.liste.length, 4);
 });
 test('Umziehen füllt nichts auf; zerstört: der Platz kühlt für sich ab', () => {
   const G = new Geraete(), o = { x: 0, y: 0, z: 0 }, g = G.baue('buddy', o); G.baue('buddy', o); G.baue('buddy', o); G.schritt(0.7); G.schritt(10); G.treffe(g.id, 100);

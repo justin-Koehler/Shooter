@@ -1,11 +1,11 @@
 // FRACTURE: the subway train on Brooklyn's elevated railway – cars with roofs worth fighting on, one of them torn open, a train that comes
-// the other way out of a rift, low bridges, and the world that tips over for the Impossible Line. Collision and pictures; the rules are in infinity_zug.js.
+// the other way out of a rift and low bridges. Collision and pictures; the rules are in infinity_zug.js.
 import * as THREE from 'three';
 import { schraegerKasten } from './kollision.js';
 import { S, F, Form, lcg } from './brooklynform.js';
 import { bauStoff } from './brooklynstoff.js';
 import { zugdach } from './zugdach.js';
-import { Riss, stueck } from './fracturestuecke.js';
+import { Riss } from './fracturestuecke.js';
 
 export const GLEIS = 7.95, DACH = 11.2, WAGEN = 12.6, LUECKE = 0.7, SCHRITT = WAGEN + LUECKE;   // rail height, roof, length of a car, gap
 const { sin, cos, PI, min, max, abs, hypot } = Math, L = WAGEN / 2, B = 1.55, H = DACH - GLEIS, LOCH = [0.7, 4.1], BODEN = 1.15;
@@ -95,38 +95,4 @@ export function bruecke(gruppe, p) {
   if (!brueckenform) { const f = new Form(), ST = F('#24548a'), y = H + BRUECKE; for (const v of [-2.35, 1.98]) f.k(-0.14, 0.14, 0, y + 0.75, v - 0.12, v + 0.12, ST, S.metall, '', 0.03); f.k(-0.22, 0.22, y, y + 0.62, -2.5, 2.1, ST, S.metall, '', 0.04); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const a = -2.3 + i * 0.48; f.quad([s * 0.226, y + 0.06, a], [s * 0.226, y + 0.06, a + 0.24], [s * 0.226, y + 0.36, a + 0.36], [s * 0.226, y + 0.36, a + 0.12], F(i % 2 ? '#ff5a3a' : '#ffc63e'), S.leucht, [s, 0, 0]); } for (const v of [-1.5, 1.1]) { f.k(-0.3, 0.3, y + 0.62, y + 1.0, v - 0.16, v + 0.16, F('#1a2233'), S.lack, '', 0.03); for (const s of [-1, 1]) f.kugel(s * 0.3, y + 0.81, v, 0.11, 8, F('#ff3b30'), S.leucht); } brueckenform = f.geometrie(); }
   const n = new THREE.Mesh(brueckenform, (Bahn.stoff = Bahn.stoff || bauStoff())); n.castShadow = true; n.position.set(p.x, GLEIS, p.z); n.rotation.y = -p.w; gruppe.add(n); return n;
 }
-
-// --- the Impossible Line: Brooklyn as one group that tips over around the train, a tower front under the wheels, tracks and cars in the sky
-let turmform = null; const TURM = 26;
-function turm() {
-  if (turmform) return turmform; const f = new Form(), r = lcg(77), W = 17;
-  f.mit(new THREE.Matrix4().makeRotationX(-PI / 2), () => { const O = []; for (let i = 0; i < 8; i++) for (const y of [-W + 1.5, -W + 5, -W + 8.5, 5.5, 9, 12.5]) O.push([-TURM / 2 + 0.7 + i * 3.25, -TURM / 2 + 2.6 + i * 3.25, y, y + 2.4]); f.wand(TURM / 2, -W, W, O, F('#3b4a86'), S.beton, 0, -TURM / 2); for (const o of O) { f.laibung(o, 0.35, F('#27316a'), S.beton); const a = r(); f.quad([o[0], o[2], -0.3], [o[1], o[2], -0.3], [o[1], o[3], -0.3], [o[0], o[3], -0.3], F(a < 0.45 ? '#ffd27a' : a < 0.6 ? '#5fe6ff' : '#22306a'), a < 0.6 ? S.leucht : S.glas); } });
-  for (let i = 0; i < 8; i++) f.k(-TURM / 2 + i * 3.25 - 0.05, -TURM / 2 + i * 3.25 + 0.3, 0, 0.3, -W, W, F('#5a6bb0'), S.beton, 'u'); for (const z of [-W, W]) f.k(-TURM / 2, TURM / 2, -8, 0.2, z - 0.2, z + 0.2, F('#2e3b78'), S.beton);
-  for (const v of [-8, 0, 8]) { for (let i = 0; i < 26; i++) f.k(-TURM / 2 + i + 0.2, -TURM / 2 + i + 0.55, 0.3, 0.5, v - 1.3, v + 1.3, F('#8c5a44'), S.holz, 'u'); for (const s of [-0.78, 0.78]) f.k(-TURM / 2, TURM / 2, 0.5, 0.62, v + s - 0.05, v + s + 0.05, F('#aab5c4'), S.metall, 'u'); for (const s of [-1, 1]) f.k(-TURM / 2, TURM / 2, 0.32, 0.36, v + s * 1.55 - 0.05, v + s * 1.55 + 0.05, F('#ffd36a'), S.leucht, 'u'); }
-  return (turmform = f.geometrie());
-}
-const WELT = /^(brooklyn|himmelsriss|himmelsleben|wolken|autos|b_|leitlicht)/;
-const SCHRAEG = 0.95;
-export class Kippwelt {
-  // p: the pivot { x, y, z, w } in the world, w: the direction the train looks
-  constructor(scene, himmel, gruppe, p) {
-    this.scene = scene; this.himmel = himmel; this.p = p; this.o = new THREE.Group(); this.fort = [];
-    for (const c of [...scene.children]) { if (c === gruppe || !c.visible || c.isLight || c.isCamera) continue; if (WELT.test(c.name)) this.o.add(c); else if (c.isPoints) { c.visible = false; this.fort.push(c); } }
-    scene.add(this.o); this.o.matrixAutoUpdate = false; this.lokal = new THREE.Group(); this.lokal.position.set(p.x, p.y, p.z); this.lokal.rotation.y = -p.w; gruppe.add(this.lokal); this.gruppe = gruppe;
-    const st = Bahn.stoff = Bahn.stoff || bauStoff(); this.front = Array.from({ length: 9 }, () => { const n = new THREE.Mesh(turm(), st); n.receiveShadow = true; n.frustumCulled = true; this.lokal.add(n); return n; });
-    this.flug = Array.from({ length: 12 }, (_, i) => { const n = new THREE.Mesh(i % 4 === 3 ? stueck('taxi') : i % 4 === 2 ? stueck('gleis') : form(i % 4, 4, i % 3 ? 'zu' : 'geist'), st), r = lcg(i * 91 + 3); this.lokal.add(n); return { n, u: -120 + i * 24, v: (i % 2 ? 1 : -1) * (19 + r() * 22), y: 5 + r() * 26, a: r() * 6, b: r() * 6, g: 4 + r() * 9 }; });
-    this.stelle(0, 0, 0, 0);
-  }
-  // kipp: angle the world has turned (PI/2: up the wall, PI: head down); hoch: metres climbed; weg: metres driven; turm 1..0: the wall ends
-  stelle(kipp, hoch, weg, t, turmda = 1) {
-    const { p } = this, u = min(1, kipp / (PI / 2)), kopf = Math.max(0, kipp / (PI / 2) - 1), dreh = SCHRAEG * u * u * (1 - kopf), auf = new THREE.Vector3(0, 1, 0);
-    // tipped over the train's nose and turned a little, so that the city hangs beside the train and not only behind it
-    const q = new THREE.Quaternion().setFromAxisAngle(auf, dreh).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-sin(p.w), 0, cos(p.w)), -kipp)), f = new THREE.Vector3(cos(p.w), 0, sin(p.w)).applyAxisAngle(auf, dreh);
-    // the pivot of the world lies at the foot of the wall; the train has gone "hoch" along it
-    const M = new THREE.Matrix4().makeTranslation(p.x - f.x * hoch * u, p.y + kopf * hoch, p.z - f.z * hoch * u).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y0, -p.z)); this.o.matrix.copy(M); this.o.matrixWorldNeedsUpdate = true; if (this.himmel) this.himmel.quaternion.copy(q);
-    this.front.forEach((n, i) => { const u = ((i * TURM - weg) % (9 * TURM) + 9 * TURM) % (9 * TURM) - 3 * TURM; n.position.set(u, -0.62 - (1 - turmda) * 46, 0); n.visible = turmda > 0.02; });
-    for (const f of this.flug) { const u = ((f.u - weg * 0.55) % 288 + 288) % 288 - 120; f.n.position.set(u, f.y + sin(t * 0.7 + f.a) * 1.5, f.v); f.n.rotation.set(f.a + t * 0.12, f.b + t * 0.09, sin(t * 0.3 + f.a) * 0.6); }
-  }
-  weg() { this.o.matrix.identity(); this.o.updateMatrixWorld(true); for (const c of [...this.o.children]) { this.scene.add(c); c.updateMatrixWorld(true); } this.scene.remove(this.o); for (const c of this.fort) c.visible = true; if (this.himmel) this.himmel.quaternion.identity(); this.gruppe.remove(this.lokal); }
-}
-export { Riss, klemm };
+export { Riss };

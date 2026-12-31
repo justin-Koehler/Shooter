@@ -1,5 +1,5 @@
-// Menü, Heldenauswahl und Infinity-Karten (doku/sound-und-musik.md, Abschnitt 24 P1). Alles über den Regler „interface“.
-// ton(a, w): a = data-a des Knopfs, 'hover' oder 'karten' (Angebot erscheint, w = Anzahl); bei 'inf' ist w die Kartengruppe.
+// Menü und Heldenauswahl (doku/sound-und-musik.md, Abschnitt 24 P1). Alles über den Regler „interface“.
+// ton(a, w): a = data-a des Knopfs, 'hover' oder 'karten' (Angebot erscheint, w = Anzahl).
 const START = /^(fortsetzen|mission|platz|infinity|aegis|lockdown|mission|training|neu|nochmal)/;
 
 export function menueKlang(klang) {
@@ -17,15 +17,6 @@ export function menueKlang(klang) {
       }
       if (a === 'karten') {                                 // jede Karte: Papier, dann Einrasten
         for (let i = 0; i < w; i++) { s(0.09, 4200, 0.1, 'highpass', 0, i * 0.14, { an: 0.03 }); s(0.025, 1900, 0.14, 'bandpass', 5, i * 0.14 + 0.08); t('sine', 520 + i * 130, 520 + i * 130, 0.12, 0.05, i * 0.14 + 0.08); }
-        return;
-      }
-      if (a === 'inf') {                                    // gewählte Karte: Stempel, dazu die Farbe ihrer Gruppe
-        s(0.12, 320, 0.3, 'lowpass', 1); s(0.03, 2600, 0.18, 'bandpass', 5);
-        if (w === 'Axe') K._metall([1400, 2150, 3300], 0.45, 0.09, o(0.07));
-        else if (w === 'Heat') { s(0.5, 900, 0.18, 'bandpass', 0.7, 0.06, { an: 0.2 }); t('sawtooth', 160, 420, 0.4, 0.06, 0.06); }
-        else if (w === 'Tank') { s(0.35, 3600, 0.14, 'highpass', 0, 0.07); t('sine', 140, 60, 0.25, 0.2, 0.06); }
-        else if (w === 'Rifle') { s(0.04, 1300, 0.22, 'bandpass', 6, 0.08); s(0.04, 2100, 0.22, 'bandpass', 6, 0.17); }
-        else { t('triangle', 660, 660, 0.16, 0.09, 0.07); t('triangle', 990, 990, 0.3, 0.09, 0.17); }
         return;
       }
       s(0.03, 2200, 0.16, 'bandpass', 5); t('square', 240, 150, 0.06, 0.07);

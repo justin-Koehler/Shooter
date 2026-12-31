@@ -41,7 +41,7 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 | Mission 01 | „The Refused Order“ (`quelle/mission01.js`): Ausrücken, Hydrant löscht den Platz, Tür zum Coffee House, erste Hollow, verweigerter Befehl, Feuer lädt die Axt, Schmelzschlag durch die Stahltür, Familien schützen, Hinterhof, Bulwark, das Haus stürzt ein, Captain Ruiz deckt Jonas. Start über „Story“ im Menü, Test mit `?stadt=brooklyn&modus=mission01` (`&schritt=N`), Schluss allein mit `?szene=haus` | Stimmen, eigene Musik zum Schluss, Länge und Schwierigkeit im Spieltest |
 | Schwierigkeit | STORY bis GODSLAYER, CUSTOM, DIRECTOR und Belohnungen, siehe [schwierigkeit.md](schwierigkeit.md) | Spieltest auf jeder Stufe. Instabilitätsstufen für FRACTURE |
 | Interaktionen | Zerstörbare Umgebung in Brooklyn: Schaufenster, Holz- und Metalltüren, Hydrant, Laterne, Stromkasten, Automat, Feuerlöscher, Marktstand und mehr, dazu Stahltür und Druckflasche | Mission 01 erklärt Hydrant, Holztür und Stahltür. Die übrigen Gegenstände noch einführen |
-| Infinity | FRACTURE mit allen Helden: 39 Karten für Funke, 81 für Ballast, Patch, Ori und Chalk, Boss alle fünf Ebenen | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
+| Infinity | FRACTURE mit allen Helden, Boss alle fünf Ebenen, ohne Karten und Sonderräume | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
 | Performance | Missionsbeginn von Lockdown: „hoch“ 160 Aufrufe und 1,05 Mio. Dreiecke, „mittel“ 173 und 0,89 Mio., „niedrig“ 157 und 0,75 Mio. | „niedrig“ zeichnet dreimal so viele Dreiecke wie das Budget von 250.000. Bildrate auf echter Hardware nie gemessen |
 | Qualität | Mission 01 läuft mit dem Automaten vom Start bis zum Sieg, Lockdown bis zum Sieg über Goliath, beide ohne Konsolenfehler | Der Automat wird geheilt und spielt schneller als ein Mensch. Durchgang auf Platzhalter, Spielzeit von 12 bis 18 Minuten messen |
 
@@ -70,83 +70,11 @@ Was zu Gegnern, Goliath, Infinity, Ballast und Patch schon gebaut ist. Die Vorga
 
 **Stand der Umsetzung.** Die fünf Rollen, Goliath, dazu Marksman, Breacher, Commander, Warden, Crawler, Splinter und Screamer sind im Spiel und im Menüpunkt „AEGIS Trial“ nacheinander spielbar. „AEGIS Patrol“ zeigt den Gegner-Direktor in drei Runden. AEGIS teilt Sichtungen, der Commander reagiert auf das Verhalten des Spielers, sein Tod bringt die Gruppe durcheinander, Soldaten zeigen Überraschung und Angst (`quelle/absprache.js`, `quelle/direktor.js`). Geprüft mit Regeltests und automatischen Durchläufen im Browser ohne Konsolenfehler, mit automatisch geheiltem Spieler und abgeschaltetem Bild. Offen: Test durch Menschen, Bildrate auf echten Geräten, Schwierigkeit (alle Werte sind Startwerte), Brooklyn-Karte, Anzeige für Koop-Gäste, Einbau in Lockdown.
 
-### Umgesetzter Stand · 30.12.2026
+### Infinity
 
-Der Endlosmodus PANTHEON – FRACTURE steht im Hauptmenü unter Infinity und startet in Brooklyn (`?stadt=brooklyn&modus=infinity`), allein, mit jedem spielbaren Helden (`&held=ori`). Vorgabe ist [infinity-fracture.md](infinity-fracture.md).
+Was heute gilt: [GAMEPLAY](gameplay/GAMEPLAY.md#infinity-fracture). Vorgabe war [infinity-fracture.md](infinity-fracture.md); Karten, Händler, göttliche Gesetze, Portale und Sonderräume sind seit 31.12. ganz heraus (Justin), der alte Stand liegt auf `archiv/infinity-mit-karten`.
 
-- **Rhythmus.** Jede Ebene ist ein Raum. Bosse: Schrottkönig (5, 25), Schaffner (10), Architekt (20), Echo (30), auf Ebene 15 ein Elitetrupp. Nach einem Hauptboss gibt es ein göttliches Gesetz und die Wahl, auszusteigen oder weiterzugehen. Der Ausstieg bringt 10 % der Punkte je Boss.
-- **Räume.** 13 Arten, nie dieselbe zweimal hintereinander. Der Parkour führt über Hochbahn, schwebende Straßenstücke und Dächer, der Zugüberfall spielt auf der fahrenden Hochbahn. Beide gibt es nur in Brooklyn. Nach zwei Kämpfen ist immer ein ruhiger Weg dabei.
-- **Portale.** Neun Farben, mit bewegter Vorschau und Gefahrenzeichen. Sie stehen nur dort, wo der Spieler zu Fuß hinkommt (`erreichbar` in `quelle/infinity_raeume.js`).
-- **Abschlussseite.** Jeder Lauf wird eine Comic-Ausgabe. `infinityende.js` merkt sich die Momente und schreibt Titel und Satz, `comicstudio.js` stellt sie nach dem Tod mit Figuren nach und fotografiert sie von außen, `comicfilter.js` zeichnet um und sortiert schlechte und doppelte Bilder aus, `comicblatt.js` malt Seite und Cover (fünf Heldenstile, sieben Coverarten). Aufbau in vier Sekunden, jede Taste überspringt, R startet sofort neu.
-- **Comicregal.** `comicregal.js`, Collection → Comic shelf. Bis zu 60 Ausgaben im Browser (IndexedDB), Favoriten werden nie gelöscht. Rekordvergleich, Build, gleicher Seed, Bild speichern oder teilen.
-- **Karten je Held.** `quelle/infinity_helden.js`. Darin stehen Justins Karten: B1 bis B10 und P1 bis P10 (Report, Kapitel 7) sowie je acht für Ori und Chalk (Heldenblatt, Abschnitt 12), dazu eigene. Karten ändern die Wertetafel des Helden (`BALLAST`, `BONI`, `ORI`, `CHALK`) für die Dauer des Laufs, danach wird alles zurückgestellt. Neue Fähigkeiten hängen an Schaltern (`karte`), die ohne Karte 0 sind. Ein neuer Held in `TRIO` kann sofort starten und bekommt die allgemeinen Karten.
-- **Abweichung.** „Straßenkunst“ gab eine zusätzliche Zeichnung. Seit es keine Obergrenze mehr gibt, halten Zeichnungen damit 50 % länger.
-- **Parkour, Zug, HUD.** Schwebende Stadtteile und goldene Dimensionsringe (`fracturestuecke.js`), neuer Zug mit Gegenzügen, Abkoppeln und Fahrt durch den Riss, ab Ebene 6 The Impossible Line (`fracturezug.js`, `infinity_zug.js`). Vom Zug gefallene Roboter scheiden aus, Drohnen halten mit.
-- **Offen.** Helden-Echos und Instabilitätsstufen 0 bis 10 (von Justin angehalten), Button (noch nicht im Hauptstand), Balance der Heldenkarten: bisher spielten nur Automaten, langsamere Helden brauchen für den ersten Boss deutlich länger. Rückmeldung von Justin: [fracture-rueckmeldung.md](fracture-rueckmeldung.md).
-- **Obergrenzen.** Karten addieren sich, `GRENZE` und `GRENZEN` begrenzen die Summe. Der dauerhafte Spielstand bekommt nie mehr Schaden, nur Rekorde und Entdeckungen.
-- **Schwierigkeit.** Leben der Gegner höchstens das 2,4-Fache, Schaden 0,55 auf Ebene 1 bis höchstens 1,7. Tiefer kommen mehr Gegner statt zäherer.
-
-| Seltenheit | Gruppe | Karte | Wirkung im Spiel | Stufen |
-|---|---|---|---|---|
-| Gewöhnlich | Rifle | Oiled Bolt | Reload 12% faster | 2 |
-| Gewöhnlich | Rifle | Big Magazine | +6 rounds in the magazine | 2 |
-| Gewöhnlich | Rifle | Hot Rounds | Rifle hits 12% harder | 3 |
-| Gewöhnlich | Axe | Sharp Edge | Axe hits 15% harder | 3 |
-| Gewöhnlich | Hero | Plating | Take 10% less damage | 3 |
-| Gewöhnlich | Hero | Thick Coat | +45 max health | 3 |
-| Gewöhnlich | Hero | Light Boots | Move 7% faster | 2 |
-| Gewöhnlich | Hero | Chain | Combo lasts 1 s longer | 2 |
-| Ungewöhnlich | Rifle | Rapid Cycle | Rifle fires 10% faster | 2 |
-| Ungewöhnlich | Rifle | Rebound | Bounced rounds keep a quarter more of their damage | 1 |
-| Ungewöhnlich | Heat | Ember Core | Shots heat the rifle 20% faster | 2 |
-| Ungewöhnlich | Heat | Long Flame | White-heat flame: +2 m reach, 12% more damage | 2 |
-| Ungewöhnlich | Tank | Spare Tank | Carry one more pressure tank | 1 |
-| Ungewöhnlich | Axe | Quick Swing | Light axe strikes 12% faster | 2 |
-| Ungewöhnlich | Axe | Wide Arc | The heavy sweep reaches 0.8 m further | 2 |
-| Ungewöhnlich | Hero | Scavenger | Robots drop health and power-ups more often | 2 |
-| Selten | Rifle | Second Angle | Rounds bounce one more time | 1 |
-| Selten | Rifle | Trick Shot | Bounced hits fill the ember cells much faster | 1 |
-| Selten | Rifle | Physics Lesson | Bounced rounds bend towards the next robot in sight | 1 |
-| Selten | Rifle | One More Round | Precision hits put 2 rounds back into the magazine | 1 |
-| Selten | Axe | Harvest | Axe kills heal 12 | 2 |
-| Selten | Slide | Firefighter of the Month | Every slide leaves a wide trail of fire, even with a cold rifle | 1 |
-| Selten | Slide | Fire Trail | The trail of a hot slide burns 2 s longer and 50% hotter | 1 |
-| Selten | Slide | Momentum | A hit in a slide brings the next slide 1 s closer, once per slide | 1 |
-| Selten | Hero | Leech | Every kill heals 4 | 2 |
-| Episch | Rifle | Shatter Rounds | A bouncing round throws 2 shards at robots near the wall | 1 |
-| Episch | Heat | Backdraft | Venting leaves 2 heat levels in the rifle | 1 |
-| Episch | Heat | Melting Point | The rifle keeps its heat when you reload. At 100% it becomes a flamethrower for 3 s | 1 |
-| Episch | Heat | Hellhound | Burning robots explode when they fall and set the others on fire | 1 |
-| Episch | Tank | Double Pressure | A tank bursts into 3 smaller tanks that blow up, too | 1 |
-| Episch | Tank | Rocket Valve | A tank sent off with V hits twice as hard on its way | 1 |
-| Episch | Slide | Kinetic Energy | After a slide the rifle fires 35% faster for 3 s | 1 |
-| Legendär | Rifle | Bullet Storm | Precision hits throw 2 extra rounds at other robots | 1 |
-| Legendär | Rifle | Pinball | Every bounce makes a round 30% stronger instead of weaker | 1 |
-| Legendär | Heat | Burning Heart | Kills in White Heat keep it burning 0.6 s longer, up to 6 s | 1 |
-| Legendär | Heat | Firestorm | In White Heat three burning axes circle around you | 1 |
-| Legendär | Axe | Valkyrie | Hold V and let go: the axe flies, cuts through everybody and comes back | 1 |
-| Legendär | Hero | The Order | Every 8th robot you beat rises again and fights for you | 1 |
-| Göttlich | Rifle | Infinite Angle | Rounds bounce 3 more times and lose less each time | 1 |
-
-| Fluch | Gewinn | Preis |
-|---|---|---|
-| Glass Cannon | +100% damage | Half of your max health |
-| Adrenaline | Double rate of fire | Half a magazine |
-| Blood Contract | Every kill heals 10 | Hearts, repairs and stations heal nothing |
-| Last Breath | Triple damage below 30% health | You cannot heal above 50% |
-| Kamikaze | Explosions hit 120% harder and reach 30% further | Your own explosions hurt you |
-| Greed | Twice the Aether shards | More marked and elite robots |
-| Unpredictable | Two legendary cards at once | After every boss one of them is swapped |
-
-| Fusion | Aus | Wirkung |
-|---|---|---|
-| Marble Maze | Pinball + Physics Lesson | Rounds jump on from robot to robot, up to 4 times, stronger every time |
-| Solar Explosion | Double Pressure + Firestorm | Every tank leaves a sun of fire that hunts the robots |
-| Boomerang Axe | Valkyrie + Pinball | The thrown axe jumps between up to 6 robots, stronger every time |
-
-**Geprüft.** Regeltests in `tests/infinity.test.mjs`. `STADT=brooklyn node tests/infinity_spiel.mjs [Seed] [Ebenen] mensch` spielt das echte Spiel mit ungenauem Zielen, Reaktionszeit und ohne Heilung von außen. 13 ausgewertete Läufe nach der letzten Abstimmung endeten auf Ebene 9, 9, 10, 12, 13, 16, 21, 27, dreimal 30 und zweimal kamen sie über 30 hinaus. Der Automat braucht bis Ebene 30 etwa 21 bis 25 Minuten, er weicht aber nicht aus und liest keine Karten.
-
-**Offen.** Kein Mensch hat bisher einen ganzen Lauf gespielt, auch den Parkour nicht: der Automat springt nicht selbst durch die Ringe. Bildrate auf echtem Rechner nicht gemessen. Weitere Arenen (Station-9-Platz, Transit Depot), Karten für andere Helden, Parallelwelten und Koop.
+**Geprüft.** Regeltests in `tests/infinity.test.mjs`. `STADT=brooklyn node tests/infinity_spiel.mjs [Seed] [Ebenen] mensch` spielt das echte Spiel mit ungenauem Zielen und Reaktionszeit.
 
 ## Gegner: Leistung und Fairness (30.12.)
 
@@ -243,7 +171,6 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Magnetisch ist jeder feste Kasten aus Stahl (Hochbahn, Stützen, Container). `magnet: true` oder `false` am Kasten geht vor. Die Kamera bleibt waagerecht.
 - Zurückgeholte Geräte behalten Restleben und Restzeit. Erst nach der Abklingzeit sind sie wieder voll.
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Medi 20 s mit 11 Leben/s, Buddy 22 s, Bumper 40 s, Dome 9 s (mit Nägeln bis 13 s) und 260 Schild, Mech 12 s mit 400 Panzerung.
-- Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten stehen in `infinity_helden.js`.
 - Neu gestaltet nach Justins Stil-Urteil: Figur mit großem Werkzeugrucksack, Stickern und mattem, bemaltem Lack (54.000 Dreiecke), 15 Gesichter, Buddy (13.000), Medi (9.000), Schrott-Mech mit Taxianzeige und sichtbaren Modulen (69.000), Cockpit mit Monitor und drei Akkus als Restzeit (21.000), Kuppel innen fast durchsichtig.
 - Schwarzes Kuppelbild: Der alte Shader konnte eine negative Basis potenzieren, ein ungültiger Bildpunkt macht über das Leuchten das ganze Bild schwarz. Beides ist abgesichert. Das Bild selbst ließ sich im Software-Renderer nicht nachstellen, also auf echter Grafikkarte prüfen.
 - **Pausiert seit 30.12.2026** (Justin, zuerst Ori und Chalk). Nach dem Umbau liefen alle Tests und die Browserprobe in Brooklyn, noch nicht Lichthafen und das automatische Spiel.

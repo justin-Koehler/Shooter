@@ -31,7 +31,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
 | Schwierigkeit | `quelle/schwierigkeit.js`, `schwierigspiel.js`, `schwierigbild.js` | `schwierigkeit.md` |
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
-| FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_karten.js` | `infinity-fracture.md` |
+| FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_bosse.js` | `infinity-fracture.md` |
 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Infinity ohne Karten und Sonderräume** (Justin, 31.12.): jedes Level ist ein Kampf, das nächste kommt von selbst; Gegner und Bosse wachsen flacher. Dabei behoben: Infinity stürzte seit dem HUD-Abbau in jedem Bild ab (auch der Zug in der Story rief die fehlende Anzeige auf).
 - **Kleinerer erster Download** (31.12.): bis zum Menü etwa 12 statt 31,5 MB. Stimmen, Physik, gemalte Autos und Kampfmusik laden erst, wenn das Menü steht (`quelle/spaeter.js`); Aufnahmen von Sätzen, die das Spiel nicht mehr sagt, sind aus `stimmen.mp3` entfernt (10,3 → 5,4 MB). Das Missionsfeld verdeckt keine Hinweise mehr.
 - **Station 9: Figuren bewegen sich** (31.12.): Schritte ohne Rutschen, Blicke, Gesten beim Sprechen; in Mission 1 reagieren die Leute am Unfall nacheinander, und Funkes Hände greifen an Tür und Kapsel. In Mission 2 läuft der Diebstahl als eigene Szene (Rempler, Noras Kaffee, Griff an die leere Tasche), die Diebin landet, schaut sich um und bremst.
 - **Kein Absturz mehr am Endbildschirm kurz nach dem Start** (31.12.): „Something went wrong“, wenn die Heldenmodelle noch luden. `quelle/lobby.js`

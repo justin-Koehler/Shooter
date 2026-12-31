@@ -5,6 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 31.12., 00:28 | „Karten Komplett raus sonderräume komplett raus“: Infinity ohne Upgrade-Karten und ohne Sonderräume. **Lesart:** auch ohne ruhige Räume, Ereignisse, Aether und das Echo des letzten Laufs; Gegner und Bosse flacher, weil der Held nicht mehr wächst (**Vorschlag**). Archiv: `archiv/infinity-mit-karten` |
 | 31.12., 00:12 | Bremsende Regeln gelöscht („alle löschen“): Bild zu jedem Ergebnis, Prüfung durch QA vor Upload, alle Tests und Neubauen als Pflicht, Pflichtlektüre je Rolle, Veröffentlichen nach jeder Änderung (Skill `sparsam`) |
 | 31.12., 00:08 | Alle Agentenrollen gelöscht („ok lösche alle agenten rollen die wir definiert haben“). Hebt das Agentensystem von 15:25 und 15:35 auf. `agents/`, Arbeitsblätter und Übergabevorlage sind entfernt. Regeln, Aufgaben, Fehler und Vorgaben bleiben. Ältere Einträge, die eine Rolle nennen, meinen heute den Bereich |
 | 16:27 | Modellieren und Design machen wieder die Rollen. Hebt die Regel von 16:18/16:20 (Justin modelliert selbst) auf. Seine gelieferten Modelle Haus und Laterne (Heights R01, L01) bleiben |

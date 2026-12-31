@@ -11,7 +11,7 @@ Mias Kuscheltier, durch den Riss lebendig. Sucht Mia und trägt ihr Armband.
 Liebevoll, mutig, tollpatschig. „Solange ich da bin, musst du keine Angst haben.“
 
 ## Gameplay-Rolle
-Tank für Einsteiger. Kernmechanik Füllung. Zahlen: `quelle/button.js`, Karten für FRACTURE: `quelle/infinity_helden.js` (**Vorschlag**, 15 Karten in den Gruppen Paws, Stuffing, Hugs).
+Tank für Einsteiger. Kernmechanik Füllung. Zahlen: `quelle/button.js`.
 
 ## Körpergröße und Proportionen
 225 cm (älter: 235 cm, so ist er gebaut). Bauch vom Brustvolumen absetzen, Arme weiter vom Körper, Pfoten größer, Füße breiter. Kollision 2,20 m, Radius 0,50 m, Augen 1,95 m. Muss durch die Missionszugänge passen.

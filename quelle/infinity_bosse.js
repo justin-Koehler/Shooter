@@ -2,33 +2,25 @@
 //   schrott    The Scrap King     pulls cars and scrap in as armour – shoot the magnets, then he stands there naked
 //   schaffner  The Conductor      sends trains across the arena, the rails glow first – from a train's roof he takes double damage
 //   architekt  The Architect      rebuilds the arena: walls grow, the street folds, cover becomes a trap
-//   echo       The Echo           Funke with the player's own cards, every attack is announced
+//   echo       The Echo           Funke as a mirror: shots, sun, tanks, axe and slide, every attack is announced
 // new Kampf(L, name, level): L is InfinityLauf. schritt(dt), anzeige() for the boss bar, weg().
-import { karte } from './infinity_karten.js';
 import { mauern, zugStoss } from './infinitykoop.js';
 
 export const BOSS = {
-  schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'breacher', leben: 2400, ruestung: 300, gross: 1.5, tipp: 'Shoot the magnets' },
-  schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 8000, ruestung: 400, gross: 1.7, tipp: 'Fight him from a train roof' },
-  architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 13500, ruestung: 600, gross: 1.75, tipp: 'Watch the ground' },
-  echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 19000, ruestung: 800, gross: 1.06, tipp: 'It has your own cards' },
+  schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'breacher', leben: 1800, ruestung: 220, gross: 1.5, tipp: 'Shoot the magnets' },
+  schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 4500, ruestung: 250, gross: 1.7, tipp: 'Fight him from a train roof' },
+  architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 6500, ruestung: 350, gross: 1.75, tipp: 'Watch the ground' },
+  echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 8500, ruestung: 450, gross: 1.06, tipp: 'Every attack is announced' },
 };
 // Scrap King, am 30. Dezember abgeschwächt („der scrap king ist zu stark“): Werte eigen. nimmt: Schaden durch den Schrott; flickt: Rüstung je Magnet und Sekunde
 const SCHROTT = { hieb: 0.85, nimmt: 0.6, magnet: 55, zieht: 9, flickt: 22, voll: 1, wurf: 17, regen: 16, pause: [4.6, 3.8] };
 const ROT = [1.5, 0.3, 0.15], GOLD = [1.5, 1.1, 0.3], VIOLETT = [0.9, 0.4, 1.5], ZONEN_MAX = 40, FARBE = new Map([[ROT, 0xff3b20], [GOLD, 0xffb020], [VIOLETT, 0xa45cff]]);
 const hyp = Math.hypot;
 
-// what the echo learns from the player: groups of cards → an attack
+// the attacks of the echo, one after the other
 const KOENNEN = {
-  kugeln: { gruppe: 'Rifle', ruf: 'It shoots like you' }, sonne: { gruppe: 'Heat', ruf: 'Your fire is hunting you' }, tanks: { gruppe: 'Tank', ruf: 'Your tanks are falling' },
-  axt: { gruppe: 'Axe', ruf: 'It throws your axe' }, sturm: { gruppe: 'Slide', ruf: 'It slides like you' },
+  kugeln: 'It shoots like you', sonne: 'Your fire is hunting you', tanks: 'Your tanks are falling', axt: 'It throws your axe', sturm: 'It slides like you',
 };
-export function echoKoennen(stufen) {
-  const je = {}; for (const id of Object.keys(stufen)) { const k = karte(id); if (k) je[k.gruppe] = (je[k.gruppe] || 0) + (1 + k.rang) * stufen[id]; }
-  const L = Object.entries(KOENNEN).filter(([, v]) => je[v.gruppe]).sort((a, b) => je[b[1].gruppe] - je[a[1].gruppe]).map(([k]) => k);
-  return L.length ? L.slice(0, 4) : ['kugeln'];
-}
-
 export class Kampf {
   constructor(L, wer, n) {
     this.L = L; this.wer = wer; const d = L.d, B = this.B = BOSS[wer], q = L._ort(12, 20), f = L.P.plan.leben * (n > 30 ? 1.4 : 1);
@@ -37,9 +29,8 @@ export class Kampf {
     Object.assign(g, { welleN: n, geprueft: true, elite: B.name, zurueckGewesen: true, teile: null, gewarnt: true, leben: Math.round(B.leben * f), ruestung: Math.round(B.ruestung * f) }); g.max = g.leben; this.voll = g.ruestung;
     g.regel = (k) => this._regel(k); g.bild = wer; g.zaeh = true;
     this.t = 0; this.uhr = 4; this.nr = 0; this.zonen = []; this.zuletzt = 0; this.alt = g.leben + g.ruestung; this.phase = 1; this.magnete = []; this.bau = []; this.zug = null; this.spaet = [];
-    this.offen = 0; this.koennen = wer === 'echo' ? echoKoennen(L.ich.stufen) : [];
+    this.offen = 0;
     L.A.banner(B.name, B.titel, 4, 'rot'); L.A.ziel(B.tipp); d.bossMusik(true); L.K.warnung(0);
-    if (wer === 'echo') L.A.hinweis(`It has learned: ${this.koennen.map((k) => KOENNEN[k].gruppe).join(' · ')}`, 5);
   }
   // k: who hits (online: the partner)
   _regel(k = this.L.d.spieler.k) {
@@ -156,8 +147,8 @@ export class Kampf {
     if (this.sprint > 0) { this.sprint -= dt; const s = this.richtung; g.tempo = 15; d.raum.bewege(g.k, s.x * 15 * dt, s.z * 15 * dt, dt, d.gefecht.extra); if ((this.feuerWeg = (this.feuerWeg || 0) - dt) <= 0) { this.feuerWeg = 0.08; const f = S.feuerfeld(g.k.x, g.k.z, 1.1, 4, 0, true); L.P.wunder.feuer.push(f); } if (hyp(k.x - g.k.x, k.z - g.k.z) < 1.6 && !(this.stossUhr > 0)) { this.stossUhr = 1; d.schade(28, g.k.x, g.k.z); } if (this.sprint <= 0) g.gesteuert = false; }
     this.stossUhr = Math.max(0, (this.stossUhr || 0) - dt);
     if (!dran) return;
-    const was = this.koennen[this.nr % this.koennen.length], l = hyp(o.x - g.k.x, o.z - g.k.z) || 1, dx = (o.x - g.k.x) / l, dz = (o.z - g.k.z) / l;
-    L.A.hinweis(KOENNEN[was].ruf, 1.5); d.zone(g.k.x, g.k.z, 2.4, VIOLETT, 0.8); L.K.warnung(0);
+    const was = Object.keys(KOENNEN)[this.nr % Object.keys(KOENNEN).length], l = hyp(o.x - g.k.x, o.z - g.k.z) || 1, dx = (o.x - g.k.x) / l, dz = (o.z - g.k.z) / l;
+    L.A.hinweis(KOENNEN[was], 1.5); d.zone(g.k.x, g.k.z, 2.4, VIOLETT, 0.8); L.K.warnung(0);
     if (was === 'kugeln') for (let w = 0; w < 2 + E.phase; w++) this.spaeter(0.8 + w * 0.45, () => { if (g.leben <= 0) return; const a0 = Math.atan2(o.z - g.k.z, o.x - g.k.x); for (let i = -3; i <= 3; i++) S.schiesse({ x: g.k.x, y: g.k.y + 1.35, z: g.k.z, vx: Math.cos(a0 + i * 0.13) * 26, vy: (o.y + 1 - g.k.y - 1.35) / l * 26, vz: Math.sin(a0 + i * 0.13) * 26, schaden: 8 * S.staerke, art: 'bolzen', rest: 2.4, farbe: 1 }); });
     if (was === 'sonne') { this.sonne = { x: g.k.x, z: g.k.z, uhr: 7, nr: this.nr }; }
     if (was === 'tanks') for (let i = 0; i < 4 + 2 * E.phase; i++) { const w = i * 1.7; this.zone(o.x + Math.cos(w) * (i ? 4.5 : 0), o.z + Math.sin(w) * (i ? 4.5 : 0), 3.1, 1.3 + i * 0.18, 20, GOLD); }
