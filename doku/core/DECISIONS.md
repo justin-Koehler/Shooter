@@ -5,6 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 31.12., 14:41 | „die faltung der gegner muss länger dauern“ und „oris ultimate muss länger dauern bis man sie hat“ (14:40). **Lesart:** ausdrückliche Ausnahme von der Ori-Regel (16:03), nur diese zwei Zeitwerte; Drache, Wirkung und Abklingzeit bleiben. Faktoren 2 und 1,5 sind unser Vorschlag |
 | 31.12., 00:37 | „mach erstmal patch und button ins archiv“: beide Helden aus dem Spiel, Archiv `archiv/patch-button`. Ballast bleibt, wie er ist. **Lesart:** Patchs Funksätze in „Lockdown“ und Orte mit seinem Namen („Patch's lab“) bleiben, sie gehören zur Geschichte und zur Stadt |
 | 31.12., 00:28 | „Karten Komplett raus sonderräume komplett raus“: Infinity ohne Upgrade-Karten und ohne Sonderräume. **Lesart:** auch ohne ruhige Räume, Ereignisse, Aether und das Echo des letzten Laufs; Gegner und Bosse flacher, weil der Held nicht mehr wächst (**Vorschlag**). Archiv: `archiv/infinity-mit-karten` |
 | 31.12., 00:12 | Bremsende Regeln gelöscht („alle löschen“): Bild zu jedem Ergebnis, Prüfung durch QA vor Upload, alle Tests und Neubauen als Pflicht, Pflichtlektüre je Rolle, Veröffentlichen nach jeder Änderung (Skill `sparsam`) |
