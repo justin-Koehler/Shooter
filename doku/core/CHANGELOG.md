@@ -6,6 +6,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 - **9th Precinct erzählt** (Justin, 31.12.): in Zellen, Verhör, Büros, Serverraum und Chefzimmer sieht man, was seit den sieben Sekunden dort geschehen ist; unter AEGIS kommen Gewahrsamsschild, Listen und der gestempelte Befehl dazu.
 
+- **Riss im Bankraub** (Justin, 31.12.): statt der lila Klötze schiebt sich eine zweite, verschobene Version der Hallenwand aus dem Boden: gebrochene Steinstücke, goldene Bruchkanten, petrolfarbene Teile aus der anderen Fassung, ein blasses Echo daneben. Wege und Takt wie bisher; durch die Wand sieht man nicht mehr hindurch.
+- **Ferne Bewohner auf schwachen Rechnern** (31.12.): auf Niedrig und Kartoffel werden Menschen ab etwa 14 und 10 Metern vereinfacht gezeichnet; es sind nicht weniger.
+- **Wände, Höfe, Straßen** (Grafik-Umbau Phase 4, 31.12.): blinde Brandwände und Hofmauern tragen gemalte Geschichten (zugemauerte Fenster, alte Werbung, Wandbilder, Putzflicken, Fallrohre, Plakate); Rinnsteine und Fahrspuren; die dunklen Platten auf der Fahrbahn sind jetzt ausgebesserte Stellen; ein paar Räder, Bänke und Cafétische erzählen etwas.
 - **Mrs. Alvarez gemalt** (Justin, 31.12.): eigener Kopf (sehr alt, weißer Knoten) und eigene Kleidung (Schultertuch, Strickjacke, langer Rock).
 - **Das erste Hollow** (Justin, 31.12.): nach den sieben Sekunden steht ein Mann hinter einer HELIOS-Werbetafel, eine Frau nennt ihn Ben; er greift an, der Kampf zeigt Schießen, Bewegen, Rutschen, Axt und Hitze nacheinander, danach bleibt sein Mitarbeiterausweis liegen. Speicherpunkt CP06.
 - **Raubzug „The Last Withdrawal“** (Justin, 31.12.): bei Moth; drei Betroffene besuchen, das Team in der Wache, die Meridian Bank im Riss (wandernde Wände, AEGIS, eingeschlossene Kunden, eine Aufgabe je Held, Zahlenrad, Tresor mit HELIOS-Datenkapsel), Flucht zu Fuß, vier Entscheidungen mit 800 bis 8.000 ₵ und Folgen für den Ruf.

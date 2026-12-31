@@ -3,7 +3,7 @@ import { lcg } from './zufallsfolge.js';
 import * as THREE from 'three';
 
 // material numbers (brooklynstoff.js draws them)
-export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13, lackholz: 16, messing: 17 };
+export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13, lackholz: 16, messing: 17, brand: 32 };   // brand: a blind brick wall, painted by brooklynstoff.js (values 32..255 carry width and place along it)
 const _farben = new Map(), _v = new THREE.Vector3();
 export function F(hex, k = 1) {
   const key = hex + k; let c = _farben.get(key);
@@ -30,8 +30,15 @@ export class Form {
     const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
     if (aus && nx * aus[0] + ny * aus[1] + nz * aus[2] < 0) { nx = -nx; ny = -ny; nz = -nz; const t = b; b = d; d = t; }
+    if (st === S.brand) return this._brand([a, b, c, d], [nx, ny, nz], col);
     const n = [nx, ny, nz], i = this._ecke(a, n, col, st); this._ecke(b, n, col, st); this._ecke(c, n, col, st); this._ecke(d, n, col, st);
     this.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
+  // a blind wall: every corner tells how far along the wall it stands (16 steps) and how wide the wall is (2 m classes)
+  _brand(P, n, col) {
+    const [a, b, , d] = P, e = Math.abs(b[1] - a[1]) < Math.abs(d[1] - a[1]) ? b : d, dx = e[0] - a[0], dz = e[2] - a[2], l = Math.hypot(dx, dz), k = Math.min(13, Math.max(0, Math.round((l - 4) / 2))), i = this.s.length;
+    for (const q of P) this._ecke(q, n, col, S.brand + 16 * k + Math.round(15 * Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[2] - a[2]) * dz) / (l * l || 1)))));
+    this.i.push(i + 1, i + 2, i, i + 2, i + 3, i);   // both end on the first corner: the shader takes the wall's own number from it
   }
   // smooth skin over a grid of points [row][column]; aus: +1 or -1 turns it to face outward; farbe(row, column)
   haut(G, farbe, st, aus = 1, rund = false) {

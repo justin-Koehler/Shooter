@@ -6,6 +6,11 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Grafik-Umbau Phase 7, Riss: Risswände im Bankraub (Justin; `claude/project-thread-encddi`; `quelle/risswand.js`, `_riss` in `raubzugspiel.js`): fertig. **Justin prüft von Hand** (Bewegung nur als Standbild gesehen). Offen: Riss-Ton, Hollow-Riss in Missionen (`offenbild.js`), Kampfeffekte.
+
+31.12.: Ferne Bewohner auf Niedrig und Kartoffel vereinfacht (Justin; `claude/project-thread-ivlvbu`; `quelle/fernfigur.js`, `volk.js`, `leute.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Fahrer in den Autos, grobe Häuser für die Nähe.
+31.12.: Grafik-Umbau Phase 4: Brandwände, Hofmauern, Fahrbahn, Möbelgruppen (Justin; `claude/project-thread-iih4sj`; `quelle/brooklynstoff.js` (`brandwand`), `brooklynform.js` (`S.brand`), `brooklynhaus.js`, `stadthaus.js`, `stadt_form.js`, `stadtbild.js`, `stadt_leben.js` (`MEHR`), `stadt_werkstatt.js`): fertig. **Justin prüft von Hand.** Offen: Sockel, Gesimse und Fensterformen je Viertel (Abschnitte 5, 6, 11), Gehwege, Bildrate auf echter Grafikkarte.
+
 31.12.: Mrs. Alvarez mit eigenem Kopf und eigener Kleidung (Justin, erste 20 Minuten; `claude/project-thread-2o5w8s`; `werkzeuge/blender/leute_story.py`, `person_buerger.py`): fertig. **Justin prüft von Hand.**
 31.12.: Raubzug „The Last Withdrawal“ (Justin; `claude/project-thread-d0rn09`; `quelle/raubzug.js`, `raubzugspiel.js`, Anschlüsse in `offenspiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: eigene Vertonung und Ton für den Riss, Spieldauer (deutlich unter den gewünschten 20 bis 30 Minuten), die Storymission nach „Publish“.
 
