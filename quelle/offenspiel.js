@@ -11,6 +11,7 @@ import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
 import { Leben } from './offenleben.js';
+import { Streifen } from './streifen.js';
 import { Kampagne } from './kampagne.js';
 import { viertelBei, hoeheBei } from './stadtplan.js';
 
@@ -41,7 +42,7 @@ export class Offenspiel {
   beginne({ neu = false } = {}) {
     const d = this.d; if (neu) d.merk.setz(SPEICHER, ''); this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
     this.handel = new Handel(this);
-    Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], patrouille: 40, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
+    Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], streifen: new Streifen(), sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
     this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu();
     const held = this.w.offen && d.waehlbar.includes(s.held) ? s.held : 'funke'; if (d.spiel.heldId !== held) d.waehleHeld(held); d.setzeZeit(s.zeit);
@@ -277,7 +278,7 @@ export class Offenspiel {
     const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); this.fahndung.schritt(dt, this.alarm.stufe, k, d.spiel.heldId); this._wehr(dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
-    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && !this.alarm.stufe);
+    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && !this.alarm.stufe); this._streifen(dt);
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._melde(dt);
     // signs over heads
     if (frei) this._schilder(ort);
@@ -317,7 +318,7 @@ export class Offenspiel {
     const v = viertelBei(...ort); if (v && v !== this.viertel) { const erst = this.viertel === null; this.viertel = v; if (!erst && VIERTELNAME[v]) d.anzeige.hinweis(VIERTELNAME[v], 2.2); }
     this.sicherHier = this.w.zeichen().find((q) => q.art === 'sicher' && weg(ort, [q.x, q.z]) < 13) || null; if (this.sicherHier) d.held.heile(1.5);
     if (this.marke && weg(ort, this.marke) < 6) { this.marke = null; this.zielZeichen = null; }
-    for (const g of [...d.gefecht.schlacht.gegner]) if (weg(ort, [g.k.x, g.k.z]) > 135 && g.leben > 0) { g.weit = (g.weit || 0) + dt; if (g.weit > 4) d.entferneGegner(g); } else g.weit = 0;
+    for (const g of [...d.gefecht.schlacht.gegner]) if (!g.streife && weg(ort, [g.k.x, g.k.z]) > 135 && g.leben > 0) { g.weit = (g.weit || 0) + dt; if (g.weit > 4) d.entferneGegner(g); } else g.weit = 0;
   }
   // clean display: beam and cracks instead of compass and minimap
   _fuehrung(k, ort, z) {
@@ -347,11 +348,15 @@ export class Offenspiel {
     if ((this.sichtUhr -= dt) <= 0) { this.sichtUhr = 0.35; const vor = this.gesehen; this.gesehen = G.some((g) => g.leben > 0 && !g.wacht && !g.ruht && vonAegis(g) && weg(ort, [g.k.x, g.k.z]) < 45 && d.raum.sicht(g.k.x, g.k.y + 1.5, g.k.z, k.x, k.y + 1.4, k.z)); if (this.gesehen && !vor && A.stufe === 0) A.tat(13); }
     for (const e of A.schritt(dt, { gesehen: this.gesehen, sicher: !!this.sicherHier && !this.gesehen, unten: k.y < -1.5 || k.y > this.boden(k.x, k.z) + 5 || k.y > 6.5 })) {
       if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); } else if (e.stufe === 0) { for (const g of G) g.gereizt = false; d.anzeige.hinweis('They lost you', 2.4); } }
-      else if (d.gefecht.lebend() + e.arten.length <= 10) this._trupp(e.arten);
+      else if (d.gefecht.lebend() - G.filter((g) => g.ruht).length + e.arten.length <= 10) this._trupp(e.arten);
     }
-    if (!A.stufe && !this.sicherHier && !this.ein.jetzt?.da && (this.patrouille -= dt) <= 0) { this.patrouille = 80 + Math.random() * 60; const v = this.viertel; if (d.gefecht.lebend() < 3 && VIERTEL_OFFEN.includes(v)) { if ((this.w.s.vertrauen[v] || 0) >= 80) d.anzeige.rede('Neighbor', 'Two white suits, coming your way. You did not hear it from me.', 3.4); this._trupp(['trooper', 'trooper'], true); } }
   }
-  _trupp(arten, wache = false) { const d = this.d, o = d.gefecht.ortFuerGruppe(null, wache ? 6 : 3); if (!o) return; if (!wache) d.gefecht.bringe(arten, o); else arten.forEach((a, i) => d.gefecht.setze(a, o.x + i * 1.6, o.z, { wache: true })); }
+  _trupp(arten) { const d = this.d, o = d.gefecht.ortFuerGruppe(null, 3); if (o) d.gefecht.bringe(arten, o); }
+  // the squads that are always out (streifen.js): only in the free city once AEGIS holds it
+  _streifen(dt) {
+    const d = this.d, k = d.spieler.k; if (this.story || !this.w.offen || d.lauf.art !== 'offen') return;
+    this.streifen.schritt(dt, k, { gegner: () => d.gefecht.schlacht.gegner, setze: (a, x, z) => d.gefecht.setze(a, x, z), entferne: (g) => d.entferneGegner(g), sieht: (x, z) => d.raum.sicht(k.x, k.y + 1.6, k.z, x, this.boden(x, z) + 1.4, z) });
+  }
   abschuss(g) { if (vonAegis(g)) this.handel.abschuss(g); const V = this.d.spiel.volk; if (V && V.melde && g.k) V.melde('besiegt', { x: g.k.x, y: g.k.y, z: g.k.z, stark: g.boss ? 1 : 0.5 }); if (this.w.offen && this.d.lauf.art === 'offen' && vonAegis(g)) this.alarm.tat(this.wacht && this.wacht.includes(g) ? 4 : 9); }
   // races
   _rennen(q) { this.bild.erfolgWeg(); this.rennen = new Rennen(q); this.ein.ende(); this._raeumEinsatz(); this._ring(); }
