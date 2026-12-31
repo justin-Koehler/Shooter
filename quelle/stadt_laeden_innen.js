@@ -6,6 +6,7 @@ import { DING } from './brooklynauslage.js';
 import { waren } from './brooklynhaus.js';
 import { schrift } from './schrift.js';
 import { kioskAussen, kioskInnen } from './stadt_kiosk.js';
+import { restwertFenster, restwertFront } from './stadt_restwert.js';
 import { figurNetz } from './leute.js';
 import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
 
@@ -82,7 +83,7 @@ export const RAUM_LAEDEN = {
     f.in(2.0, 0, -12.68, 0, () => { f.k(0, 4.6, 0.3, 2.3, 0, 0.3, F('#7a4228'), S.holz, 'hu', 0.02); for (let j = 0; j < 6; j++) for (let i = 0; i < 12; i++) { f.k(0.06 + i * 0.376, 0.4 + i * 0.376, 0.4 + j * 0.31, 0.66 + j * 0.31, 0.3, 0.33, F(HELL, 0.8 + ((i * 5 + j * 3) % 4) * 0.12), S.holz, 'h'); f.kugel(0.23 + i * 0.376, 0.53 + j * 0.31, 0.35, 0.025, 5, F(GOLD), S.metall); } });
     // on the floor, on the wall, from the ceiling
     ding(f, 'reifen', 7.2, 0, -11.6, 0, r, 5); ding(f, 'reifen', 7.0, 0, -4.6, 0, r, 3); ding(f, 'kiste', 7.1, 0, -3.3, 0.4, r, '#8fa82c'); ding(f, 'kartons', 1.0, 0, -10.4, 0.3, r, 9); ding(f, 'werkbank', 1.0, 0, -2.4, PI / 2, r);
-    for (const x of [1.0, 2.0, 6.0, 7.0]) { f.k(x - 0.4, x + 0.4, 0, 0.6, -0.8, -0.38, F(HOLZ), S.holz, 'u', 0.02); ding(f, ['lampe', 'spieler', 'verstaerker', 'kopfhoerer'][x % 4 | 0] || 'lampe', x, 0.6, -0.58, 0.3, r); }
+    restwertFenster(f, ort.tafeln); for (const x of [1.7, 6.3]) haenge(f, x, -1.05, '#c9842c', 2.55, 0.22);
     f.in(7.68, 0, -5.2, -PI / 2, () => { for (const [x, y] of [[1.2, 2.4], [3.6, 2.7]]) f.in(x, y, 0.08, 0, () => { for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, b = (i + 1) / 16 * 2 * PI; f.stab([Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0], [Math.cos(b) * 0.6, Math.sin(b) * 0.6, 0], 0.07, F(EISEN), S.stoff); if (i % 2) f.stab([0, 0, 0], [Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0], 0.015, F('#c9d0da'), S.metall); } }); });
     for (const [x, z] of [[2.6, -3], [5.6, -7], [3.2, -8.6]]) haenge(f, x, z, '#4a6a58', 2.6, 0.34); roehre(f, 2.6, 5.4, -11.4); haenge(f, 1.6, -6.4, '#e8a03a', 2.3, 0.2); haenge(f, 5.7, -2.2, '#c4522c');
   },
@@ -118,7 +119,7 @@ function pluesch(f, x, y, z, s, k) {
 const aufFront = (f, h, fn) => { const s = h.S[0]; f.in(s.a[0], h.y, s.a[1], s.w, fn); };
 export function aussenSpaetschicht(f, h, g, tafeln) { aufFront(f, h, () => { f.in(8.2, 5.4, 0.1, 0, () => { f.stab([0, 0, 0], [0, 0, 1.0], 0.07, F(EISEN), S.metall); for (const s of [1, -1]) f.in(s * 0.09, 0, 1.0, s * PI / 2, () => { f.k(-0.42, 0.42, -0.5, 0.35, -0.05, 0.03, F('#ffd86a'), S.leucht, '', 0.12); f.k(0.42, 0.62, -0.28, 0.14, -0.04, 0.02, F('#ffd86a'), S.leucht); for (const x of [-0.2, 0, 0.2]) f.stab([x, 0.45, 0], [x + 0.08, 0.75, 0], 0.06, F('#fff6dc'), S.leucht); }); });
   kioskAussen(f, tafeln); }); }
-export function aussenRestwert(f, h) { aufFront(f, h, () => { f.in(4, 5.8, 0.2, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; f.stab([Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0], [Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0], 0.22, F('#c9842c'), S.metall); const b = (i + 1) / 12 * 2 * PI; f.stab([Math.cos(a) * 0.75, Math.sin(a) * 0.75, 0], [Math.cos(b) * 0.75, Math.sin(b) * 0.75, 0], 0.22, F('#e8a83a'), S.metall); } schrift(f, 'R', 0, -0.35, 0.14, 0.1, F('#ffe9a8'), S.leucht, 0.05); });
+export function aussenRestwert(f, h, g, tafeln) { aufFront(f, h, () => { restwertFront(f, tafeln); f.in(4, 5.8, 0.2, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; f.stab([Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0], [Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0], 0.22, F('#c9842c'), S.metall); const b = (i + 1) / 12 * 2 * PI; f.stab([Math.cos(a) * 0.75, Math.sin(a) * 0.75, 0], [Math.cos(b) * 0.75, Math.sin(b) * 0.75, 0], 0.22, F('#e8a83a'), S.metall); } schrift(f, 'R', 0, -0.35, 0.14, 0.1, F('#ffe9a8'), S.leucht, 0.05); });
   for (const [x, i] of [[0.9, 0], [6.9, 1]]) f.in(x, -0.15, 0.6, i ? -0.3 : 0.25, () => { f.k(-0.36, 0.36, 0, 0.3, -0.25, 0.25, F('#8a5a38'), S.holz, 'u', 0.02); if (i) { f.k(-0.28, 0.28, 0.3, 0.76, -0.22, 0.2, F('#c9c2b0'), S.lack, 'u', 0.06); f.k(-0.2, 0.1, 0.39, 0.66, 0.2, 0.215, F('#35505a'), S.glas, 'h'); } else for (let k = 0; k < 8; k++) f.stab([-0.25 + k * 0.07, 0.3, 0], [-0.3 + k * 0.09, 0.62 + (k % 3) * 0.1, (k % 2) * 0.12 - 0.06], 0.035, F(['#c9d0da', '#c9842c', '#8a8f9a'][k % 3]), S.metall); }); }); }
 export function aussenPixel(f, h) { aufFront(f, h, () => f.in(6.7, 5.5, 0.3, 0, () => { f.k(-0.95, 0.95, -0.55, 0.65, -0.08, 0.06, F('#fff6dc'), S.lack, '', 0.2); f.dreieck([-0.5, -0.5, 0.06], [-0.1, -0.5, 0.06], [-0.6, -0.95, 0.06], F('#fff6dc'), S.lack, [0, 0, 1]); schrift(f, 'POW!', 0, -0.18, 0.08, 0.075, F('#ff4a5a'), S.leucht, 0.05); })); }
 
