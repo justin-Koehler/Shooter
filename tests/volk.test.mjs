@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Leben, VOLK, ANZAHL } from '../quelle/volk.js';
+import { Leben, VOLK, ANZAHL, rollen } from '../quelle/volk.js';
 
 const lauf = (L, sek, held = null, je = null) => { for (let t = 0; t < sek; t += 1 / 20) { L.schritt(1 / 20, held); if (je) je(t); } };
 const orte = (L) => L.v.map((v) => [v.x, v.z]);
@@ -40,4 +40,11 @@ test('somebody close answers, turns to you, and says something else when afraid'
 test('after dark most of them go home', () => {
   const L = new Leben(ANZAHL.hoch); L.nacht(true); const da = L.v.filter((v) => !v.fort).length;
   assert.ok(da > 2 && da < L.v.length / 2 + 1); L.nacht(false); assert.ok(L.v.every((v) => !v.fort));
+});
+
+test('spread over the small map: Station 9, Grand Avenue, shore and Fulton Avenue, already on the lowest level', () => {
+  const wo = (q) => { const [x, z] = q.weg ? q.weg[0] : [q.orte[0].x, q.orte[0].z]; return x < -100 ? 'grand' : x > 55 ? 'ufer' : x < 15 ? 'fulton' : 'station'; };
+  const R = rollen(); assert.equal(R.length, ANZAHL.hoch);
+  assert.ok(new Set(R.slice(0, ANZAHL.kartoffel).map(wo)).size === 3); assert.ok(R.filter((q) => wo(q) === 'station').length <= 7);
+  for (const q of R) for (const [x, z] of q.weg || q.orte.map((o) => [o.x, o.z])) assert.ok(x > -186 && x < 100 && z > -131 && z < 122);
 });

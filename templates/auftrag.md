@@ -4,7 +4,7 @@
 
 PAN-[Nummer] · [Titel] · [Konzept / Umsetzung / Prüfung]
 
-## Priorität und verantwortliche Rolle
+## Priorität
 
 [Eintrag]
 
@@ -24,7 +24,7 @@ PAN-[Nummer] · [Titel] · [Konzept / Umsetzung / Prüfung]
 
 [Eintrag]
 
-## Betroffene Rollen und Reihenfolge
+## Betroffene Bereiche und Reihenfolge
 
 [Eintrag]
 

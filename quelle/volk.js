@@ -1,35 +1,46 @@
-// The residents of the block round Station 9 (Justin, 30 Dec): each one has something to do and a round of places, they look up
+// The residents (Justin, 30 Dec): few, spread over Station 9, Fulton Avenue, Grand Avenue and the shore. Each one has something to do and a round of places, they look up
 // when a hero comes, run from fire and duck, and come back when it is quiet. Rules here (Leben), figures in Volk (leute.glb).
 import { zufall } from './zufall.js';
-import { TREFF, SITZE } from './treffpunkte.js';
+import { TREFF } from './treffpunkte.js';
 import { BORD } from './brooklynplan.js';
+import { ave, W_AVE } from './stadt_grandavenue.js';
+import { UFERBAENKE } from './stadt_ufer.js';
+import { hoeheBei } from './stadtplan.js';
 import { figurNetz } from './leute.js';
 
 export const VOLK = { tempo: 1.15, rennen: 3.6, schau: 3.5, schreck: 26, gegner: 14, ruhe: 7, sicht: { hoch: 45, mittel: 28, niedrig: 22, kartoffel: 16 } };
 // whose words fit whose face (leute.glb variants: 3 the old woman, 5 the old man with the cap)
 const GESICHT = { fuettern: 3, sitzen: 5, musik: 4, kaffee: 1, telefon: 0 };
-export const ANZAHL = { hoch: 19, mittel: 7, niedrig: 4, kartoffel: 3 };
+export const ANZAHL = { hoch: 16, mittel: 9, niedrig: 5, kartoffel: 3 };
 const EINGANG = [29.3, 27.4];                      // the subway stairs: commuters go down and come up again
 const FARBEN = [0x8a5a3a, 0x4a6a8a, 0x7a3a4a, 0x5a7a4a, 0x6a5a8a, 0x8a7a3a, 0x3f7d7a, 0xb0653f];
-// the pavement of Fulton Avenue and the plaza [x, z]
-const BUMMEL = [[[-8.6, 58], [-8.6, 40], [-8.6, 18], [-8.6, 2], [-8.6, -18]], [[22, 40], [30, 36], [38, 33], [47, 33]], [[34, 14], [46, 8], [52, 2], [50, -8]]];
+// rounds on foot [x, z]: Grand Avenue, the shore promenade, Fulton Avenue south and north
+const aufGA = (u, e) => ave(u, -e);                                   // e metres in front of the houses
+export const BUMMEL = [[3, 15, 27, 45, 56].map((u) => aufGA(u, 1.8)), [[61, -4], [61, 14], [64, 32], [71.6, 44], [72.4, 56]], [[8.6, 58], [8.6, 40], [8.6, 18], [8.6, 2], [8.6, -18]], [[8.6, -52], [8.6, -68], [8.6, -84], [8.6, -100]]];
 
 const platz = (t) => ({ x: t.x, z: t.z, w: t.w, art: t.art });
-const bank = (s) => ({ x: s.x, z: s.z, w: s.w, art: 'sitzen' });
 const nimm = (art) => TREFF.filter((t) => t.art === art).map(platz);
-// who does what; the order decides who is still there on the low levels
+const hier = ([x, z], w, art) => ({ x, z, w, art });
+// a bench by the water, the one nearest to z
+const uferbank = (z) => { const [x, bz, w] = UFERBAENKE.filter((b) => b[0] < 90).reduce((a, b) => (Math.abs(b[1] - z) < Math.abs(a[1] - z) ? b : a)); return { x, z: bz, w, art: 'sitzen' }; };
+// what somebody does who has no place of their own in treffpunkte.js
+const EIGEN = {
+  fuettern: { x: 31.6, z: 31.4, w: -2.3, art: 'fuettern' },
+  musik: hier([66, 33], -1.2, 'musik'),
+  telefon: hier(aufGA(8, 1.4), W_AVE, 'telefon'),
+  kaffee: hier(aufGA(38, 1.5), W_AVE, 'kaffee'),
+};
+// who does what; the order decides who is still there on the low levels, so the first ones are far apart
 export function rollen() {
-  const v = nimm('verkaufen'), w = nimm('warten'), r = nimm('reden'), s = nimm('spielen'), b = SITZE.map(bank);
+  const v = nimm('verkaufen'), w = nimm('warten'), r = nimm('reden'), s = nimm('spielen');
   const eigen = (n) => ({ tut: n, orte: [EIGEN[n]] }), weg = (i) => ({ tut: 'bummeln', weg: BUMMEL[i] }), fest = (p) => ({ tut: p.art, orte: [p] }), pendel = (p) => ({ tut: 'pendeln', orte: [p] });
   return [
-    fest(v[0]), weg(0), eigen('fuettern'), fest(r[0]), fest(r[1]), pendel(w[1] || w[0]), fest(s[0]), fest(b[0]),
-    eigen('musik'), eigen('telefon'), eigen('kaffee'),
-    weg(1), fest(v[1]), fest(w[0]), fest(b[4] || b[1]), weg(2), pendel(w[2] || w[0]), fest(v[2] || v[0]), weg(0), fest(b[7] || b[2]),
+    fest(v[0]), weg(0), weg(1),                                                   // Station 9, Grand Avenue, shore
+    weg(2), eigen('fuettern'), fest(hier(aufGA(33, 2.8), W_AVE, 'sitzen')), fest(uferbank(-4)), fest(r[0]), fest(r[1]),
+    eigen('telefon'), eigen('musik'), pendel(w[1] || w[0]), weg(3), fest(s[0]), eigen('kaffee'), fest(uferbank(22)),
   ];
 }
 
-// what somebody does who has no place of their own in treffpunkte.js
-const EIGEN = { fuettern: { x: 31.6, z: 31.4, w: -2.3, art: 'fuettern' }, musik: { x: 23.5, z: 33.5, w: 1.6, art: 'musik' }, telefon: { x: 34, z: 36.5, w: -1.2, art: 'telefon' }, kaffee: { x: 26, z: 38.5, w: 2.4, art: 'kaffee' } };
 // what they say when you talk to them (Story Designer, 30 Dec)
 export const SAETZE = {
   verkaufen: [['Vendor', 'Coffee is free today. Nobody has change anyway.'], ['Vendor', 'Eat something, firefighter.']],
@@ -130,7 +141,9 @@ export class Leben {
 export class Volk {
   constructor(scene, raum, leute, stufe = 'hoch') {
     this.scene = scene; this.leute = leute; this.fest = new Map(); this.trauen = {};
-    this.frei = raum ? (x1, z1, x2, z2) => raum.sicht(x1, BORD + 0.5, z1, x2, BORD + 0.5, z2) : () => true;
+    const k = new Map();
+    this.boden = raum ? (x, z) => { const id = Math.round(x * 4) + '|' + Math.round(z * 4); let y = k.get(id); if (y === undefined) { const q = { x, y: (hoeheBei(x, z) || 0) + 1, z, vy: 0, r: 0.2, h: 1.7, boden: false }; for (let i = 0; i < 20 && !q.boden; i++) raum.bewege(q, 0, 0, 0.05); k.set(id, (y = q.y)); } return y; } : () => BORD;
+    this.frei = raum ? (x1, z1, x2, z2) => raum.sicht(x1, this.boden(x1, z1) + 0.5, z1, x2, this.boden(x2, z2) + 0.5, z2) : () => true;
     this.figuren = []; this.uhr = 0; this.stufe = stufe;
   }
   set stufe(n) {
@@ -148,7 +161,7 @@ export class Volk {
     let e = this.fest.get(q.wer);
     if (q.x === undefined) { if (e) { this.scene.remove(e); this.fest.delete(q.wer); } return null; }
     if (!e) { e = figurNetz(q.farbe ?? 0x2f4a7a, this.leute, q.art || null, [...q.wer].reduce((a, c) => a + c.charCodeAt(0), 0)); e.name = q.wer; this.fest.set(q.wer, e); this.scene.add(e); }
-    e.position.set(q.x, BORD, q.z); e.rotation.y = q.w || 0; e.userData.hocke(!!q.hocken); return e;
+    e.position.set(q.x, this.boden(q.x, q.z), q.z); e.rotation.y = q.w || 0; e.userData.hocke(!!q.hocken); return e;
   }
   schritt(dt, held) {
     this.uhr += dt; this.leben.schritt(dt, held);
@@ -156,7 +169,9 @@ export class Volk {
       const g = this.figuren[i], u = g.userData;
       g.visible = !v.weg && !v.fort && (!held || Math.hypot(held.x - v.x, held.z - v.z) < this.sicht); if (!g.visible) return;
       const sitzt = v.az === 'sitzen', tief = v.az === 'duckt';
-      g.position.set(v.x, BORD - (sitzt ? 0.42 : 0), v.z); g.rotation.y = v.w;
+      // who sits is on the bench: the ground is the one in front of it
+      const vor = sitzt ? 0.9 : 0;
+      g.position.set(v.x, this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor) - (sitzt ? 0.42 : 0), v.z); g.rotation.y = v.w;
       if (u.tief !== tief) u.hocke((u.tief = tief));
       u.gehe(Math.sin(this.uhr * (v.az === 'flieht' ? 13 : 7) + v.nr) * v.sw * (v.az === 'flieht' ? 0.8 : 0.45));
       const T = g.children[0] && g.children[0].teil; if (!T || !T.arm_r || tief) return;

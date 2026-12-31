@@ -180,3 +180,11 @@ test('Gefuehlbild: Aufheben nutzt festen Vorrat (Teilchen, Ringe), alles erlisch
   assert.equal(g.abschuss(), 1); g.schritt(0.5); assert.equal(g.abschuss(), 2); assert.ok(sp.fovKick > 0);
   sp.wackeln = false; sp.fovKick = 0; g.kick(3); assert.equal(sp.fovKick, 0, 'Bildwackeln aus: kein FOV-Kick');
 });
+
+test('Trefferart: die wichtigste Nachricht gewinnt, Dauerfeuer treibt die Kombo nicht hoch', async () => {
+  const { trefferArt, wichtigster, Kombo, KOMBO } = await import('../quelle/gefuehl.js');
+  assert.equal(trefferArt({ w: 20, art: 'panzer', bruch: true }), 'bruch'); assert.equal(trefferArt({ w: 0.2, art: 'normal' }), 'immun'); assert.equal(trefferArt({ w: 9, art: 'kopf' }), 'kritisch');
+  assert.equal(wichtigster([{ w: 9, art: 'kopf' }, { w: 5, art: 'normal', schild: true }, { w: 3, art: 'normal' }]).schild, true); assert.equal(wichtigster([]), null);
+  const k = new Kombo(); let hoch = 0; for (let i = 0; i < 60; i++) { if (k.treffer('normal')) hoch++; k.schritt(1 / 60); } assert.ok(k.punkte <= 8, String(k.punkte)); assert.equal(hoch, 0);
+  for (let i = 0; i < 3; i++) if (k.treffer('tot')) hoch++; assert.equal(hoch, 1); assert.equal(k.stufe, 1); k.schritt(KOMBO.pause + 0.1); assert.equal(k.stufe, 0); assert.equal(k.punkte, 0);
+});

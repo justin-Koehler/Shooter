@@ -1,6 +1,6 @@
 # Gebäude · [Name]
 
-Für den World Designer, bei wichtigen Gebäuden.
+Bei wichtigen Gebäuden.
 
 ## Außenansichten
 

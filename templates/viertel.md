@@ -1,6 +1,6 @@
 # Stadtviertel · [Name]
 
-Für den World Designer. Je Viertel eine Datei in `doku/world/`.
+Je Viertel eine Datei in `doku/world/`.
 
 ## Geschichte
 

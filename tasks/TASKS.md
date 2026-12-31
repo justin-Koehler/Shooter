@@ -1,53 +1,56 @@
 # Aufgaben
 
-Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehoben. Pflege: jede Rolle ihren Teil, der Architect räumt auf. Fertiges löschen, der Verlauf steht in Git und [CHANGELOG](../doku/core/CHANGELOG.md).
+Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehoben. Pflege: wer eine Aufgabe bearbeitet. Fertiges löschen, der Verlauf steht in Git und [CHANGELOG](../doku/core/CHANGELOG.md).
 
 **Zustände:** `läuft` · `bereit` (kann beginnen) · `geplant` (eingeordnet, später) · `pausiert` (nur Justin gibt frei) · `Justin` (wartet auf ihn)
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
+
 ## Reihenfolge
-Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Rolle unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
+Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
 
-| Schritt | Aufgabe | Rollen | Zustand |
-|---|---|---|---|
-| 1 Absichern | Ballasts Schild, Stadt-Interaktionen, Verkehr und Hochbahn nach main; Tests bei jedem Pull Request | Gameplay, AI, Architect, QA | bereit |
-| 2 Grundgerüst | [PAN-019 Eisenbahnnetz](backlog/PAN-019-eisenbahnnetz.md): Gleisplan und Entwurf | World Designer, Architect | läuft (nur Planung) |
-| 2 Grundgerüst | Danach Straßen, Höhen, Ufer, Brücken, Untergrund, Streaming | World Designer, Architect | geplant |
-| 3 parallel zu 2 | [PAN-020 Gameplay Sandbox](backlog/PAN-020-gameplay-sandbox.md), erster Schritt Bewegung und Kamera: Bestand gegen Justins Liste prüfen. Hochziehen und Rutschen gibt es, Schleichen und Schwimmen nicht | Gameplay | bereit |
-| 3 Sandbox | Darin zuerst die Straße vor der Feuerwache: Bank, Autos, Passanten, [PAN-017 Fahrzeugschild](backlog/PAN-017-ballast-fahrzeugschild.md), Funkes Wasser | alle, Leitung Director | geplant |
-| 4 bis 6 | Station 9, The Heights, Riverside, dann First Playable Alpha | alle | geplant |
-
-**Aus dem [Spielgefühl](../doku/vorgaben/spielgefuehl.md) (16:02), je Rolle, alles freigegeben:**
-
-| Rolle | Neu dazu | Abschnitt |
+| Schritt | Aufgabe | Zustand |
 |---|---|---|
-| Gameplay Engineer | Bewegung je Held, Trefferreaktion, Dinge benutzen, Kombinationen und Begleiter, Freischaltungen (P2) | 1 bis 5, 9, 15 |
-| AI Engineer | Gedächtnis der Bewohner, Reaktion je Held, Begleiter als Figur, Gegner mit eigener Aufgabe | 6, 7, 9, 16 |
-| Story Designer | 25 bis 40 feste Figuren, Ereignisse mit Regie und Ruhephasen, Leben in der Feuerwache, Texte für Daily Pulse, Geräusche | 6, 8, 10, 12, 17 |
-| World Designer | Sandbox füllen, Feuerwache als Zuhause, kleine Entdeckungen | 8, 14, 20 |
-| UI/UX Designer | Daily Pulse, Comicseite, wenige Marker, Ruf anzeigen | 11 bis 13, 18 |
-| Art Director | Comic-Momente je Held, abschaltbar | 13 |
-| Character Artist | Hände an Gegenständen, Waffe vor Wänden senken, Trefferhaltungen | 2, 17 |
-| Architect | Liste bemerkenswerter Ereignisse, Schäden speichern | 6, 11, 12 |
-| QA Engineer | Die neun Tests der Sandbox, der Zehn-Minuten-Test mit neuen Spielern | 20 |
+| 1 Absichern | Ballasts Schild, Stadt-Interaktionen, Verkehr und Hochbahn nach main; Tests bei jedem Pull Request | bereit |
+| 2 Grundgerüst | [PAN-019 Eisenbahnnetz](backlog/PAN-019-eisenbahnnetz.md): Gleisplan und Entwurf | läuft (nur Planung) |
+| 2 Grundgerüst | Danach Straßen, Höhen, Ufer, Brücken, Untergrund, Streaming | geplant |
+| 3 parallel zu 2 | [PAN-020 Gameplay Sandbox](backlog/PAN-020-gameplay-sandbox.md), erster Schritt Bewegung und Kamera: Bestand gegen Justins Liste prüfen. Hochziehen und Rutschen gibt es, Schleichen und Schwimmen nicht | bereit |
+| 3 Sandbox | Darin zuerst die Straße vor der Feuerwache: Bank, Autos, Passanten, [PAN-017 Fahrzeugschild](backlog/PAN-017-ballast-fahrzeugschild.md), Funkes Wasser | geplant |
+| 4 bis 6 | Station 9, The Heights, Riverside, dann First Playable Alpha | geplant |
+
+**Aus dem [Spielgefühl](../doku/vorgaben/spielgefuehl.md) (16:02), je Bereich, alles freigegeben:**
+
+| Bereich | Neu dazu | Abschnitt |
+|---|---|---|
+| Gameplay | Bewegung je Held, Trefferreaktion, Dinge benutzen, Kombinationen und Begleiter, Freischaltungen (P2) | 1 bis 5, 9, 15 |
+| KI | Gedächtnis der Bewohner, Reaktion je Held, Begleiter als Figur, Gegner mit eigener Aufgabe | 6, 7, 9, 16 |
+| Story | 25 bis 40 feste Figuren, Ereignisse mit Regie und Ruhephasen, Leben in der Feuerwache, Texte für Daily Pulse, Geräusche | 6, 8, 10, 12, 17 |
+| Stadt | Sandbox füllen, Feuerwache als Zuhause, kleine Entdeckungen | 8, 14, 20 |
+| Oberfläche | Daily Pulse, Comicseite, wenige Marker, Ruf anzeigen | 11 bis 13, 18 |
+| Optik | Comic-Momente je Held, abschaltbar | 13 |
+| Figuren | Hände an Gegenständen, Waffe vor Wänden senken, Trefferhaltungen | 2, 17 |
+| Technik | Liste bemerkenswerter Ereignisse, Schäden speichern | 6, 11, 12 |
+| Prüfung | Die neun Tests der Sandbox, der Zehn-Minuten-Test mit neuen Spielern | 20 |
 
 ## Akten und Vorlagen (Dokumentation)
-| Aufgabe | Rolle | Zustand |
+| Aufgabe | Bereich | Zustand |
 |---|---|---|
-| Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Akten](../doku/characters/CHARACTER_BIBLE.md#heldenakten)); Bildtafeln fehlen noch | Character Artist | geschrieben, Prüfung offen |
-| Viertelakten für neun Viertel ([WORLD_BIBLE](../doku/world/WORLD_BIBLE.md)) | World Designer | geschrieben, Prüfung offen |
-| Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | läuft |
-| [Bewohnerprofile](../doku/world/BEWOHNER.md) | AI Engineer | geschrieben, Prüfung offen |
-| Gegnerprofile ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
-| Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story Designer | läuft |
-| Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Art Director | fertig |
+| Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Akten](../doku/characters/CHARACTER_BIBLE.md#heldenakten)); Bildtafeln fehlen noch | Figuren | geschrieben, Prüfung offen |
+| Viertelakten für neun Viertel ([WORLD_BIBLE](../doku/world/WORLD_BIBLE.md)) | Stadt | geschrieben, Prüfung offen |
+| Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay | läuft |
+| [Bewohnerprofile](../doku/world/BEWOHNER.md) | KI | geschrieben, Prüfung offen |
+| Gegnerprofile ([Vorlage](../templates/npc.md)) | KI | bereit |
+| Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story | läuft |
+| Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Optik | fertig |
 
-## Architect
+## Technik
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P0 | PR 100, 102, 105, 106, 109, 111, 112, 113 und 119 nach main zusammengeführt (#118, #120, #121): 1015 Tests und Rauchtest grün, ohne Sichtprüfung auf echter Grafikkarte; offen: 101, 107, 108, 110 | fertig |
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |
-| P1 | Granit (nicht wählbar) und Volta (nur Koop-Gast) liegen mit rund 1,5 MB im ersten Download (Meldung des Character Artists, ungeprüft) | bereit |
+| P1 | Granit (nicht wählbar) und Volta (nur Koop-Gast) liegen mit rund 1,5 MB im ersten Download (Meldung aus der Figurenarbeit, ungeprüft) | bereit |
 | P0 | [Gleisnetz](../doku/technical/GLEISNETZ.md): Entwurf und Prüfliste geschrieben, Abgleich mit dem Gleisplan | läuft (nur Planung) |
 | P0 | [Netz und automatische Gleisprüfung](../doku/technical/GLEISNETZ.md): Kurven und Prüfungen 1, 2, A, D stehen; Wege, Stellwerk und die übrigen Prüfungen fehlen | läuft |
 | P0 | Streaming der Stadt entwerfen, zusammen mit Straßen- und Gleisplan | geplant |
@@ -59,44 +62,44 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | P2 | Vier nicht erreichbare Module klären | geplant |
 | P2 | Alte Branches und überholte Doku aufräumen | geplant |
 
-## Character Artist
-**Neu (Justin, 16:16):** [Character Art Direction 3.0](../doku/vorgaben/character-art-direction-3.md), mit dem Art Director: Figurenshader und Proportionen zuerst an Funke.
+## Figuren
+**Neu (Justin, 16:16):** [Character Art Direction 3.0](../doku/vorgaben/character-art-direction-3.md), zusammen mit der Optik: Figurenshader und Proportionen zuerst an Funke.
 Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind ein Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
 | 1 | P2, vorgezogen | Heldenvergleich als feste Szene, darin alle Größen messen | bereit |
-| 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Art Director) | bereit |
-| 3 | P0 | Gemeinsames Skelett mit Griffpunkten und Bodenkontakt (mit Gameplay Engineer) | bereit |
+| 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Optik) | bereit |
+| 3 | P0 | Gemeinsames Skelett mit Griffpunkten und Bodenkontakt (mit Gameplay) | bereit |
 | 4 | P0 | Funke vollständig: Finger, Ellenbogen, Knie, Ich-Sicht, Bewegungen; heutiges Gewehr behalten, Manometer, Kupferleitungen, türkise Zellen ergänzen | läuft (Formtest liegt Justin vor, Skelett im Bau) |
 | 5 | P0 | Ballast vollständig: Hände, Kopf, Kragen, Füße, Heben, Werfen, Supersprung, Bodenschlag | bereit |
 | 6 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung, Schwebedüsen | geplant |
-| 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, Ausdrücke, durchsichtige Dose | in Prüfung (Art Director, QA) |
+| 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, Ausdrücke, durchsichtige Dose | in Prüfung (Optik, Prüfung) |
 | 8 | P1 | Ori: Blatt aus dem Ärmel, Falten und Werfen, Sen, Falten zeigen das Leben der Gegner (Justin, 30.12., 19:06 bis 19:13) | gebaut, Prüfung und Justins Urteil offen |
 | 8a | P1 | Oris Drache mit Video | gebaut, Prüfung offen |
 | 9 | P1 | Button: PR 31 mit main zusammengeführt, ohne Rollen (Justin, 18:39), gemaltes Fell | gebaut, Prüfung offen |
 | 10 | P1 | GL!TCH | zuletzt, bis dahin **pausiert** (Lesart) |
 | | | Wick | **pausiert** |
 
-## Art Director
+## Optik
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material ([Festlegung](../doku/art/charaktershader.md)) | Funke gebaut (PR 80), Prüfung offen |
-| P0 | Haut- und Gesichtsstil (Form: Character Artist) | bereit |
+| P0 | Haut- und Gesichtsstil (Form: Figuren) | bereit |
 | P0 | Shader in Referenzszene und Heldenvergleich zeigen | bereit |
-| P1 | Häuser, Möbel und Fahrzeuge auf das Niveau von Funkes Waffe (Form: World Designer) | bereit |
+| P1 | Häuser, Möbel und Fahrzeuge auf das Niveau von Funkes Waffe (Form: Stadt) | bereit |
 | P1 | Karusselllicht: Fassungen, Lichtkegel, warme Flächen | bereit |
 | P1 | Konturen und Lichtkanten aller Figuren gleich | bereit |
 | P1 | 3D-Grasbüschel heller | bereit |
 | P2 | Gemeinsames Windfeld für Bäume, Gras und Laub | geplant |
 | | Urteil zu Referenzszene, Licht und Rasen | Justin |
 
-## World Designer
+## Stadt
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | [PAN-019](backlog/PAN-019-eisenbahnnetz.md): reiner Gleisplan, Westtrasse und Süden, vor allem anderen an der Karte. Entwurf 1 liegt in PR 70 (noch nicht zusammengeführt) | Prüfung offen, Justins Urteil offen |
 | P0 | V3: Straßenhierarchie, 20 bis 30 % des Rasters brechen | bereit |
 | P0 | V3: Übergänge, Höhen, Kartenränder | bereit |
-| P0 | V3: Hochbahn mit The Heights und Iron District verbinden (Zugbetrieb: AI Engineer) | bereit |
+| P0 | V3: Hochbahn mit The Heights und Iron District verbinden (Zugbetrieb: KI) | bereit |
 | P1 | Skyline, Ground Zero, Höfe, Dächer, Station 9 | geplant |
 | P1 | Detailstufen und Sektoren gegen die Überschreitung der Budgets | bereit |
 | P2 | Fehlende Orte aus V3, Abschnitt 14 | geplant |
@@ -104,7 +107,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | P2 | Netznähte Grand Avenue, Kollision der Pferde | bereit |
 | | Brooklyn Bridge ganz begehbar | Justin |
 
-## UI/UX Designer
+## Oberfläche
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P1 | Menüs, Karte und Blätter mit Controller bedienbar machen ([Bildschirme](../doku/ui/BILDSCHIRME.md)), Vorrang ist unser Vorschlag | geplant |
@@ -119,15 +122,16 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | P2 | Helden- und Modusbilder erneuern, sobald neue Figuren in main sind | geplant |
 | | Urteil zum HUD | Justin |
 
-## Gameplay Engineer
+## Gameplay
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Aufgabe | Zustand |
 |---|---|---|
-| P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | bei der QA |
+| P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | in Prüfung |
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
-| P0 | Funke umbauen (Justin, 17:18) | bereit |
-| P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | bereit |
-| 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach QA in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
+| P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher | in Prüfung |
+| P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
+| P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
+| 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach Prüfung in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
@@ -138,14 +142,15 @@ Die Reihenfolge ist unser Vorschlag.
 | 8 | SYNERGY: Dialoge, Feuerwache, Kombinationen, Wiederbelebungen, gemeinsame Ultimates | geplant |
 | | FRACTURE: Helden-Echos, Instabilität 0 bis 10 | **pausiert** |
 
-## AI Engineer
+## KI
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
 | 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | fertig (PR 81) |
-| 1b | P1 | Lebendiges Brooklyn: Tauben, Bewohner zum Ansprechen, Hound selbst fahren, Fahndung an der Basis, Gegner als Team | läuft, Prüfung bei QA |
-| 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Character Artist, Gameplay, World | läuft |
+| 1b | P1 | Lebendiges Brooklyn: Tauben, Bewohner zum Ansprechen, Gegner als Team, Fahndung in der Welt. Basis und Hound liegen außerhalb der kleinen Karte, gesichert auf Branch `claude/project-thread-juu3xu`. Dateien: `quelle/volk.js`, `stadttauben.js`, `unterwegs.js`, `fahndungswelt.js` | läuft |
+| 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Figuren, Gameplay, Stadt | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
+| 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Captain Ruiz ist fertig ([Station 9](../doku/characters/feuerwehr.md)), für die übrigen noch kein Modell | bereit |
 | 3 | P1 | `spiel.volk`: gehen, reden, sitzen, auf Helden reagieren, fliehen, zurückkehren; füllt `leuteNah` in `offenspiel.js` | bereit |
 | 4 | P1 | Besucher, Familien und Verkäufer am Karussell | bereit |
 | 5 | P1 | Fahrer in Autos, Fahrgäste in Zügen (Plätze liefert der Verkehr schon) | bereit |
@@ -153,7 +158,7 @@ Die Reihenfolge ist unser Vorschlag.
 | 7 | P1 | Weitere Bewohnertypen, insgesamt etwa 20 | geplant |
 | 8 | P2 | Gegnerverhalten je Schwierigkeitsgrad im Spieltest prüfen | geplant |
 
-## Story Designer
+## Story und Ton
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
@@ -165,12 +170,12 @@ Die Reihenfolge ist unser Vorschlag.
 | P2 | Bossmusik, Musik für Ballast und Patch, Steigerung in FRACTURE | geplant |
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
 | | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
-| P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, QA offen, wartet auf Justins Urteil |
-| P1 | Zwischensequenzen: neue Figuren für Captain Ruiz und die Feuerwehr einsetzen (Justin, 30.12., 19:51) | wartet auf die Figuren vom Character Artist |
+| P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, Prüfung offen, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen: neue Figuren für Captain Ruiz und die Feuerwehr einsetzen (Justin, 30.12., 19:51) | wartet auf die Figuren |
 | | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
-## QA Engineer
+## Prüfung
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | [Gleisverbindungen und Fahrwege](../doku/technical/GLEISNETZ.md#automatische-prüfung) abnehmen | geplant |
@@ -179,6 +184,8 @@ Die Reihenfolge ist unser Vorschlag.
 | P1 | Prüfen, ob ein Bildvergleich je Grafikstufe fehlende Stadtteile findet | bereit |
 | P2 | Koop und Service Worker testen | geplant |
 | | Fünf Leute spielen 15 Minuten ohne Erklärung | geplant |
+
+Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `brooklynplan.js`, `brooklynhof.js`, `brooklyn*.js`).
 
 ## Offene Branches
 | Branch | Inhalt |

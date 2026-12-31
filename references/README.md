@@ -1,6 +1,6 @@
 # Referenzen
 
-Woran neue Arbeit gemessen wird. Pflege: Art Director. Jede neue Referenz nennt, was verbindlich ist und was geändert werden darf.
+Woran neue Arbeit gemessen wird. Jede neue Referenz nennt, was verbindlich ist und was geändert werden darf.
 
 ## Bilder
 Urteile stammen von Justin. Wo „noch offen“ steht, ist das Bild ein Stand des Spiels und kein abgenommenes Vorbild.

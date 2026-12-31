@@ -84,7 +84,6 @@ export const vertrauenStufe = (n) => VERTRAUEN.reduce((a, s, i) => (n >= s.ab ? 
 export class Alarm {
   constructor() { this.hitze = 0; this.stufe = 0; this.ruhig = 0; this.uhr = 0; }
   tat(n) { this.hitze = klemm(this.hitze + n, 0, 100); this.ruhig = 0; }
-  mindestens(stufe) { if (this.hitze < ALARM[stufe].ab) { this.hitze = ALARM[stufe].ab; this.ruhig = 0; } }
   neu() { this.hitze = 0; this.stufe = 0; this.ruhig = 0; this.uhr = 0; }
   // o: { gesehen: an AEGIS unit sees you, sicher: in a safe place, unten: below ground or up on a roof } → events { typ: 'stufe'|'trupp' }
   schritt(dt, o) {

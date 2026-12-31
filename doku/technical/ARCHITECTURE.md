@@ -39,7 +39,7 @@ Justins Handbuch nennt Bausteine wie `InteractableObject`, `DamageableComponent`
 | Zustand und Besitz eines Objekts | fehlt, wird mit [PAN-017](../../tasks/backlog/PAN-017-ballast-fahrzeugschild.md) festgelegt |
 
 ## Mitlaufende Technik
-Justins Abschnitt 12 ([Reihenfolge der Systeme](../vorgaben/reihenfolge-systeme.md)) läuft ab jetzt neben allem anderen. Zuständig: Architect, Prüfung QA. Stand im Code vom 30.12.2026:
+Justins Abschnitt 12 ([Reihenfolge der Systeme](../vorgaben/reihenfolge-systeme.md)) läuft ab jetzt neben allem anderen. Stand im Code vom 30.12.2026:
 
 | System | Gibt es | Fehlt |
 |---|---|---|
@@ -76,10 +76,8 @@ Reihenfolge (Vorschlag): Tests bei Pull Requests, Ruckler im Kampf, Fehlerprotok
 ## Builds und Versionen
 1. `npm run bauen` baut mit Entwicklermodus (F10).
 2. `werkzeuge/website.sh <Ordner>` baut die Webseiten-Fassung ohne F10, kopiert alle nötigen Dateien und setzt `?v=`. Diese Fassung kommt nicht nach `main`.
-3. Nur eine von der QA geprüfte Fassung geht zum Upload. Neue Dateien im Hauptordner müssen in `website.sh` stehen.
+3. Neue Dateien im Hauptordner müssen in `website.sh` stehen.
 4. Jede Fassung bekommt einen Eintrag in [CHANGELOG](../core/CHANGELOG.md) mit Nummer und Commit.
-
-Seit Fassung 6 baut der Architect. Justin kann eine Fassung auch ohne QA-Prüfung hochladen lassen.
 
 ## Technische Schulden (gemessen am 30.12., main 4b391cc)
 - `main.js` hat 2.516 Zeilen und bindet 136 Module ein.

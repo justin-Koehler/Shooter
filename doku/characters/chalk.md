@@ -1,6 +1,6 @@
 # Heldenakte · Chalk
 
-Umfangreichste Überarbeitung. Stand 30.12.: Figur an das Konzeptbild angeglichen (Gesicht, Haare, Hose, Sneaker, Rucksack, Handschuhe), Spraydose in der Hand; Prüfung durch Art Director und QA sowie Justins Urteil stehen aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
+Umfangreichste Überarbeitung. Stand 30.12.: Figur an das Konzeptbild angeglichen (Gesicht, Haare, Hose, Sneaker, Rucksack, Handschuhe), Spraydose in der Hand; unabhängige Prüfung sowie Justins Urteil stehen aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -41,7 +41,7 @@ Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible
 Kopfhörer, Sprühdosenhalterung, Farbkartuschen, Umhängetasche, fingerlose Handschuhe, eigenes Zeichen: gekröntes Grinsen.
 
 ## Waffen
-Spraydose statt Pistole (Justin, 30.12., 18:43). Die ganze Dose ist durchsichtig, die schwappende Farbe darin zeigt den Farbvorrat; ist sie leer, wirft er sie weg und holt eine neue. Auf dem Glas stehen die fünf Zeichnungen als Skizze mit Kosten als Tropfen, sie verblassen, wenn die Farbe nicht reicht. Doodles Krone auf dem Deckel füllt sich mit der Ultimate, der Radiergummi hängt an einer Schnur und wächst nach E nach. Gebaut in `quelle/chalkdose.js`. Die Figur trägt die Dose ohne Skizzen, Krone und Radiergummi.
+Spraydose statt Pistole (Justin, 30.12., 18:43). Die ganze Dose ist durchsichtig, die schwappende Farbe darin zeigt den Farbvorrat; ist sie leer, wirft er sie weg und holt eine neue. Auf dem Glas stehen die fünf Zeichnungen als Skizze mit Kosten als Tropfen, sie verblassen, wenn die Farbe nicht reicht. Doodles Krone auf dem Deckel füllt sich mit der Ultimate, der Radiergummi hängt an einer Schnur und wächst nach E nach. Gebaut in `quelle/chalkdose.js`. Regel für alles daran: „Die Bildschirmmitte gehört dem Gegner“ (Justin), im Kampf höchstens ein auffälliges bewegtes Element, nichts pulsiert dauernd. Warnzeichen ab 25 % Farbe, Krone füllt sich Zacke für Zacke, Augen am Radiergummi nur außer Kampf, Doodle im Glas nur bei Ultimate und Ansehen. Dosenwechsel: `hoch`, `leer`, jedes fünfte Mal `beine` (Lesart). Die Figur trägt Gehäuse, Krone und Radiergummi, keine Skizzen.
 
 ## Fähigkeiten
 WALL, BUBBLE, BOUNCE, POP, Slide, Radierer, MASTERPIECE (Doodle, [Vorgabe](../doodle.md)). Weitere Zeichnungen: Konzept.
@@ -53,7 +53,7 @@ Ruhe: Sprühdose drehen, im Rhythmus wippen. Lauf: federnd. Haltung: locker. Geb
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Hände und Spraydose aus `bemalt/chalk_ego.glb` (`chalk_ego.py`). Der Zeigefinger liegt auf dem Sprühkopf und drückt beim Sprühen (Ausdruck `druck`), beim Dosenwechsel wirft er die alte weg und schüttelt die neue. Lage im Bild: `lage` in `quelle/chalkego.js`. Die HAND als Zeichnung ist ein eigenes Modell mit Knochen: `bemalt/chalk_hand.glb` (`chalk_hand.py`), bemalt und bewegt in `quelle/chalkhand.js`.
+Hände und Spraydose aus `bemalt/chalk_ego.glb` (`chalk_ego.py`). Der Zeigefinger liegt auf dem Sprühkopf und drückt beim Sprühen (Ausdruck `druck`), die drei anderen Finger umschließen das Gehäuse, der Daumen hält dagegen (`GRIFF` und `griff()` in `chalk_ego.py`, dieselben Winkel nutzt die Figur), beim Dosenwechsel wirft er die alte weg und schüttelt die neue. Lage im Bild: `lage` in `quelle/chalkego.js`. Die HAND als Zeichnung ist ein eigenes Modell mit Knochen: `bemalt/chalk_hand.glb` (`chalk_hand.py`), bemalt und bewegt in `quelle/chalkhand.js`.
 
 ## Skelett und Griffpunkte
 32 Knochen (`modelle/chalk.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `waffe` (Dose), `stand`, `duese`, `rucksack`, `locke`. Offen: Fußgelenke und Standpunkte für Treppen prüfen.

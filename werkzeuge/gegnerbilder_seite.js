@@ -24,7 +24,7 @@ window.zeige = (art, opt = {}) => {
   let [az, winkel, mehr] = HALTUNG[art]; const e = GEGNER_LISTE.find((q) => q.art === art); az = opt.az ?? az; winkel = opt.winkel ?? winkel; mehr = { ...mehr, ...opt.mehr };
   if (alt) s.remove(alt);
   const S = new Schlacht(new Raum([]), () => 0.5), g = S.setze(art, 0, 0), o = alt = aegisFigur(art);
-  g.k.y = 0; g.zustand = 'jagt'; g.gier = -Math.PI / 2; g.az = az; g.atVoll = 1; g.at = 0.35; g.fix = g.linie = null; Object.assign(g, mehr);
+  g.k.y = 0; g.zustand = 'jagt'; g.gier = -Math.PI / 2; g.az = az; g.atVoll = 1; g.at = 0.35; g.fix = g.linie = null; Object.assign(g, mehr); if (opt.leben) { g.leben = g.max * opt.leben; if (opt.leben < 0.75 && g.a.ruestung) { g.ruestung = 0; g.nackt = true; } }
   if (art === 'goliath') { g.boss = g.boss || { teile: { schild: 600, antrieb: 1, kuehlung: 1 }, haltung: 60, zustand: 'kampf', angriff: opt.angriff || null, phase: opt.phase || 1 }; if (opt.phase === 3) g.boss.teile.schild = 0; g.boss.schildOben = opt.schild ?? g.boss.teile.schild > 0; g.boss.offen = !!opt.offen; }
   s.add(o); for (let i = 0; i < 90; i++) { o.position.set(0, art === 'screamer' ? 0.6 : 0, 0); o.userData.pose(g, { feuer: 0 }, 1 / 30); }
   o.updateMatrixWorld(true);

@@ -1,7 +1,7 @@
 // Ori im Spiel: verbindet die Regeln (ori.js) mit Eingabe, Gefecht, Ton und Bild (oribild.js). Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
 import { oriKlang } from './oriklang.js';
-import { ORI, Magazin, Falten, Klingen, Flieger, Drache, faltZiele, kranichZiel, streift, Jungdrache } from './ori.js';
+import { ORI, Magazin, Falten, Klingen, Flieger, Drache, faltZiele, kranichZiel, streift, Jungdrache, Sen } from './ori.js';
 import { Oribild } from './oribild.js';
 import { TRIO } from './heldenkonfig.js';
 import { GRENZE } from './plan.js';
@@ -20,7 +20,7 @@ export function baueOri(c) {
   if (c.modelle.oriHand) c.modelle.oriHand().then((m) => bild.haende(m && (m.ori_hand || Object.values(m)[0]))).catch((e) => console.warn('ori_hand', e));
   gefecht.bild.falte = (g, o) => bild.an && bild.falz.besiegt(g, o);   // wen Ori besiegt, der faltet sich zusammen
   const S = () => gefecht.schlacht;
-  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0;
+  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0, flogVoll = false, falzNr = 0;
   let sprache = -99, wirft = false; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
@@ -82,6 +82,14 @@ export function baueOri(c) {
     }
   }
   // Unendliche Faltung (Infinity): jeder fünfte besiegte Gegner wird zu einem kleinen Papierdrachen
+  // Sen greift an, wer nahe kommt
+  const sen = new Sen(), schulter = { x: 0, y: 0, z: 0 };
+  function senSchritt(dt) {
+    const w = spieler.gier, r = -0.34, v = 0.25; schulter.x = k.x + Math.cos(w) * r - Math.sin(w) * v; schulter.z = k.z - Math.sin(w) * r - Math.cos(w) * v; schulter.y = spieler.augeY - 0.12;
+    const war = sen.da, g = sen.schritt(dt, schulter, lebt(), (q) => raum.sicht(k.x, spieler.augeY, k.z, q.k.x, q.k.y + q.a.h * 0.7, q.k.z, gefecht.extra), !flug.an && !gleitet && !drache.an);
+    if (war && !sen.da) papier.wahl(); if (!g) return; const dx = g.k.x - k.x, dz = g.k.z - k.z, l = Math.hypot(dx, dz) || 1; const vor = S().schadenSumme || 0; melde(schneide(g, ORI.sen.schaden, { x: dx / l, y: 0, z: dz / l }, { kraft: 1.4 })); summe += (S().schadenSumme || 0) - vor;   // lädt den Drachen nicht: sonst bleibt an Ori alles gleich
+    bild.fetzen(_p.set(sen.p.x, sen.p.y, sen.p.z), 7); papier.falte();
+  }
   let junge = [], gefallen = 0;
   function jungSchritt(dt) {
     const J = ORI.jung;
@@ -152,7 +160,7 @@ export function baueOri(c) {
 
   // ---------- SENBAZURU
   function ulti() {
-    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', 1.1); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
+    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', ABLAUF.tusche); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
     klang.superkraft(); folge([[220, 0, 0.5], [330, 160, 0.5], [440, 320, 0.6], [659, 520, 1.1]], 'sine', 0.16); papier.drache(); stoss(1.4, 300, 0.35, 'bandpass', 0.6, { bis: 1700 }); beben(0.35); spieler.fovKick = 7; if (c.zeitlupe) c.zeitlupe(0.35);
   }
   // nur Bild und Ton: Brüllen und Standbild nach dem Zeitplan, Dinge am Weg. Kein Schaden, keine Regel hängt daran
@@ -177,10 +185,10 @@ export function baueOri(c) {
   }
 
   function raeume() {
-    if (klein) { flug.an = gleitet = false; spieler.koerper(T.koerper); klein = false; } flug.neu(false); klingen.neu(false); kraniche = []; junge = []; imFalten.clear(); planUhr = 0; if (drache.an) endeDrache(false); drache.neu(false); falten.neu(); bild.raeume();
+    if (klein) { flug.an = gleitet = false; spieler.koerper(T.koerper); klein = false; } flug.neu(false); klingen.neu(false); kraniche = []; junge = []; sen.neu(); imFalten.clear(); planUhr = 0; if (drache.an) endeDrache(false); drache.neu(false); falten.neu(); bild.raeume();
   }
   return {
-    nahkampf: false, mag, falten, klingen, flug, drache, ansicht: bild, get kraniche() { return kraniche; }, get junge() { return junge; }, get gleitet() { return gleitet; }, imFalten, get faltKuehl() { return faltKuehl; }, set faltKuehl(v) { faltKuehl = v; },
+    nahkampf: false, mag, falten, klingen, flug, drache, sen, ansicht: bild, get kraniche() { return kraniche; }, get junge() { return junge; }, get gleitet() { return gleitet; }, imFalten, get faltKuehl() { return faltKuehl; }, set faltKuehl(v) { faltKuehl = v; },
     neu(ganz) { raeume(); mag.neu(); klingen.neu(true); flug.neu(true); drache.neu(ganz); faltKuehl = ruftUhr = 0; summe = S().schadenSumme || 0; warBereit = drache.bereit; held.schirm = schirm; bild.zeige(true); if (ganz) { sprache = -99; sprich('A single sheet is enough.'); } },
     aufraeumen(grund) { if (grund === 'pause') return; raeume(); if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); } },
     bewege(dt, vor, seit, extra) { if (!flug.an && !gleitet) { if (wirft && !k.boden && k.vy < -ORI.feder) { k.vy = -ORI.feder; spieler._hoch = k.y; } return false; } if (eingabe.war('sprung')) { lande(); k.vy = 6; k.boden = false; return false; } fliege(dt, extra); return true; },
@@ -189,7 +197,8 @@ export function baueOri(c) {
       if (g.typ === 'goliath' || g.art === 'goliath') { sprache = -99; sprich('Even steel has its weak points.'); }
     },
     schritt(dt, darf) {
-      zeit += dt; ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
+      zeit += dt; if (flogVoll && flug.kuehl <= 0) papier.wahl(); flogVoll = flug.kuehl > 0;   // the plane on the back of the hand is folded: one soft crease
+      ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
       const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), kraft = eingabe.war('kraft'), sup = eingabe.war('super'), lade = eingabe.war('nachladen'), luft = flug.an || gleitet;
       const s = S().schadenSumme || 0; if (s > summe) drache.lade(s - summe); summe = s; if (drache.bereit && !warBereit) { klang.superBereit(); papier.blaetter(10, 0.5, 0.2); anzeige.hinweis(handy ? 'SENBAZURU – ready' : 'Q: SENBAZURU', 2.4); } warBereit = drache.bereit;
       eingabe.war('nahkampf'); eingabe.war('waffe1'); eingabe.war('waffe2'); eingabe.war('waffeRad');
@@ -206,11 +215,12 @@ export function baueOri(c) {
       for (const e of mag.schritt(dt, { feuer: darf && eingabe.feuer && !luft && !drache.an && planUhr <= 0 && !imFalten.size, nachladen: darf && lade })) {
         if (e === 'schuss') wirf(); else if (e === 'laden') { papier.nachladen(); if (Math.random() < 0.35) sprich('Patience.', 25); } else { ton('triangle', 990, 1320, 0.09, 0.08); stoss(0.05, 3600, 0.24, 'bandpass', 2); }
       }
-      flugKlingen(dt); klingen.schritt(dt); heim(dt); sturm(dt); falten.schritt(dt); faltSchritt(dt); kranichSchritt(dt); jungSchritt(dt); drachenSchritt(dt);
+      flugKlingen(dt); klingen.schritt(dt); heim(dt); sturm(dt); falten.schritt(dt); faltSchritt(dt); kranichSchritt(dt); jungSchritt(dt); senSchritt(dt); drachenSchritt(dt);
     },
     bild(dt) {
       blick(); const a = gefecht.anvisiert(_o, _d, 90, 0.03);
-      bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, faltE: 1 - faltKuehl / ORI.falten.abklingen, gleitet, drache, junge, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, feuer: wirft, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
+      bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, faltE: 1 - faltKuehl / ORI.falten.abklingen, gleitet, drache, junge, sen, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, feuer: wirft, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
+      if (bild.H.falzNr !== falzNr) { falzNr = bild.H.falzNr; if (falzNr > 0 && falzNr < 8) papier.knick(1 + falzNr % 3); }   // Q: every fold of the dragon snaps
       if (bild.ulti.sturm > 0) WIND.value += dt * 3.5 * bild.ulti.sturm;   // Markisen und Laub flattern im Fahrtwind
     },
     anzeige() {

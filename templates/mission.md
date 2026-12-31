@@ -1,6 +1,6 @@
 # Mission · [Name]
 
-Für den Story Designer. Nummer und Titel aus `doku/missions/MISSIONS.md`.
+Nummer und Titel aus `doku/missions/MISSIONS.md`.
 
 ## Missions-ID und Titel
 

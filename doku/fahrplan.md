@@ -1,6 +1,8 @@
+> **Archiv, nicht mehr maßgeblich.** Heute gelten [WEGWEISER](WEGWEISER.md), [ROADMAP](core/ROADMAP.md) und [TASKS](../tasks/TASKS.md). Die Datei bleibt hier, weil Report.md auf sie verweist.
+
 # PANTHEON – Fahrplan
 
-[Report](../Report.md) · [Anweisungen](../Anweisungen.md) · [Technischer Plan](plan.md)
+[Report](../Report.md) · [Anweisungen](../Anweisungen.md) · [Technischer Plan](archiv/plan-30-12.md)
 
 ## Ausgangslage
 

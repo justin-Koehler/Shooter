@@ -3,8 +3,8 @@
 import { CHALK } from './chalk.js';
 
 // Loch in der Fläche mit der Normale n am Punkt p. grenze: der Gang endet nie außerhalb der Karte
-export function bohre(raum, p, n, extra = null, grenze = null) {
-  const R = CHALK.radierer, l = Math.hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, unten = raum.strahl(p.x + nx * 0.4, p.y, p.z + nz * 0.4, 0, -1, 0, 6, extra), fuss = unten ? p.y - unten.t : raum.grund(p.x + nx * 0.4, p.z + nz * 0.4);
+export function bohre(raum, p, n, extra = null, grenze = null, R = CHALK.radierer) {   // R: Maße; Funkes Breach bringt eigene mit
+  const l = Math.hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, unten = raum.strahl(p.x + nx * 0.4, p.y, p.z + nz * 0.4, 0, -1, 0, 6, extra), fuss = unten ? p.y - unten.t : raum.grund(p.x + nx * 0.4, p.z + nz * 0.4);
   const y0 = p.y - R.hoch / 2 < fuss + 0.6 ? fuss : p.y - R.hoch / 2, L = { x: p.x, z: p.z, y0, y1: y0 + R.hoch, nx, nz, w: R.breit / 2, l: R.nische, zu: true, rest: R.dauer, t: 0 };
   // niedriges Ding (Auto, Kiste): das gemalte Loch ist nur so hoch wie es selbst
   L.hoch = R.hoch; for (let h = p.y - y0 + 0.05; h < R.hoch; h += 0.1) if (!raum.innen(p.x - nx * 0.15, y0 + h, p.z - nz * 0.15, extra)) { L.hoch = Math.max(0.6, h); break; }
@@ -27,6 +27,13 @@ function weitGenug(raum, x, y, z, extra) {
     for (const [s, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = u + s, b = v + t, n = a + '|' + b; if (schon.has(n)) continue; schon.add(n); if (!zu(a, b)) Q.push([a, b]); }
   }
   return false;
+}
+// Kann man da wirklich hindurchgehen? Nicht bei einer Nische, nicht hoch oben in der Wand und nicht, wo dahinter der Hang höher liegt (dann liefe er unter die Welt)
+export function sauber(raum, L, extra = null) {
+  if (L.zu) return false;
+  for (let a = 0; a <= L.l + 0.8; a += 0.4) if (raum.grund(L.x - L.nx * a, L.z - L.nz * a) > L.y0 + 0.5) return false;
+  // davor und dahinter: ein Boden, den er ohne Sprung erreicht (hinten darf es eine Stufe hinab gehen), und Platz für ihn
+  return [[-0.6, 0.5], [L.l + 0.7, 1.2]].every(([a, tief]) => { const x = L.x - L.nx * a, z = L.z - L.nz * a, u = raum.strahl(x, L.y0 + 0.7, z, 0, -1, 0, 3, extra), boden = u ? L.y0 + 0.7 - u.t : raum.grund(x, z); return boden < L.y0 + 0.55 && boden > L.y0 - tief && !raum.innen(x, boden + 0.6, z, extra) && !raum.innen(x, boden + 1.6, z, extra); });
 }
 export const schacht = (p) => ({ boden: true, x: p.x, y: p.y, z: p.z, r: CHALK.radierer.boden.radius, rest: CHALK.radierer.dauer, t: 0 });
 // Steckt der Körper k gerade im Gang?

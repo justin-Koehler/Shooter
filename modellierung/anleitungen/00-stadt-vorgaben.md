@@ -128,7 +128,7 @@ Nur der Verlauf steht fest: U-Bahn nach Downtown, alte Station unter The Heights
 | Laufwege | Kommt jeder Held ohne Fliegen überall hin? |
 | Dachrouten | Abstände und Höhen zum Springen und Klettern |
 | Sichtachsen | Sieht man HELIOS Tower, Kühltürme und Ground Zero von wichtigen Punkten? |
-| Züge | Schwenken die Wagen in engen Kurven an nichts an? Passen die Züge auf die Gleise? (macht der Architect) |
+| Züge | Schwenken die Wagen in engen Kurven an nichts an? Passen die Züge auf die Gleise? (prüfen wir) |
 | Verkehr und Bewohner | Wege für Autos und Fußgänger, Haltelinien, Zebrastreifen |
 | Leistung | Detailstufen und Abschnitte, damit nur Sichtbares gezeichnet wird |
 | Spielgrenze | Heute fasst die Stadt 190 Blöcke und Wahrzeichen, der Plan hat 212 Gebäude. Die Grenze muss angehoben oder Häuser zu Blöcken gefasst werden |

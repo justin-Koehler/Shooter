@@ -31,7 +31,7 @@ Je Viertel gibt es eine Akte nach der [Vorlage](../../templates/viertel.md). Wer
 - **Hochbahn:** fünf Stationen am Ring (Downtown, HELIOS, Riverside, Harbor, Depot) und Station 9. The Heights und Iron District fehlen noch.
 - **Untergrund:** Begehbar ist heute nur die U-Bahn unter der Fulton Avenue. Alle Tunnel zwischen Vierteln sind Ziel (V3, 9).
 - **Zerstörung:** Zerbrechliche Dinge gibt es bisher nur rund um Station 9 (`bruchplan.js`).
-- **Verkehr und Bewohner:** AI Engineer, nichts davon ist steuerbar.
+- **Verkehr und Bewohner:** nichts davon ist steuerbar.
 - **Budget:** Dreiecke und Aufrufe gelten je Bild, nicht je Viertel ([PERFORMANCE](../technical/PERFORMANCE.md)).
 - **Erreichbar ohne Fliegen:** jeder Missionsort, mit der größten (Ballast) und der kleinsten Figur (Patch).
 
@@ -43,7 +43,7 @@ Je Viertel gibt es eine Akte nach der [Vorlage](../../templates/viertel.md). Wer
 ## Stand
 Musterblock in main (PR 46), Uferpark, Promenade, neues Karussell und Rasen in main. Brooklyn Bridge: Treppenturm und erstes Stück bei Riverside begehbar, der Rest ist Kulisse. Was mit ihr geschieht, ist eine offene Frage an Justin.
 
-## Bewohner, Verkehr, Züge (AI Engineer)
+## Bewohner, Verkehr, Züge
 Bewohner und Verkehr bewegen sich von selbst. Keine Fahrzeuge zum Einsteigen oder Steuern (Justin). Mitfahren in der Hochbahn ja, Bus und Fähre vorerst nicht (Lesart).
 
 **In `main`:** 14 neue Fahrzeugarten, geparkt (`fahrzeuge.js`, `Parkplatz`, Farben und Arten je Viertel über `wagenFuer`), und das Zugmodell `bemalt/bahn_neu.glb`, noch nicht auf der Strecke. Bewohner sind noch die alten Figuren aus `leute.js`.

@@ -1,6 +1,6 @@
 # Fähigkeit · [Name]
 
-Für den Gameplay Engineer. Zahlen gehören in die Tabelle des Helden in `quelle/`, hier steht der Verweis.
+Zahlen gehören in die Tabelle des Helden in `quelle/`, hier steht der Verweis.
 
 ## Charakter
 

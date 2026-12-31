@@ -1,3 +1,5 @@
+> **Archiv, nicht mehr maßgeblich.** Momentaufnahme des Umzugs vom 30.12.; bleibt hier, weil Report.md auf sie verweist.
+
 # Herkunft und Arbeitszweige
 
 Der Spielstand wurde am 30.12.2026 aus `justin-Koehler/lindenau` nach `justin-Koehler/Shooter` übernommen. Der ursprüngliche Bestand blieb in lindenau erhalten. Die nachfolgende Übersicht ist eine Momentaufnahme des Umzugs.

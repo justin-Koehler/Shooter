@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ALARM } from './offenplan.js';
 
-// [x, z, facing] — plaza and Station 9, Grand Avenue, Saint Anne's, the river café, the Blacksite gate
-export const ORTE = [[28, 31, 3.14], [56, 22, -1.57], [30, -5, 0], [-244, 30, 1.57], [98, -134, 0], [-262, -445, 0]];
+// [x, z, facing] — the plaza, Station 9 and Grand Avenue: all inside the small map (x -186..100, z -131..122)
+export const ORTE = [[28, 31, 3.14], [56, 22, -1.57], [30, -5, 0]];
 const HOCH = 4.2, B = 3.2, H = 2, MAX = 5;
 export const drohnenZahl = (stufe) => Math.max(0, Math.min(MAX, stufe | 0));
 
