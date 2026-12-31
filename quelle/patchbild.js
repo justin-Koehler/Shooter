@@ -120,7 +120,7 @@ export class Patchbild {
     const u = { uLeben: { value: 1 }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uAn: { value: 0 }, uFarbe: { value: new THREE.Color(MINT) }, uOrt: { value: V(0, 1, 0) } };
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.ShaderMaterial({ ...KUPPEL, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 5; return m;
   }
-  zeige(an) { this.an = an; this.anz.vergiss(); this.nah.visible = an; this.mechNah.visible = this.cockpit.visible = this.armNah.visible = false; this.welt.visible = an; if (!an) { this.auswahl(false); this.vorschau(null); this.naegel.length = 0; for (const id of [...this.figuren.keys()]) this.geraetWeg({ id }); } this.P.hidden = !an; }
+  zeige(an) { this.an = an; this.anz.vergiss(); this.nah.visible = an; this.mechNah.visible = this.cockpit.visible = this.armNah.visible = false; this.welt.visible = an; if (!an) { this.auswahl(false); this.vorschau(null); this.naegel.length = 0; for (const id of [...this.figuren.keys()]) this.geraetWeg({ id }); } }
 
   // ---------- Schuss
   mundung(kamera, ziel) {
@@ -250,8 +250,7 @@ export class Patchbild {
 
   // ---------- Anzeige
   _baueHud() {
-    const P = this.P = document.createElement('div'); P.id = 'geraete'; P.hidden = true; this.gEl = P; this.karten = []; this.alt = {};
-    document.getElementById('rechts').prepend(P);
+    this.alt = {};
     const r = this.r = document.createElement('div'); r.id = 'patch-bau'; r.hidden = true;
     r.innerHTML = `<div class="p-bauart"><span>MECH</span>${Object.keys(WAHL).map((q, i) => `<button data-m="${q}"><i>${i + 1}</i><b></b></button>`).join('')}</div>`;
     document.getElementById('pult').append(r); this.klick = null;
@@ -266,18 +265,7 @@ export class Patchbild {
     this.r.querySelectorAll('[data-m]').forEach((b) => { b.querySelector('b').textContent = N[mech[b.dataset.m]]; b.disabled = !bereit; });
   }
   _hud(dt, z) {
-    const B = z.bau, A = this.alt, G = z.geraete, P = ARTEN_G.flatMap((art) => G.plaetze(art).map((p) => ({ art, p, g: p.g }))), k = P.map((q) => q.art + (q.g ? q.g.id : '')).join();
-    // one card per slot: a standing machine with its face, life and time left; an empty one is the drawing with its cooldown
-    if (A.g !== k) {
-      A.g = k; this.karten = P.map(({ art, g }) => {
-        const d = document.createElement('div'); d.className = 'gk' + (g ? '' : ' leer');
-        d.innerHTML = `<div class="gk-bild">${g ? '<canvas width="96" height="54"></canvas>' : ''}${ZEICHEN[art]}</div><u></u><b>${PATCH.geraete[art].name}</b>`; return d;
-      }); this.gEl.replaceChildren(...this.karten);
-    }
-    if ((this.hudUhr = (this.hudUhr || 0) - dt) <= 0) {
-      this.hudUhr = 0.1;
-      P.forEach(({ g, art, p }, i) => { const d = this.karten[i]; if (!g) { d.style.setProperty('--r', Math.round((1 - p.kuehl / PATCH.geraete[art].abklingen) * 100) + '%'); return; } const F = this.figuren.get(g.id); d.style.setProperty('--l', Math.round(g.leben / g.max * 100) + '%'); d.style.setProperty('--r', Math.round(klemm(g.rest / G.dauer(g.art)) * 100) + '%'); d.classList.toggle('not', g.leben < g.max * 0.35 || g.rest < 3); if (F) d.querySelector('canvas').getContext('2d').drawImage(F.d.c, 0, 0, 96, 54); });
-    }
+    const B = z.bau;
     if (this.kreuzEl) { this.kreuzEl.classList.toggle('p-heil', !!z.zielHeil); this.kreuzEl.classList.toggle('p-mechkreuz', B.aktiv); } this.hud.classList.toggle('patch-mech', B.aktiv);
   }
 }
