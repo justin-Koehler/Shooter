@@ -43,7 +43,7 @@ const gruppe = new THREE.Group(); gruppe.name = 'ga_wirte'; let modelle = null;
 function stelle() {
   if (!modelle || gruppe.children.length) return;
   for (const [id, x, z, dx, dz, i, farbe, lehne, sitzt] of WIRTE) {
-    const h = HAUS_GA[id], s = h.S[0], o = figurNetz(farbe, modelle, null, i), [wx, wz] = lokalGA(s, x, z), [vx, vz] = lokalGA(s, x + dx, z + dz), T = o.children[0].teil;
+    const h = HAUS_GA[id], s = h.S[0], o = figurNetz(farbe, modelle, null, i, null, { fein: true }), [wx, wz] = lokalGA(s, x, z), [vx, vz] = lokalGA(s, x + dx, z + dz), T = o.children[0].teil;
     o.position.set(wx, h.y, wz); o.rotation.y = Math.atan2(vx - wx, vz - wz); gruppe.add(o);
     if (!T?.arm_l) continue; T.rumpf.rotation.x = lehne; T.arm_l.rotation.x = 0.35; T.arm_r.rotation.x = 0.3;   // elbows towards the counter
     if (sitzt) { o.position.y -= 0.38; T.bein_l.rotation.x = T.bein_r.rotation.x = 1.5; T.arm_l.rotation.x = T.arm_r.rotation.x = 0.9; }
