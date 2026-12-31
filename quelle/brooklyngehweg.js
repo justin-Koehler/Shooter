@@ -69,7 +69,7 @@ export function baueGehweg({ zelle, bilder }) {
   const r = lcg(23), hoch = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
   // a picture lying on the ground: a turns it (0: its top points north)
   const flach = (name, x, z, b, h, a = 0, y = BORD + 0.012) => bilder.push({ name, m: M4(x, y, z, a).multiply(hoch), x: 0, y: 0, z: 0, b, h });
-  const vor = (id, u, v, fn, a = 0) => { const h = HAEUSER.find((q) => q.id === id), l = lage(h), p = l.welt(u, v); zelle(p.x, p.z).in(p.x, BORD, p.z, l.a + a, fn); };
+  const vor = (id, u, v, fn, a = 0) => { const h = HAEUSER.find((q) => q.id === id); if (!h) return; const l = lage(h), p = l.welt(u, v); zelle(p.x, p.z).in(p.x, BORD, p.z, l.a + a, fn); };
 
   // covers and gullies in the road
   for (const [x, z, a] of [[1.6, 61.6, 0.3], [-1.1, 29.6, 1.2], [2.6, 17.2, 2.2], [-1.9, -3.6, 0.8], [1.9, -27.2, 0.1], [-6.4, -39.0, 1.6], [12.4, -41.2, 0.5], [-37, -40.8, 0.9], [2.4, -53, 0]]) flach('gw_deckel', biege(x, z), z, 0.96, 0.96, a, 0.016);
@@ -85,7 +85,7 @@ export function baueGehweg({ zelle, bilder }) {
   // folded chairs at the coffee houses
   for (const [id, u, n, c] of [['schmal', 0.95, 4, '#d9563a'], ['n1', 10.2, 3, '#2f8f92'], ['o2', 10.4, 4, '#e0a63a'], ['q2', 10.4, 3, '#d9563a']]) for (let i = 0; i < n; i++) vor(id, u + i * 0.47, 0.14, (f) => stuhl(f, c, (r() - 0.5) * 0.1));
   // parcels beside the house doors
-  for (const id of ['eck', 'buch', 'musik', 'eckhaus', 'o1', 'e1']) { const w = HAEUSER.find((h) => h.id === id).w, k = r(); vor(id, w - 2.95, 0.36, (f) => { paket(f, bilder, 0, 0, 0.1 - k * 0.2, 0.5, 0.36, 0.38, true); paket(f, bilder, 0.03, -0.02, 0.35, 0.34, 0.2, 0.27, false, 0.364); if (k > 0.3) paket(f, bilder, -0.46, 0.08, -0.3, 0.32, 0.26, 0.28, k > 0.6); }); }
+  for (const id of ['eck', 'buch', 'musik', 'eckhaus', 'o1', 'e1']) { const w = HAEUSER.find((h) => h.id === id)?.w, k = r(); vor(id, w - 2.95, 0.36, (f) => { paket(f, bilder, 0, 0, 0.1 - k * 0.2, 0.5, 0.36, 0.38, true); paket(f, bilder, 0.03, -0.02, 0.35, 0.34, 0.2, 0.27, false, 0.364); if (k > 0.3) paket(f, bilder, -0.46, 0.08, -0.3, 0.32, 0.26, 0.28, k > 0.6); }); }
 
   // plants in the joints: at the foot of the fronts and along the kerb
   const buschel = (x, z, s, bluete) => { const f = zelle(x, z), n = 5; for (let i = 0; i < n; i++) { const a = i / n * 6.28 + r(), h = s * (0.7 + r() * 0.6), o = s * (0.35 + r() * 0.4), c = Math.cos(a), q = Math.sin(a), b = s * 0.13, m = [x + c * o * 0.5, BORD + h * 0.75, z + q * o * 0.5], g = F(['#5f9a3c', '#86b545', '#3f7f3f'][i % 3]); f.dreieck([x - q * b, BORD, z + c * b], [x + q * b, BORD, z - c * b], m, g, S.stoff, [0, 1, 0]); f.dreieck([m[0] - q * b, m[1], m[2] + c * b], [m[0] + q * b, m[1], m[2] - c * b], [x + c * o, BORD + h * 0.55, z + q * o], g, S.stoff, [0, 1, 0]); if (bluete && i < 2) f.k(m[0] - 0.026, m[0] + 0.026, m[1], m[1] + 0.05, m[2] - 0.026, m[2] + 0.026, F('#ffd23a'), S.stoff, 'u'); } };
@@ -95,6 +95,6 @@ export function baueGehweg({ zelle, bilder }) {
   // drifts of leaves in the corners: a flat heap of single leaves, higher towards the wall
   const TON = ['#e9a52c', '#cf6a22', '#f0c04a', '#a8421e', '#d98a2c'].map((c) => F(c));
   const wehe = (x, z, a, w, t, n) => zelle(x, z).in(x, BORD, z, a, (f) => { for (let i = 0; i < n; i++) { const v = r() * r(), u = (r() + r() - 1) * w * (1 - v * 0.5), y = 0.012 + (1 - v) * 0.13 * (1 - Math.abs(u) / w) * r(), e = r() * 6.28, s = 0.075 + r() * 0.05, c = Math.cos(e) * s, q = Math.sin(e) * s, k = (r() - 0.5) * 0.07, o = v * t; f.quad([u - c, y, o - q], [u + q * 0.55, y + 0.012, o - c * 0.55], [u + c, y + k * 0.4 + 0.01, o + q], [u - q * 0.55, y + 0.012, o + c * 0.55], TON[i % 5], S.stoff, [0, 1, 0]); } });
-  const anWand = (id, u, w = 0.8, n = 28) => { const h = HAEUSER.find((q) => q.id === id), l = lage(h), p = l.welt(u, 0.12); wehe(p.x, p.z, l.a, w, 0.85, n); };
+  const anWand = (id, u, w = 0.8, n = 28) => { const h = HAEUSER.find((q) => q.id === id); if (!h) return; const l = lage(h), p = l.welt(u, 0.12); wehe(p.x, p.z, l.a, w, 0.85, n); };
   for (const [id, u, w, n] of [['eck', 0.7], ['bodega', 13.4, 0.6], ['buch', 0.8], ['buch', 8.9, 0.7], ['schmal', 11, 0.9, 34], ['musik', 0.8, 0.9, 34], ['musik', 11.8], ['friseur', 0.6, 0.9, 34], ['eckhaus', 0.6], ['eckhaus', 16.2, 0.7], ['n1', 15.2], ['q1', 13], ['o1', 0.8], ['o1', 8.4], ['e1', 0.7]]) anWand(id, u, w, n);
 }

@@ -3,6 +3,7 @@
 // NEUER HELD: eine Zeile in TATEN, dazu je Tat eine Funktion in resonanzbild.js. NEUER ORT: Eintrag in resonanzplan.js.
 export const RESONANZ = {
   pause: [9, 16], zuerst: 3,      // Sekunden zwischen zwei Reaktionen (Justins Richtwert: 10 bis 20 beim Erkunden), die erste früher
+  chalk: [30, 50],                // Chalks lebende Graffitis seltener (Justin, 31. Dezember)
   weit: 13, blick: 0.45,          // so nah, und so weit in Blickrichtung (Kosinus)
   ruht: 80,                       // derselbe Ort ruht danach so lange
   kampf: 6,                       // nach einem Kampf bleibt es so lange still
@@ -39,7 +40,7 @@ export class Resonanz {
     const L = Object.keys(T).sort((a, b) => (this.zuletzt[a] ?? -1) - (this.zuletzt[b] ?? -1) || (T[a].ueberall ? 1 : 0) - (T[b].ueberall ? 1 : 0));
     for (const tat of L) {
       const t = T[tat], ort = t.ueberall ? ueberall(t.ueberall, tat) : this._ort(t, p); if (!ort) continue;
-      this.zuletzt[tat] = this.zeit; if (!t.ueberall) this.ruhe.set(ort, this.zeit + RESONANZ.ruht); const [a, b] = RESONANZ.pause; this.uhr = a + (b - a) * this.r(); return { tat, ort, dauer: t.dauer };
+      this.zuletzt[tat] = this.zeit; if (!t.ueberall) this.ruhe.set(ort, this.zeit + RESONANZ.ruht); const [a, b] = RESONANZ[held] || RESONANZ.pause; this.uhr = a + (b - a) * this.r(); return { tat, ort, dauer: t.dauer };
     }
     this.uhr = 0.4; return null;
   }

@@ -121,7 +121,7 @@ const GROSS = {
 const papier = (f, bild, name, b, h) => f.mit(eul(0, 0, 0, 0, -Math.PI / 2), () => bild(name, 0, 0, 0.004, b, h));
 
 function helios(ort) {
-  const { zelle, schilder, bilder, bewegt: b, dunst } = ort, am = (id, fn) => { const h = haus(id), f = zelle(h.x, h.z), m = eul(h.x, 0, h.z, lage(h).a); f.mit(m, () => b.mit(m, () => fn(f, h))); };
+  const { zelle, schilder, bilder, bewegt: b, dunst } = ort, am = (id, fn) => { const h = haus(id); if (!h) return; const f = zelle(h.x, h.z), m = eul(h.x, 0, h.z, lage(h).a); f.mit(m, () => b.mit(m, () => fn(f, h))); };
   // cameras: they look along the street, a red eye blinks
   const kamera = (f, x, y, dreh) => { f.k(x - 0.09, x + 0.09, y - 0.12, y + 0.12, 0, 0.05, F('#1b2f6b'), S.lack, 'h'); f.stab([x, y, 0.03], [x, y + 0.02, 0.36], 0.05, F('#c9d0da'), S.metall); const m = eul(x, y + 0.04, 0.4, dreh, 0.22); f.mit(m, () => { f.k(-0.1, 0.1, -0.09, 0.1, -0.2, 0.3, F('#f2f6fa'), S.lack); f.k(-0.13, 0.13, 0.1, 0.125, -0.2, 0.4, F('#1b2f6b'), S.lack); f.mit(eul(0, 0, 0.3, 0, Math.PI / 2), () => f.zyl(0, 0, 0, 0.03, 0.075, 0.075, 7, F('#14121c'), S.lack)); }); b.mit(m, () => b.weg(B.blinken, x, 0.55, 0, [0, 0, 0], () => b.k(-0.09, -0.05, 0.05, 0.085, 0.3, 0.315, F('#ff3b2a'), S.leucht, 'h'))); };
   for (const [id, x, a] of [['eck', 0.35, 0.8], ['buch', 13.9, -0.8], ['eckhaus', 17, -0.6], ['q1', 0.3, 0.7], ['n1', 15.7, -0.7], ['o1', 0.3, 0.8], ['o3', 13.7, -0.6]]) am(id, (f) => kamera(f, x, 3.72, a));

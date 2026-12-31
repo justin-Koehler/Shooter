@@ -1,8 +1,8 @@
-// Chalks Graffiti-Motive (Justin, 31. Dezember): T öffnet ein kleines Menü, gesprüht wird dezent und matt. Das erste Motiv ist eine Krone,
+// Chalks Graffiti-Motive (Justin, 31. Dezember): T öffnet ein kleines Rad mit den freigeschalteten Motiven, gesprüht wird dezent und matt. Das erste Motiv ist eine Krone,
 // weitere kommen später durch Missionen und Erfolge: dafür schalteFrei(id). Ein neues Motiv ist eine Zeile in MOTIVE (malt auf 256 × 256).
 import * as THREE from 'three';
 
-const SPEICHER = 'pantheon_graffiti', ZAHL = 8, PLAETZE = 4;   // so viele Sprühbilder bleiben; Felder im Menü
+const SPEICHER = 'pantheon_graffiti', ZAHL = 8, RADIUS = 100;   // so viele Sprühbilder bleiben; Abstand der Motive von der Mitte in Pixeln
 export const MOTIVE = [
   { id: 'krone', name: 'Crown', frei: true, mal(x) {
     x.lineJoin = x.lineCap = 'round';
@@ -31,13 +31,21 @@ export class Motive {
     const F = this.menue = document.createElement('div'); F.id = 'chalk-motive'; F.hidden = true; hud.append(F);
   }
   get offen() { return !this.menue.hidden; }
+  // das Rad zeigt nur, was freigeschaltet ist; das erste steht oben, die Mitte bleibt fürs Fadenkreuz frei
   zeige(an) {
-    const F = this.menue; F.hidden = !an; if (!an) return; const f = freie(); F.replaceChildren();
-    for (let i = 0; i < Math.max(PLAETZE, f.length); i++) {
-      const k = document.createElement('div'), m = f[i]; if (m) k.append(bild(m)); else k.className = 'zu';
-      k.insertAdjacentHTML('beforeend', `<b>${m ? `${i + 1} ${m.name}` : 'Locked'}</b>`); F.append(k);
-    }
-    F.insertAdjacentHTML('beforeend', '<p>1 or click: spray · T: close · more from missions and achievements</p>');
+    const F = this.menue; F.hidden = !an; if (!an) return; const f = freie(); F.replaceChildren(); this.wahl = 0;
+    this.felder = f.map((m, i) => {
+      const k = document.createElement('div'), w = i / f.length * Math.PI * 2; k.append(bild(m)); k.insertAdjacentHTML('beforeend', `<b>${m.name}</b>`);
+      k.style.transform = `translate(-50%, -50%) translate(${Math.sin(w) * RADIUS}px, ${-Math.cos(w) * RADIUS}px)`; F.append(k); return k;
+    });
+    F.insertAdjacentHTML('beforeend', '<p>click: spray · T: close</p>'); this.waehle(0, 0);
+  }
+  // x, y: Mausweg seit dem Öffnen; die Richtung wählt das Feld. Der Weg bleibt kurz, damit ein Schwenk zurück sofort umwählt
+  waehle(x, y) {
+    const n = this.felder.length, l = Math.hypot(x, y);
+    if (l > 12) this.wahl = Math.round(Math.atan2(x, -y) / (Math.PI * 2) * n + n) % n;
+    this.felder.forEach((k, i) => k.classList.toggle('an', i === this.wahl));
+    return l > 60 ? 60 / l : 1;
   }
   // p: getroffener Punkt, n: Flächennormale, gier: Blickrichtung (auf dem Boden steht das Bild aufrecht vor ihm)
   spruehe(i, p, n, gier) {
