@@ -14,6 +14,7 @@ Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute,
 31.12.: Ikonische Stadt, Phase 1 und 2 (Justin; `claude/project-thread-kikcoj`; `quelle/stadt_form.js`, Haushöhen in `stadtdaten.js`): fertig. [Bestand und Dateien je Phase](../doku/world/ikonische-stadt-bestand.md). Phase 3 kann beginnen.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
+31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe im Spiel. Offen: Justins Liste von 14:07 (Anatomie, Gesichter, Kleidung, sieben Körperformen, danach Charakteranimationen); dieser Thread.
 31.12.: Station 9, Bewegungen der Figuren, Mission 1 bis 5 (`claude/project-thread-pa0zk4`; `quelle/station9regung.js`); offen: Spielprobe von Hand.
 31.12.: Station 9 – Die Kapsel, fünf Missionen spielbar (`claude/project-thread-5z2j6v`; `quelle/station9*.js`): [Stand und Lücken](../doku/missions/station9.md). Offen: Prüfung von Hand, Bewegungen, neue Figuren.
 31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
@@ -25,6 +26,8 @@ Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute,
 31.12.: Infinity ohne Karten und Sonderräume (Justin; `claude/project-thread-wv2nbc`; `quelle/infinity*.js`, Kartenreste in den Heldendateien, `platzlauf.js`): fertig. Dabei HUD-Absturz von Infinity behoben. Offen: von Hand spielen, Schwierigkeit bestätigen.
 
 31.12.: Absturz am Endbildschirm behoben (PR 149); erster Download bis zum Menü etwa 12 MB.
+
+31.12.: Bewohner mit KI-API, erster Schritt (Justin; `claude/project-thread-op0lnb`; `ki/`, `quelle/npc/`): Dienst, Regeln, Testperson Nora. `quelle/volk.js` unberührt. Offen: Levin, Ruiz, Aydin, Mara, Ben, Oskar; Gespräche und Gerüchte; City Director; F10-Ansicht; Probe mit echtem Ollama und Claude.
 
 ## Reihenfolge
 Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
