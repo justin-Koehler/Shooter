@@ -21,14 +21,14 @@
 //   chips                             2–3 Fähigkeiten: { taste, name, touch, symbol, knopf (eigener Handyknopf) } – symbol aus hudzeichen.js oder eigenes <svg>
 //   neben                             kleine zweite Reihe: Schläge ohne Abklingzeit { taste, name, symbol }
 //   super                             { name, dauer, ansage, text }; ladung: 'eigen' = Anzeige am Modell, keine Prozentzahl
-//   wappen, waffenbild                optional eigenes <svg> für Menü (120 × 120) und Anzeige (120 × 40)
+//   wappen                optional eigenes <svg> für Menü (120 × 120) und Anzeige (120 × 40)
 export const MASS = 2.25;
 export const KOERPER = { h: 1.8, r: 0.36, auge: 1.66 };
 export const KONFIG_VERSION = 2;   // gespeicherte Heldenwahl: 1 = funke|volta, 2 = Trio
 
 export const TRIO = {
   funke: {
-    id: 'funke', name: 'Funke', anFigur: true, titel: 'The Voice of the City', mensch: 'Jonas Keller', schwierig: 'Easy', spruch: 'They told me to leave people behind. I went back in.', farbe: '#ff7a1f', rolle: 'Damage', spielbar: true,
+    id: 'funke', name: 'Funke', titel: 'The Voice of the City', mensch: 'Jonas Keller', schwierig: 'Easy', spruch: 'They told me to leave people behind. I went back in.', farbe: '#ff7a1f', rolle: 'Damage', spielbar: true,
     leben: 225, panzer: 50, mass: MASS, ruestung: 1, lauf: 6.5, renn: 9, sprungKraft: 7.6, luftZug: 4.5, koerper: { ...KOERPER, auge: 1.72 }, antritt: 0.09, rollt: true, ausdauer: false, autoRennen: true,
     waffe: 'EMBER RIFLE', kraft: 'BREACH',
     text: 'A firefighter who was ordered to leave people behind, and went back in. His rifle gets hotter with every round, until it turns into a flamethrower all by itself.',
@@ -41,7 +41,7 @@ export const TRIO = {
 
   // Regeln in ballast.js, Verbindung zum Spiel in ballastspiel.js, Bild in ballastbild.js und ballastfigur.js
   ballast: {
-    id: 'ballast', name: 'Ballast', anFigur: true, titel: 'The Last Train', mensch: 'Gabe Moreno', schwierig: 'Medium', spruch: 'My daughter was on the last train. I am still driving.', farbe: '#ffb21f', rolle: 'Tank', spielbar: true,
+    id: 'ballast', name: 'Ballast', titel: 'The Last Train', mensch: 'Gabe Moreno', schwierig: 'Medium', spruch: 'My daughter was on the last train. I am still driving.', farbe: '#ffb21f', rolle: 'Tank', spielbar: true,
     leben: 450, panzer: 200, mass: MASS, ruestung: 0.7, lauf: 5.5, renn: 5.5, sprungKraft: 6.93, luftZug: 2.5, koerper: { h: 2.2, r: 0.45, auge: 2.1 }, ausdauer: false, autoRennen: true,
     waffe: 'PISTON FISTS', kraft: 'STEEL CABLE',
     text: 'Gabe Moreno drove the train that vanished with his daughter on board. The salvage suit holds the momentum that was left in him. Once he is moving, nothing stops him.',
@@ -53,7 +53,7 @@ export const TRIO = {
 
   // Regeln in patch.js und patchhaft.js, Verbindung zum Spiel in patchspiel.js, Bild in patchbild.js und patchgesicht.js, Modelle: modelle/patch.glb
   patch: {
-    id: 'patch', name: 'Patch', anFigur: true, titel: 'The Last Job', mensch: 'Unit PT-CH-0009', schwierig: 'Hard', spruch: 'Nothing here is broken. It is only waiting for me.', farbe: '#4fe0b0', rolle: 'Support', spielbar: true,
+    id: 'patch', name: 'Patch', titel: 'The Last Job', mensch: 'Unit PT-CH-0009', schwierig: 'Hard', spruch: 'Nothing here is broken. It is only waiting for me.', farbe: '#4fe0b0', rolle: 'Support', spielbar: true,
     leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6, renn: 8.5, sprungKraft: 8, luftZug: 3.5, antritt: 0.07, koerper: { h: 1.2, r: 0.32, auge: 1.05 }, ausdauer: false, autoRennen: true,
     waffe: 'FIX-IT 9000', kraft: 'WORKSHOP',
     wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8v14" stroke="#ff7a1f" stroke-width="6"/><circle cx="60" cy="9" r="6" fill="#ff7a1f"/><path d="M26 24h68q12 0 12 12v44q0 12-12 12H26q-12 0-12-12V36q0-12 12-12z" fill="#e9dfc9"/><path d="M30 34h60q6 0 6 6v34q0 6-6 6H30q-6 0-6-6V40q0-6 6-6z" fill="#0b1420"/><path d="M36 62q8-14 16 0M68 62q8-14 16 0" fill="none" stroke="#42f5be" stroke-width="6" stroke-linecap="round"/><path d="M36 100h48l6 12H30z" fill="#ff7a1f"/></svg>',
@@ -70,8 +70,6 @@ export const TRIO = {
     id: 'chalk', name: 'Chalk', titel: 'Out of Line', mensch: 'Mateo Rivera', schwierig: 'Hard', spruch: 'I drew a door on a wall. Then I opened it.', farbe: '#2fd6c8', rolle: 'Controller', spielbar: true,
     leben: 250, panzer: 0, mass: MASS, ruestung: 1, lauf: 6.2, renn: 8.6, sprungKraft: 7.6, luftZug: 3.8, antritt: 0.08, koerper: { ...KOERPER, h: 1.78, auge: 1.64 }, ausdauer: false, autoRennen: true,
     portraet: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 64q1-15 14-17h20q13 2 14 17z" fill="#1f8f8c"/><path d="M24 48h16l-8 11z" fill="#23202c"/><path d="M26 40h12v11l-6 4-6-4z" fill="#9c5f3c"/><path d="M19 22q0-10 13-10t13 10v10q-1 11-13 14-12-3-13-14z" fill="#b8764c"/><path d="M17 27q-2-17 15-19 17 2 15 19l-3-6q-12-5-24 0z" fill="#1d1a24"/><g fill="#1d1a24"><circle cx="20" cy="15" r="5"/><circle cx="27" cy="10" r="5.500"/><circle cx="35" cy="9" r="5.500"/><circle cx="42" cy="12" r="5"/></g><circle cx="45" cy="17" r="4.500" fill="#2fd6c8"/><path d="M21 25l8 2M43 24l-8 3" stroke="#1d1a24" stroke-width="3" stroke-linecap="round"/><g fill="#fff"><path d="M23 29h6v3h-6zM35 29h6v3h-6z"/></g><path d="M20 35l6-2M20 38l5-1.500" stroke="#2fd6c8" stroke-width="2"/><path d="M27 39q6 4 11-1" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><path d="M18 50h9M37 50h9" stroke="#ffc931" stroke-width="7" stroke-linecap="round"/></svg>',
-    waffenbild: '<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M14 6h66l9 6v16l-9 6H14z" fill="#45327a"/><path d="M26 11h15q2 10-3 18H28z" fill="#ffc931"/><path d="M41 11h17q-4 9 1 18H38q5-8 3-18z" fill="#2fd6c8"/><path d="M58 11h16l-3 18H59q-5-9-1-18z" fill="#ff5fa8"/><path d="M19 5h5v30h-5zM78 6h4v28h-4z" fill="#ffc931"/><path d="M33 25l5-9 5 9zM52 20a4 4 0 1 0 8 0 4 4 0 1 0-8 0M65 25l4-10" fill="none" stroke="#17132c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M89 14h11v12H89z" fill="#2fd6c8"/><path d="M100 16h5v8h-5z" fill="#ff5fa8"/></svg>',
-    anFigur: true,   // Farbe, Formen, Ultimate und Radierer stehen auf der Dose (quelle/chalkdose.js)
     wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1d0d44" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 104V42q0-34 38-34t38 34v62z" fill="#2fd6c8"/><path d="M36 104V46q0-23 24-23t24 23v58z" fill="#ffc931"/><circle cx="73" cy="68" r="4" fill="#1d0d44"/><path d="M8 88 40 56l12 12-32 32-16 4z" fill="#ff5fa8"/></g></svg>',
     waffe: 'SPRAY CAN', kraft: 'DRAW',
     text: 'Mateo Rivera drew cities on the sidewalks of Brooklyn. The day the sky cracked he drew a door on a wall, and opened it. Whatever he paints becomes real.',
@@ -83,10 +81,9 @@ export const TRIO = {
 
   // Regeln in ori.js, Verbindung zum Spiel in orispiel.js, Bild in oribild.js und oripapier.js, Modelle: modelle/ori.glb, ori_hand.glb
   ori: {
-    id: 'ori', name: 'Ori', anFigur: true, titel: 'A Thousand Wishes', mensch: 'Ren Akiyama', schwierig: 'Hard', spruch: 'My sister sent me one sheet of paper. I am still unfolding it.', farbe: '#e8483a', rolle: 'Damage', spielbar: true,
+    id: 'ori', name: 'Ori', titel: 'A Thousand Wishes', mensch: 'Ren Akiyama', schwierig: 'Hard', spruch: 'My sister sent me one sheet of paper. I am still unfolding it.', farbe: '#e8483a', rolle: 'Damage', spielbar: true,
     leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6.6, renn: 9.2, sprungKraft: 7.8, luftZug: 5, antritt: 0.08, koerper: { ...KOERPER, auge: 1.72 }, ausdauer: false, autoRennen: true,
     waffe: 'PAPER CUT', kraft: 'FOLD',
-    waffenbild: '<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M8 30 66 10 40 32z" fill="#f4ecd8"/><path d="M66 10 40 32l-6-8z" fill="#d9c8a8"/><path d="M34 32 92 12 66 34z" fill="#f4ecd8"/><path d="M92 12 66 34l-6-8z" fill="#d9c8a8"/><path d="M60 34 118 14 92 36z" fill="#f4ecd8"/><path d="M118 14 92 36l-6-8z" fill="#e2b04a"/></svg>',
     wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 66 8 24l34 52z" fill="#e8483a"/><path d="M60 66 42 76l8 20z" fill="#a8261f"/><path d="M60 66l46-44-26 56z" fill="#e8483a"/><path d="M60 66l20 12-30 18z" fill="#c23328"/><path d="M80 78l24-30 12 2-12 4z" fill="#f4ecd8"/><path d="M50 96 20 110l22-34z" fill="#f4ecd8"/></svg>',
     portraet: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 64V52q3-8 16-10l12 8 12-8q13 2 16 10v12z" fill="#efe3cd"/><path d="M22 42l10 22 10-22-4-3H26z" fill="#35313a"/><path d="M20 40l-8-6-2 12 14 8zM44 40l8-6 2 12-14 8z" fill="#dccdb4"/><path d="M27 34h10v8l-5 5-5-5z" fill="#c08663"/><path d="M20 18q0-8 12-8t12 8v12q0 9-12 13-12-4-12-13z" fill="#d9a07a"/><path d="M18 24Q16 7 32 6q16 1 14 18l-3-6q-5-1-7-5-6 5-14 5z" fill="#17151b"/><path d="M27 7l-4-6 6 3 3-4 3 4 6-3-4 6z" fill="#17151b"/><path d="M30 8q-9 3-10 18 1 4 3 6 0-14 9-22z" fill="#f2efe9"/><path d="M43 19l-5 2 3 3-2 3" stroke="#e8b64c" stroke-width="1.3" fill="none"/><path d="M22 23l7 1.500M42 23l-7 1.500" stroke="#17151b" stroke-width="2.200" stroke-linecap="round"/><path d="M29 37h6" stroke="#8a5442" stroke-width="1.500"/><g class="augen" fill="#fff"><path class="a-ruhig" d="M23 27h6v2.400h-6zM35 27h6v2.400h-6z"/><path class="a-zu" d="M22 28l7 1v1.200l-7-.8zM42 28l-7 1v1.200l7-.8z"/><path class="a-froh" d="M23 29.500q3-4 6 0l-1 .5q-2-2-4 0zM35 29.500q3-4 6 0l-1 .5q-2-2-4 0z"/><path class="a-wut" d="M22 26.500l7 2v2h-6zM42 26.500l-7 2v2h6z"/><path class="a-sorge" d="M23 28.500l6-1.500v3h-6zM41 28.500l-6-1.500v3h6z"/></g><path d="M49 40l12-9-6 11 4 3-9-1z" fill="#d8262c"/></svg>',
     text: 'Ren Akiyama mends old books in New York. Before the sky broke, his sister sent him a single sheet: fold it along the golden lines. He believes she is alive, somewhere beyond the rift.',
@@ -98,7 +95,7 @@ export const TRIO = {
 
   // Regeln in button.js, Verbindung zum Spiel in buttonspiel.js, Bild in buttonbild.js, Figur in buttonfigur.js (modelle/button.fig)
   button: {
-    id: 'button', anFigur: true, name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: false,
+    id: 'button', name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: false,
     leben: 1500, panzer: 0, mass: MASS, ruestung: 1, lauf: 5.6, renn: 5.6, sprungKraft: 6.2, luftZug: 3, koerper: { h: 2.2, r: 0.5, auge: 1.95 }, ausdauer: false, autoRennen: true,
     zeichen: { LMB: 'tatze', Passive: 'stopfwatte' },
     waffe: 'PAWS', kraft: 'STITCH UP',

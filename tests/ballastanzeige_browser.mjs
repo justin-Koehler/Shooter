@@ -57,6 +57,6 @@ pruef('Ultimate: gelb, dann grün, Horn genau einmal', r.a === 1 && r.signal ===
 r = await E(() => { __spiel.eingabe.einmal.add('super'); laufe(0.5); const a = stand().signal; b.ultiRest = 1; laufe(0.3); const c = stand().signal; b.ultiRest = 0.01; laufe(2); return [a, c, stand().signal, b.phase]; }); pruef('Ultimate läuft: grün, kurz vor Schluss gelb, danach rot', r[0] === 2 && r[1] === 1 && r[2] === 0, JSON.stringify(r));
 r = await E(() => { __spiel.gefecht.raeume(); b.abbruch(); laufe(1); __spiel.eingabe.einmal.add('schau'); laufe(1.6); const a = A.klappe; laufe(3); return [a, A.klappe]; }); await bild('foto'); pruef('F: Klappe über dem Foto geht auf und wieder zu', r[0] > 0.95 && r[1] < 0.02, JSON.stringify(r));
 r = await E(() => { __spiel.eingabe.einmal.add('schau'); laufe(1.2); __spiel.eingabe.einmal.add('nahkampf'); laufe(0.4); return A.klappe; }); pruef('Ein Schlag bricht das Ansehen sofort ab', r < 0.2, r);
-r = await E(() => getComputedStyle(document.querySelector('#waffe')).display + getComputedStyle(document.querySelector('#faehig')).display); pruef('unten rechts kein HUD', r === 'nonenone', r);
+r = await E(() => !document.querySelector('#waffe, #faehig')); pruef('unten rechts kein HUD', r);
 pruef('keine Fehler', !fehler.length, fehler.join(' | '));
 await b.close(); srv.close(); process.exit(schlecht ? 1 : 0);

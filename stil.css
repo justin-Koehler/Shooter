@@ -31,22 +31,14 @@
 #welle-text { background: none; color: #fff; clip-path: none; padding: 0; font: italic 800 clamp(24px, 2.2vw, 32px)/1 var(--schrift); text-shadow: var(--schatten); }
 #welle-rest { color: #fff; text-shadow: var(--schatten); }
  #punkte::before { color: #fff; }
-#punkte, #combo-n { text-shadow: var(--schatten); } #combo-x { color: var(--gold); text-shadow: var(--schatten); } #combo i { background: var(--gold); box-shadow: none; }
+#punkte { text-shadow: var(--schatten); }
 
 /* announcements: type and a gold crack line, no block */
-#banner-gross, #banner.super #banner-gross, #banner.rot #banner-gross, #banner.blau #banner-gross { background: none !important; clip-path: none; color: #fff; padding: 0 0.3em; overflow: visible; animation: none !important; filter: none; text-shadow: 0 2px 4px rgba(8, 12, 22, 0.6), 0 0 34px rgba(8, 12, 22, 0.55); }
-#banner.rot #banner-gross { color: #ff6a5c; }
-#banner.super #banner-gross { color: var(--goldkern); text-shadow: 0 2px 4px rgba(60, 30, 0, 0.6), 0 0 34px rgba(255, 190, 70, 0.8); }
-#banner-gross::after { content: ''; display: block; height: 3px; margin: 0.12em auto 0; width: 100%; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--goldkern) 50%, var(--gold) 80%, transparent); transform: scaleX(0); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s; }
-#banner.an #banner-gross::after { transform: scaleX(1); }
-#banner-klein { text-shadow: var(--schatten); }
 #hinweis { background: none; clip-path: none; font: italic 700 18px var(--schrift); text-shadow: var(--schatten); }
 #taste .teil { background: none; clip-path: none; } #taste span { text-shadow: var(--schatten); }
 #taste kbd { background: #fff; color: var(--nacht); box-shadow: 0 3px 0 #a9a396; } #taste.fertig kbd { background: var(--mint); box-shadow: 0 3px 0 #1f8f68; } #taste.fertig span::after { color: var(--mint); }
 
 /* enemies: red is theirs */
-#gegner-balken .gb { height: 5px; background: rgba(10, 14, 26, 0.5); box-shadow: none; clip-path: none; transform-origin: 0 0; border-radius: 1px; }
-#gegner-balken .gl { background: var(--rot); } #gegner-balken .gr { background: #e6e8ea; } #gegner-balken .gs { background: repeating-linear-gradient(115deg, #cfe2f6 0 4px, #8fb0d2 4px 6px); }
 
 #rot { background: radial-gradient(ellipse at center, rgba(255, 59, 48, 0) 60%, rgba(255, 59, 48, 0.4) 100%); }
 
@@ -103,12 +95,9 @@
 #m-platz:hover, #m-platz:focus-visible { border-color: #fff; background: rgba(16, 22, 38, 0.5); }
 
 /* ========== Justin's interface design, 30 Dec (sections 10 to 23) ========== */
-/* the HUD itself lives in hud.css */
-#punkte, #combo { zoom: var(--hud); }
+#punkte { zoom: var(--hud); }
 
 #punkte { top: max(24px, env(safe-area-inset-top)); right: max(28px, env(safe-area-inset-right)); transform: none; font-family: var(--zahl); font-style: normal; } #punkte::before { font-family: var(--menue); }
-#combo { top: max(64px, calc(env(safe-area-inset-top) + 58px)); right: max(28px, env(safe-area-inset-right)); transform: none; }
- #hud.bosskampf #mitte-oben { top: 104px; }
 
 #hinweis { font: 700 19px var(--menue); }
 
@@ -254,7 +243,6 @@
 .knopf { background: rgba(14, 20, 34, 0.42); border: 2px solid rgba(255, 255, 255, 0.7); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (max-height: 520px), (max-width: 760px) { #menue[data-seite="helden"] #m-held { display: none !important; } #h-blatt h2 { font-size: 44px; } }
 @media (prefers-reduced-motion: reduce) { #m-riss { animation: none; } }
-body.handy #combo { bottom: auto; top: max(114px, calc(env(safe-area-inset-top) + 106px)); right: max(16px, env(safe-area-inset-right)); }
 
 /* Infinity (design of 30 Dec, chapter 22): violet and cyan, run panel, cards with sign and numbers, build overview */
 #inf-lauf { display: none; position: absolute; right: max(18px, env(safe-area-inset-right)); top: 132px; width: 200px; padding: 4px 0 6px; box-sizing: border-box; font-family: var(--schrift); color: #f7f9ff; text-shadow: var(--schatten); }
@@ -266,7 +254,7 @@ body.handy #combo { bottom: auto; top: max(114px, calc(env(safe-area-inset-top) 
 #inf-karten span, .habe span { position: relative; width: 26px; height: 26px; border-radius: 6px; background: rgba(16, 23, 37, 0.82); border: 1.5px solid currentColor; display: grid; place-items: center; } #inf-karten svg, .habe svg { width: 18px; height: 18px; }
 #inf-karten b, .habe b { position: absolute; right: -4px; bottom: -5px; font: 800 12px/14px var(--schrift); min-width: 13px; text-align: center; color: #101725; background: currentColor; border-radius: 4px; } #inf-karten b, .habe b { color: #fff; background: #101725; }
 body.handy #inf-lauf { display: none; }
-body:has(#inf-bau.an) #hud { visibility: hidden; } #menue[style*="flex"][data-seite="gabe"] ~ #hud :is(#banner, #sieg, #inf-lauf, #hinweis, #combo) { visibility: hidden; }
+body:has(#inf-bau.an) #hud { visibility: hidden; } #menue[style*="flex"][data-seite="gabe"] ~ #hud :is(#inf-lauf, #hinweis) { visibility: hidden; }
 #m-gabe > .habe { grid-column: 1 / -1; justify-content: center; margin-top: 6px; }
 #m-gabe .bild { display: block; width: 74px; height: 74px; margin-bottom: auto; color: var(--rang, #f7f9ff); } #m-gabe .bild svg { width: 100%; height: 100%; display: block; }
 #m-gabe > button.rang { background: linear-gradient(180deg, color-mix(in srgb, var(--rang) 26%, rgba(16, 23, 37, 0.94)), rgba(16, 23, 37, 0.95) 55%); }
@@ -280,7 +268,7 @@ body:has(#inf-bau.an) #hud { visibility: hidden; } #menue[style*="flex"][data-se
 #inf-bau section { overflow: auto; min-height: 0; } #inf-bau h3 { font: italic 700 20px/1 var(--schrift); color: #42d9ff; margin: 14px 0 6px; } #inf-bau h3:first-child { margin-top: 0; } #inf-bau ul { list-style: none; margin: 0; padding: 0; } #inf-bau li { padding: 2px 0; } #inf-bau ul.bund { opacity: 1; }
 #inf-bau dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; margin: 0; } #inf-bau dd { margin: 0; text-align: right; font: 700 17px/1.25 var(--schrift); font-variant-numeric: tabular-nums; } #inf-bau dd.neu { color: #48e5ab; } #inf-bau footer { grid-column: 1 / -1; font-size: 15px; color: #d5c6ff; }
 #inf-bau kbd { padding: 1px 8px; border: 1px solid currentColor; border-radius: 4px; font: 700 14px var(--schrift); }
-.bruch { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; } .bruch .blitz { position: absolute; inset: 0; } .bruch .stueck { position: absolute; will-change: transform; }
+.bruch { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; } .bruch .blitz { position: absolute; inset: 0; }
 .bruch .strahl { position: absolute; left: 50%; top: 50%; width: 75vmax; height: 5px; transform-origin: 0 50%; } .bruch b { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: italic 800 clamp(48px, 9vh, 96px)/1 var(--schrift); color: #fff; text-shadow: 0 4px 0 #7a1712, 0 0 40px #ff5a4a; }
 
 /* FRACTURE: frames by rarity, fusions, the star map */
@@ -333,34 +321,13 @@ body.handy #hud.held-button #t-wechsel, body.handy:has(#hud.held-button) #t-wech
 
 /* ---------- Chalk: Zeichenfläche, Farbvorrat, Schnellauswahl (chalkbild.js) ---------- */
 #hud.held-chalk #super { display: none; }   /* dafür Doodles Gesicht neben dem Farbbalken */
-.c-doodle { position: absolute; left: 100%; bottom: -8px; width: 46px; height: 46px; margin-left: 8px; } .c-doodle div { position: absolute; inset: 0; opacity: 0.4; } .c-doodle .c-voll { opacity: 1; clip-path: inset(calc(100% - var(--q, 0%)) -6px -6px -6px); }
-.c-doodle svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fff; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.9)); } .c-doodle .c-voll .kr { stroke: #ffc931; } .c-doodle .c-voll .ge { stroke: #ff5fa8; }
-.c-doodle small { position: absolute; right: -9px; bottom: -4px; padding: 0 4px; border-radius: 3px; background: #ffc931; color: #17132c; font: 800 11px/14px var(--schrift); opacity: 0; } .c-doodle.bereit small { opacity: 1; } .c-doodle.bereit { animation: c-doodle 0.9s ease-in-out infinite; } .c-doodle.da { transform: scale(1.18) rotate(-4deg); }
-.c-doodle[hidden], .c-lebt[hidden] { display: none; }
 /* Solange Doodle da ist: sein Gesicht lebt mit, der Ring zeigt die Restzeit */
-.c-lebt { position: absolute; left: 100%; bottom: -14px; width: 78px; height: 78px; margin-left: 8px; filter: drop-shadow(0 2px 3px rgba(10, 8, 20, 0.8)); animation: c-wabbel 0.5s steps(3) infinite alternate; } .c-lebt svg { width: 100%; height: 100%; overflow: visible; stroke: #17132c; stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
-.c-lebt .r0, .c-lebt .r { fill: rgba(23, 19, 44, 0.55); stroke-width: 6; } .c-lebt .r { fill: none; stroke: #2fd6c8; stroke-width: 7; transform: rotate(-90deg); transform-origin: 50px 54px; } .c-lebt .ko { fill: #ff5fa8; } .c-lebt .kr { fill: #ffc931; } .c-lebt circle { fill: #f6efdd; } .c-lebt .p { fill: #17132c; stroke: none; } .c-lebt .b1, .c-lebt .b2 { fill: none; stroke-width: 6; } .c-lebt .m { fill: #3a1230; } .c-lebt .z { fill: #f6efdd; stroke-width: 1.6; }
-.c-lebt g, .c-lebt path { transform-box: fill-box; transform-origin: center; transition: transform 0.12s; } .c-lebt .kr { animation: c-krone 0.7s ease-in-out infinite alternate; } .c-lebt b { position: absolute; right: -10px; bottom: -4px; min-width: 24px; padding: 1px 4px; box-sizing: border-box; border-radius: 4px; background: #ffc931; color: #17132c; text-align: center; font: italic 900 19px/21px var(--schrift); }
-.c-lebt.schrei .mu { transform: scale(1, 1.18); } .c-lebt.schrei .a2, .c-lebt.neugierig .a2, .c-lebt.froh .a2 { transform: scale(1.25); } .c-lebt.spaeht .a1, .c-lebt.spaeht .a2, .c-lebt.sieg .a1, .c-lebt.sieg .a2 { transform: scale(1, 0.4); } .c-lebt.treffer .a1 { transform: scale(0.6); } .c-lebt.treffer .a2 { transform: scale(1.5) rotate(120deg); } .c-lebt.angst .p { transform: scale(0.5); } .c-lebt.angst .mu, .c-lebt.traurig .mu { transform: scale(0.8, -0.6); } .c-lebt.angst .b1, .c-lebt.traurig .b1 { transform: rotate(-40deg); } .c-lebt.angst .b2, .c-lebt.traurig .b2 { transform: rotate(40deg); } .c-lebt.knapp .r { stroke: #ff5fa8; } .c-lebt.knapp b { animation: c-doodle 0.5s infinite; }
-@keyframes c-wabbel { to { transform: rotate(2.5deg) scale(1.03); } } @keyframes c-krone { from { transform: translateY(1px) rotate(-5deg); } to { transform: translateY(-4px) rotate(6deg); } }
-body.handy .c-doodle, body.handy .c-lebt { display: none; }   /* dort zeigt der Knopf SUPER die Ladung */
-@keyframes c-doodle { 50% { transform: scale(1.22) rotate(5deg); } }
-#chalk { position: absolute; left: 45.5%; bottom: 22px; transform: translateX(-50%); width: 300px; color: #fff; pointer-events: none; font-family: var(--schrift); }
-#chalk[hidden], #hud:not(.held-chalk) #chalk, body.film #chalk, #chalk-malen[hidden], #hud:not(.held-chalk) #chalk-malen, body.film #chalk-malen { display: none; }
+
+#chalk-malen[hidden], #hud:not(.held-chalk) #chalk-malen, body.film #chalk-malen { display: none; }
 /* Im Kampf klein und ruhig, beim Zeichnen groß mit Namen */
-.c-karten { display: flex; gap: 2px; justify-content: center; transform-origin: 50% 100%; transform: scale(0.86); opacity: 0.92; transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.14s; } #chalk.malt .c-karten { transform: scale(1.12) translateY(-6px); opacity: 1; }
-#chalk .k { position: relative; flex: 0 0 64px; padding: 5px 0 2px; border: 0; background: none; color: #fff; font-family: inherit; text-align: center; transition: opacity 0.15s, transform 0.1s; }
-#chalk .k svg { position: relative; width: 36px; height: 36px; fill: none; stroke: var(--c); stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.85)); }
-#chalk .k b { display: block; height: 0; opacity: 0; overflow: visible; font: italic 800 14px/1 var(--schrift); letter-spacing: 0.06em; text-shadow: 0 1px 3px #000; transition: opacity 0.12s; } #chalk.malt .k b { height: 14px; opacity: 1; }
-#chalk .k small { display: block; font: italic 800 17px/1 var(--schrift); text-shadow: 0 1px 3px #000; } #chalk .k span { display: block; height: 0; margin: 0 -8px; opacity: 0; font: 700 10.5px/1.05 var(--schrift); letter-spacing: 0.02em; text-shadow: 0 1px 3px #000; transition: opacity 0.12s; } #chalk.malt .k span { height: 22px; opacity: 0.95; }
-#chalk .k em { position: absolute; left: 8px; top: -1px; width: 48px; height: 48px; border-radius: 50%; opacity: 0; background: conic-gradient(var(--c) var(--r, 0%), rgba(13, 16, 32, 0.5) 0); -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 88%); mask: radial-gradient(closest-side, transparent 84%, #000 88%); } #chalk .k.steht em { opacity: 1; }
-#chalk .k.arm { opacity: 0.38; } #chalk .k.an { transform: translateY(-5px) scale(1.16); } #chalk .k.leer { animation: c-leer 0.3s; }
-@keyframes c-leer { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+
 /* Farbvorrat: ein Pinselstrich, der kürzer wird */
-.c-farbe { position: relative; height: 26px; margin-top: 3px; background: var(--pinsel-leer) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.7)); }
-.c-farbe u { position: absolute; inset: 0; background: var(--pinsel) 0 0 / 300px 100% no-repeat; clip-path: polygon(0 0, var(--w, 100%) 0, calc(var(--w, 100%) - 9px) 14%, calc(var(--w, 100%) - 2px) 27%, calc(var(--w, 100%) - 14px) 41%, calc(var(--w, 100%) - 3px) 55%, calc(var(--w, 100%) - 11px) 70%, calc(var(--w, 100%) - 1px) 82%, calc(var(--w, 100%) - 8px) 100%, 0 100%); }
-.c-farbe.knapp { animation: c-knapp 0.5s ease-in-out infinite alternate; } .c-farbe.leer { animation: c-leer 0.3s; } @keyframes c-knapp { to { filter: drop-shadow(0 0 7px #ff5fa8) brightness(1.25); } }
-#chalk p { margin: 5px 0 0; height: 13px; text-align: center; font: 600 11px/13px var(--schrift); letter-spacing: 0.08em; opacity: 0.75; text-shadow: 0 1px 3px #000; } #chalk.ohne-probe p { display: none; }
+
 #chalk-malen { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px 0 0 -220px; pointer-events: none; }
 #chalk-malen canvas { width: 100%; height: 100%; } #chalk-malen.malt { background: radial-gradient(closest-side, rgba(20, 16, 34, 0.3), rgba(20, 16, 34, 0.16) 70%, transparent); border-radius: 50%; }
 #chalk-malen b { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font: italic 900 30px/1 var(--schrift); letter-spacing: 0.04em; text-shadow: 0 2px 0 #141022, 0 0 8px #141022; } #chalk-malen b.arm { opacity: 0.45; text-decoration: line-through; }
@@ -368,11 +335,8 @@ body.handy .c-doodle, body.handy .c-lebt { display: none; }   /* dort zeigt der 
 #chalk-malen.fertig { animation: c-fertig 0.28s ease-in forwards; } #chalk-malen.daneben { animation: c-daneben 0.28s forwards; }
 @keyframes c-fertig { to { transform: scale(0.25); opacity: 0; } } @keyframes c-daneben { 30% { transform: translateX(-10px); } 60% { transform: translateX(8px); } to { transform: translateY(26px); opacity: 0; } }
 #hud.held-chalk:has(#chalk-malen.malt:not([hidden])) #kreuz i { opacity: 0; }
-body.handy .c-farbe u { background-size: 250px 100%; } body.handy #chalk { width: 250px; bottom: max(4px, env(safe-area-inset-bottom)); } body.handy #chalk p { display: none; }
 /* Handy: Chalk hat weder Axt noch Ultimate; das Farbfeld macht dem DRAW-Knopf Platz */
 body.handy #hud.held-chalk #t-wechsel, body.handy:has(#hud.held-chalk) #t-wechsel, body.handy #hud.held-chalk #t-laden, body.handy:has(#hud.held-chalk) #t-laden { display: none !important; }
-body.handy #chalk { left: 43.5%; transform: translateX(-50%) scale(0.8); transform-origin: 50% 100%; }
-body.handy #chalk .k span { display: block; height: 0; margin: 0 -8px; opacity: 0; font: 700 10.5px/1.05 var(--schrift); letter-spacing: 0.02em; text-shadow: 0 1px 3px #000; transition: opacity 0.12s; } #chalk.malt .k span { height: 22px; opacity: 0.95; }
 /* ---------- Ori: chosen shape, shape choice, crease marks at the crosshair (oribild.js) ---------- */
 .o-falz { display: none; } #hud.held-ori .o-falz { display: block; position: absolute; left: 0; top: 0; }
 .o-falz u { position: absolute; left: -1.5px; top: -9px; width: 3px; height: 18px; background: #ffc95e; opacity: 0; box-shadow: 0 0 3px rgba(20, 10, 5, 0.8); }
@@ -416,9 +380,3 @@ body.handy #hud.held-ori #t-wechsel { display: none; }
 body.referenz > *:not(canvas) { display: none !important; }
 
 /* Chalk has no weapon panel (Justin, 30 Dec: a spray can, the paint shows on it). Until the can is in, a small paint line with the costs stays in the free corner */
-#hud.held-chalk #waffe { visibility: hidden; }
-body:not(.handy) #hud.held-chalk #chalk { left: auto; right: 56px; bottom: 36px; width: 190px; transform: none; }
-body:not(.handy) #hud.held-chalk .c-karten { transform: scale(0.66); opacity: 0.75; justify-content: center; margin: 0 -40px; }
-body:not(.handy) #hud.held-chalk .c-farbe { height: 7px; }
-body:not(.handy) #hud.held-chalk #chalk p { display: none; }
-body:not(.handy) #hud.held-chalk .c-doodle { left: 100%; width: 30px; height: 30px; bottom: 0; }
