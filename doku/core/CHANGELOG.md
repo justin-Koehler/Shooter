@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.
 - **Ruf bei den Gruppen** (Justin, 31.12.): sieben Gruppen merken sich deine Taten. Bewohner grüßen oder weichen aus, jemand zeichnet dir Kreidebilder auf den Gehweg, Preise ändern sich, bei schlechtem Ruf scannen dich AEGIS-Roboter.
 - **Polizeirevier innen neu beleuchtet** (Justin, 31.12.): jeder Raum mit eigenem Licht und bemaltem Boden und Wänden, Gitterschatten in den Zellen, Pendelleuchte im Verhör, Bildschirme mit Inhalt, im Empfang eine Vermisstenwand mit Hanas Bild.
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.

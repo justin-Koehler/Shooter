@@ -27,7 +27,9 @@ Lieferdienst DASH ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschn
 
 Spontane Straßenereignisse (Abschnitt 9 derselben Vorgabe): beim freien Herumlaufen, eines zur Zeit, ohne Menü und Kartenmarke; ein Zeichen erst in der Nähe. Arten, Orte, Beträge und Abstände: `quelle/strasse.js`.
 
-**Lesart:** Solange es kein Smartphone gibt, ist der Posten die App. Vorschlag: die vier Lokale, die Kunden und die Zeiten.
+**Vorschlag:** die vier Lokale, die Kunden und die Zeiten.
+
+**Smartphone** (Vorgabe, Abschnitt 12): Taste J, am Handy der Knopf PHONE; die Welt hält dabei an. Apps nur für das, was es gibt: MAPS (Stadtkarte), DASH (Bestellung annehmen, abbrechen, Ziel zeigen; der Posten bleibt), BOUNTY (Kopfgeld annehmen, Paket verfolgen), VAULT (Konto, Bargeld, Beute, letzte Buchungen). Code: `quelle/telefonspiel.js`; eine neue App (als Nächstes NEST) ist ein Eintrag in `APPS` und eine Methode. **Lesart:** Einzahlen und Abheben bleibt an Bank und Automat, Noras Paket holt man an ihrer Theke. Offen: Bedienung mit dem Gamepad.
 
 ## Ruf bei den Gruppen
 Sieben Gruppen (Bevölkerung, Helios, AEGIS, Unterwelt, Händler, Künstler, Rissforscher), ein Stand für alle Helden, keine Anzeige und keine Gut-Böse-Leiste (Justin, 31.12.). Taten, Werte und Schwellen (**Vorschlag**): `quelle/ansehen.js`; im Spiel: `quelle/ansehenspiel.js`. Sichtbar: Bewohner grüßen oder weichen aus, Sätze im Vorbeigehen, Kreidebilder auf dem Gehweg, Preise, Ankauf bei RESTWERT, ein Kaffee von Nora, scannende Roboter. Zum Ausprobieren lokal: `?ansehen=volk:60,aegis:-60`.
