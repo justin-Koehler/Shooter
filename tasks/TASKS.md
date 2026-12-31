@@ -161,7 +161,7 @@ Die Reihenfolge ist unser Vorschlag.
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
-| P1 | Zwischensequenzen komplett entfernen (Justin, 31.12.) | Pull Request, wartet auf den Merge |
+| P1 | Zwischensequenzen komplett entfernen (Justin, 31.12., PR 123) | fertig |
 | P1 | Missionen 04 bis 12, danach 13 bis 20 | geplant |
 | P2 | Missionen, die Helden freischalten | geplant |
 | P2 | Fehlende Ereignisse: Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf das AEGIS-HQ, Stromausfall ganzer Viertel | geplant |
