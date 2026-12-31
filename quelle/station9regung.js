@@ -15,6 +15,11 @@ const GESTEN = {
   huefte: [1.2, (e) => ({ rumpf: [0, 0.35 * e, -0.22 * e], x: 0.22 * e })],
   buecken: [2.4, (e) => ({ rumpf: [-0.75 * e, 0, 0], arm_l: [0.9 * e, 0], arm_r: [0.9 * e, 0], y: -0.08 * e })],
   nicken: [0.9, (e, u) => ({ kopf: [-0.22 * e * Math.abs(Math.sin(u * 6.3)), 0], rumpf: [-0.05 * e, 0, 0] })],
+  rempeln: [0.55, (e) => ({ rumpf: [-0.12 * e, -0.55 * e, 0.12 * e], arm_r: [1.0 * e, -0.3 * e], x: 0.14 * e })],
+  greifen: [0.7, (e) => ({ rumpf: [-0.18 * e, 0.2 * e, 0], arm_l: [1.35 * e, 0.1 * e] })],
+  bremsen: [0.9, (e) => ({ rumpf: [0.3 * e, 0, 0], arm_l: [0.7 * e, -0.7 * e], arm_r: [1.4 * e, 0.2 * e], y: -0.12 * e })],
+  zeig: [1.4, (e) => ({ arm_r: [1.55 * e, -0.1 * e], kopf: [0, 0.2 * e], rumpf: [-0.08 * e, 0.15 * e, 0] })],
+  tasten: [1.2, (e, u) => ({ kopf: [-0.45 * e, 0], arm_r: [0.25 * e + 0.12 * Math.sin(u * 25) * e, -0.15 * e] })],
   atmen: [2.6, (e, u) => ({ rumpf: [0.07 * Math.sin(u * Math.PI) - 0.09 * weich((u - 0.5) * 2) * e, 0, 0], kopf: [-0.1 * e, 0] })],
   landen: [0.7, (e, u) => ({ rumpf: [-0.35 * e, 0, 0], arm_l: [0.5 * e, -0.35 * e], arm_r: [0.5 * e, 0.35 * e], y: -0.16 * Math.sin(klemm(u * 1.6) * Math.PI) })],
 };
@@ -44,7 +49,7 @@ export function regung(d, dt, w) {
   const t = (R.t += dt), weg = Math.hypot(f.position.x - R.x, f.position.z - R.z); R.x = f.position.x; R.z = f.position.z;
   const v = weg > 1 ? 0 : weg / dt; R.v = nah(R.v, v, dt, v > R.v ? 9 : 12);   // a jump of a metre is a cut, not a step
   d.tempo = R.v;   // skinned heroes walk with this
-  if (f.leben) return;
+  if (f.leben) { knochen(d, R, dt, w); return; }
   const huelle = !f.teil, innen = huelle ? f.children[0] : f, T = innen && innen.teil; if (!T || !T.bein_l) return;
   const s = huelle ? 1 : -1;   // wrapped figures look along -z inside: there +x already means forward
   // soft turning: the body follows a quick change of direction
@@ -66,11 +71,7 @@ export function regung(d, dt, w) {
   const spricht = w.spricht === d;
   if (spricht) { P.kopf[0] += 0.07 * Math.sin(t * 7.3) * Math.sin(t * 2.1); P.rumpf[0] += 0.02 * Math.sin(t * 3.1); const g = Math.max(0, Math.sin(t * 1.9)); if (!d.haltung?.tasse && !d.haltung?.tragen) { P.arm_l[0] += 0.55 * g * ruhe; P.arm_l[1] -= 0.18 * g * ruhe; } else P.arm_r[0] += 0.12 * g; }
   f.userData.mund && f.userData.mund(spricht ? Math.abs(Math.sin(t * 11)) * (0.5 + 0.5 * Math.sin(t * 4.3)) : 0);
-  d.gesten = (d.gesten || []).filter((g) => (g.t += dt) < g.d);
-  for (const g of d.gesten) {
-    const e = Math.min(weich(g.t / 0.18), weich((g.d - g.t) / 0.3)), A = GESTEN[g.name][1](e, g.t / g.d);
-    for (const n in A) if (n === 'x' || n === 'y') P[n] += A[n]; else P[n] = P[n].map((x, i) => x + A[n][i]);
-  }
+  lege(d, P, dt);
   // looking: what the scene says, else who speaks, else the player close by. The head goes first, the shoulders follow.
   let ziel = d.blickZu; if (!ziel && !spricht && w.spricht?.fig && w.spricht.fig.position.distanceTo(f.position) < 9) ziel = [w.spricht.fig.position.x, w.spricht.fig.position.z];
   if (!ziel && w.spieler && Math.hypot(w.spieler.x - f.position.x, w.spieler.z - f.position.z) < 6) ziel = [w.spieler.x, w.spieler.z];
@@ -83,6 +84,29 @@ export function regung(d, dt, w) {
   if (T.rumpf && !sitzt) T.rumpf.rotation.set(s * P.rumpf[0], P.rumpf[1], P.rumpf[2]);
   if (T.kopf) T.kopf.rotation.set(s * P.kopf[0], P.kopf[1], 0);
   if (huelle) innen.position.set(P.x, P.y, 0);
+}
+
+// a skinned hero (Ori's skeleton): there -x is "forward" for every joint. She plays with her can while nothing is wrong.
+function knochen(d, R, dt, w) {
+  const f = d.fig, L = f.leben; if (!L._dreh) return;
+  d.ritual = d.wer === 'chalk' && R.v < 0.2 && !d.ernst && w.spricht !== d && !(d.gesten || []).length;
+  const P = { rumpf: [0, 0, 0], kopf: [0, 0], arm_l: [0, 0], arm_r: [0, 0], x: 0, y: 0 };
+  for (const h of Object.values(d.haltung || {})) for (const n in h) P[n] = P[n].map((x, i) => x + (h[n][i] || 0));
+  lege(d, P, dt);
+  const ziel = d.blickZu || (w.spieler && Math.hypot(w.spieler.x - f.position.x, w.spieler.z - f.position.z) < 6 ? [w.spieler.x, w.spieler.z] : null);
+  const win = ziel && R.v < 1 ? rund(Math.atan2(ziel[0] - f.position.x, ziel[1] - f.position.z) - f.rotation.y) : 0;
+  R.kopf = nah(R.kopf, Math.abs(win) > 2.2 ? 0 : Math.max(-1, Math.min(1, win)), dt, 9);
+  L._dreh('brust', -P.rumpf[0] * 0.5, P.rumpf[1] + R.kopf * 0.3, -P.rumpf[2]); L._dreh('rumpf', -P.rumpf[0] * 0.5); L._dreh('kopf', -P.kopf[0], P.kopf[1] + R.kopf * 0.7);
+  L._dreh('arm_l', -P.arm_l[0], 0, -P.arm_l[1]); L._dreh('arm_r', -P.arm_r[0], 0, -P.arm_r[1]);
+  f.position.y += P.y - (R.tief || 0); R.tief = P.y;
+}
+// gestures on top of a pose
+function lege(d, P, dt) {
+  d.gesten = (d.gesten || []).filter((g) => (g.t += dt) < g.d);
+  for (const g of d.gesten) {
+    const e = Math.min(weich(g.t / 0.18), weich((g.d - g.t) / 0.3)), A = GESTEN[g.name][1](e, g.t / g.d);
+    for (const n in A) if (n === 'x' || n === 'y') P[n] += A[n]; else P[n] = P[n].map((x, i) => x + (A[n][i] || 0));
+  }
 }
 
 // ---------- Funke's own hands in first person: a sleeve from below the picture to a point in the world, so they never grab past it
