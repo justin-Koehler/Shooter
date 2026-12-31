@@ -56,7 +56,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer über dem Friseur) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
-| Noras Kiosk, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
+| Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
+| Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |
