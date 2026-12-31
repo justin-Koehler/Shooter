@@ -9,7 +9,7 @@ from held_koerper import Koerper, A, norm
 def ziele(alt=G.ziele):
     z = alt()
     z.update({'nose/nose-scale-vert-decr': 0, 'nose/nose-scale-vert-incr': .2, 'nose/nose-scale-depth-incr': .6, 'mouth/mouth-lowerlip-volume-decr': .3, 'mouth/mouth-upperlip-volume-decr': .5, 'mouth/mouth-lowerlip-volume-incr': 0, 'nose/nose-hump-incr': .5, 'nose/nose-point-up': 0, 'nose/nose-width2-incr': .2,
-              'eyeSquintLeft': .7, 'eyeSquintRight': .55, 'eyeBlinkLeft': .17, 'eyeBlinkRight': .12, 'browDownLeft': .5, 'browOuterUpRight': .4, 'eyebrows/eyebrows-trans-forward': .8, 'chin/chin-height-decr': 0,
+              'eyeSquintLeft': .25, 'eyeSquintRight': .15, 'eyeBlinkLeft': 0, 'eyeBlinkRight': 0, 'browDownLeft': .5, 'browOuterUpRight': .4, 'eyebrows/eyebrows-trans-forward': .8, 'chin/chin-height-decr': 0,
               'mouth/mouth-scale-horiz-incr': .8, 'head/head-oval': 0, 'head/head-square': .35, 'neck/neck-scale-horiz-incr': 0})
     for s in 'lr': z.update({'ears/%s-ear-scale-incr' % s: 1.0, 'ears/%s-ear-wing-incr' % s: .35, 'eyes/%s-eye-bag-decr' % s: .3, 'cheek/%s-cheek-volume-decr' % s: .65, 'eyes/%s-eye-scale-incr' % s: 0})
     return z
@@ -36,7 +36,8 @@ def warp(q):
     # Brauenwulst, tiefe Augenhöhle
     schub((.028, -.098, .020), (.024, .016, .007), (0, -.008, -.003))
     # Kinn: breit, vorgeschoben, eckig
-    schub((.018, -.095, -.122), (.015, .020, .015), (.010, -.0025, -.003))
+    schub((.018, -.095, -.122), (.020, .024, .018), (.011, -.006, -.004))
+    schub((0, -.100, -.118), (.020, .022, .018), (0, -.004, -.001))
     # Kieferecke unter dem Ohr und gerade Kante zum Kinn
     schub((.062, -.016, -.090), (.016, .022, .016), (.014, .002, -.012))
     schub((.052, -.050, -.103), (.016, .024, .013), (.008, 0, -.003))
@@ -53,7 +54,9 @@ def warp(q):
     # Ohr etwas nach vorn und höher abstehend
     ohr = sm(.058, .072, p[:, 0]) * bump(p, (.085, .018, -.012), (.05, .030, .048))[:, 0]
     p[:, 1] -= .008 * np.clip(ohr * 1.4, 0, 1)
-    p[:, 2] -= .26 * np.clip(p[:, 2] - .055, 0, None)          # Schädel flacher
+    p[:, 2] -= .10 * np.clip(p[:, 2] - .06, 0, None)          # Schädel flacher
+    ohr2 = (sm(.060, .076, p[:, 0]) * bump(p, (.090, .012, -.012), (.05, .034, .050))[:, 0])[:, None]
+    p += np.clip(ohr2 * 1.5, 0, 1) * (p - A(.074, .008, -.020)) * .20
     p[:, 0] *= s
     return p
 
