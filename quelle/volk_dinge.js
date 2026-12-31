@@ -81,10 +81,25 @@ function tut(az, v, t, p, alt) {
   }
 }
 
+export const BLENDE = 0.45;   // seconds from one stance into the next
+// after a change of what somebody does, every joint turns from where it was to where it now belongs
+export function ueberblende(S, teile, tut, dt) {
+  const M = (S.blende ||= { tut, f: 1, war: teile.map(() => null), von: teile.map(() => null) });
+  if (M.tut !== tut) { M.tut = tut; M.f = 0; teile.forEach((o, i) => { if (M.war[i]) (M.von[i] ||= new THREE.Quaternion()).copy(M.war[i]); }); }
+  M.f = Math.min(1, M.f + dt / BLENDE);
+  const w = M.f * M.f * (3 - 2 * M.f);
+  teile.forEach((o, i) => {
+    if (!o) return;
+    if (M.f < 1 && M.von[i]) o.quaternion.slerpQuaternions(M.von[i], Q.copy(o.quaternion), w);
+    (M.war[i] ||= new THREE.Quaternion()).copy(o.quaternion);
+  });
+}
+
 // g: the figure, v: the resident, t: the clock, dt: frame; az: what is to be seen
 export function pose(g, v, az, t, dt = 0.1) {
   const innen = g.children[0], T = innen && innen.teil; if (!T || !T.arm_r) return;
   const O = T.arm_r, P = T.arm_l, sitzt = v.az === 'sitzen', geht = !!v.sw, p = v.nr * 2.39, wie = Math.min(1, dt * 7);
+  if (T.bein_l) T.bein_l.rotation.y = T.bein_r.rotation.y = 0;
   const alt = v.p && v.p.beruf === 'rentner';
   // where the figure's parts rest, remembered once
   const S = (g.userData.stand ||= { r: O.position.y, l: P.position.y, rumpf: T.rumpf ? T.rumpf.position.x : 0 });
@@ -128,5 +143,6 @@ export function pose(g, v, az, t, dt = 0.1) {
     }
   }
   if (!ding && geht && v.unterwegs && v.nr % 5 === 1 && v.angst <= 0) { ding = 'tasche'; O.rotation.x *= 0.25; if (T.unterarm_r) T.unterarm_r.rotation.x = 0.08; }
+  ueberblende(g.userData, [O, P, T.unterarm_r, T.unterarm_l, T.bein_r, T.bein_l, T.rumpf, T.kopf], `${az}|${sitzt}|${geht}`, dt);
   halte(innen, T, ding);
 }

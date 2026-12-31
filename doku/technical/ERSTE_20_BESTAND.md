@@ -22,7 +22,7 @@ Seit P2.0 liegt jeder Teil in einer eigenen Datei (alle in `quelle/`):
 | Datei | Inhalt | Nächster Auftrag |
 |---|---|---|
 | `erste_first.js` | Daten und Ereignisse von `first` | P2.1 |
-| `rettung.js` | die drei Schritte am Auto (Flammen, Tür, Fahrer) | P2.2 |
+| `rettung.js`, `rettungbild.js` | am Auto: Flammen, Tür, Lastübergabe, Stützen; die drei letzten sind `szene`-Schritte für jede Mission (`Lastuebergabe`) | P2.2 fertig |
 | `risssequenz.js` | Ereignis `sekunden` | P2.3 |
 | `erste_sekunden.js` | Daten und Ereignisse von `sekunden` | später |
 

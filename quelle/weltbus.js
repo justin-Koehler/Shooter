@@ -10,7 +10,7 @@ export const ARTEN = {
   PROPERTY_REPAIRED: { stufe: 1, sperre: 5 }, SUSPICIOUS_ACTIVITY: { stufe: 1, sperre: 10 }, DIMENSIONAL_ANOMALY: { stufe: 3, sperre: 30 },
   ROBBERY_STARTED: { stufe: 4, sperre: 30 }, ROBBERY_COMPLETED: { stufe: 4, sperre: 30 }, MISSION_COMPLETED: { stufe: 2, sperre: 5 },
   DISTRICT_LOCKDOWN: { stufe: 5, sperre: 30 }, PLAYER_IDENTIFIED: { stufe: 2, sperre: 1 }, PLAYER_ESCAPED: { stufe: 2, sperre: 1 },
-  ITEM_PURCHASED: { stufe: 0 }, SHOP_CLOSED: { stufe: 1, sperre: 30 },
+  ITEM_PURCHASED: { stufe: 0 }, ART_PAINTED: { stufe: 0 }, SHOP_CLOSED: { stufe: 1, sperre: 30 },
 };
 export const TIEFE = 4, VERLAUF = 50;   // longest chain of events caused by events; how many are remembered
 

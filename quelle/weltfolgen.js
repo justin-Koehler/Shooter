@@ -16,6 +16,8 @@ export function verbinde(o, bus) {
     bus.hoere('AEGIS_ATTACKED', () => o.alarm.tat(HITZE.angriff), 2),
     bus.hoere('VEHICLE_DESTROYED', () => o.alarm.tat(HITZE.wrack), 2),
     bus.hoere('AEGIS_DESTROYED', (e) => { if (e.daten.frei) o.alarm.tat(e.daten.wache ? HITZE.wache : HITZE.abschuss); }, 2),
+    // what the groups think of it (ansehen.js)
+    bus.hoere('*', (e) => o.ansehen?.ereignis(e)),
     // loot and pay
     bus.hoere('AEGIS_DESTROYED', (e) => o.handel.abschuss(e.daten), 1),
     bus.hoere('MISSION_COMPLETED', (e) => { if (e.daten.lohn) o.handel.lohn(e.daten.lohn, e.daten.lohnNach); }, 1),
