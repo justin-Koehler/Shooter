@@ -15,6 +15,7 @@ import { innen, oeffnungen } from './stadt_ga_innen.js';
 import { aussenSpaetschicht, aussenRestwert, aussenPixel, keeperGruppe } from './stadt_laeden_innen.js';
 import { aussenAydin } from './stadt_s9raeume_innen.js';
 import { strasse } from './stadt_ga_strasse.js';
+import { hofBild } from './stadt_hof_bild.js';
 
 const STEIN = '#ecd0b4', EISEN = '#23262b', GOLD = '#e8b04a', DUNKEL = '#22202e', PI = Math.PI;
 const LACK = { pizza: '#1f6a44', crown: '#2b2350', friseur: '#7a2520', kino: '#7a1f2c', platten: '#22314f', lokal: '#1f4a4c', blumen: '#2f6a58', baecker: '#1f5a78', spielzeug: '#c8433a', diner: '#b9c4ca', spaetschicht: '#1f4f6a', restwert: '#6a3a22', apotheke: '#14574a', eule: '#33246a', pixel: '#3a2a78', zeitung: '#1f2f38', aydin: '#2f5a48' };
@@ -153,7 +154,7 @@ function treppe(f) {   // iron stair in the yard and the gratings
   const a = HAUS_GA.friseur.dach, b = HAUS_GA.kino.dach; lokalAuf(f, HAUS_GA.friseur.S[0], a, () => { for (let i = 0; i < 5; i++) f.k(5.6, 9.5, -0.1, 0, -5 + i * 0.32, -4.7 + i * 0.32, F('#b98a5a', 0.85 + (i % 3) * 0.12), S.holz); f.k(7.9, 9.4, 0, (b - a) / 2, -5, -3.4, F('#a9764a'), S.holz, 'u', 0.02); });
 }
 function nah(f, { glas: g }) {
-  const tafeln = [], ort = { tafeln, g }; for (const h of HAEUSER_GA) { haus(f, h, g, tafeln); if (EIGEN[h.id]) EIGEN[h.id](f, h, g, tafeln); if (h.offen) innen(f, h, ort); } daecher(f); treppe(f); deckel(f, BLOECKE.filter((b) => b.art === 'muster')[0].P, 0.152, F('#b9a392'), S.stein); strasse(f, ort);
+  const tafeln = [], ort = { tafeln, g }; for (const h of HAEUSER_GA) { haus(f, h, g, tafeln); if (EIGEN[h.id]) EIGEN[h.id](f, h, g, tafeln); if (h.offen) innen(f, h, ort); } daecher(f); treppe(f); hofBild(f); deckel(f, BLOECKE.filter((b) => b.art === 'muster')[0].P, 0.152, F('#b9a392'), S.stein); strasse(f, ort);
   const dazu = [tafelNetz(tafeln), zeiger(), keeperGruppe()]; return dazu;
 }
 function zeiger() {   // the hands of the big clock show the real time of day

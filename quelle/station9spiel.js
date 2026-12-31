@@ -11,6 +11,7 @@ import { regung, geste, halte, blick, hand, zwischen, HALTUNG } from './station9
 import { erwacht } from './stadt_erwacht.js';
 import { erwache, erwachtReden } from './stadt_erwacht_bild.js';
 import { UNFALL } from './unfallplan.js';
+import { ave } from './stadt_grandavenue.js';
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), weich = B9.weich;
 const klemm = (x) => Math.max(0, Math.min(1, x));
@@ -331,7 +332,8 @@ export class Station9 extends Offenspiel {
     this._marke(...ORT.kioskDrin);
     return () => this._da(ORT.kioskDrin, 3.6);
   }
-  _jagdWeg() { return [ORT.kioskDrin, [-99.6, 9.6], [-95.6, 7], [-95.2, -8], [-95.2, -26], [-96.5, -33], [-108, -36.5], [-120, -37], ORT.hochbahn]; }
+  // out of the back door, across the yard through the roller gate (stadt_hof.js), by the passage to the avenue and up to the line
+  _jagdWeg() { return [ORT.kioskDrin, [-106.5, 7.2], [-110, 7.2], [-113, 7.4], [-116, 11.8], [-122, 11.8], [-126, 9.5], [-130.6, 1.7], [-137, -1.9], [-143.4, -5.6], ave(14.8, -1.8), ave(5, -1.8), ave(-2, -2.2), ORT.hochbahn]; }
   _s_diebstahl() {
     const d = this.d, [kx, kz] = ORT.kioskDrin, nora = this._hol('nora', () => this._figur('nora', -108.6, 12.2, { gier: 1.4 })), k = d.spieler.k;
     const y = () => this.boden(kx, kz), tassen = this._hol('kaffee', () => [0, 1].map((i) => this._ding(B9.tasse(), -107.6, y() + 1.12, 11.1 + i * 0.3, i)));
@@ -375,8 +377,8 @@ export class Station9 extends Offenspiel {
       t += dt; const k = d.spieler.k, f = chalk.fig, r = t < 0.8 ? 'laeuft' : J.schritt(dt, k), vx = J.x - f.position.x, vz = J.z - f.position.z;
       if (r === 'entwischt' && !lost) { lost = true; this._tropfen(P, 'mission'); d.anzeige.hinweis('Sie ist weg. Folge der frischen Farbe zur Hochbahn.', 4); }
       const y = this.boden(J.x, J.z), v = Math.hypot(vx, vz) / Math.max(dt, 1e-3); if (v > 0.3) f.rotation.y = Math.atan2(vx, vz); else this._schau(chalk, k.x, k.z);
-      const huepf = (J.i === 4 || J.i === 6) ? Math.abs(Math.sin(t * 4)) * 0.6 : 0;
-      if (J.i !== abschnitt) { if (abschnitt === 4 || abschnitt === 6) { geste(chalk, 'landen'); umschau = 1.1; } abschnitt = J.i; }
+      const huepf = [-116.8, -126.2].some((x) => Math.abs(J.x - x) < 1.3 && J.z > 8) ? Math.cos((J.x - (J.x > -120 ? -116.8 : -126.2)) / 1.3 * Math.PI / 2) : 0;   // over the crates in the yard
+      if (J.i !== abschnitt) { if (abschnitt === 4 || abschnitt === 7) { geste(chalk, 'landen'); umschau = 1.1; } abschnitt = J.i; }
       umschau -= dt; blick(chalk, umschau > 0 || r === 'wartet' ? [k.x, k.z] : null); chalk.ernst = true; f.position.set(J.x, y + (r === 'wartet' && lost ? 0 : huepf), J.z); f.userData.gehe && f.userData.gehe(v > 0.5 ? Math.sin(t * 17) * 0.75 : 0);
       if (!lost && weg([J.x, J.z], tropf) > 2.2) { tropf = [J.x, J.z]; this._ding(B9.tropfen(), J.x, y + 0.03, J.z).o.rotation.x = -Math.PI / 2; }
       this._marke(Math.round(J.x), Math.round(J.z));

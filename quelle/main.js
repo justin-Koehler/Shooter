@@ -23,6 +23,7 @@ import { Ereignisse } from './ereignisse.js';
 import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
+import { richteKoepfeEin } from './koepfe.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
@@ -628,7 +629,7 @@ async function start() {
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js)
   // cars, trains and traffic lights of the big map (unterwegs.js)
-  const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
+  const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), lage: () => ({ held: spiel.heldId, wetter: wetter.regen > 0.3 ? 'regen' : 'trocken', weg: !!(spiel.offen && spiel.offen.an && spiel.offen.story) }), ki: url.get('ki') === '1' ? 'http://127.0.0.1:8787' : null, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = url.get('karte') === 'gross' ? new (url.get('modus') === 'station9' ? Station9 : Offenspiel)({
     GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
@@ -1017,6 +1018,7 @@ async function start() {
   const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { metall: 0.3, lack: 0.35, stahl: 0.5, leder: 0.55, stoff: 0.9, gummi: 0.85, auge: 0.12 }[art] || 0.65, metalness: { metall: 0.8, gold: 0.7, stahl: 0.5 }[art] ?? 0.05 }));
   richteLaedenEin(mLeute);   // the shopkeepers on Grand Avenue
+  richteKoepfeEin({ stoff: figurStoff, hole: () => spaeter('koepfe').then((d) => d && ladeGlb(d)) });
   richteWehrEin({ leute: mLeute, stoff: figurStoff, hole: () => spaeter('feuerwehr').then((d) => d && ladeGlb(d)) });   // Captain Ruiz and his crew (feuerwehr.js)
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; }; spiel.axtfigur = axtModell;
   // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table

@@ -6,6 +6,8 @@
     "bauen": "sh bauen.sh",
     "test": "sh werkzeuge/test_kurz.sh",
     "rauch": "node tests/rauch.mjs",
+    "ki": "node ki/server.mjs",
+    "spiel": "node ki/server.mjs & python3 -m http.server 8080 --bind 127.0.0.1",
     "modelle": "sh werkzeuge/modelle.sh"
   },
   "devDependencies": {
@@ -15,6 +17,7 @@
     "three": "0.187.0"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "peerjs": "^1.5.5"
   }
 }

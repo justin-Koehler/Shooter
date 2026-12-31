@@ -4,6 +4,7 @@
 // side is ('laden' front, 'wand' party wall, 'hof' towards the yard), tuer: { side: [x0, x1] }, offen: one can walk in }
 import { seiten, strassenHoehe, BORDSTEIN } from './gelaende.js';
 import { MOEBEL_LAEDEN, KIOSK_AUSSEN } from './stadt_laeden.js';
+import { planHof } from './stadt_hof.js';
 import { AYDIN, MOEBEL_S9, planS9 } from './stadt_s9raeume.js';
 
 export const H0 = 4.3, HS = 3.35, DECKE = 3.95, WAND = 0.3;                            // as brooklynplan.js: ground floor, storey; ceiling, wall
@@ -83,6 +84,7 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
     h.S.forEach((s, i) => { const L = LUECKEN.filter((q) => q[0] === h.id && q[1] === i).map((q) => [q[2], q[3]]); let p = 0; for (const [a, b] of [...L, [s.l, s.l]]) { if (a - p > 0.1) kasten(s, p, a, -0.32, 0, oben, oben + 0.95, { art: 'ziegel', deckung: true }); p = b; } });
   }
   planS9(k);
+  planHof(k);
   for (const q of KIOSK_AUSSEN) kasten(HAUS_GA.spaetschicht.S[0], q[0], q[1], q[2], q[3], -0.3, q[4], { ding: true, art: 'holz' });
   // the stair to the roofs, planks over the passage, steps between roofs of different height
   { const s = HAUS_GA.crown.S[0], q = TREPPE, y0 = BORDSTEIN, ziel = HAUS_GA.friseur.dach, n = q.st * 4, ho = (ziel - y0) / n, tief = q.l / q.st, t = { tritt: true, art: 'stahl' };

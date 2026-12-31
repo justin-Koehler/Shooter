@@ -26,7 +26,7 @@ export const RAUM_LAEDEN = {
   spaetschicht(f, M, r, ort, { tresen, kasse, haenge, roehre }) {
     glocke(f, 4.5);
     // partition to the store room with its door and a bead curtain
-    { const [x0, x1, z0, z1, h] = M.lager; f.k(x0, 6.2, 0, h, z0, z1, F('#f0b860'), S.putz, 'u'); f.k(7.4, x1, 0, h, z0, z1, F('#f0b860'), S.putz, 'u'); f.k(6.2, 7.4, 2.4, h, z0, z1, F('#f0b860'), S.putz); f.k(6.2, 7.4, 0, 2.4, z0, z0 + 0.04, F('#4a2a1c'), S.holz, 'hu'); for (let i = 0; i < 9; i++) f.stab([6.27 + i * 0.133, 2.4, z1], [6.27 + i * 0.133, 0.7 + (i % 3) * 0.12, z1], 0.035, bunt(i), S.lack); }
+    { const [x0, x1, z0, z1, h] = M.lager; f.k(x0, 6.2, 0, h, z0, z1, F('#f0b860'), S.putz, 'u'); f.k(7.4, M.lager2[1], 0, h, z0, z1, F('#f0b860'), S.putz, 'u'); f.k(6.2, 7.4, 2.4, h, z0, z1, F('#f0b860'), S.putz); f.k(6.2, 7.4, 0, 2.4, z0, z0 + 0.04, F('#4a2a1c'), S.holz, 'hu'); for (let i = 0; i < 9; i++) f.stab([6.27 + i * 0.133, 2.4, z1], [6.27 + i * 0.133, 0.7 + (i % 3) * 0.12, z1], 0.035, bunt(i), S.lack); }
     // counter with radio, gum stand, lottery tickets, till; behind it sweets up to the ceiling
     tresen(f, M.theke, '#c4322c', '#e6d0a8'); { const [x0, x1, z0, z1, h] = M.theke, m = (x0 + x1) / 2; kasse(f, m, h, z0 + 0.75, -PI / 2);
       f.in(m, h, z1 - 0.55, -PI / 2 + 0.25, () => { f.k(-0.3, 0.3, 0, 0.3, -0.1, 0.1, F('#2f8f9a'), S.lack, 'u', 0.04); for (const x of [-0.17, 0.17]) f.kugel(x, 0.15, 0.1, 0.085, 8, F(EISEN), S.stoff); f.k(-0.06, 0.06, 0.19, 0.25, 0.1, 0.11, F('#ffe6a0'), S.leucht, 'h'); f.stab([0.24, 0.3, 0], [0.42, 0.75, -0.05], 0.015, F('#c9d0da'), S.metall); });
