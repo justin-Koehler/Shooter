@@ -2,7 +2,7 @@
 // stages with the axe, the weight handed over with two knocks, and the driver carried to safety. The last three are
 // 'szene' steps (kampagne.js) that any mission can use again; the pictures are in rettungbild.js.
 import * as B from './rettungbild.js';
-import { handPose, KLOPF_DAUER } from './rettunghand.js';
+import { handPose, grussPose, KLOPF_DAUER } from './rettunghand.js';
 
 export const SPRECHER = { kollege: { name: 'Firefighter', farbe: '#ffb070' }, daniel: { name: 'Daniel', farbe: '#e8dcc0' } };
 
@@ -128,6 +128,6 @@ export const RETTUNGSTEIL = {
     B.takt(S, dt);
     // Jonas' own hands (rettunghand.js); main.js shows them
     const s = szene(S), k = S.d.spieler?.k;
-    S.handPose = s && k ? handPose(s.d.szene, s, S.uhr, abstand(k, TUER) <= 2.4) : null;
+    S.handPose = s && k ? handPose(s.d.szene, s, S.uhr, abstand(k, TUER) <= 2.4) : grussPose(S.uhr - (S.gruss ?? -9));
   },
 };
