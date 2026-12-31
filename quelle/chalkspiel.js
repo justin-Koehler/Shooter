@@ -67,7 +67,7 @@ export function baueChalk(c) {
     if (blatt.wechsel > 0) { spaeter = { art, winkel, s }; return true; }   // er holt gerade eine Dose: es entsteht gleich danach
     const g = blatt.passt(art, s);
     const h = art === 'stern' || art === 'dreieck' ? handImBlick(art) : null; if (h) return blatt.zahle(art, g) ? inDieHand(h, art, g) : false;
-    const v = platz(art); v.dreh = wandDrehung(spieler.gier, winkel); return !!blatt.zeichne(art, v, g);
+    const v = platz(art); v.dreh = wandDrehung(spieler.gier, winkel); const ging = !!blatt.zeichne(art, v, g); if (!ging) bild.ego.kram.zeige('genervt'); return ging;
   }
   // Justins zwei Kombinationen (18:59): die Bombe in die Hand gemalt wirft sie, das Dreieck auf die Hand lässt sie schnippen
   function handImBlick(art) {
@@ -315,11 +315,13 @@ export function baueChalk(c) {
   // ---------- Graffiti-Menü (T): Motiv wählen und dorthin sprühen, wohin er schaut
   function motivMenue(darf) {
     if (eingabe.war('zeit') && darf && !malt) motive.zeige(!motive.offen); if (motive.offen && (!darf || malt)) motive.zeige(false);
+    eingabe.rad = motive.offen ? eingabe.rad || { x: 0, y: 0 } : null;
     if (!eingabe.feuer) klick = false; if (!motive.offen) return;
+    const R = eingabe.rad, kurz = motive.waehle(R.x, R.y); R.x *= kurz; R.y *= kurz;
     const taste = eingabe.war('waffe1'); if (!taste && !(eingabe.feuer && !klick)) { klick = klick || eingabe.feuer; return; }
     klick = eingabe.feuer; blick(); const a = gefecht.abfrage(_o, _d, 10), K = a.kasten;
-    if (a.art !== 'welt' || a.t > 9.999 || !a.normale || (K && (K.fangt || K.robot || K.rand || K.auto)) || !flach(a.punkt, a.normale) || !motive.spruehe(0, a.punkt, a.normale, spieler.gier)) { klang.leer(); anzeige.hinweis('Aim at a flat wall or the ground', 1.2); return; }
-    motive.zeige(false); stoss(0.45, 5200, 0.14, 'highpass', 0.7);
+    if (a.art !== 'welt' || a.t > 9.999 || !a.normale || (K && (K.fangt || K.robot || K.rand || K.auto)) || !flach(a.punkt, a.normale) || !motive.spruehe(motive.wahl, a.punkt, a.normale, spieler.gier)) { klang.leer(); anzeige.hinweis('Aim at a flat wall or the ground', 1.2); return; }
+    motive.zeige(false); eingabe.rad = null; stoss(0.45, 5200, 0.14, 'highpass', 0.7);
   }
 
   // ---------- Radierer: ein Loch in die Welt (18:46). Geschosse vor ihm verschwinden dabei
@@ -361,7 +363,7 @@ export function baueChalk(c) {
   return {
     waffe, blatt, nass, felder, smileys, probe, get loecher() { return loecher; }, get weltzeit() { return malt && !(c.zuZweit && c.zuZweit()) ? CHALK.malen.zeit : 1; }, ansicht: bild, nahkampf: false, baue, platz, get malt() { return malt; }, get doodle() { return doodle; }, laden(x = 1) { voll = x; },
     neu(ganz) { raeume(); waffe.neu(); blatt.neu(); if (ganz) { probe.neu(); voll = 0; } summe = S().schadenSumme; radUhr = 0; held.schirm = null; schuss.tritt = 0; hole(); bild.zeige(true); },
-    aufraeumen(grund) { if (grund === 'pause') { kratzen(false); zischen(false); if (malt) beende(false); return; } motive.leeren(); raeume(); if (grund === 'wechsel') bild.zeige(false); },
+    aufraeumen(grund) { if (grund === 'pause') { kratzen(false); zischen(false); if (malt) beende(false); return; } motive.leeren(); eingabe.rad = null; raeume(); if (grund === 'wechsel') bild.zeige(false); },
     schritt(dt, darf) {
       radUhr = Math.max(0, radUhr - dt); spruch -= dt;
       if (eingabe.war('schau') && darf) bild.ansehen(); if (eingabe.war('nachladen') && darf) blatt.wechsle(); if (spaeter && blatt.wechsel <= 0) { const q = spaeter; spaeter = null; if (darf) baue(q.art, q.winkel, q.s); }
