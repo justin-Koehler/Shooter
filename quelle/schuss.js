@@ -151,7 +151,7 @@ const HIEBE = {
   rutsch: [[0.42, -0.4, -0.58, -0.5, 1.3, -0.95], [0.08, -0.4, -0.72, -1.1, 1.4, 0.2], [-0.32, -0.4, -0.62, -0.9, 1.4, 1.15]],
 };
 const AXTDREH = { seite: 0.8, rueck: -0.8, oben: 0.45, sprung: 0.45, rutsch: 0.8 };   // um den Stiel: die Schneide führt den Schwung an, das Blatt ist zu sehen
-const _glutGelb = new THREE.Color(2.0, 0.50, 0.04), _glutMisch = new THREE.Color();
+const _glutDunkel = new THREE.Color(0.75, 0.025, 0.0), _glutGelb = new THREE.Color(2.0, 0.50, 0.04), _glutMisch = new THREE.Color();
 
 // Gedämpfte Feder: hart = Steifheit, daempf = Dämpfung. Feste kleine Schritte, damit sie bei jeder Bildrate gleich schwingt
 export class Feder {
@@ -489,7 +489,7 @@ export class Schuss {
     // the hot spots of the metal glow clearly (Justin, 10 Dec: the heat is shown by the rifle, not by a number):
     // dull red at the start, orange, then yellow, white at white heat; a soft light from the barrel lights the hand
     const g = weiss ? 1.1 : (0.15 + h) * h * 2.6;
-    _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
+    if (h < 0.75) _glutMisch.copy(_glutDunkel).lerp(_glutBlech, Math.max(0, (h - 0.5) / 0.25)); else _glutMisch.copy(_glutBlech).lerp(_glutGelb, (h - 0.75) / 0.25);   // kalter Stahl → dunkelrot → orange → hell
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g); }
     const k = weiss ? 0.012 : h * h * h * h * 0.02;   // the body stays calm: most of the rifle keeps its colour (Justin, 30 Dec)
     for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k); }
@@ -901,8 +901,8 @@ function tafelBild() {
   schrift('HOT VENT', 20, 200, 18, tinte, 88);
   // Auslass mit Pfeil
   schrift('VENT', 134, 104, 30, orange, 60); x.fillStyle = orange; x.beginPath(); x.moveTo(204, 104); x.lineTo(222, 90); x.lineTo(222, 99); x.lineTo(250, 99); x.lineTo(250, 109); x.lineTo(222, 109); x.lineTo(222, 118); x.fill();
-  // die 9 der Wache im Ring
-  x.strokeStyle = orange; x.lineWidth = 7; x.beginPath(); x.arc(176, 176, 40, 0, 6.3); x.stroke(); schrift('9', 161, 179, 66, tinte);
+  // die 09 der Wache im Ring
+  x.strokeStyle = orange; x.lineWidth = 7; x.beginPath(); x.arc(176, 176, 40, 0, 6.3); x.stroke(); schrift('09', 145, 175, 52, tinte, 62);
   // Patchs Handschrift: mit dem Lackstift, dazu sein Kreuz-Gesicht. Zweimal, links und rechts
   for (const [ox, oy, f] of [[256, 0, '#e2571b'], [256, 112, '#1f9d8c']]) {
     x.save(); x.translate(ox, oy); x.strokeStyle = f; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath();
