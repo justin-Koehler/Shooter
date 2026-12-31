@@ -21,6 +21,7 @@ const TATEN = {
   ITEM_PURCHASED: () => ({ haendler: 1 }),
   ART_PAINTED: () => ({ kuenstler: 4 }),
   MISSION_COMPLETED: (e) => {
+    if (e.daten.ruf) return e.daten.ruf;   // the underworld says itself who minds (unterwelt.js)
     const id = String(e.targetId);
     if (id.startsWith('dash_') || id.startsWith('liefern_')) return { haendler: 4, volk: 1 };
     if (id.startsWith('wehr_')) return { volk: 4, haendler: 2 };
