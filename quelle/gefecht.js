@@ -57,6 +57,7 @@ export class Gefecht {
     this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss, o.modelle);
     this._schiffWeg = [];
     this.uhr = 0;
+    this.wagen = null;            // vehicles that can be shot to bits (offenspiel.js): { treffer(wagen, schaden), knall(x, y, z, radius, schaden) }
     this.eigenAua = [];           // hits on the player from outside the battle (Infinity: fire, blasts): { schaden, x, z, art }
     this.abreissbar = [];         // plaza cover boxes the Breaker may tear down (main.js fills it)
   }
@@ -245,6 +246,9 @@ export class Gefecht {
     // lose Dinge (Fässer, Kisten, Wrackteile) fangen den Schuss ab, wenn sie näher sind
     const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, bis);
     if (lose) return { art: 'lose', t: lose.t, lose };
+    // residents catch a shot too (volk.js): they stumble or fall, nobody dies
+    const z2 = this.zivil && this.zivil().strahl(o, d, bis);
+    if (z2) return { art: 'zivil', t: z2.t, zivil: z2.v, punkt: new THREE.Vector3(o.x + d.x * z2.t, o.y + d.y * z2.t, o.z + d.z * z2.t), normale: null };
     if (t) return { art: 'robot', t: t.t, robot: t };
     return { art: 'welt', t: z.t, punkt: z.punkt, normale: z.normale, kasten: z.kasten };
   }
@@ -280,6 +284,10 @@ export class Gefecht {
       this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 8, [1.0, 0.7, 0.3], 5);
       return { punkt, normale: null, kasten: null, robot: null, tot: !!e, ding: true, weit: a.t, schiff: a.schiff };
     }
+    if (a.art === 'zivil') {
+      if (this.zivil().verletze(a.zivil, o, !!(opt && opt.wucht > 2))) this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 4, [0.45, 0.02, 0.02], 2.5);   // very little blood
+      return { punkt, normale: null, kasten: null, robot: null, tot: false, weit: a.t };
+    }
     if (a.art === 'lose') {
       const l = a.lose;
       this.physik.treffe(l.k, wert(null), d.x, d.y, d.z, l.x, l.y, l.z, (opt && opt.wucht) || 1);
@@ -293,6 +301,7 @@ export class Gefecht {
       this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : (opt && opt.farbe) || [0.5, 0.85, 1.0], 6);
       return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0, weit: a.t };
     }
+    if (a.kasten && a.kasten.wagen) this.wagen?.treffer(a.kasten.wagen, wert(null));
     const ding = !!(a.kasten && a.kasten.ding);
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
     else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
@@ -363,6 +372,7 @@ export class Gefecht {
       aus.push({ g, tot: g.leben <= 0, kern, punkt });
     }
     const fx = -Math.sin(gier), fz = -Math.cos(gier);
+    this._zivile(k.x, k.y + 1, k.z, reichweite + 0.3, { x: fx, y: 0, z: fz }, 0.9);
     for (const d of this.dinge.liste) {
       if (!d.kasten || d.weg || d.leben <= 0) continue;
       const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz);
@@ -388,6 +398,7 @@ export class Gefecht {
       S.treffe(g, schaden * f, false, false, 1, stoss ? { x: dx / lh * stoss * f, z: dz / lh * stoss * f, y: 3 * f } : null);
       aus.push(g);
     }
+    this._zivile(o.x, o.y, o.z, reichweite, d, winkel, stoss > 4);
     if (this.bruch) this.bruch.kegel(o, d, reichweite, winkel, schaden);
     if (this.physik && stoss) this.physik.stoss(o.x + d.x * reichweite * 0.5, o.y, o.z + d.z * reichweite * 0.5, reichweite * 0.6, Math.min(13, stoss), schaden * 0.4);
     return aus;
@@ -395,7 +406,9 @@ export class Gefecht {
 
   wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
+    this._zivile(x, y, z, radius);
     if (this.bruch) this.bruch.knall(x, y, z, radius, schaden);
+    this.wagen?.knall(x, y, z, radius, schaden);
     if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);
     for (const g of S.gegner) {
       const dx = g.k.x - x, dz = g.k.z - z, d = Math.hypot(dx, g.k.y + g.a.h / 2 - y, dz), R = radius + g.a.r;
@@ -406,6 +419,12 @@ export class Gefecht {
     }
     for (const d of this.dinge.liste) if (d.kasten && !d.weg && d.leben > 0 && Math.hypot(d.x - x, d.z - z) < radius + 1) this.dinge.treffe(d.id, schaden * 0.8);
     return aus;
+  }
+
+  // blades, cones and blasts throw residents down; only those with free sight
+  _zivile(x, y, z, R, d = null, winkel = 0, schwer = true) {
+    const L = this.zivil && this.zivil(); if (!L) return;
+    for (const v of L.umkreis(x, y, z, R, d, winkel)) if (this.raum.sicht(x, y, z, v.x, (v.y ?? L.boden(v.x, v.z)) + 1, v.z)) L.verletze(v, { x, z }, schwer);
   }
 
   // Liefert, was das Spiel wissen muss: { typ: 'treffer', schaden, x, z } (Held getroffen), { typ: 'tot', g, kopf },

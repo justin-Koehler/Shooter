@@ -1,6 +1,6 @@
 # Bewohnerprofile
 
-**Stand: Verhalten gebaut, neue Modelle fehlen.** `spiel.volk` (`quelle/volk.js`) stellt wenige Bewohner mit den alten Figuren aus `quelle/leute.js` auf Station 9, Fulton Avenue, Grand Avenue und den Uferstreifen. Die Profile unten sind noch nicht umgesetzt.
+**Stand (31.12.): Verhalten wie in GTA gebaut, neue Modelle fehlen.** `quelle/volk.js` (Regeln und Figuren) und `quelle/volk_wege.js` (Gehwegnetz, Ziele, Hotspots): Bewohner gehen mit einem Ziel durch die Stadt, sitzen, kaufen ein, plaudern, fahren mit Linie A und der U-Bahn, warten am Bordstein, springen vor Autos und Helden zur Seite, fliehen und rufen teils die Polizei. Menge je Grafikstufe und Tageszeit: `ANZAHL`, `ANTEIL` in `volk.js`. Anschluss für den Ruf: `volk.leben.ruf` (-1 gefürchtet bis 1 beliebt); den Ruf selbst gibt es noch nicht. Treffen kann man Bewohner noch nicht. Die Profile unten sind noch nicht umgesetzt.
 
 Verhalten und Reaktionen folgen Justins Umgebungs-Review (30.12., Abschnitt 12) und dem Map Redesign 2.0 (Abschnitt 9). Besetzung, Kleidung und alle Zahlen sind unser **Vorschlag**.
 
