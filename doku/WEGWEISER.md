@@ -21,10 +21,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemeinsames aller Helden | `quelle/heldenkonfig.js`, `heldenspiel.js`, `heldenwechsel.js` | `characters/CHARACTER_BIBLE.md` |
 | Funke | `quelle/funke.js`, `axt*.js`, `schuss.js` | `characters/funke.md` |
 | Ballast | `quelle/ballast.js`, `ballastspiel.js`, `ballastbild.js` | `characters/ballast.md` |
-| Patch | `quelle/patch.js`, `patchspiel.js`, `patchbild.js` | `characters/patch.md` |
 | Ori | `quelle/ori.js`, `orispiel.js`, `oribild.js` | `characters/ori.md` |
 | Chalk | `quelle/chalk.js`, `chalkspiel.js`, `chalkbild.js` | `characters/chalk.md` |
-| Button | `quelle/button.js`, `buttonspiel.js`, `buttonbild.js` | `characters/button.md` |
 | Gefecht, Waffe | `quelle/gefecht.js`, `schuss.js`, `held.js` | `gameplay/GAMEPLAY.md` |
 | Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
 | Goliath | `quelle/goliath.js` | |

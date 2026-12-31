@@ -19,8 +19,6 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P2 | Ruckler im Kampf auf Hoch und Mittel, gemessen auf einem M3 Pro (längstes Bild 135 ms). Teils neue Shader, Ursache sonst offen ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Technik, Optik | offen |
 | P2 | Zurückgenommene Bildqualität kommt auf dem M3 Pro praktisch nicht wieder: Die Uhr für die Grafikkarte zeigt das Zwei- bis Dreifache der echten Zeit | Technik | offen |
 | P3 | Taste F ist dreifach belegt ([GAMEPLAY](../doku/gameplay/GAMEPLAY.md)) | Gameplay, Oberfläche | Vorrang geregelt, Bedienung unklar |
-| P4 | Button: Haut an der Achsel bei ganz erhobenen Armen noch leicht gestreckt, schwache Falten auf den Fußkappen (der Flicken sitzt jetzt fest) | Figuren | offen |
-| P4 | Button: Fellbüschel werden je Bildpunkt gerechnet, auf Hoch in bis zu 14 Schalen. Bildrate auf echter Grafikkarte ungemessen | Prüfung, Figuren | offen |
 | P4 | 3D-Grasbüschel zu dunkel auf dem neuen Rasen | Optik | offen |
 | P4 | Gepunktete Linien auf der Fahrbahn der Grand Avenue, vermutlich Netznähte | Stadt, Optik | offen |
 | P3 | Ballast hat im Menü 144.000 Dreiecke statt höchstens 120.000 | Figuren | offen |
@@ -34,7 +32,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P4 | Koop: Die Basketbälle werden nicht synchronisiert, jeder sieht seine eigenen | Gameplay | offen |
 
 ## Nie geprüft
-- Bildrate auf M1, Intel UHD 620 und altem Laptop. Die Korrektur der schwarzen Kuppel von Patch auf echter Grafikkarte.
+- Bildrate auf M1, Intel UHD 620 und altem Laptop.
 - Spielen durch einen Menschen: Stadt-Interaktionen, Schwierigkeitsgrade, FRACTURE mit den neuen Helden, HUD, offene Welt.
 - Infinity Online zwischen zwei Haushalten (geprüft: zwei Browser auf einem Rechner, auch über echtes WebRTC mit eigenem Vermittler). Service Worker. Wie Töne im Spiel klingen.
 

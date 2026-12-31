@@ -17,7 +17,7 @@ export class Skala {
 }
 
 export class SchwierigSpiel {
-  // d: { fest: a level given by the address (tests), merk, gefecht, held, spieler, blaster, lauf, hinweis(text, s), T: { FUNKE, ORI, CHALK, DOODLE, PATCH, BALLAST, BUTTON } }
+  // d: { fest: a level given by the address (tests), merk, gefecht, held, spieler, blaster, lauf, hinweis(text, s), T: { FUNKE, ORI, CHALK, DOODLE, BALLAST } }
   constructor(d) {
     this.d = d; this.id = gueltig(d.fest || d.merk.hol('schwer')); this.eigen = liesEigen(d.merk.hol('schwerEigen'));
     this.direktor = new Schwierigkeitsdirektor(parseFloat(d.merk.hol('schwerDirektor') || 'NaN')); this.lohn = liesLohn(d.merk.hol('lohn'));
@@ -37,7 +37,7 @@ export class SchwierigSpiel {
   skaliere() {
     const T = this.d.T, a = this.satz ? this.satz.abkling : 1, u = this.satz ? this.satz.ulti : 1; this.skala.zurueck();
     for (const t of Object.values(T)) this.skala.alle(t, ['abklingen'], a);
-    this.skala.setze(T.FUNKE.rutschen, 'laden', a); this.skala.setze(T.FUNKE.ueberhitzen, 'jeSchuss', u); this.skala.setze(T.ORI, 'ladung', 1 / u); this.skala.setze(T.DOODLE, 'ladung', 1 / u); this.skala.setze(T.DOODLE, 'stetig', u); this.skala.setze(T.BUTTON.ulti, 'ladung', 1 / u); this.skala.setze(T.BALLAST.rad, 'strecke', 1 / u); this.skala.setze(T.BALLAST.rad, 'abgefangen', 1 / u);
+    this.skala.setze(T.FUNKE.rutschen, 'laden', a); this.skala.setze(T.FUNKE.ueberhitzen, 'jeSchuss', u); this.skala.setze(T.ORI, 'ladung', 1 / u); this.skala.setze(T.DOODLE, 'ladung', 1 / u); this.skala.setze(T.DOODLE, 'stetig', u); this.skala.setze(T.BALLAST.rad, 'strecke', 1 / u); this.skala.setze(T.BALLAST.rad, 'abgefangen', 1 / u);
   }
   get hilfe() { return this.hilfeAn ? this.satz.hilfe : 0; }
   // --- a run

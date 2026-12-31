@@ -41,7 +41,7 @@ test('plan: everything that can be started or touched stands in the open', () =>
 });
 test('Brooklyn Alive: the places of everyday life stand in the open, every hero has something to say', () => {
   for (const q of ALLTAG) { steht(q.ort, 'outside ' + q.held); assert.ok(q.satz.length > 1); } for (const o of [LEBEN.kaffee.ort, LEBEN.karussell.kasten, LEBEN.karussell.karte, ...LEBEN.saeulen]) steht(o, 'thing');
-  for (const h of ['funke', 'ballast', 'patch', 'chalk', 'ori']) assert.ok(BANK[h][0].length === 3 && KAFFEE[h] && KARUSSELL[h], h); for (const e of EINSAETZE) assert.ok(METRO[e.id], e.id);
+  for (const h of ['funke', 'ballast', 'chalk', 'ori']) assert.ok(BANK[h][0].length === 3 && KAFFEE[h] && KARUSSELL[h], h); for (const e of EINSAETZE) assert.ok(METRO[e.id], e.id);
   for (const [x, z, g] of UFERBAENKE) steht([x + Math.sin(g) * 0.95, z + Math.cos(g) * 0.95], 'in front of a bench');
 });
 test('state: phases, discovery, checkpoint, save and load', () => {

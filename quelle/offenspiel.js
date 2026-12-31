@@ -58,7 +58,7 @@ export class Offenspiel {
     this.ruizDrin = this.w.fertig('ausnahme'); this.ruizOrt = this.ruizDrin ? RUIZTISCH.ort : [40.5, 40.4]; const rg = this.ruizDrin ? RUIZTISCH.gier : Math.PI, r = B.steht(B.wehrmann('ruiz', ...this.ruizOrt, { gruppe: 'ruiz', gier: rg, helm: '#f5f1e6' }), rg); if (this.ruizDrin) { const [x, z] = RUIZTISCH.tisch; B.einsatztisch(x, z, 'ruiz'); if (!this.tischfest) { this.tischfest = true; this.d.raum.dazu({ x0: x - 1.18, x1: x + 1.18, z0: z - 0.68, z1: z + 0.68, y0: 0, y1: 1.5 }); } } this.ruiz = r;
     [[38.6, 40.9, 'wehr1', 2.6], [42.5, 41, 'wehr2', 3.6]].forEach(([x, z, wer, g]) => { const f = B.steht(B.wehrmann(wer, x, z, { gruppe: 'ruiz', gier: g, axt: true }), g); this.wehr.push({ d: f, posten: [x, z], gier: g, uhr: 0 }); });
     B.steht(B.wehrmann('wehr3', 36.6, 41.3, { gruppe: 'ruiz', gier: 2.2 }), 2.2);   // the young one keeps an eye on the gate
-    const wer = this.d.spiel.heldId, alle = this.w.offen; this.leben.baue(); for (const [h, x, z, g] of this.leben.halle()) if (h !== wer && (alle || h === 'patch')) { const o = B.held(h); if (o) { B.ort(o, x, z, g); B._dazu(o, null, 'halle'); } }
+    const wer = this.d.spiel.heldId, alle = this.w.offen; this.leben.baue(); for (const [h, x, z, g] of this.leben.halle()) if (h !== wer && alle) { const o = B.held(h); if (o) { B.ort(o, x, z, g); B._dazu(o, null, 'halle'); } }
     if (this.w.fertig('ausnahme')) B.steht(B.mensch(284.4, -245, 6, { gruppe: 'ruiz', farbe: 0xe9eef2, gier: 0 }), 0);   // Dr. Lindgren at the laboratory (Weightless)
     // people dare to come out where they trust you
     if (this.w.offen) for (const p of SICHER) { const n = 1 + vertrauenStufe(this.w.s.vertrauen[p.v]); for (let i = 0; i < n; i++) { const a = i * 1.3 + 0.4, f = p.id === 'wache' ? [27 + i * 1.7, 37 + (i % 2) * 1.6] : [p.ort[0] + Math.cos(a) * 3.4, p.ort[1] + Math.sin(a) * 3.4]; B.steht(B.mensch(f[0], f[1], i + p.id.length, { gruppe: 'leute', kind: i % 4 === 3 })); } }
@@ -240,7 +240,7 @@ export class Offenspiel {
     else if (w.id === 'labor') this._blende(() => { this.schluss(); d.fracture(); });
   }
   _reden(ort) {
-    const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && (this.w.offen || q[0] === 'patch') && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
+    const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && this.w.offen && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
     if (h) return { text: `Talk to ${this.d.name(h[0])}`, tu: () => this.d.anzeige.rede(this.d.name(h[0]), h[4], 3.4) };
     if (this.ruizDrin && weg(ort, this.ruizOrt) < 2.8) return { text: 'Report to Captain Ruiz', tu: () => this.oeffneRuiz() };
     if (this.ruiz && this.w.phase !== 'katastrophe' && weg(ort, this.ruizOrt) < 2.6) return { text: 'Talk to Captain Ruiz', tu: () => this._funk('ruiz', eins(RUIZ[this.w.phase] || RUIZ.besatzung)) };

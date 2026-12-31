@@ -21,7 +21,7 @@ await s.addInitScript(() => {
   const echt = window.requestAnimationFrame.bind(window), jetzt = performance.now.bind(performance); window.__raf = null; window.__uhr = null;
   window.requestAnimationFrame = (f) => { if (window.__uhr === null) return echt(f); window.__raf = f; return 1; }; performance.now = () => (window.__uhr === null ? jetzt() : window.__uhr);
 });
-await s.goto(`http://localhost:${srv.address().port}/?auto=1&held=${process.env.HELD || 'patch'}&stufe=${process.env.STUFE || 'mittel'}&${par}`);
+await s.goto(`http://localhost:${srv.address().port}/?auto=1&held=${process.env.HELD || 'funke'}&stufe=${process.env.STUFE || 'mittel'}&${par}`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
 await s.evaluate(() => {
   window.__uhr = performance.now(); const S = window.__spiel, m = S.bild.zeichne; window.__malen = false; S.bild.zeichne = function (...a) { if (window.__malen) return m.apply(this, a); };

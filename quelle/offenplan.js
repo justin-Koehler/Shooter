@@ -18,7 +18,7 @@ export const SYMBOLE = {
 };
 // Personal signs: who waits there. Drawn as small pictures in offenzeichen.js.
 export const PERSONEN = {
-  ruiz: 'Captain Ruiz', funke: 'Funke', ballast: 'Ballast', patch: 'Patch', chalk: 'Chalk', ori: 'Ori', button: 'Button', wick: 'Wick', glitch: 'GL!TCH',
+  ruiz: 'Captain Ruiz', funke: 'Funke', ballast: 'Ballast', chalk: 'Chalk', ori: 'Ori', wick: 'Wick', glitch: 'GL!TCH',
 };
 export const VIERTEL_OFFEN = ['station', 'heights'];
 export const VIERTELNAME = { station: 'Station 9', heights: 'The Heights' };
@@ -30,20 +30,20 @@ export const HAUPT = [
   M(1, 1, 'first', 'First Response', 'Fire Station 9', [40.5, 38], 'station', 'ruiz', '10–15', [], true),
   M(2, 1, 'sekunden', 'Seven Seconds', 'Fulton Avenue', [16, 30], 'station', 'ruiz', '10–15', ['first'], true),
   M(3, 1, 'ausnahme', 'Lockdown', 'Station 9 Plaza', [22, 36], 'station', 'ruiz', '15–20', ['sekunden'], true),
-  M(4, 1, 'job', 'The Last Job', 'Subway Station', [30, 28], 'station', 'patch', '15', ['ausnahme']),
+  M(4, 1, 'job', 'The Last Job', 'Subway Station', [30, 28], 'station', 'funke', '15', ['ausnahme']),
   M(5, 1, 'metall', 'Heavy Metal', 'Transit Depot', null, null, 'ruiz', '15', ['job']),
   M(6, 2, 'zug', 'The Last Train', 'Train Depot', null, null, 'ballast', '20', ['metall']),
   M(7, 2, 'linie', 'Out of Line', 'Basketball Court, The Heights', null, null, 'chalk', '15', ['metall']),
   M(8, 2, 'mia', 'Missing', "Ballast's Apartment", null, null, 'ballast', '15', ['zug']),
-  M(9, 2, 'spielzeug', 'The Lost Toy', 'Old Toy Store', null, null, 'button', '15', ['mia']),
-  M(10, 2, 'strom', 'Power Failure', 'Brooklyn Power Plant', null, null, 'patch', '20', ['metall']),
+  M(9, 2, 'spielzeug', 'The Lost Toy', 'Old Toy Store', null, null, 'funke', '15', ['mia']),
+  M(10, 2, 'strom', 'Power Failure', 'Brooklyn Power Plant', null, null, 'funke', '20', ['metall']),
   M(11, 2, 'arche', 'The Ark', 'Freighter HOPE', null, null, 'ruiz', '20', ['spielzeug', 'linie', 'strom']),
   M(12, 2, 'bruecke', 'Beyond Brooklyn', 'HELIOS Tower', null, null, 'ruiz', '20', ['arche']),
   M(13, 3, 'wuensche', 'A Thousand Wishes', 'Chinatown', null, null, 'ori', '20', ['bruecke']),
   M(14, 3, 'vorhang', 'Curtain Call', 'Broadway Theater', null, null, 'wick', '20', ['wuensche']),
-  M(15, 3, 'park', 'The Silent Park', 'Central Park', null, null, 'button', '20', ['vorhang']),
+  M(15, 3, 'park', 'The Silent Park', 'Central Park', null, null, 'funke', '20', ['vorhang']),
   M(16, 3, 'gefunden', 'Lost and Found', 'Grand Central', null, null, 'ballast', '20', ['park']),
-  M(17, 4, 'kairos', 'Kairos', 'HELIOS Underground', null, null, 'patch', '20', ['gefunden']),
+  M(17, 4, 'kairos', 'Kairos', 'HELIOS Underground', null, null, 'funke', '20', ['gefunden']),
   M(18, 4, 'fehler', 'Fatal Error', 'Times Square', null, null, 'glitch', '20', ['kairos']),
   M(19, 4, 'krone', 'The Crown', 'HELIOS Headquarters', null, null, 'funke', '25', ['fehler']),
   M(20, 4, 'null', 'Ground Zero', 'Dimensional Rift', null, null, 'funke', '30', ['krone']),
@@ -116,7 +116,7 @@ const H = (held, ort, szene, satz, mehr) => ({ held, ort, szene, satz, ...mehr }
 export const HELDENORTE = [
   H('funke', [34, 36], 'feuer', 'Small one. Go back to sleep.'), H('funke', [-173.5, 61], 'feuer', 'Who barbecues during an invasion?'),
   H('ballast', [72, -98], 'zug', 'Hold still, old lady. Nearly there.'), H('ballast', [58, -92], 'zug', 'They built these to last. Somebody should.'),
-  H('patch', [21, 26], 'automat', 'I am not stuck. I am conducting research.'), H('patch', [66, -104], 'automat', 'It owes me one dollar. This is about principle.'),
+  
   H('chalk', [-164, 46], 'wand', 'Needs more yellow. Everything needs more yellow.'), H('chalk', [-20, -36], 'wand', 'Do not lean on the sun. It is wet.'),
   H('ori', [72, 58], 'kraniche', 'Nine hundred and twelve. Nine hundred and thirteen.'), H('ori', [-166, 52], 'kraniche', 'One for everyone who was here.'),
 ];
@@ -144,7 +144,6 @@ export const WAND = [
 export const GRUSS = {
   funke: [['Mr. Alvarez', 'Hey, Keller! Thanks again for last week!'], ['Neighbor', 'That is Jonas from Station 9. Told you.'], ['Kid', 'Is the axe hot right now?']],
   ballast: [['Passer-by', 'Make room, make room. He needs the whole sidewalk.'], ['Metro worker', 'Gabe! The Seven still squeaks!'], ['Kid', 'He looks like the comic!']],
-  patch: [['Kid', 'It is Patch! Patch, wait for us!'], ['Shop owner', 'Could you look at my toaster? No pressure.'], ['Neighbor', 'That robot fixed my heating. For a joke, he said.']],
   chalk: [['Kid', 'I drew you! Look, I drew you!'], ['Neighbor', 'You can have my wall. The whole wall.'], ['Teacher', 'They only want to paint now. Thank you, I think.']],
   ori: [['Mrs. Tanaka', 'Would you fold one for my window?'], ['Neighbor', 'There was a paper crane on my doorstep this morning.'], ['Kid', 'Do the bird again!']],
 };
@@ -155,7 +154,7 @@ export const RUIZ = {   // Captain Ruiz in front of the station, between the mis
 };
 // who hangs around in the hall when somebody else is out: [hero, x, z, looks toward (radians), line]
 export const HALLE = [
-  ['patch', 51.4, 59.4, -1.6, 'I sorted the bolts by personality.'], ['ballast', 33.4, 50, 1.3, 'Mia asked if you wear the helmet in bed.'],
+  ['ballast', 33.4, 50, 1.3, 'Mia asked if you wear the helmet in bed.'],
   ['chalk', 52.6, 50.4, -1.8, 'That wall is so grey it hurts.'], ['ori', 44.6, 66.6, 3.1, 'Please do not sit on the paper.'], ['funke', 36.4, 57, 1.5, 'Coffee. Then the rest.'],
 ].filter((q) => !ARCHIV.includes(q[0]));
 // METRO 9 reports what the player really did: by mission or event id, spoken a while later on the radio (more screens: later stage).
@@ -178,28 +177,24 @@ export const LEBEN = {
 };
 // Where the heroes are when nobody plays them: by time of day outside, otherwise in the hall. szene: what they are doing (offenbild.js)
 export const ALLTAG = [
-  { held: 'patch', zeiten: ['gold', 'tag'], ort: [68.8, 19.6], szene: null, gier: -2.2, satz: ['I asked for a coffee with oil. She laughed. I was serious.', 'I do not drink. I enjoy the queue.'] },
   { held: 'ori', zeiten: ['gold', 'abend'], ort: [81.4, 51], szene: 'kraniche', satz: ['The wind takes one every day. I let it.', 'Sit down, if you can do it quietly.'] },
   { held: 'chalk', zeiten: ['tag', 'abend'], ort: [61.6, 30], szene: 'wand', satz: ['Do not lean on it. It is wet and it is brilliant.', 'They painted this wall grey. On purpose!'] },
   { held: 'ballast', zeiten: ['abend', 'nacht'], ort: [76.4, 79.4], szene: null, gier: 1.6, satz: ['Mia rode the white one. Always the white one.', 'It still turns. Look at that.'] },
   { held: 'funke', zeiten: ['tag', 'nacht'], ort: [31, 44], szene: null, gier: 3, satz: ['Go on. I will keep an eye on the street.', 'Smells like rain. Better than smoke.'] },
 ].filter((q) => !ARCHIV.includes(q.held));
 export const KAFFEE = {
-  funke: 'Black, two sugars. Put your money away, Keller.', ballast: 'The big cup. No, the really big cup.', patch: 'I warmed up a drop of oil for you. Do not tell the inspector.',
-  chalk: 'You drew on my cups again. I sold every one of them.', ori: 'Green tea. And I kept the paper from the sugar for you.',
-  button: 'No coffee for bears. Warm milk with honey, then.',
+  funke: 'Black, two sugars. Put your money away, Keller.', ballast: 'The big cup. No, the really big cup.', chalk: 'You drew on my cups again. I sold every one of them.', ori: 'Green tea. And I kept the paper from the sugar for you.',
 };
 // On the bench: somebody sits down next to you. Three sentences, then the one you answer with.
 export const BANK = {
   funke: [['My father brought me here after his shifts.', 'He never talked about the fires. He counted boats.', 'I got to eleven once.']],
   ballast: [['I will stand. I owe the city enough benches.', 'Mia wants to know if fish sleep.', 'I told her I would ask somebody clever.']],
-  patch: [['I have been looking at this water for four minutes.', 'It has not done anything useful.', 'I would like to stay.']],
   chalk: [['Everybody paints the skyline. Nobody paints the gap.', 'I tried. It keeps coming out the wrong purple.', 'Maybe it is the right purple.']],
   ori: [['A thousand cranes and you get one wish.', 'I am at nine hundred and something. I slow down on purpose.', 'What would I do afterwards?']],
 };
-export const BANK_ANTWORT = { funke: 'Stay as long as you like.', ballast: 'Good question. Really good question.', patch: 'I have saved this conversation twice.', chalk: 'I am so going to draw this.', ori: '...Thank you for not filling the silence.', button: 'I am a good listener. It is most of what I did.' };
+export const BANK_ANTWORT = { funke: 'Stay as long as you like.', ballast: 'Good question. Really good question.', chalk: 'I am so going to draw this.', ori: '...Thank you for not filling the silence.' };
 export const KARUSSELL = {
-  ballast: 'Admit one child. The fourteenth of September. ...She kept hers. This one is mine.', funke: 'Fuse was gone. Not the first thing I bring back today.', patch: 'Twelve horses. No engine in any of them. Outrageous.', chalk: 'Who painted these? I want to shake that hand.', ori: 'Round and round, and nobody is in a hurry.', button: 'Mia would want the one at the front.',
+  ballast: 'Admit one child. The fourteenth of September. ...She kept hers. This one is mine.', funke: 'Fuse was gone. Not the first thing I bring back today.', chalk: 'Who painted these? I want to shake that hand.', ori: 'Round and round, and nobody is in a hurry.',
 };
 // The city map (Justin, city review V3, section 13): colours, what is written where, and from which zoom on. stufe 0: whole city, 1: quarter, 2: street
 export const KARTENFARBE = { grund: '#111a29', haus: '#29384a', hoch: '#40536a', neben: '#596b7d', haupt: '#a4b5c4', wasser: '#163b50', gruen: '#315c50', bahn: '#43d6d0', gefahr: '#ff565f', anomalie: '#bb78ff' };

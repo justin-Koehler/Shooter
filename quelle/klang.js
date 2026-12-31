@@ -426,10 +426,8 @@ export class Klang {
   // --- Kurbel
   niete() { if (!this.ctx) return; const v = 0.93 + Math.random() * 0.14; this._ton('square', 310 * v, 90, 0.07, 0.17); this._stoss(0.05, 2100, 0.32, 'bandpass', 2); }
   kanone() { if (!this.ctx) return; this._stoss(0.2, 500, 0.6, 'lowpass'); this._ton('sawtooth', 240, 50, 0.18, 0.24); this._stoss(0.06, 3000, 0.25, 'highpass'); }
-  aufbau() { this._folge([[300, 0, 0.08], [450, 80, 0.08], [600, 160, 0.08], [900, 240, 0.2]], 'square', 0.07); if (this.ctx) this._stoss(0.25, 1500, 0.25, 'bandpass', 3); }
   abbau() { this._folge([[700, 0, 0.1], [420, 90, 0.2]], 'square', 0.06); }
   mine() { if (!this.ctx) return; this._stoss(0.05, 1200, 0.3, 'bandpass', 4); this._ton('sine', 1500, 1500, 0.07, 0.07, { bei: 0.52 }); }
-  turmSchuss(weit) { if (!this.ctx) return; const k = this._kanal(weit, 70, 0.1); if (!k) return; this._ton('square', 520, 140, 0.05, 0.1, { ziel: k }); this._stoss(0.04, 2600, 0.2, 'bandpass', 2, { ziel: k }); }
   // --- Schatten
   gewehr() { if (!this.ctx) return; this._stoss(0.05, 4500, 0.7, 'highpass'); this._stoss(0.5, 380, 0.7, 'lowpass'); this._ton('sawtooth', 900, 60, 0.3, 0.25); this._ton('sine', 2600, 700, 0.5, 0.05); }
   tarnung(an) { if (!this.ctx) return; if (an) { this._ton('sine', 1400, 300, 0.4, 0.1); this._stoss(0.4, 2400, 0.16, 'bandpass', 2); } else { this._ton('sine', 300, 1400, 0.25, 0.1); } }
