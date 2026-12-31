@@ -23,6 +23,8 @@ import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
 import { Leben } from './offenleben.js';
 import { Streifen } from './streifen.js';
+import { Sperren, rollen, abfangpunkt, EINSATZ } from './einsatz.js';
+import { Sperrbild } from './einsatzbild.js';
 import { Anfahrt, ANFAHRT } from './anfahrt.js';
 import { verbinde } from './weltfolgen.js';
 import { turm, richte } from './anfahrtbild.js';
@@ -46,7 +48,7 @@ export class Offenspiel {
   constructor(d) {
     this.d = d; this.karte = new Offenkarte({ GB: d.GB, handy: d.handy, taste: d.taste, klang: d.klang }); this.k = {};
     this.boden = (x, z) => { const s = x.toFixed(1) + '|' + z.toFixed(1); if (s in this.k) return this.k[s]; const q = { x, y: (hoeheBei(x, z) || 0) + 3, z, vy: 0, r: 0.3, h: 1.7, boden: false }; d.raum.bewege(q, 0, 0, 1e-4); for (let i = 0; i < 40 && !q.boden; i++) d.raum.bewege(q, 0, 0, 0.05); return (this.k[s] = q.y); };
-    this.jagd = new Drohnenjagd();
+    this.jagd = new Drohnenjagd(); this.sperren = new Sperren(); this.sperrbild = new Sperrbild(d.scene, d.raum);
     this.fahndung = new Fahndungswelt(d.scene, this.boden, d.klang);
     this.bild = new Offenbild(d.scene, { leute: d.leute, helden: d.helden, figurStoff: d.figurStoff, boden: this.boden, funken: d.funken, stufe: () => d.spiel.stufe, kamera: d.kamera || d.spiel.kamera, wirkung: d.bild.wirkung });
     this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
@@ -76,7 +78,7 @@ export class Offenspiel {
   // the open world listens to the world events while it runs (weltfolgen.js)
   _verbinde() { const bus = this.d.spiel.bus; this.folgenAus?.(); bus.leere(); this.folgenAus = verbinde(this, bus); }
   _sage(art, was) { return this.d.spiel.bus.sende(art, was); }
-  schluss() { if (!this.an) return; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
+  schluss() { if (!this.an) return; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
   sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
   _spaeter(t, tu) { this.spaeter.push({ t, tu }); }
   _funk(wer, text) { this.d.welt.funk(wer, text); }
@@ -104,7 +106,7 @@ export class Offenspiel {
   starteMission(id, { hier = false } = {}) {
     const d = this.d, m = OFFEN_MISSIONEN[id]; if (!m || !(this.w.starte(id) || this.w.fertig(id))) return false; const L = d.lauf, S = this.w.s;
     if (this.w.s.aktiv !== id) this.w.s.aktiv = id;   // a finished one, once more from the wall
-    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission', 'drinnen', 'relief']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.fahndung.aus(); this.anfahrt?.leere(this._anDer); d.leere(); this.karte.tafel(null); this.karte.griff(null);
+    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission', 'drinnen', 'relief']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); d.leere(); this.karte.tafel(null); this.karte.griff(null);
     if (d.spiel.heldId !== 'funke') d.waehleHeld('funke');   // these are Funke's
     const K0 = S.sicher ? { schritt: S.sicher.schritt, ort: S.sicher.ort } : {}; this.himmel = m.himmel; d.held.neu();
     Object.assign(L, { art: 'kampagne', lockdown: { ...m, sieg: { titel: m.titel, text: '' } }, missionUhr: 0, roboter: 0, tode: 0, waffen: 'alle', marke: null }); d.schw.beginne(S.sicher ? { tode: S.sicher.tode } : null); d.anzeige.modus('kampagne');
@@ -124,10 +126,10 @@ export class Offenspiel {
     else { if (r.neu.length) this._spaeter(4.5, () => { const n = r.neu.find((q) => q.gebaut); if (n) d.anzeige.hinweis(`New on the map: ${n.titel}`, 4); }); if (r.vertrauen) this._vertrauen(r.vertrauen, 7); }
     this.sichere();
   }
-  abbrechen() { this.w.verlasse(); this.d.leere(); this.bild.raeume('dauer'); this._frei(); this._stadt(); this.d.anzeige.hinweis('Mission left. It waits where you found it.', 3.5); if (this.w.phase === 'katastrophe') this.w.s.fertig = {}; }
+  abbrechen() { this.w.verlasse(); this.d.leere(); this._sperrenWeg(); this.bild.raeume('dauer'); this._frei(); this._stadt(); this.d.anzeige.hinweis('Mission left. It waits where you found it.', 3.5); if (this.w.phase === 'katastrophe') this.w.s.fertig = {}; }
   aufgestanden() {   // fell in the free city: back at the nearest safe place that is known
     this.leben.auf(true);
-    const d = this.d, k = d.spieler.k, L = SICHER.filter((p) => p.id === 'wache' || (this.w.fertig('sekunden') && this.w.s.entdeckt.includes(p.id))).sort((a, b) => weg(a.ort, [k.x, k.z]) - weg(b.ort, [k.x, k.z])), p = L[0]; this.ein.ende(); this._raeumEinsatz(); d.leere(); this.alarm.neu(); d.spieler.setzeOrt(p.ort[0], p.ort[1], undefined, this.boden(...p.ort) + 0.3); d.anzeige.hinweis(`${p.name}. Somebody carried you here.`, 4); this.rennen = null; this.bild.raeume('rennen');
+    const d = this.d, k = d.spieler.k, L = SICHER.filter((p) => p.id === 'wache' || (this.w.fertig('sekunden') && this.w.s.entdeckt.includes(p.id))).sort((a, b) => weg(a.ort, [k.x, k.z]) - weg(b.ort, [k.x, k.z])), p = L[0]; this.ein.ende(); this._raeumEinsatz(); d.leere(); this._sperrenWeg(); this.alarm.neu(); d.spieler.setzeOrt(p.ort[0], p.ort[1], undefined, this.boden(...p.ort) + 0.3); d.anzeige.hinweis(`${p.name}. Somebody carried you here.`, 4); this.rennen = null; this.bild.raeume('rennen');
   }
   // Mission 2: while the station is defended the other firefighters go at the Hollow with their axes (Justin, 30 Dec)
   _wehr(dt) {
@@ -194,7 +196,7 @@ export class Offenspiel {
     else if (a === 'nochmal') { this.schliesse(); this._blende(() => { this.w.s.sicher = null; this.starteMission(w); }); }
   }
   _blende(tu) { this.d.blende(1, 0.3); this._spaeter(0.4, () => { tu(); this.d.blende(0, 0.6); this.sichere(); }); }
-  reise(id) { const p = SICHER.find((q) => q.id === id); this.schliesse(); if (p) this._blende(() => { this.d.leere(); this.alarm.neu(); this.d.spieler.setzeOrt(p.ort[0], p.ort[1], undefined, this.boden(...p.ort) + 0.3); this.d.anzeige.hinweis(p.name, 2.5); }); }
+  reise(id) { const p = SICHER.find((q) => q.id === id); this.schliesse(); if (p) this._blende(() => { this.d.leere(); this._sperrenWeg(); this.alarm.neu(); this.d.spieler.setzeOrt(p.ort[0], p.ort[1], undefined, this.boden(...p.ort) + 0.3); this.d.anzeige.hinweis(p.name, 2.5); }); }
   // by radio in a safe place: the other one simply walks in
   _rufe(h) { this._blende(() => { this.d.waehleHeld(h); this._stadt(); this._gruss(h); }); }
   _gruss(h) { const q = HALLE.find((x) => x[0] === h); if (q) this.d.anzeige.rede(this.d.name(h), q[4], 3.2); }
@@ -216,7 +218,7 @@ export class Offenspiel {
     this.rad = null; this.tempo = 1; this.d.klang.zeitlupe(false); this.karte.rad(null); const h = R.i === null ? null : L[R.i]; if (h && h !== this.d.spiel.heldId) this.wechsle(h);
   }
   wechsle(h, wo = null) {
-    const d = this.d; this._raeumEinsatz(); this.ein.ende(); d.leere(); this.alarm.neu(); d.eingabe.einmal.clear(); this.karte.griff(null); this.karte.tafel(null);
+    const d = this.d; this._raeumEinsatz(); this.ein.ende(); d.leere(); this._sperrenWeg(); this.alarm.neu(); d.eingabe.einmal.clear(); this.karte.griff(null); this.karte.tafel(null);
     if (!this.wechsel.starte(h, [d.spieler.k.x, d.spieler.k.z], wo)) return false; document.body.classList.add('film'); d.spieler.gesperrt = true; d.eingabe.feuer = false; d.klang.schwung(true); return true;
   }
   _heldDa(h) { const d = this.d; d.waehleHeld(h.held); d.spieler.setzeOrt(h.ort[0], h.ort[1], h.szene === 'wand' ? this._freierBlick(h.ort) : Math.PI, this.boden(...h.ort) + 0.1); d.anzeige.rede(d.name(h.held), h.satz, 3.6); }
@@ -293,8 +295,8 @@ export class Offenspiel {
     for (const t of TEILE) t.takt?.(this, dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
-    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && this.alarm.stufe < 2); this._streifen(dt); this._anfahrt(dt);   // at Suspicion the weapons stay down
-    d.gefecht.schlacht.suche = L.art === 'offen' && W.offen ? this._suchZiel ||= (g) => this.alarm.stufe && (g.a.aegis || g.a.jagd) && !g.a.hollow && !g.ruht ? (g.fahndet = true, this.alarm.suche.ziel(g, ALARM[this.alarm.stufe].radius)) : null : null;
+    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && this.alarm.stufe < 2); this._streifen(dt); this._einsatztrupps(dt); this._anfahrt(dt);   // at Suspicion the weapons stay down
+    d.gefecht.schlacht.suche = L.art === 'offen' && W.offen ? this._suchZiel ||= (g) => this.alarm.stufe && (g.a.aegis || g.a.jagd) && !g.a.hollow && !g.ruht ? (g.fahndet = true, this._abfang(g) || this.alarm.suche.ziel(g, ALARM[this.alarm.stufe].radius)) : null : null;
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._melde(dt);
     // signs over heads
     if (frei) this._schilder(ort);
@@ -452,6 +454,31 @@ export class Offenspiel {
     const d = this.d, k = d.spieler.k; if (this.story || !this.w.offen || d.lauf.art !== 'offen') return;
     this.streifen.schritt(dt, k, { gegner: () => d.gefecht.schlacht.gegner, setze: (a, x, z) => d.gefecht.setze(a, x, z), entferne: (g) => d.entferneGegner(g), sieht: (x, z) => d.raum.sicht(k.x, k.y + 1.6, k.z, x, this.boden(x, z) + 1.4, z) });
   }
+  // checkpoints, road blocks and the roles in the chase (einsatz.js); at Suspicion the robots turn and watch you
+  _einsatztrupps(dt) {
+    const d = this.d, A = this.alarm, k = d.spieler.k, G = d.gefecht.schlacht.gegner;
+    if (!this.w.offen || d.lauf.art !== 'offen') return this._sperrenWeg();
+    const neu = this.sperren.schritt(dt, { stufe: A.stufe, mitte: A.suche.letzte, flucht: A.suche.flucht, held: k }, this._anSperre ||= {
+      setze: (a, x, z) => d.gefecht.setze(a, x, z), auf: (s) => this.sperrbild.auf(s), ab: (s) => this.sperrbild.ab(s),
+      frei: (g) => { g.streife = g.runde = null; g.ruht = false; g.fahndet = true; },
+      sieht: (x, z) => d.raum.sicht(d.spieler.k.x, d.spieler.k.y + 1.6, d.spieler.k.z, x, this.boden(x, z) + 1.4, z),
+    });
+    if (neu) { this._funk('aegis', neu.zu ? `Road block on ${neu.name}. Nobody passes.` : `Checkpoint on ${neu.name}. Hold it.`); const V = d.spiel.unterwegs?.verkehr; if (V) V.sperren = this.sperren.L; }
+    this.sperrbild.schritt(dt);
+    if ((this.rollenUhr = (this.rollenUhr || 0) - dt) > 0) return; this.rollenUhr = 1;
+    rollen(G.filter((g) => g.leben > 0 && !g.ruht && !g.streife && !g.wacht && vonAegis(g) && !g.a.jagd), k);
+    if (A.stufe >= 2) for (const g of G) if (g.einsatzRolle === 'flanke' && !g.ruht) g.umUhr2 = 6;
+    // Suspicion: whoever is at peace and can see you stops and looks (Justin's table, level 1: robots watch you)
+    for (const g of G) if (vonAegis(g)) g.mustert = A.stufe === 1 && g.ruht && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30 && d.raum.sicht(g.k.x, g.k.y + 1.5, g.k.z, k.x, k.y + 1.4, k.z) ? k : null;
+  }
+  // a unit told to cut you off runs to the crossing ahead; close to you or once there it fights like the others
+  _abfang(g) {
+    const A = this.alarm, S = A.suche; if (g.einsatzRolle !== 'abfangen' || A.stufe < EINSATZ.abfangAb || !S.letzte) return null;
+    const k = this.d.spieler.k; if (Math.hypot(g.k.x - k.x, g.k.z - k.z) < 16) return null;
+    if (g.abfang?.nr !== S.nr) { const p = abfangpunkt(S.letzte, S.flucht); g.abfang = { nr: S.nr, z: p && S._punkt(p[0], S.letzte.y, p[1]) }; }
+    const z = g.abfang.z; return z && Math.hypot(z.x - g.k.x, z.z - g.k.z) > 4 ? z : null;
+  }
+  _sperrenWeg() { if (!this.sperren.L.length) return; this.sperren.leere({ ab: (s) => this.sperrbild.ab(s) }); }
   abschuss(g) {
     const V = this.d.spiel.volk; if (V && V.melde && g.k) V.melde('besiegt', { x: g.k.x, y: g.k.y, z: g.k.z, stark: g.boss ? 1 : 0.5 });
     if (vonAegis(g) && !g.a.jagd) this._sage('AEGIS_DESTROYED', { ziel: this.d.spiel.bus.kennung(g, 'aegis'), ort: g.k, daten: { boss: !!g.boss, wache: !!this.wacht?.includes(g), frei: !!this.w.offen && this.d.lauf.art === 'offen' } });
