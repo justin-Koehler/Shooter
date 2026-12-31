@@ -72,6 +72,7 @@ export class Handel {
         const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(n * BEUTE[b].preis)}`));
         innen = spalte('Sell', B.join('') || '<p>Nothing to sell. Beaten AEGIS machines sometimes leave parts behind.</p>') + innen;
       }
+      innen = (this.o.auftraege?.spalte(id) || '') + innen;
     } else if (/automat|schalter/.test(id)) {
       titel = id.startsWith('schalter') ? 'Meridian Bank' : 'Cash machine';
       innen = spalte('Pay in', [10, 100, 1e9].map((n) => knopf('g-bank', n, n > 1e8 ? 'Everything' : c(n), 'cash to account', !s.bar)).join(''))
@@ -94,6 +95,7 @@ export class Handel {
     else if (a === 'g-weg') { if (verkaufe(s, w)) d.klang.sammeln(); }
     else if (a === 'g-bank') bank(s, +w);
     else if (a === 'g-nimm') this.nimm(w);
+    else if (a === 'g-job') { this.o.auftraege.wahl(w); if (w.startsWith('nimm')) return; }
     this.sichere(); this.zeige();
   }
   nimm(id) {

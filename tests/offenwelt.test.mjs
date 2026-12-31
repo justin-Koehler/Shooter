@@ -65,7 +65,8 @@ test('trust: steps are reported once, never above 100; pages show up when people
 test('alert: grows with what you do, sends squads, dies down when hidden, at once in a safe place', () => {
   const a = new Alarm(), zeit = (s, o) => { const L = []; for (let t = 0; t < s; t += 0.1) L.push(...a.schritt(0.1, o)); return L; };
   assert.deepEqual(zeit(5, { gesehen: true }), []); a.tat(14); let L = zeit(6, { gesehen: true }); assert.equal(L[0].stufe, 1); assert.ok(L.some((e) => e.typ === 'trupp'));
-  a.tat(90); zeit(1, { gesehen: true }); assert.equal(a.stufe, 5); zeit(20, { gesehen: false }); assert.ok(a.stufe < 5 && a.stufe > 0); L = zeit(60, { gesehen: false }); assert.equal(a.stufe, 0); assert.ok(!L.some((e) => e.typ === 'trupp'));
+  a.tat(90); zeit(1, { gesehen: true }); assert.equal(a.stufe, 5); zeit(65, { gesehen: false });   // they search before it cools
+  assert.ok(a.stufe < 5 && a.stufe > 0); L = zeit(60, { gesehen: false }); assert.equal(a.stufe, 0); assert.ok(!L.some((e) => e.typ === 'trupp'));
   a.tat(100); zeit(0.2, {}); zeit(4, { sicher: true }); assert.equal(a.stufe, 0);
 });
 test('hand work: holding finishes, letting go loses, one at a time', () => {

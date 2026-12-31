@@ -21,6 +21,9 @@ export class Unterwegs {
     const V = this.volk.leben; V.andere = () => this.verkehr.zuFuss; if (gefecht) gefecht.zivil = () => this.volk.leben; V.tueren = () => this.bahn.offeneTueren('STATION 9'); V.notruf = (v) => { if (this.ort && Math.hypot(v.x - this.ort.x, v.z - this.ort.z) < 18) rede('Neighbor', 'Police? There is fighting on our street!'); };
     V.opfer = (v) => bus?.sende('CIVILIAN_INJURED', { ziel: bus.kennung(v, 'bewohner'), ort: v, taeter: null, verletzte: 1 });   // gunfire or a blast, ours or theirs
     const sonst = this.verkehr.hindernis; this.verkehr.hindernis = (x, z, r) => sonst(x, z, r) || this.volk.leben.aufStrasse(x, z, r);
+    // who saw it remembers it and is named as witness (World Event Bus); a resident who is hit is such an event
+    bus?.hoere('*', (e) => e.witnesses.push(...this.volk.leben.erinnere(e)), 3);
+    V.opfer = (v) => bus?.sende('CIVILIAN_INJURED', { ziel: bus.kennung(v, 'anw'), ort: v, verletzte: 1 });
     this.nora = new Nora({ volk: this.volk, rede, hinweis, lage, url: ki, speicher: globalThis.localStorage });
     this.ampeln = new Ampelbild(W.welt, W.welt.children.find((o) => o.name.startsWith('b_bau_')).material, this.verkehr); this.auge = { x: 0, y: 0, z: 0, dx: 0, dz: -1 }; this.halt = null; this.steig = null; this.schuss = 0; this.schussUhr = 0;
     if (gefecht) { const B = gefecht.bild, f = B.explosion; B.explosion = (x, y, z, g, ...r) => { this.melde('explosion', { x, y, z, stark: g || 1 }); return f.call(B, x, y, z, g, ...r); }; }
@@ -37,7 +40,7 @@ export class Unterwegs {
     this._ansprechen(k);
     // animals notice the Hollow before anybody else
     if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && g.a.hollow && !this.gewittert.has(g)) { this.gewittert.add(g); this.tauben.schwarm.schreck(g.k.x, g.k.z, 45); }
-    this.volk.leben.autos = this.verkehr.liste; this.ort = k; this.volk.leben.nacht(ANTEIL[zeit] ?? 1);
+    this.volk.leben.autos = this.verkehr.liste; this.ort = k; this.volk.leben.zeit = zeit; this.volk.leben.nacht(ANTEIL[zeit] ?? 1);
     this.tauben.schritt(dt, k && { x: k.x, z: k.z, vx: s.vx, vz: s.vz }, L);
     for (const [x, z] of L) this.nora.melde('gegner', { x, z });
     if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && !g.ruht && !g.friedlich) this.volk.leben.melde('gegner', g.k);   // a patrol at peace frightens nobody
