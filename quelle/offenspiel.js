@@ -13,7 +13,8 @@ import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
 import { Leben } from './offenleben.js';
 import { Streifen } from './streifen.js';
-import { Anfahrt } from './anfahrt.js';
+import { Anfahrt, ANFAHRT } from './anfahrt.js';
+import { turm, richte } from './anfahrtbild.js';
 import { polizistNetz } from './leute.js';
 import { Kampagne } from './kampagne.js';
 import { viertelBei, hoeheBei } from './stadtplan.js';
@@ -57,7 +58,7 @@ export class Offenspiel {
     this.sichere();
   }
   art() { return this.an && this.d.lauf.art === 'offen'; }
-  schluss() { if (!this.an) return; this.zug?.ende(); this.zug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this.anfahrt?.leere(this._anDer); this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
+  schluss() { if (!this.an) return; this.zug?.ende(); this.zug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
   sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
   _spaeter(t, tu) { this.spaeter.push({ t, tu }); }
   _funk(wer, text) { this.d.welt.funk(wer, text); }
@@ -357,20 +358,39 @@ export class Offenspiel {
   // Nobody appears out of thin air (Justin, 31 Dec): every other squad drives up in an AEGIS transporter, the rest (and any
   // squad no road leads to) comes by carrier; the police send a car of their own along
   _trupp(arten) {
-    const k = this.d.spieler.k, V = this.d.spiel.unterwegs?.verkehr;
-    if (V && !this.anfahrt) this.anfahrt = new Anfahrt(V);
-    const A = this.anfahrt;
+    const k = this.d.spieler.k, A = this._fuhrpark();
     if (A && !A.hat('polizei')) A.ruf('polizei', [], k);
-    if (!(++this.anrufe % 2 && A && A.ruf('aegis', arten, k))) this._carrier(arten);
+    if (!(++this.anrufe % 2 && A && A.zahl('aegis') < ANFAHRT.hoechstens && A.ruf('aegis', arten, k))) this._carrier(arten);
   }
   _carrier(arten) { const d = this.d, k = d.spieler.k, o = d.gefecht.ortFuerGruppe(null, 3) || d.gefecht.plaetze(1, [k.x, k.z], 14, 30)[0]; if (o) d.gefecht.landen(o.x, o.z, arten); }
+  _fuhrpark() { const V = this.d.spiel.unterwegs?.verkehr; if (V && !this.anfahrt) this.anfahrt = new Anfahrt(V); return this.anfahrt; }
+  // a transporter was hit: shooting at one gets you wanted, and a wreck is a loud thing
+  _wagenGetroffen(e) {
+    if (!e) return; const d = this.d, k = d.spieler.k;
+    if (e.neu) this.alarm.tat(15);
+    if (!e.tot) return; const fern = Math.hypot(e.x - k.x, e.z - k.z);
+    d.gefecht.bild.explosion(e.x, e.y + 1.2, e.z, 3.5); d.klang.explosion?.(fern, 3); d.anzeige.hinweis('Transporter down', 1.6); this.alarm.tat(9);
+    d.gefecht.wucht(e.x, e.y + 1, e.z, 6, 60, 6, 2);
+  }
   _anfahrt(dt) {
-    if (!this.anfahrt) return; const d = this.d;
+    const d = this.d, A = this._fuhrpark(), an = A && d.lauf.art === 'offen' && this.w.offen;
+    d.gefecht.wagen = an ? this._ziele ||= { treffer: (w, s) => this._wagenGetroffen(this.anfahrt.treffer(w, s)), knall: (x, y, z, r, s) => this.anfahrt.knall(x, y, z, r, s).forEach((e) => this._wagenGetroffen(e)) } : null;
+    if (!A) return; const k = d.spieler.k;
+    // a transporter on patrol near somebody wanted turns on them (Justin, 31 Dec)
+    if (an && this.alarm.stufe && A.zahl('aegis') < ANFAHRT.hoechstens) { const w = A.V.liste.find((q) => q.typ === 'aegis' && !q.dienst && Math.hypot(q.x - k.x, q.z - k.z) < 45); if (w) A.uebernimm(w, d.gefecht.lebend() + A.wartet() + ANFAHRT.besatzung.length <= 10 ? ANFAHRT.besatzung : [], k); }
     this._anDer ||= {
       setze: (art, x, z) => { const p = { x, y: this.boden(x, z) + 0.3, z, vy: 0, r: 0.6, h: 2, boden: false }; d.raum.bewege(p, 0, 0, 1e-4); d.gefecht.setze(art, p.x, p.z); },
       aussteigen: (x, z, blick) => { const f = polizistNetz(d.leute); f.position.set(x, this.boden(x, z), z); f.rotation.y = blick + Math.PI; d.scene.add(f); return f; },   // the officer looks along −z
       einsteigen: (f) => d.scene.remove(f),
       ersatz: (fracht) => this._carrier(fracht),
+      sicht: (x, y, z, tx, ty, tz) => d.raum.sicht(x, y, z, tx, ty, tz),
+      turm: () => turm(d.scene), richte, turmWeg: (t) => t.weg(),
+      // the shell lands where it was aimed: whoever stayed there is hit
+      schuss: (von, ziel, radius, schaden) => {
+        const h = d.spieler.k, fern = Math.hypot(ziel.x - h.x, ziel.z - h.z);
+        d.gefecht.bild.explosion(ziel.x, ziel.y + 0.4, ziel.z, 1.6); d.klang.explosion?.(fern, 1.5);
+        if (fern < radius && Math.abs(ziel.y - h.y) < 2.5) d.gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: schaden * d.gefecht.schlacht.staerke, x: von.x, z: von.z, art: 'feuer' });
+      },
     };
     if (d.lauf.art !== 'offen') this.anfahrt.leere(this._anDer); else this.anfahrt.schritt(dt, d.spieler.k, this._anDer, this.alarm.stufe > 0);
   }

@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **AEGIS-Propaganda** (Justin, 31.12.): hält AEGIS die Stadt, hängen Plakate über den alten, Banner an den Laternen, zwei Bildschirme an der Kreuzung wechseln Sprüche und eine Stimme macht Durchsagen. Davor nur freundliche Werbung für Heimschutz. `quelle/stadt_propaganda.js`
+- **Truppentransporter greift an** (Justin, 31.12.): Kanone auf dem Dach mit roter Ziellinie (wer weggeht, wird nicht getroffen), zerstörbar wie die Carrier; ein Streifen-Transporter in der Nähe greift bei Fahndung selbst ein.
 - **Verstärkung kommt an statt zu erscheinen** (Justin, 31.12.): bei Fahndung fährt ein AEGIS-Truppentransporter von außer Sicht an und lässt den Trupp aussteigen, jeder zweite Trupp kommt per Carrier; ein Polizeiauto bringt zwei Beamte.
 - **Geld, Kaufen und Verkaufen** (Justin, 31.12.): Credits als Bargeld, Konto und Beute, für alle Helden gemeinsam und gespeichert. Einkaufen bei Nora, RESTWERT und Pixel & Pappe, Beute aus besiegten AEGIS-Robotern bei RESTWERT verkaufen, Geldautomat dort, Tasche mit `I`. Missionen, Einsätze und Rennen zahlen. Nichts davon steht dauerhaft im Bild.
 - **Chalks Gesicht und Hinterkopf** (Justin, 31.12.): mehr Tiefe im Profil (Nase, Mund, Kinn vor, Wangen zurück), gerades geschlossenes Lächeln, Nacken aufgefüllt und Locken bis in den Nacken.
