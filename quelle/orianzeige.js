@@ -10,7 +10,7 @@ export class Orianzeige {
   constructor(hand, zahl) {
     this.zahl = zahl; this.stand = {}; this.impulsF = this.impulsE = 0; this.shift = this.e = 1; this.ziel = 0; this.los = 0;
     // Stapel: jede Lage ein dünner Kasten, unten dunkler gemalt; das oberste Blatt steht vor
-    const S = this.stapel = new THREE.Group(); hand.l.add(S); const g = new THREE.BoxGeometry(SEITE, LAGE, SEITE), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.fill(p.getY(i) > 0 ? 1 : 0.42, i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    const S = this.stapel = new THREE.Group(); S.scale.setScalar(0.6); hand.l.add(S); const g = new THREE.BoxGeometry(SEITE, LAGE, SEITE), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.fill(p.getY(i) > 0 ? 1 : 0.42, i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     this.lagen = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true, emissive: 0x2a1c14 }), zahl); this.lagen.instanceMatrix.setUsage(THREE.DynamicDrawUsage); S.add(this.lagen); for (let i = 0; i < zahl; i++) this.lagen.setColorAt(i, _c.set(F.elfenbein));
     this.bilder = [0, 1, 2].map(stapelbild); this.oben = new THREE.Mesh(new THREE.PlaneGeometry(SEITE, SEITE).rotateX(-Math.PI / 2), malstoff(this.bilder[0], { side: THREE.DoubleSide })); S.add(this.oben); this.n = -1;
     // Manschette: dunkelbraunes Leder, goldene Einfassung
