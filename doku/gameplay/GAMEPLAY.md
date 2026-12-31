@@ -22,7 +22,9 @@ Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt
 Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.js`; Waren und Ankaufpreise: `quelle/waren.js`. Keine Daueranzeige (Justin, 31.12.). `besitz` hält Dauerhaftes, auch Wohnungen mit Ausbaustufe.
 
 ## Wohnungen
-Bisher das Zimmer über Sal’s Barber in The Heights: am Schild vor der Tür kaufen, durch die Haustür betreten (kurze Blende), am Bett ruhen und speichern, am Brett einrichten. Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`. Loft (5.000 ₵) und Penthouse (15.000 ₵) fehlen noch (Justin, 31.12.).
+Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem Lagerhaus und das Penthouse mit Dachterrasse über dem Night Owl (beide im Block um Station 9). Am Schild vor der Tür kaufen, unten an der Tür betreten (kurze Blende), am Bett ruhen und speichern, am Brett ausbauen: einrichten, Trophäenregal (Rennmedaillen, erledigte Missionen, Sammelstücke), Werkbank (Beute zum RESTWERT-Preis zerlegen). Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`.
+
+**Lesart:** Der Plan nennt für Loft und Penthouse Iron District und Downtown. Beide liegen außerhalb der heutigen Karte, die nicht wachsen soll, deshalb die Häuser oben. Offen: Kleiderschrank, Heldenwechsel in der Wohnung, Tageszeit, Fernseher, Vitrinen, frei stellbare Möbel.
 
 ## Gegner
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).
