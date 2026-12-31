@@ -2,6 +2,7 @@
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
 import { Zugkampf } from './offenzug.js';
 import { Handel } from './handel.js';
+import { Wohnen } from './wohnungspiel.js';
 import { LOHN } from './geld.js';
 import { Fahndungswelt } from './fahndungswelt.js';
 import { Durchsagen } from './stadt_propaganda.js';
@@ -45,7 +46,7 @@ export class Offenspiel {
 
   beginne({ neu = false } = {}) {
     const d = this.d; if (neu) d.merk.setz(SPEICHER, ''); this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
-    this.handel = new Handel(this);
+    this.handel = new Handel(this); this.wohnen = new Wohnen(this);
     Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], streifen: new Streifen(), anfahrt: null, anrufe: 0, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
     this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu();
@@ -175,6 +176,7 @@ export class Offenspiel {
     const d = this.d;
     if (a === 'zu') this.schliesse();
     else if (a.startsWith('g-')) this.handel.wahl(a, w);
+    else if (a.startsWith('w-')) this.wohnen.wahl(a, w);
     else if (a === 'marke') { if (typeof w === 'string') { const q = this._zeichen().find((x) => x.id === w); this.zielZeichen = this.zielZeichen === w ? null : w; this.marke = this.zielZeichen && q ? [q.x, q.z] : null; if (this.karte.S.reise && q && q.art === 'sicher') { this.reise(w); return; } } else { this.zielZeichen = null; this.marke = this.marke && weg(this.marke, w) < 12 ? null : w; } this.karte.S.marke = this.marke; this.karte.S.Z = this._zeichen(); this.karte._male(document.querySelector('#of-blatt canvas')); }
     else if (a === 'karte') { this.karte.zu(); d.lauf.pause = false; this.oeffneKarte(true); }
     else if (a === 'reise') this.reise(w);
@@ -257,7 +259,7 @@ export class Offenspiel {
     else if (w.id === 'labor') this._blende(() => { this.schluss(); d.fracture(); });
   }
   _reden(ort) {
-    const laden = this.handel.nah(this.d.spieler.k); if (laden) return laden;
+    const laden = this.handel.nah(this.d.spieler.k) || this.wohnen?.nah(); if (laden) return laden;
     const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && this.w.offen && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
     if (h) return { text: `Talk to ${this.d.name(h[0])}`, tu: () => this.d.anzeige.rede(this.d.name(h[0]), h[4], 3.4) };
     if (this.ruizDrin && weg(ort, this.ruizOrt) < 2.8) return { text: 'Report to Captain Ruiz', tu: () => this.oeffneRuiz() };
