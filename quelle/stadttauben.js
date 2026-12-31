@@ -6,7 +6,7 @@ import { BORD, BRUNNEN } from './brooklynplan.js';
 
 // metres: below auf it flies, below weich it walks away, below schau it watches you; running widens all three
 export const TAUBE = { auf: 2, weich: 5, schau: 10, sprint: 6, sprintF: 1.8, knall: 30, zurueck: [9, 16], frei: 7 };
-export const ANZAHL = { hoch: 22, mittel: 18, niedrig: 10, kartoffel: 5 };
+export const ANZAHL = { hoch: 10, mittel: 9, niedrig: 6, kartoffel: 4 };   // a few small groups (Justin, 31.12.)
 export const PLAETZE = [[30, 30], [BRUNNEN[0] + 4, BRUNNEN[1] + 3], [12, 27], [-6, 34]];
 
 export class Schwarm {

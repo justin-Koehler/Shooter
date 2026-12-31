@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { InfinityRegeln, ebene, naechsteAufgabe, bossArt, ausstiegBonus, liesRekord, neuerRekord, leer, AUFGABEN, AUFTRAEGE, bossName } from '../quelle/infinity.js';
+import { InfinityRegeln, ebene, aufgabeVon, bossArt, ausstiegBonus, liesRekord, neuerRekord, leer, AUFGABEN, bossName } from '../quelle/infinity.js';
 import { InfinityLauf, SPEICHER } from '../quelle/infinityspiel.js';
 import { Wunder, MARKEN } from '../quelle/infinity_wunder.js';
 import { BOSS } from '../quelle/infinity_bosse.js';
@@ -8,21 +8,20 @@ import { Schlacht } from '../quelle/gegner.js';
 import { zufall } from '../quelle/zufall.js';
 import { Raum } from '../quelle/kollision.js';
 
-test('Infinity levels: a boss on every fifth, the tasks come by themselves, never the same twice in a row, difficulty stays limited', () => {
+test('Infinity levels: a boss on every fifth, every other one is pure survival, difficulty stays limited', () => {
   assert.deepEqual([5, 10, 15, 20, 25, 30].map(bossArt), ['miniboss', 'boss', 'elite', 'boss', 'miniboss', 'boss']); assert.deepEqual([5, 10, 20, 30].map(bossName), ['schrott', 'schaffner', 'architekt', 'echo']);
   const da = new Set();
   for (let seed = 0; seed < 100; seed++) {
-    let letzte = null;
     for (let n = 1; n <= 60; n++) {
-      const art = naechsteAufgabe(seed, n, letzte), e = ebene(seed, n, art);
-      assert.ok(AUFGABEN[art] && art !== letzte, `seed ${seed} level ${n}: ${art}`); assert.equal(art, bossArt(n) || art); letzte = art; da.add(art);
+      const art = aufgabeVon(n), e = ebene(seed, n);
+      assert.ok(AUFGABEN[art] && e.aufgabe === art, `seed ${seed} level ${n}: ${art}`); assert.equal(art, bossArt(n) || 'sturm'); assert.ok(!e.bake); da.add(art);
       assert.equal(e.anzahl, e.drops.flat().length); assert.equal(e.boss, ['boss', 'miniboss'].includes(art));
       if (e.boss) assert.ok(BOSS[e.wer] && !e.drops.length); else assert.ok(e.drops.length > 0 && !e.wer, `${art} ${n}`);
       assert.ok(e.leben <= 1.6 && e.schaden <= 1.3, 'life and damage stay limited');
     }
   }
-  assert.equal(da.size, Object.keys(AUFGABEN).length, 'everything comes'); for (const a of AUFTRAEGE) assert.ok(da.has(a));
-  assert.equal(ebene(1, 30).finale, true); assert.ok(ebene(1, 19, 'sturm').schaden > ebene(1, 11, 'sturm').schaden);
+  assert.equal(da.size, Object.keys(AUFGABEN).length, 'everything comes');
+  assert.equal(ebene(1, 30).finale, true); assert.ok(ebene(1, 19).schaden > ebene(1, 11).schaden);
 });
 
 test('Infinity: the same seed gives the same run, another seed another one', () => {
@@ -69,23 +68,20 @@ function welt(seed = 11) {
     schade: (w) => { W.wund += w; }, knallBild: () => {}, bild: new Proxy({}, { get: (o, f) => o[f] || (() => {}) }),
   });
   W.held = held; W.gefecht = gefecht;
-  const k = W.L.d.spieler.k, geh = (p) => { k.x = p.x; k.z = p.z; };
-  // one step of a simple player: leaves or goes deeper, walks to whatever the level wants, kills everything
+  // one step of a simple player: leaves or goes deeper, kills everything
   W.zug = (i, raus = false) => {
     const P = W.L.P, M = P.raum;
     if (W.halt === 'ende') return false;
     if (W.halt) { if (W.halt !== 'gabe') return false; const a = W.liste.find((x) => x.w.endsWith(raus ? ':raus' : ':weiter')); W.halt = null; W.L.antwort(a.w); return true; }
-    if (M && M.tor) geh(M.tor); else if (M && M.x !== undefined) geh(M); else if (M && M.stuecke) { const q = M.stuecke.find((x) => !x.weg); if (q) { geh(q); W.L.ereignis({ typ: 'gesammelt', ding: { id: q.id, art: 'aether' } }); } }
     W.L.schritt(0.1);
     if (i % 5 === 0) for (const g of gegner.splice(0)) (g.leben = 0, W.L.ereignis({ typ: 'tot', g, kopf: false }));
-    if (P.bake) alle.get(P.bake).leben = 0;
     return true;
   };
   W.weiter = (bis, raus = false) => { for (let i = 0; i < 400000 && !(W.L.P.welle >= bis && !W.L.P.laeuft && W.L.P.welle && W.halt); i++) if (!W.zug(i, raus)) return; };
   return W;
 }
 
-test('Infinity run: 30 levels go through with every task without getting stuck', () => {
+test('Infinity run: 30 levels go through without getting stuck', () => {
   const da = new Set();
   for (const seed of [1, 2, 3, 4, 5, 6, 77, 999]) {
     const W = welt(seed); W.L.beginne(0); const R = W.L.P.regeln, n0 = R.naechste.bind(R); R.naechste = () => { const p = n0(); if (p) da.add(p.aufgabe); return p; };
@@ -108,23 +104,14 @@ test('Infinity run: extraction pays once, saves the record and ends the run; a f
 
 // a run that stands in one certain task
 const imRaum = (seed, n, art) => { const W = welt(seed); W.L.beginne(n); const R = W.L.P.regeln; R.naechste = function () { this.phase = 'aufgabe'; this.ebene++; return (this.plan = ebene(seed, this.ebene, art)); }; W.lauf = (s, tu) => { for (let t = 0; t < s; t += 0.1) { if (tu) tu(); W.L.schritt(0.1); } }; W.lauf(5.2); assert.ok(W.L.P.laeuft); return W; };
-test('Infinity tasks: the hill counts only inside and moves twice; survival ends by the clock; robots keep coming', () => {
-  const W = imRaum(1, 3, 'halten'), M = W.L.P.raum, k = W.L.d.spieler.k; let kam = 0; const orte = new Set();
-  k.x = 90; W.lauf(15, () => { kam += W.gegner.length; W.gegner.length = 0; }); assert.equal(M.t, 0); assert.ok(kam > 8);
-  W.lauf(W.L.P.plan.halten + 8, () => { W.gegner.length = 0; k.x = M.x; k.z = M.z; orte.add(`${M.teil}`); }); assert.equal(M.offen, false); assert.equal(orte.size, 3); assert.ok(W.L.P.raum !== M, 'the level is over');
-  const U = imRaum(1, 3, 'ueberleben'); U.lauf(U.L.P.plan.dauer - 2); assert.ok(U.L.P.laeuft && U.gegner.length); U.lauf(3); assert.ok(U.gegner.every((g) => g.stumm && g.leben === 0));
-  const p = U.L.P.s.punkte; for (const g of U.gegner.splice(0)) U.L.ereignis({ typ: 'tot', g }); assert.equal(U.L.P.s.punkte, p, 'shut down robots give no points'); U.lauf(1); assert.ok(!U.L.P.laeuft);
-});
-
-test('Infinity defense: a lost core does not end the run', () => {
-  const W = imRaum(1, 6, 'verteidigen'), M = W.L.P.raum; assert.equal(W.gefecht.schlacht.schuetzlinge.length, 1); assert.equal(W.gefecht.dinge.alle.get(M.id).eigen, true);
-  W.lauf(30, () => { for (const g of W.gegner) { g.k.x = M.x; g.k.z = M.z; } }); assert.equal(M.offen, false); assert.ok(W.L.P.laeuft);
-  W.lauf(40, () => { W.gegner.length = 0; }); assert.ok(W.L.P.welle > 6, 'the next level comes by itself');
+test('Infinity: a level is over when every robot is down, nothing else is asked for', () => {
+  const W = imRaum(1, 3, 'sturm'); assert.equal(W.gefecht.dinge.alle.size, 0, 'nothing to protect, collect or destroy'); assert.deepEqual(W.gefecht.schlacht.schuetzlinge, []);
+  W.lauf(60, () => { if (W.L.P.welle === 3) W.gegner.length = 0; }); assert.ok(W.L.P.welle > 3);
 });
 
 test('Infinity: the last robot does not have to be searched for', () => {
   const W = imRaum(1, 3, 'sturm'); W.lauf(60, () => { if (W.L.P.drops.length) W.gegner.length = 0; }); W.gegner.length = 0;
-  W.L.P.bake = null; const g = W.gefecht.setze('laeufer', 300, 300); W.L.P.laeuft = true; W.L.P.wahl = 0; W.lauf(25); assert.ok(Math.hypot(g.k.x - 30, g.k.z - 40) < 20);
+  const g = W.gefecht.setze('laeufer', 300, 300); W.L.P.laeuft = true; W.L.P.wahl = 0; W.lauf(25); assert.ok(Math.hypot(g.k.x - 30, g.k.z - 40) < 20);
 });
 
 test('Infinity bosses: each one comes with his name, attacks or sends his train, and falls', () => {
@@ -161,6 +148,6 @@ test('Infinity marks: every one does what it says', () => {
 });
 test('nur neue Gegner: auf keiner Ebene kommen Läufer, Späher, Brecher, Krabbler oder Kolosse', () => {
   const alt = ['laeufer', 'spaeher', 'brecher', 'krabbler', 'koloss'], da = new Set();
-  for (let s = 1; s < 25; s++) for (let n = 1; n <= 40; n++) for (const art of [undefined, 'sturm', 'ueberleben', 'bergung']) { const e = ebene(s, n, art); for (const a of e.drops.flat()) { da.add(a); assert.ok(!alt.includes(a), `${a} ${n}`); } assert.deepEqual(e.je, {}); }
+  for (let s = 1; s < 25; s++) for (let n = 1; n <= 40; n++) for (const art of [undefined, 'sturm']) { const e = ebene(s, n, art); for (const a of e.drops.flat()) { da.add(a); assert.ok(!alt.includes(a), `${a} ${n}`); } assert.deepEqual(e.je, {}); }
   for (const a of ['trooper', 'hound', 'drifter', 'crawler', 'splitter', 'bulwark', 'breacher']) assert.ok(da.has(a), a);
 });

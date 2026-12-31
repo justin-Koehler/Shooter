@@ -6,12 +6,15 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Infinity nur noch Überleben, keine Zusatzaufgaben (Justin; `claude/project-thread-dzwcv4`; `quelle/infinity*.js`): fertig. Offen: Spielprobe von Hand; Gegnerwerte deckeln bei Leben ×1,6 und Schaden ×1,3, falls es länger härter werden soll.
 31.12.: Treffer und Fähigkeiten haben Gewicht (Justin; `claude/project-thread-845wfc`; `wuchtWerte` in `quelle/gefuehl.js`): fertig. Offen: Spielprobe und Justins Urteil zum Gefühl und Ton.
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
 31.12.: Häuserblock Noras Kiosk, Phase 2 Werkstatt, Kreuzung, RESTWERT (Justin; `claude/project-thread-7rfe8m`; `quelle/stadt_werkstatt.js`, `stadt_restwert.js`, `stadt_heightsgarage.js`): fertig. Offen: Spielprobe von Hand; bewegter Mechaniker, Lieferwagen, wehende Blätter, flackerndes Schild, Klang (Phasen 5 und 6); warmes Licht bei Nacht (Phase 4). Nächste: Phase 3 Hinterhof.
 31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
+31.12.: Realistische Zahl an Vögeln (Justin; `ANZAHL` in `quelle/stadttauben.js`, Schwärme in `himmelsleben.js`, `brooklynriss.js`, `stadt_regung.js`): fertig.
+31.12.: Freie Stadt mit offenem Himmel aufgeräumt (Justin; `claude/project-thread-epc0wt`; `W.ruhig` in `quelle/brooklyn.js`, gesetzt in `main.js`): keine Wracks, Trümmer oder Anomalien ohne laufende Mission: fertig. Auch der Kristallwuchs am Ufer ist nur noch in der Story da.
 31.12.: Fahndungsdrohne (Justin abgenommen; `claude/project-thread-tmonbb`; `quelle/drohne.js`, `modelle/drohne.glb`): Modell im Spiel, ersetzt den Klotz der Fahndung. Offen: abschießbar machen und rot beim Angriff (Fahndungs-Thread), geparkte Drohnen am Revier.
 31.12.: 9th Precinct, das Polizeirevier an Fulton / Water Street (Justin; `claude/project-thread-r3uf4m`; `quelle/stadt_revier*.js`): Haus, Hof, Dach und die Übernahme durch AEGIS stehen. Offen: Fahndung (eigener Thread, Startpunkte in `REVIER`), Mission „Freund und Helfer“, Bürger betreten bzw. meiden das Haus.
 31.12.: 9th Precinct ausgebaut (Ladestationen, geparkte Drohnen, Carrier auf dem Dach; `claude/project-thread-r3uf4m`). Offen: Ankunft der Verstärkung beim Fahndungs-Thread.

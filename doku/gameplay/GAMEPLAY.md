@@ -31,7 +31,7 @@ Auftrag von Justin, 30.12., 16:48. **Lesart:** Koop für zwei, freie Heldenwahl,
 
 ## Infinity (FRACTURE)
 Keine Upgrade-Karten und keine Sonderräume (Justin, 31.12.). **Lesart:** auch keine ruhigen Räume (Rast, Händler, Schatz), keine Ereignisse und keine Räume mit eigener Sonderregel. Jedes Level ist ein Kampf auf dem Platz und beginnt nach dem vorigen von selbst.
-- Aufgaben, aus dem Seed gezogen: Vernichten (vier Arten), Überleben, Verteidigen, Zone halten, Bergen. Regeln: `infinity.js`, Verdrahtung: `infinityspiel.js`.
+- Nur Überleben, keine Zusatzaufgaben (Justin, 31.12.): Jedes Level sind Gegner, die immer stärker werden, und es endet, wenn alle am Boden sind. **Lesart:** Verteidigen, Zone halten, Bergen, die Stoppuhr-Aufgabe und das Leuchtfeuer sind raus, die Bosse bleiben als stärkere Gegner, und der Schaffner schickt nur noch Züge zum Ausweichen (kein Aufsteigen aufs Dach). Regeln: `infinity.js`, Verdrahtung: `infinityspiel.js`.
 - Ebene 5 Miniboss, 10 Dimensionsboss, 15 Elitekampf. Nach einem Dimensionsboss: aussteigen oder weitergehen. Ein Boss füllt Leben und Ersatzleben auf.
 - Der Held wird im Lauf nicht stärker. Deshalb steigen Leben und Schaden der Gegner und das Leben der Bosse flacher als vorher (**Vorschlag**, Werte in `infinity.js` und `infinity_bosse.js`, von keinem Menschen gespielt).
 - Alter Stand mit Karten: Branch `archiv/infinity-mit-karten`.
