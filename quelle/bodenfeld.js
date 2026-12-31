@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { KARTE, hoeheBei } from './stadtplan.js';
 import { SONNENRICHTUNG } from './comic.js';
+import { v3, wahl } from './farben.js';
 
 export const WEIT = 6;
 const f = (v) => v.toFixed(2);
@@ -45,10 +46,10 @@ export const BODENFELD = `
   float bodenBei( vec2 p ) { return texture2D( uFeldH, ( p - uFeldOrt.xy ) * uFeldOrt.zw ).r; }
   vec3 bodenlicht( vec3 c, vec2 p ) {
     vec2 a = feldBei( p ); float d = a.x * ${f(WEIT)};
-    c *= mix( vec3( 0.5, 0.44, 0.72 ), vec3( 1.0 ), smoothstep( -0.1, 1.5, d ) ); c *= mix( vec3( 0.86, 0.84, 0.95 ), vec3( 1.0 ), smoothstep( 0.8, 5.0, d ) );
+    c *= mix( ${v3([0.46, 0.5, 0.6], [0.5, 0.44, 0.72])}, vec3( 1.0 ), smoothstep( -0.1, 1.5, d ) ); c *= mix( ${v3([0.86, 0.87, 0.91], [0.86, 0.84, 0.95])}, vec3( 1.0 ), smoothstep( 0.8, 5.0, d ) );
     // light that comes back from its neighbours: warm in front of a wall in the sun, turquoise below the painted steel
     vec2 s = normalize( uFeldSonne.xz + 1e-4 ); float w = feldBei( p - s * 2.4 ).x * ${f(WEIT)};
-    cRueck += c * vec3( 1.1, 0.42, 0.16 ) * smoothstep( 1.8, 0.0, w ) * smoothstep( -0.2, 0.9, d - w ) * 0.55; cSchein += vec3( 0.002, 0.021, 0.023 ) * a.y;
+    cRueck += c * vec3( 1.1, 0.42, 0.16 ) * smoothstep( 1.8, 0.0, w ) * smoothstep( -0.2, 0.9, d - w ) * 0.55; c *= mix( vec3( 1.0 ), vec3( 0.74, 0.8, 0.86 ), a.y * ${wahl('1.0', '0.0')} ); cSchein += vec3( 0.002, 0.021, 0.023 ) * a.y;   // shade and turquoise under the steel
     return c;
   }`;
 
@@ -67,7 +68,7 @@ export function kontakt(kaesten) {
       void main() { vec2 h = iA.zw + iB.z, q = position.xz * h; vK = vec4( q, iA.zw ); vA = iB.zw; int e = ( position.x > 0.0 ? 1 : 0 ) + ( position.z > 0.0 ? 2 : 0 );
         vec4 p = vec4( iA.x + q.x * iB.x - q.y * iB.y, iC[ e ] + 0.022, iA.y + q.x * iB.y + q.y * iB.x, 1.0 ); vec4 v = viewMatrix * p; vA.y *= smoothstep( 90.0, 50.0, - v.z ); gl_Position = projectionMatrix * v; }`,
     fragmentShader: `varying vec4 vK; varying vec2 vA; void main() { float r = min( min( vK.z, vK.w ), 0.25 ), d = length( max( abs( vK.xy ) - vK.zw + r, 0.0 ) ) - r, k = 1.0 - clamp( d / vA.x, 0.0, 1.0 );
-        gl_FragColor = vec4( 0.022, 0.012, 0.085, vA.y * ( 0.45 * k * k + 0.55 * smoothstep( 0.72, 1.0, k ) ) ); }` }));
+        gl_FragColor = vec4( ${v3([0.014, 0.022, 0.042], [0.022, 0.012, 0.085])}, vA.y * ( 0.45 * k * k + 0.55 * smoothstep( 0.72, 1.0, k ) ) ); }` }));
   m.name = 'b_kontakt'; m.renderOrder = 1; m.frustumCulled = false; return m;
 }
 

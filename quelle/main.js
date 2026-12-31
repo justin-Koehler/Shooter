@@ -637,7 +637,7 @@ async function start() {
   const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ bus: spiel.bus, W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), lage: () => ({ held: spiel.heldId, wetter: wetter.regen > 0.3 ? 'regen' : 'trocken', weg: !!(spiel.offen && spiel.offen.an && spiel.offen.story) }), ki: url.get('ki') === '1' ? 'http://127.0.0.1:8787' : null, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = url.get('karte') === 'gross' ? new (url.get('modus') === 'station9' ? Station9 : Offenspiel)({
-    stadtBesetzt: () => !!W.besetzt, GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
+    stadtBesetzt: () => !!W.besetzt, himmel, GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
     blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
     schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     zeichnungen: () => heldenspiel.aktiv?.blatt?.liste || [],
@@ -1491,7 +1491,8 @@ async function start() {
       else if (lauf.pause && p && menue.seite === 'pause' && jetzt - lauf.pauseSeit > 500) pause(false);
     }
     if (lauf.pause) { if (koop.online() && netz.offen) { koop.uhr += dt; koop.haltung(); } leistung.pause(); eingabe.lesen(); if (jetzt - pauseBild > 100 || jetzt < pauseBild) { pauseBild = jetzt; bild.zeichne(); } return; }   // nothing moves behind the menu: ten pictures a second are enough
-    spiel.uhr += dt; bildNr++; WIND.value += dt;
+    const dtWelt = dt * (offen && offen.an && !imMenue ? offen.weltFaktor ?? 1 : 1);   // the seven seconds: the world stands still, the player does not (risssequenz.js)
+    spiel.uhr += dtWelt; bildNr++; WIND.value += dtWelt;
     if (lauf.art === 'frei') {
       if (spiel.heldId !== 'chalk' && eingabe.war('zeit')) naechsteZeit();   // bei Chalk öffnet T die Graffitis
       if (eingabe.war('wetter')) wetter.erzwinge(wetter.ziel > 0 ? 'trocken' : 'regen');
@@ -1502,12 +1503,12 @@ async function start() {
     const phase = ampelPhase(spiel.uhr);
     himmel.ampel(phase);
     spiel.hindernisse = [spieler.k];
-    verkehr.schritt(dt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
-    fuhrpark.schritt(kamera, imMenue ? null : spieler.k, dt);
+    verkehr.schritt(dtWelt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
+    fuhrpark.schritt(kamera, imMenue ? null : spieler.k, dtWelt);
     W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade * leistung.w.fern);
     gefecht.vorbereiten();
     if (offen && offen.an) { offen.vor(offen.tempo < 1 ? dt / offen.tempo : dt); if (lauf.pause || !offen.an) return; }   // may open the map or leave for FRACTURE
-    if (unterwegs) unterwegs.vor(dt, kamera, imMenue, spiel.zeit);
+    if (unterwegs) unterwegs.vor(dtWelt, kamera, imMenue, spiel.zeit);
     const blick = { bx: eingabe.bx, by: eingabe.by };
     if (imMenue) {
       // langsame Kamerafahrt über die Avenue als Hintergrund des Menüs
@@ -1865,11 +1866,11 @@ async function start() {
       fracture.schritt(dt, { stark: riss.netz.visible ? riss.stark : 0, puls: rissPuls.value, ort: spieler.k, orte: ANOMALIEN });
     }
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
-    const dtFern = leistung.hinter(dt);   // decoration runs less often under load (0: not in this picture)
+    const dtFern = leistung.hinter(dtWelt);   // decoration runs less often under load (0: not in this picture)
     if (W.leben && dtFern) W.leben.schritt(dtFern, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);
     if (W.schritt) W.schritt(dt, spiel.uhr);
-    if (unterwegs) unterwegs.bild(dt);
+    if (unterwegs) unterwegs.bild(dtWelt);
     if (W.hafen) W.hafen.schritt(kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); if (dtFern) W.tauben.schritt(dtFern, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);

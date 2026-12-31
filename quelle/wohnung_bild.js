@@ -12,6 +12,7 @@ import { HAEUSER, lage, hoehe } from './brooklynplan.js';
 import { BORDSTEIN } from './gelaende.js';
 import { fensterDach, terrasse, terrassenTuer, WAND_DACH } from './wohnung.js';
 import { bauKeller } from './keller_bild.js';
+import { bauMyrtle } from './myrtle_bild.js';
 
 const EISEN = '#23262b', HOLZ = '#7a4228', HELL = '#c98a4a', CREME = '#fff0d2', GOLD = '#e8b04a', PI = Math.PI;
 const BUNT = ['#c4322c', '#2f6a7a', '#e8a03a', '#5a7a3a', '#7a4a8a'];
@@ -115,7 +116,7 @@ function rahmen(f, a, b, u, o) {
   const c = F(EISEN); for (const x of [a, (a + b) / 2 - 0.02, b - 0.05]) f.k(x, x + 0.05, u, o, -0.06, 0.03, c, S.metall, 'h'); for (const y of [u, u + (o - u) * 0.66, o - 0.05]) f.k(a, b, y, y + 0.05, -0.06, 0.03, c, S.metall, 'h'); f.k(a - 0.08, b + 0.08, u - 0.07, u, -0.05, 0.14, F(CREME), S.stein, 'h');
 }
 // the outside of a room on a roof: brick, a roof with its edge, the door
-function huelleDach(f, w) {
+export function huelleDach(f, w) {
   const [x0, x1, z0, z1] = w.raum, D = WAND_DACH, H = w.decke, o = fensterDach(w), ziegel = F('#a85a48'), sims = F('#33246a');
   const wand = (ax, az, bx, bz, l, loecher) => f.in(ax, 0, az, Math.atan2(-(bz - az), bx - ax), () => { f.wand(l, -0.8, H, loecher, ziegel, S.ziegel); for (const q of loecher) f.laibung(q, D, F(CREME), S.stein); });
   const b = x1 - x0 + 2 * D, t = z1 - z0 + 2 * D, schieb = (L, v) => L.map(([p, q, u, e]) => [p + v, q + v, u, e]);
@@ -123,7 +124,7 @@ function huelleDach(f, w) {
   wand(x0 - D, z1 + D, x1 + D, z1 + D, b, schieb(o.vorn, D)); wand(x1 + D, z0 - D, x0 - D, z0 - D, b, o.hinten.map(([p, q, u, e]) => [b - D - q, b - D - p, u, e]));
   wand(x1 + D, z1 + D, x1 + D, z0 - D, t, o.rechts.map(([p, q, u, e]) => [t - D - q, t - D - p, u, e])); wand(x0 - D, z0 - D, x0 - D, z1 + D, t, []);
   f.k(x0 - D - 0.2, x1 + D + 0.2, H, H + 0.25, z0 - D - 0.2, z1 + D + 0.2, sims, S.stein, '', 0.05); f.k(x0 - D, x1 + D, H + 0.25, H + 0.27, z0 - D, z1 + D, F('#4a4450'), S.dach, 'u');
-  const [tx] = w.innen; f.k(tx - 0.55, tx + 0.55, 0, 2.25, z1 + D, z1 + D + 0.05, F('#2f5a48'), S.lack, 'hu', 0.02); f.k(tx - 0.8, tx + 0.8, 2.45, 2.55, z1 + D, z1 + D + 0.6, sims, S.metall); f.k(tx - 0.12, tx + 0.12, 2.28, 2.42, z1 + D, z1 + D + 0.1, F('#ffdf9f'), S.leucht, 'h');
+  if (!w.ohneTuer) { const [tx] = w.innen; f.k(tx - 0.55, tx + 0.55, 0, 2.25, z1 + D, z1 + D + 0.05, F('#2f5a48'), S.lack, 'hu', 0.02); f.k(tx - 0.8, tx + 0.8, 2.45, 2.55, z1 + D, z1 + D + 0.6, sims, S.metall); f.k(tx - 0.12, tx + 0.12, 2.28, 2.42, z1 + D, z1 + D + 0.1, F('#ffdf9f'), S.leucht, 'h'); }
   f.zyl(x0 + 1.2, z0 + 1.2, H + 0.25, H + 1.4, 0.3, 0.3, 10, F('#8d8f8c'), S.metall); f.k(x1 - 2.6, x1 - 1.0, H + 0.25, H + 0.95, z0 + 1.0, z0 + 2.2, F('#a9aeb0'), S.metall, 'u', 0.05);
 }
 
@@ -150,7 +151,7 @@ const HELD = {
 
 // the house of a flat: its front as a side (as gelaende.js seiten), the pavement and the floor of the room
 export function hausVon(w) {
-  if (w.keller) return { s: w.s, y: BORDSTEIN, raum: w.boden };
+  if (w.daheim) return { s: w.s, y: BORDSTEIN, raum: w.boden };
   if (!w.kern) { const h = HAUS_GA[w.haus]; return { s: h.S[0], y: h.y, raum: w.dach ? h.dach : h.y + w.hoch }; }
   const h = HAEUSER.find((q) => q.id === w.haus), a = lage(h).a, c = Math.cos(a), d = Math.sin(a);
   return { s: { a: [h.x, h.z], dx: c, dz: -d, nx: d, nz: c, w: a }, y: BORDSTEIN, raum: hoehe(h) };
@@ -173,6 +174,7 @@ export function trophaeen(w, liste) {
 export function bauWohnungen(o, W) {
   return Object.fromEntries(Object.entries(W).map(([id, w]) => {
     if (w.keller) return [id, bauKeller(o, w, BORDSTEIN)];
+    if (w.myrtle) return [id, bauMyrtle(o, w, BORDSTEIN, huelleDach)];
     const h = hausVon(w), s = h.s, hoch = h.raum - h.y;
     const stufen = w.stufen.map((_, i) => { const f = new Form(); LAMPEN.length = 0; f.in(s.a[0], h.raum, s.a[1], s.w, () => raum(f, w, i + 1)); licht(f, 0); if (w.terrasse) f.in(s.a[0], h.raum, s.a[1], s.w, () => terrasseBild(f, w, i > 0)); return netz(f); });
     const helden = Object.fromEntries(Object.entries(HELD).map(([held, male]) => { const f = new Form(); LAMPEN.length = 0; f.in(s.a[0], h.y + hoch, s.a[1], s.w, () => { lampe(f, w.raum[0] + 2, 2.4, w.raum[2] + 1.1, 1.6); male(f, w.raum[0], w.raum[2], w.decke); }); licht(f, 0); return [held, netz(f)]; }));
