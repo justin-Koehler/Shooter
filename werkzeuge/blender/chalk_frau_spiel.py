@@ -37,7 +37,7 @@ K.baue(H.S, ROH, t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r',
 bpy.ops.wm.open_mainfile(filepath=H.S + 'figur.blend'); co = np.zeros(len(bpy.data.objects['figur'].data.vertices) * 3); bpy.data.objects['figur'].data.vertices.foreach_get('co', co); boden = co.reshape(-1, 3)[:, 2].min()
 
 # ---- Kopf vereinfachen
-BUDGET = dict(haut=(6500, 900), kappe=(1100, 300), locke=(260, 70), dutt=(150, 40), braue=(160, 40), wimper=(40, 0), zahn=(24, 0), zunge=(60, 0), auge=(260, 60), creole=(100, 30), band=(200, 60), ph_=(280, 60))
+BUDGET = dict(haut=(6500, 900), kappe=(1100, 300), locke=(260, 70), dutt=(150, 40), braue=(160, 40), wimper=(40, 0), zahn=(24, 0), zunge=(60, 0), auge=(260, 60), creole=(100, 30), band=(200, 60), ph_schale=(1100, 160), ph_deckel=(700, 120), ph_polster=(500, 80), ph_=(280, 60))
 
 
 def weniger(v, t, n):
@@ -48,6 +48,14 @@ def weniger(v, t, n):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 namen = sorted({k.split('|')[0] for k in E.files}); kv, kt = E['kappe|v'].astype(float), E['kappe|t']; kk, kn = cKDTree(kv), normalen(kv, kt)
+
+
+def ruhig(v, t, runden=4):
+    """Punktnormalen des vereinfachten Netzes, über die Nachbarn geglättet."""
+    N = normalen(v, t); e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+    for _ in range(runden):
+        S = N.copy(); np.add.at(S, e[:, 0], N[e[:, 1]]); N = norm(S)
+    return N
 
 
 def teile(stufe_):
@@ -62,6 +70,7 @@ def teile(stufe_):
         u, inv = np.unique(vt, return_inverse=True); a, b = weniger(v[u], inv.reshape(-1, 3), ziel)
         k = cKDTree(v); _, i = k.query(a, k=4); an = norm(N[i].mean(1)); g = np.cross(a[b[:, 1]] - a[b[:, 0]], a[b[:, 2]] - a[b[:, 0]])
         if (g * an[b].mean(1)).sum() < 0: b = b[:, ::-1]
+        if n == 'haut': an = ruhig(a, b)                                 # unter dem Spiellicht kippen sonst einzelne Flächen (Justin, 31.12.)
         aus.append(dict(n=n, v=a, t=b, N=an, k=k, c=c))
     return aus
 

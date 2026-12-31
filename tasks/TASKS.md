@@ -165,6 +165,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher (ersetzt durch die Zeile darunter) | in Prüfung |
 | P0 | Chalk: Radierer geht überall bis zur anderen Seite, bei höherem Ausgang hinauf (Justin, 31.12.); Dateien `quelle/chalkloch.js`, `chalklochbild.js`, `kollision.js` | fertig (PR 168) |
 | P0 | Chalk: Graffitis dezenter, T-Menü mit freischaltbaren Motiven, erstes eine Krone (Justin, 31.12.); Dateien `quelle/chalkmotive.js`, `chalkfarbe.js` | gebaut, Justins Urteil offen |
+| P0 | Chalk: Gesichtsform, Wechsel zu ihr (Kamera, Hände), Dose, Farbe an Wänden, Smiley (Justin, 31.12.) | gebaut, Justins Urteil offen |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
 | P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |

@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk, Gesicht und Wechsel** (Justin, 31.12.): schmalere Wangenknochen, die Löcher zwischen Schläfe und Ohr sind geschlossen, runde Kopfhörer. Beim Wechsel zu ihr steht die Kamera nicht mehr in der Wand, sie schaut danach ins Freie, und Hand und Dose erscheinen auch in einem neuen Spielstand.
+- **Chalks Dose und Farbe** (Justin, 31.12.): aufgeräumte Dose mit großem Gesicht und kleinen Zeichen, Spritzer und herunterlaufende Farbe an Wänden, stotternder Strahl bei fast leerer Dose, ab und zu malt sie sich einen Smiley auf den Handschuh.
 - **Eigene Kleidung für die Story-Personen** (31.12.): Noras Schürze, Aydins Strickjacke, Maras Trenchcoat mit Presseausweis und Ledertasche, Bens alte Jacke mit dem Abzeichen der Wache 9, Oskars Werkzeuggurt (`leute_story.py`, `modelle/story.glb`).
 - **Noras Kiosk, Häuserblock Phase 1** (Justin, 31.12.): neue Markisen mit Falten und Lichterketten, Eistruhe, Kreidetafel, Wassernapf, Dosenpflanzen, schlafende Katze, persönliche Zettel und Bilder; Nora steht hinter dem Tresen, mit F holt man sich etwas (angeschrieben, noch ohne Geld). Die oberen Fenster von Kiosk, Restwert und Pixel zeigen, wer dahinter wohnt.
 - **Chalk ist eine Frau** (Justin, 31.12.): neuer gemalter Kopf mit Locken, Mimik und Kopfhörern, neues Spielmodell.
