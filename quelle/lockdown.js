@@ -17,20 +17,16 @@ const LEUTE = { was: 'leute', ort: [-18, 54.6], n: 6, r: 1.7 };   // the familie
 
 export const LOCKDOWN = {
   id: 'lockdown', titel: 'Lockdown', unter: 'Brooklyn · three months after the Fracture', kapitel: 2, stadt: 'brooklyn',
-  start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke', szenen: ['befehl', 'goliath'],
+  start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke',
   sieg: { titel: 'Lockdown complete', text: 'The families are safe, and a voice came out of a tunnel that is no longer there.' },
   schritte: [
     // 1 · End of shift
     { typ: 'setze', zeit: 'gold', bauen: [['tuer', 'stahltuer', ...TUER, 3], ['hinten', 'stahltuer', ...HINTERTUER, 3]],
       stehen: [['trooper', -7.4, 59.4, OST], ['trooper', -7.4, 50.6, OST], ['trooper', -2.6, 57.6, OST]] },
-    { typ: 'film', schnitte: [
-      { von: [14, 20, -34], nach: [7, 13, -24], blick: [0, 4, 20], blick2: [2, 3, 30], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
-      { von: [6, 2.2, -47], nach: [3.5, 1.9, -44], blick: [-3.9, 1.4, -54.5], blick2: [-3.9, 1.6, -54.5], dauer: 5.5, funk: { wer: 'voss', text: 'Last street of the shift, Keller. Funke, raus da: out of the truck, and stay out of trouble.' } },
-      { von: [0, 1.7, -41], nach: [0.4, 1.7, -39], blick: [2, 3, 0], blick2: [2, 2.4, 10], dauer: 4.5, funk: { wer: 'funke', text: 'You taught me that line, Chief. It was about fires.' } },
-    ] },
     { typ: 'sicher' },
     { typ: 'geh', ort: [3.4, -22], radius: 6, text: 'Walk south along the avenue', taste: { k: ['Shift'], t: 'Breach' },
-      dabei: [{ wer: 'voss', text: 'Your squad holds a bodega at the south end. Clear the avenue on your way there. Hollow only.' }] },
+      dabei: [{ wer: 'voss', text: 'Last street of the shift, Keller. Funke, raus da: out of the truck, and stay out of trouble.' }, { wer: 'funke', text: 'You taught me that line, Chief. It was about fires.' },
+        { wer: 'voss', text: 'Your squad holds a bodega at the south end. Clear the avenue on your way there. Hollow only.' }] },
     // 2 · Safe passage: two small fights, cover and reload
     { typ: 'kampf', ort: [6.5, 4], text: 'Hollow on the avenue – use the cars as cover', taste: { k: ['R'], t: 'Reload, or vent the heat' }, zugleich: 4,
       aufstellung: [['crawler', 4.5, 2], ['crawler', 9, 4]], gegner: { crawler: 1 }, zuFuss: [14, 26],
@@ -40,17 +36,11 @@ export const LOCKDOWN = {
     { typ: 'geh', ort: [-5.4, 55], radius: 3.6, text: 'Report to your squad at the bodega', dabei: [{ wer: 'voss', text: 'Good. Now the bodega. The scanner has a reading behind the steel door.' }] },
     // 3 · Refusal
     { typ: 'setze', ereignis: [LEUTE] },
-    // cutscene 02 (szene_befehl.js); the shots are the plain version for the case that it cannot play
-    { typ: 'film', szene: 'befehl', schnitte: [
-      { von: [-0.5, 1.4, 53.4], nach: [-1.5, 1.5, 53.6], blick: [-11, 5, 57], blick2: [-11, 6, 58], dauer: 4.5, funk: { wer: 'voss', text: 'Unit Nine. Fall back. The sector is being sealed.' } },
-      { von: [-6, 1.7, 55], nach: [-6.4, 1.7, 55], blick: [-11, 7.6, 58.9], blick2: [-11, 7.8, 58.9], dauer: 3, funk: { wer: 'funke', text: 'There are still people in there.' } },
-      { von: [-6.4, 1.7, 55], nach: [-6.8, 1.7, 55], blick: [-11, 1.6, 54.9], blick2: [-11, 1.6, 54.9], dauer: 4, funk: { wer: 'voss', text: 'Those losses have been calculated. Confirm your retreat, Nine.' } },
-      { von: [-6.8, 1.7, 55], nach: [-7.2, 1.7, 54.9], blick: [-11, 1.6, 54.9], blick2: [-11, 1.6, 54.9], dauer: 1.6, funk: { wer: 'funke', text: 'No.' } },
-    ] },
     { typ: 'sicher' },
     { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Refuse the order: break the steel door with your axe', taste: { k: ['V'], t: 'Axe – three strikes' },
       ereignis: [LEUTE], brand: [[-9.8, 60.2, 1.3], [-9.8, 49.6, 1.3], [-9.6, 47.6, 1]], tipp: 'Stand right in front of the door and swing the axe three times. Bullets do nothing to it.',
-      dabei: [{ wer: 'voss', text: 'Then the others light it. Step away from that door, Keller.' }, { wer: 'funke', text: 'Funke, raus da, huh? Not today.' }],
+      dabei: [{ wer: 'voss', text: 'Unit Nine. Fall back. The sector is being sealed.' }, { wer: 'funke', text: 'There are still people in there.' },
+        { wer: 'voss', text: 'Those losses have been calculated. Confirm your retreat, Nine.' }, { wer: 'funke', text: 'No.' }, { wer: 'voss', text: 'Then the others light it. Step away from that door, Keller.' }, { wer: 'funke', text: 'Funke, raus da, huh? Not today.' }],
       danach: { oeffnet: ['hinten'], feindlich: true, erwacht: true } },
     { typ: 'kampf', ort: [-4, 55], text: 'Your own squad turns on you – hold the door', vorhanden: true, gegner: { trooper: 1 }, zugleich: 4, zuFuss: [16, 28], taste: { k: ['LMB'], t: 'White heat: no reloading' },
       ereignis: [{ was: 'evakuieren', nach: [-29, 50] }], tipp: 'White heat needs no ammunition. Slide out of their aiming lines, then strike.',

@@ -1,9 +1,8 @@
-// The lines of today's game (mission 01, lockdown, open world, the new cutscenes) that get a Qwen voice (werkzeuge/figuren_stimmen.py).
+// The lines of today's game (mission 01, lockdown, open world) that get a Qwen voice (werkzeuge/figuren_stimmen.py).
 // node werkzeuge/figuren_liste.mjs → JSON [{ wer, text, key }]
 import { MISSION01 } from '../quelle/mission01.js';
 import { LOCKDOWN } from '../quelle/lockdown.js';
 import { OFFEN_MISSIONEN } from '../quelle/offenmissionen.js';
-import { SZENEN } from '../quelle/szenen.js';
 import { EINSAETZE, FAHNDUNG, RUIZ, METRO } from '../quelle/offenplan.js';
 import { finisherSpruch } from '../quelle/finisher.js';
 import { stimmKey } from '../quelle/stimme.js';
@@ -26,7 +25,7 @@ export function figurenZeilen() {
     if (typeof o.wer === 'string' && typeof o.text === 'string') dazu(o.wer, o.text);
     for (const v of Object.values(o)) geh(v);
   };
-  geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN, SZENEN]);
+  geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN]);
   for (const [wer, text] of FEST) dazu(wer, text);
   for (const e of EINSAETZE) dazu('zentrale', e.text);
   for (const e of FAHNDUNG) dazu('ruiz', e.text);
