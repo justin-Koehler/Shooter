@@ -13,7 +13,7 @@ import { spurenKaesten } from './stadt_spuren_plan.js';
 import { BLOECKE as ROH, HAEUSER, EIGEN, DINGE, LEBENDINGE, MARKISEN } from './stadtdaten.js';
 
 export const KARTE = { gross: false };                                                // set before anything is built (setzeGross in brooklynplan.js)
-export const GRENZE_S = { x0: -189, x1: 124, z0: -134, z1: 128, deck: 7.5 };   // above deck: on the line's loop one rides and walks out of the crop                  // how far one gets: the facades across the outer streets, the pier
+export const GRENZE_S = { x0: -189, x1: 124, z0: -134, z1: 128, deck: 7.5 };   // how far one gets: the facades across the outer streets, the building sites (stadt_rand.js), the pier; above deck only a train goes on
 export const BORD_S = 0.14, GEH_S = 4;
 export const KERN = { x0: -85, x1: 57.4, z0: -75, z1: 75, suedOst: 128 };          // what brooklynplan.js covers (in the south-east down to suedOst)
 // carriageways [axis: 'x' = runs along z at x = pos, pos, half width, from, to, name]
