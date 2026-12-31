@@ -2,6 +2,7 @@
 // these pages and for a moment after getting some. Rules in geld.js, goods in waren.js, pages drawn like the map (offenkarte.js).
 import { lies, kaufe, verkaufe, belohne, bank, benutze, finde, fundBeiRoboter, WARE, BEUTE } from './geld.js';
 import { WAREN, MARKEN, LAEDEN } from './waren.js';
+import { WOHNUNGEN } from './wohnung.js';
 
 const SPEICHER = 'geld';
 // where one stands: [x, z, reach] on the shop floor, in front of each counter and of RESTWERT's old machine
@@ -20,6 +21,8 @@ const spalte = (titel, innen) => `<section><h3>${titel}</h3>${innen}</section>`;
 export class Handel {
   // o: the open world (offenspiel.js)
   constructor(o) { this.o = o; this.tempoF = 1; this.rest = 0; this.s = lies(o.d.merk.hol(SPEICHER)); this.seite = null;
+    // for trying things out on the own machine only (?geld=5000), never on the website
+    if (typeof ENTWICKLUNG !== 'undefined' && ENTWICKLUNG) { const g = +new URLSearchParams(location.search).get('geld'); if (g > 0) this.s.bar = Math.floor(g); }
     // on the phone the bag has its own button
     if (o.d.handy && !document.getElementById('of-beutel')) { const b = document.createElement('button'); b.id = 'of-beutel'; b.innerHTML = '<b>BAG</b>'; document.getElementById('hud').append(b); b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); o.d.eingabe._druck('beutel'); }, { passive: false }); }
   }
@@ -55,7 +58,7 @@ export class Handel {
       titel = 'Your bag';
       const T = Object.entries(s.tasche).map(([i, n]) => knopf('g-nimm', i, `${WARE[i].name} × ${n}`, WARE[i].wirkung.nurRuhe && !this.ruhe ? 'Not in the middle of a fight' : WARE[i].text, WARE[i].wirkung.nurRuhe && !this.ruhe));
       const B = Object.entries(s.beute).map(([b, n]) => `<p>${BEUTE[b].name} × ${n} · RESTWERT pays ${c(n * BEUTE[b].preis)}</p>`);
-      const H = Object.entries(s.besitz).map(([i, n]) => `<p>${WARE[i]?.name || i}${n > 1 ? ` × ${n}` : ''}</p>`);
+      const H = Object.entries(s.besitz).map(([i, n]) => `<p>${WARE[i]?.name || WOHNUNGEN[i]?.name || i}${n > 1 && !WOHNUNGEN[i] ? ` × ${n}` : ''}</p>`);
       innen = spalte('Food and drink', T.join('') || '<p>Empty. Nora has something.</p>') + spalte('Loot', B.join('') || '<p>No loot.</p>') + spalte('Yours', H.join('') || '<p>Nothing yet.</p>');
     }
     const blatt = this.o.karte, roll = document.querySelector('#of-blatt .spalten')?.scrollTop || 0;
