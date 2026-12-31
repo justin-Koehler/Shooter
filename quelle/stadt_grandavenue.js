@@ -81,7 +81,7 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
       const s = h.S[0], M = MOEBEL[h.id], ding = { deckung: true, art: 'holz' }; const kiste = (q, e = ding) => kasten(s, q[0], q[1], q[2], q[3], y, y + (q[4] || 1.4), e);
       for (const q of Object.values(MOEBEL_S9[h.id] || {})) k(q[0], q[1], q[2], q[3], y, y + q[4], ding);
       for (const [n, q] of Object.entries(M || {})) { if (n === 'tische') for (const [x, z] of q) kasten(s, x - 0.42, x + 0.42, z - 0.42, z + 0.42, y, y + 0.8, { ...ding, ding: true }); else if (n === 'seile') for (const [x, z] of q) kasten(s, x - 0.08, x + 0.08, z - 1.2, z + 1.2, y, y + 0.95, ding); else if (Array.isArray(q[0])) q.forEach((p) => kiste(p)); else kiste(q, n === 'bank' || n === 'buehne' ? { tritt: true, art: 'holz' } : ding); }
-    } else if (amHaus(h.id)) {   // a flat over the ground floor: hollow where its room is (wohnung.js)
+    } else if (amHaus(h.id)) {   // a room over the ground floor: hollow where it is (wohnung.js)
       const W = amHaus(h.id), s = h.S[0], boden = y + W.hoch, [x0, x1, z0, z1] = W.raum, tief = Math.min(...h.P.map((p) => (p[0] - s.a[0]) * s.nx + (p[1] - s.a[1]) * s.nz));
       prisma(h.P, (x, z, w, t, a) => { schraeg(x, z, w, t, -a, -2, boden, { ...MASSIV, tritt: true }); schraeg(x, z, w, t, -a, boden + W.decke, oben, MASSIV); });
       planRaum(W, (a, b, c, d, u, v, e) => kasten(s, a, b, c, d, y + u, y + v, e), s.l);
