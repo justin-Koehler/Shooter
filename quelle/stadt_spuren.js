@@ -8,6 +8,7 @@ import { beimBlick } from './sicht.js';
 import { hoeheBei, stadtplan, BORD_S, ARTEN } from './stadtplan.js';
 import { HAUS_GA, ave, W_AVE } from './stadt_grandavenue.js';
 import { SPUREN, LAUB } from './stadt_spuren_plan.js';
+import { GESCHICHTEN, haeuserGeschichten } from './stadt_geschichten.js';
 
 export const MASTEN_L = [[3.2, -1.6], [2.6, 3.0]];
 const FELD = 80, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 115 };
@@ -113,7 +114,7 @@ function laub(dazu) {
     const r = lcg(501 + i), l = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / l, dz = (z1 - z0) / l;
     for (let k = 0; k < n; k++) {
       const t = (k + 0.15 + r() * 0.7) / n * l, x = x0 + dx * t, z = z0 + dz * t, lang = 0.8 + r() * 1.6;
-      dazu(x, z, 0, 0, (f) => { for (let j = 0; j < 34; j++) { const u = (r() + r() - 1) * lang, v = (r() - 0.5) * 0.5, px = x + dx * u - dz * v, pz = z + dz * u + dx * v, y = hoeheBei(px, pz) + 0.015 + r() * 0.03, a = r() * 6.283, s = 0.09 + r() * 0.08; const c = Math.cos(a) * s, t2 = Math.sin(a) * s; f.quad([px + c, y, pz + t2], [px - t2 * 0.5, y + 0.02, pz + c * 0.5], [px - c, y, pz - t2], [px + t2 * 0.5, y + 0.012, pz - c * 0.5], F(LAUBF[r() * 5 | 0]), S.stoff, [0, 1, 0]); } });
+      dazu(x, z, null, null, (f) => { for (let j = 0; j < 34; j++) { const u = (r() + r() - 1) * lang, v = (r() - 0.5) * 0.5, px = x + dx * u - dz * v, pz = z + dz * u + dx * v, y = hoeheBei(px, pz) + 0.015 + r() * 0.03, a = r() * 6.283, s = 0.09 + r() * 0.08; const c = Math.cos(a) * s, t2 = Math.sin(a) * s; f.quad([px + c, y, pz + t2], [px - t2 * 0.5, y + 0.02, pz + c * 0.5], [px - c, y, pz - t2], [px + t2 * 0.5, y + 0.012, pz - c * 0.5], F(LAUBF[r() * 5 | 0]), S.stoff, [0, 1, 0]); } });
     }
   });
 }
@@ -127,17 +128,17 @@ function kino(dazu) {
     f.kugel(0, 1.72, 0.19, 0.13, 8, F(CREME), S.lack, 1); schrift(f, wort, 0, 2.15, 0.2, 0.034, F(CREME), S.leucht, 0.015); f.k(-0.4, 0.4, 1.02, 1.08, 0.18, 0.19, F(CREME), S.lack, 'h'); f.k(-0.5, 0.5, 2.58, 2.66, 0.14, 0.22, F('#fff0c0'), S.leucht, 'h');
   }); });
   const [px, pz] = ave(34.2, -1.5), r = lcg(77), py = boden(px, pz);
-  dazu(px, pz, 0, 0, (f) => {
+  dazu(px, pz, null, null, (f) => {
     for (let i = 0; i < 90; i++) { const d = r() * r() * 1.3, a = r() * 6.283; f.kugel(px + Math.cos(a) * d, py + 0.02 + r() * 0.015, pz + Math.sin(a) * d * 0.7, 0.022 + r() * 0.012, 4, F(r() < 0.7 ? '#fff0c0' : '#f0c860'), S.lack); }
     f.stab([px - 0.35, py + 0.08, pz], [px - 0.1, py + 0.08, pz + 0.04], 0.16, F(ROT), S.lack); for (const k of [-0.3, -0.18]) f.stab([px + k, py + 0.165, pz], [px + k + 0.05, py + 0.165, pz + 0.01], 0.012, F(CREME), S.lack, 0.14);
   });
 }
 
 export function baueSpuren(welt, stoff) {
-  const felder = new Map(), dazu = (x, z, y, a, fn) => { const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); if (y === 0 && a === 0) fn(f); else f.in(x, y, z, a, () => fn(f)); };
+  const felder = new Map(), dazu = (x, z, y, a, fn) => { const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); if (a === null) fn(f); else f.in(x, y, z, a, () => fn(f)); };
   for (const [art, x, z, a, hoch] of SPUREN) { // the park lies a little higher than a pavement, the playground has its mats on top
-    const y = art === 'boje' ? -2.45 : hoch !== undefined ? hoch : boden(x, z) + (art === 'decke' || art === 'blumen' ? 0.04 : art.startsWith('kreide') ? 0.03 : 0); const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); f.in(x, y, z, a, () => DINGE[art](f)); }
-  eingaenge(dazu); raender(dazu); laub(dazu); kino(dazu);
+    const y = art === 'boje' ? -2.45 : hoch !== undefined ? hoch : boden(x, z) + (art === 'decke' || art === 'blumen' ? 0.04 : art.startsWith('kreide') ? 0.03 : 0); const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); f.in(x, y, z, a, () => (DINGE[art] || GESCHICHTEN[art])(f)); }
+  eingaenge(dazu); raender(dazu); laub(dazu); kino(dazu); haeuserGeschichten(dazu, DINGE.trikot);
   const meshes = [...felder].map(([k, f]) => { const geo = f.geometrie(); sortiere(geo); geo.computeBoundingBox(); const me = new THREE.Mesh(geo, stoff); me.name = 'st_spuren_' + k; me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return me; });
   let weit = WEIT.hoch; beimBlick((o) => { for (const me of meshes) { const b = me.geometry.boundingBox; me.visible = Math.hypot(Math.max(b.min.x - o.x, 0, o.x - b.max.x), Math.max(b.min.z - o.z, 0, o.z - b.max.z)) < weit; } });
   return { setzeStufe(s) { weit = WEIT[s] || WEIT.hoch; } };

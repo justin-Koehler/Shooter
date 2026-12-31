@@ -11,6 +11,7 @@ import { UFER_BAEUME, pierRand, B as UFER_B } from './stadt_ufer.js';
 import { HAUS_GA } from './stadt_grandavenue.js';
 import { SPUREN } from './stadt_spuren_plan.js';
 import { MASTEN_L, boden } from './stadt_spuren.js';
+import { sonderHaus, fensterMitte } from './stadt_geschichten.js';
 
 const FELD = 90, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 110 };
 const LAUBF = ['#e9a52c', '#cf7a22', '#f0c04a', '#a8501e', '#c4602a'], EISEN = '#26333a', PETROL = '#1f5a5e';
@@ -53,8 +54,9 @@ function technik(dazu, dunst) {
   stadtplan().haeuser.filter((h) => ARTEN[h.art].art === 'braun').forEach((h, i) => {
     const A = ARTEN[h.art], k = h.s || 1, n = A.w > 8.2 ? 3 : 2, br = (A.w - 2.66) / n, mitte = (j) => 2.36 + (j + 0.5) * br, c = Math.cos(h.a), s = Math.sin(h.a), welt = (u, t) => [h.x + u * c + t * s, h.z - u * s + t * c];
     if (i % 5 === 2) { const u = (2.36 + br) * k, [x, z] = welt(u, 0.18), y = h.y + 3.0; dazu(h.x, h.z, (f) => { f.in(h.x, h.y, h.z, h.a, () => { f.k(u - 0.32, u + 0.32, 2.68, 3.32, 0, 0.14, F('#8c97a3'), S.metall, 'h', 0.03); f.k(u - 0.26, u + 0.26, 2.74, 3.26, 0.14, 0.15, F('#1d1f24'), S.stoff, 'h'); }); f.weg(B.rotor, i, 1.6, h.a, [x, y, z], () => f.in(x, y, z, h.a, () => { for (let j = 0; j < 4; j++) f.stab([0, 0, 0], [Math.cos(j * 1.571) * 0.23, Math.sin(j * 1.571) * 0.23, 0], 0.09, F('#c4ccd4'), S.metall, 0.015); })); }); }
-    if (i % 4 === 1) { const u = mitte((i >> 2) % n) * k; dazu(h.x, h.z, (f) => { f.in(h.x, h.y, h.z, h.a, () => { f.k(u - 0.42, u + 0.42, 2.12, 2.56, -0.25, 0.3, F('#d8d4cc'), S.metall, 'h', 0.04); f.k(u - 0.32, u + 0.32, 2.19, 2.49, 0.3, 0.31, F('#8c97a3'), S.metall, 'h'); }); const [x, z] = welt(u - 0.3, 0.27), y = h.y + 2.1; for (let j = 0; j < 2; j++) f.weg(B.tropfen, i * 0.37 + j * 0.5, 0.6, 1.95, [x, y, z], () => f.kugel(x, y, z, 0.022, 5, F('#bfe8ff'), S.lack, 1.6)); }); }
-    if (i % 13 === 5) { const u = mitte(n - 1) * k, [x, z] = welt(u, -0.27), y = h.y + 3.4; dazu(h.x, h.z, (f) => f.weg(B.blinken, i, 0.23, 1, [x, y, z], () => f.in(h.x, h.y, h.z, h.a, () => f.quad([u - 0.5, 3.08, -0.27], [u + 0.5, 3.08, -0.27], [u + 0.5, 3.95, -0.27], [u - 0.5, 3.95, -0.27], F('#ffdf9f'), S.leucht, [0, 0, 1])))); }
+    if (i % 4 === 1 && !sonderHaus(i)) { const u = mitte((i >> 2) % n) * k; dazu(h.x, h.z, (f) => { f.in(h.x, h.y, h.z, h.a, () => { f.k(u - 0.42, u + 0.42, 2.12, 2.56, -0.25, 0.3, F('#d8d4cc'), S.metall, 'h', 0.04); f.k(u - 0.32, u + 0.32, 2.19, 2.49, 0.3, 0.31, F('#8c97a3'), S.metall, 'h'); }); const [x, z] = welt(u - 0.3, 0.27), y = h.y + 2.1; for (let j = 0; j < 2; j++) f.weg(B.tropfen, i * 0.37 + j * 0.5, 0.6, 1.95, [x, y, z], () => f.kugel(x, y, z, 0.022, 5, F('#bfe8ff'), S.lack, 1.6)); }); }
+    if (sonderHaus(i) === 'fernseher') { const u = fensterMitte(A, k, 0), [x, z] = welt(u, -0.25), y = h.y + 2.9; dazu(h.x, h.z, (f) => f.weg(B.blinken, i, 0.9, 1, [x, y, z], () => f.in(h.x, h.y, h.z, h.a, () => f.quad([u - 0.34, 2.45, -0.25], [u + 0.34, 2.45, -0.25], [u + 0.34, 2.95, -0.25], [u - 0.34, 2.95, -0.25], F('#7fb8ff'), S.leucht, [0, 0, 1])))); }
+    if (i % 13 === 5 && !sonderHaus(i)) { const u = mitte(n - 1) * k, [x, z] = welt(u, -0.27), y = h.y + 3.4; dazu(h.x, h.z, (f) => f.weg(B.blinken, i, 0.23, 1, [x, y, z], () => f.in(h.x, h.y, h.z, h.a, () => f.quad([u - 0.5, 3.08, -0.27], [u + 0.5, 3.08, -0.27], [u + 0.5, 3.95, -0.27], [u - 0.5, 3.95, -0.27], F('#ffdf9f'), S.leucht, [0, 0, 1])))); }
   });
   // one manhole on Water Street steams
   dazu(-106, -38, (f) => f.zyl(-106, -38, 0.005, 0.02, 0.45, 0.45, 12, F('#3a3f48'), S.metall)); dunst.dampf(-106, 0.05, -38, 0.5, 2.4, 6);
