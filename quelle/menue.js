@@ -1,7 +1,6 @@
 // Die Menüs: Hauptmenü, Einstellungen, Pause, Ende eines Laufs.
 import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
-import { zerbrich } from './infinityzeichen.js';
 import { ORDEN } from './menuebild.js';
 import { logoSvg, zeichenSvg } from './logo.js';
 import { NEUES, CREDITS } from './menuetexte.js';
@@ -36,8 +35,6 @@ export const WAPPEN = {
     <circle cx="60" cy="56" r="6" fill="#eafff2"/></g></svg>`,
 };
 
-// the cards of the build as a row of small signs. All texts are our own
-export const symbolReihe = (L) => L.map((k) => `<span style="color:${k.farbe}" title="${k.name}">${k.bild}${k.n > 1 ? `<b>${k.n}</b>` : ''}</span>`).join('');
 const ROLLE = { Damage: 'feuer', Tank: 'schild', Support: 'heilung' };
 
 export class Menue {
@@ -60,11 +57,10 @@ export class Menue {
     this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
       if (!b) return;
-      const { a, w } = b.dataset, karte = a === 'inf' && this.karten?.find((x) => x.w === w);
+      const { a, w } = b.dataset;
       if (a === 'zurueck') { this.zurueck(); this.ton?.(a); return; }
-      if (b.dataset.bruch) zerbrich(b, { goettlich: b.dataset.bruch === '5', farbe: b.style.getPropertyValue('--rang'), name: b.querySelector('b').textContent });
       aktion(a, w);
-      this.ton?.(a, karte ? karte.art : w);   // nach der Aktion: der erste Klick startet erst den Ton
+      this.ton?.(a, w);   // nach der Aktion: der erste Klick startet erst den Ton
     });
   }
 
@@ -175,26 +171,19 @@ export class Menue {
     $('b-nochmal').dataset.a = d.nochmal || 'infinity'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
   }
 
-  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt?, rang?: { farbe },
-  //   bild?: SVG of our own, werte?: [{ name, alt, neu }], bund?: [{ mit, text }], bruch?: rarity 4 or 5 (the card breaks) }]; habe: [{ bild, farbe, n, name }] the build so far
-  wahl(titel, text, liste, habe = [], breit = false) {
-    this.karten = liste; this.ton?.('karten', liste.length);
+  // Infinity: extract or go deeper, in the same panel as the plaza's upgrades. liste: [{ w, name, text, haupt?, bild?: SVG of our own }]
+  wahl(titel, text, liste) {
+    this.ton?.('karten', liste.length);
     const p = document.createElement('p'); p.textContent = text;
     $('gabe-titel').textContent = titel;
-    $('m-gabe').style.setProperty('--spalten', liste.length > 9 ? 5 : liste.length > 6 ? 4 : liste.length > 4 ? 3 : Math.max(2, liste.length)); $('m-gabe').classList.toggle('dicht', liste.length > 6);
+    $('m-gabe').style.setProperty('--spalten', Math.max(2, liste.length));
     $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
-      const b = document.createElement('button'); b.dataset.a = 'inf'; if (x.bruch) b.dataset.bruch = x.bruch; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt'; if (x.rang) { b.classList.add('rang'); b.style.setProperty('--rang', x.rang.farbe); if (x.seltenheit) b.classList.add('r-' + x.seltenheit); }
-      const teil = (tag, t, kl) => { if (!t) return; const n = document.createElement(tag); n.textContent = t; if (kl) n.className = kl; b.append(n); };
-      if (x.kunst) { const i = document.createElement('span'); i.className = 'kunst'; i.innerHTML = x.kunst; b.append(i); b.classList.add('mit-kunst'); }
+      const b = document.createElement('button'); b.dataset.a = 'inf'; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt';
+      const teil = (tag, t) => { const n = document.createElement(tag); n.textContent = t; b.append(n); };
       if (x.bild) { const i = document.createElement('span'); i.className = 'bild'; i.innerHTML = x.bild; b.append(i); }
-      teil('small', x.art, 'art'); teil('b', x.name); teil('small', x.text); teil('small', x.preis, 'fluchpreis');
-        if (x.fusion) teil('small', `FUSION with ${x.fusion.mit}: ${x.fusion.name}`, 'fusion');
-      for (const w of x.werte || []) { const n = document.createElement('small'), a = document.createElement('i'), e = document.createElement('em'); n.className = 'wert'; a.textContent = `${w.name} ${w.alt} → `; e.textContent = w.neu; n.append(a, e); b.append(n); }
-      for (const w of (x.bund || []).slice(0, 2)) teil('small', `+ ${w.mit}: ${w.text}`, 'bund');
-      teil('small', x.stand, 'stapel');
+      teil('b', x.name); teil('small', x.text);
       return b;
     }));
-    if (habe.length) { const h = document.createElement('div'); h.className = 'habe'; h.innerHTML = symbolReihe(habe); $('m-gabe').append(h); }
   }
 
   // between plaza waves: three upgrades to choose from

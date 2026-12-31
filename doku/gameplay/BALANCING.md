@@ -11,7 +11,7 @@ Alle Zahlen sind Startwerte und stehen im Code. Hier steht nur, wo.
 | Chalk | `chalk.js` (`CHALK`) | nein |
 | Zerstörung, Dinge, Sprengkraft | `bruch.js` (`BRUCH`, `ARTEN`), `physik.js` (`DINGE`, `SPRENG`) | nein |
 | Schwierigkeit | `schwierigkeit.js` (`STUFEN`) | nein |
-| FRACTURE | `infinity_karten.js`, `infinity_helden.js` | nein |
+| FRACTURE | `infinity.js` (`ebene`), `infinity_bosse.js` (`BOSS`), `infinity_wunder.js` | nein |
 | Bewegung, Gegner | über `entwickler.js` | ja |
 
 ## Regeln

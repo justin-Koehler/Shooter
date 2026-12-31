@@ -20,9 +20,6 @@ export const PATCH = {
 };
 export const ARTEN_G = ['medi', 'buddy'];   // Justin, 30. Dezember, 18:00: nur Heiler und Geschütz, je eine Taste, bis zu drei Geschütze
 export const WAHL = { antrieb: ['beine', 'duesen'], waffe: ['minigun', 'raketen'], modul: ['heilung', 'schild'] };
-// Verbesserungen für Infinity (Report, Kapitel 7: P1 bis P10). Alles 0 = ohne Karten
-export const keineBoni = () => ({ mediDauer: 0, heilung: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, buddyKnall: 0, reparaturKuehlt: 0, mechModul: 0 });
-export const BONI = keineBoni();   // die eine Tafel des eigenen Patch; FRACTURE trägt die Karten eines Laufs hier ein
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 export class Nagler {
@@ -50,12 +47,12 @@ export const reparatur = (leben, max, w) => (leben <= 0 ? 0 : klemm(max - leben,
 let naechsteId = 1;
 // Der Heiler hat einen Platz, die Geschütze drei. Jeder Platz kühlt für sich ab
 export class Geraete {
-  constructor(boni = keineBoni()) { this.boni = boni; this.neu(); }
+  constructor() { this.neu(); }
   neu() { this.liste = []; this.platz = { medi: [], buddy: [] }; this.e = []; }
-  anzahl(art) { return art === 'buddy' ? PATCH.geraete.buddy.anzahl + this.boni.plaetze : 1; }
+  anzahl(art) { return art === 'buddy' ? PATCH.geraete.buddy.anzahl : 1; }
   // Plätze eines Geräts: { g: steht es? , kuehl: Sekunden, alt: Rest von Leben und Laufzeit eines zurückgeholten }
   plaetze(art) { const L = this.platz[art]; while (L.length < this.anzahl(art)) L.push({ g: null, kuehl: 0, alt: null }); return L; }
-  dauer(art) { return PATCH.geraete[art].dauer * (art === 'medi' ? 1 + this.boni.mediDauer : 1); }
+  dauer(art) { return PATCH.geraete[art].dauer; }
   da(id) { return this.liste.find((g) => g.id === id) || null; }
   _frei(art) { const L = this.plaetze(art); return L.find((p) => !p.g && p.kuehl <= 0) || L.find((p) => !p.g && p.alt) || null; }
   bereit(art) { return !!this._frei(art); }
@@ -69,7 +66,7 @@ export class Geraete {
     const l = P.kuehl > 0 ? P.alt : null, W = PATCH.geraete[art];
     const g = {
       id: naechsteId++, art, besitzer, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, traeger: ort.traeger || null,
-      max: W.leben, leben: l ? l.leben : W.leben, rest: l ? l.rest : this.dauer(art), bau: PATCH.bauen.zeit * (1 - 0.5 * this.boni.bauzeit), salve: 0,
+      max: W.leben, leben: l ? l.leben : W.leben, rest: l ? l.rest : this.dauer(art), bau: PATCH.bauen.zeit, salve: 0,
     };
     P.g = g; P.alt = null; P.kuehl = 0; this.liste.push(g); this.e.push({ typ: 'gebaut', g, alt: alt || null });
     return g;
@@ -86,8 +83,7 @@ export class Geraete {
   // Reparieren. Liefert die wirklich reparierten Punkte
   repariere(id, w) {
     const g = this.da(id); if (!g) return 0;
-    const r = reparatur(g.leben, g.max, w * (1 + this.boni.heilung)); g.leben += r;
-    if (r > 0 && this.boni.reparaturKuehlt) for (const a of ARTEN_G) { const P = this.plaetze(a).find((p) => !p.g && p.kuehl > 0); if (P) { P.kuehl = Math.max(0, P.kuehl - Math.min(0.2, r / 400) * PATCH.geraete[a].abklingen * 0.2); break; } }
+    const r = reparatur(g.leben, g.max, w); g.leben += r;
     return r;
   }
   raeume() { for (const g of [...this.liste]) { this._leer(g); g.weg = 'raeumen'; this.e.push({ typ: 'weg', g, grund: 'raeumen' }); } for (const a of ARTEN_G) for (const p of this.plaetze(a)) { p.kuehl = 0; p.alt = null; } }
@@ -122,10 +118,10 @@ export function buddyZiel(b, gegner, sicht, alt = null) {
   return best;
 }
 // Buddys Salven: liefert die Schüsse dieser Runde
-export function buddyFeuer(g, dt, zielt, tempo = 0) {
+export function buddyFeuer(g, dt, zielt) {
   const B = PATCH.geraete.buddy; let n = 0;
   if (!zielt) { g.salve = 0; g.takt = Math.max(0.15, (g.takt || 0) - dt); return 0; }
-  g.takt = (g.takt || 0) - dt * (1 + tempo);
+  g.takt = (g.takt || 0) - dt;
   while (g.takt <= 0 && n < 6) { n++; g.salve++; if (g.salve >= B.salve) { g.salve = 0; g.takt += B.pause; } else g.takt += B.takt; }
   return n;
 }

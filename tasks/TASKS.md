@@ -17,6 +17,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 31.12.: Station-9-Fehler vor Fassung 11 behoben (Missionsfeld, Karte, Übergabe, Hinweis über Untertitel; `claude/project-thread-xd5d1t`).
 
+31.12.: Infinity ohne Karten und Sonderräume (Justin; `claude/project-thread-wv2nbc`; `quelle/infinity*.js`, Kartenreste in den Heldendateien, `platzlauf.js`): fertig. Dabei HUD-Absturz von Infinity behoben. Offen: von Hand spielen, Schwierigkeit bestätigen.
+
 31.12.: Absturz am Endbildschirm behoben (PR 149); erster Download bis zum Menü etwa 12 MB.
 
 ## Reihenfolge

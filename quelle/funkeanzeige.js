@@ -9,7 +9,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), KNAPP = 8;
 
 // Zustand ohne Bild: alles, was die Teile zeigen. b: Brenner, w: Blaster
 export function funkeStand(b, w) {
-  const F = FUNKE.flasche, R = FUNKE.rutschen, frei = (b.flaschenUhr <= 0 ? 1 : 0) + F.reserve - b.reserveWeg;
+  const F = FUNKE.flasche, R = FUNKE.rutschen, frei = b.flaschenUhr <= 0 ? 1 : 0;
   return {
     text: b.weiss ? '∞' : w.laedt ? '--' : String(w.magazin).padStart(2, '0'), knapp: !b.weiss && !w.laedt && w.magazin <= KNAPP, balken: b.weiss ? b.weissUhr / FUNKE.weissglut.dauer : w.laedt ? w.fortschritt : w.magazin / w.groesse,
     hitze: b.hitze / 100, weiss: b.weiss, klappen: b.weiss || b.ablassUhr > 0 || b.stufen < FUNKE.ablassen.ab ? 0 : 0.3 + 0.7 * klemm((b.stufen - FUNKE.ablassen.ab) / (FUNKE.ueberhitzen.stufen - FUNKE.ablassen.ab)),

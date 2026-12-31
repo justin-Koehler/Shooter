@@ -12,7 +12,7 @@ export class Flaschen {
 
   // p: where it leaves the hand, d: unit look direction, w: { wurf, hoch, schwere } from Brenner.flasche()
   wirf(p, d, w) {
-    while (this.liste.length > FUNKE.flasche.reserve) this.liste.shift();   // one tank at a time (plus the spare one): the oldest hisses empty
+    while (this.liste.length) this.liste.shift();   // one tank at a time: the old one hisses empty
     const f = { nr: ++this.nr, zustand: 'fliegt', t: 0, p: { x: p.x, y: p.y, z: p.z }, v: { x: d.x * w.wurf, y: d.y * w.wurf + w.hoch, z: d.z * w.wurf }, schwere: w.schwere, weg: 0, getroffen: new Set(), dreh: 0 };
     this.liste.push(f);
     return f;
