@@ -7,6 +7,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
+31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
 31.12.: Fahndungsdrohne, nur Modell (Justin; `claude/project-thread-tmonbb`; `werkzeuge/blender/fahndungsdrohne.py`): Entwurf gerendert, wartet auf sein Urteil. Offen: Textur, Rotoren als Gelenke, Einbau mit der Fahndung.
@@ -20,7 +21,7 @@ Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute,
 31.12.: Ikonische Stadt, Phase 1 und 2 (Justin; `claude/project-thread-kikcoj`; `quelle/stadt_form.js`, Haushöhen in `stadtdaten.js`): fertig. [Bestand und Dateien je Phase](../doku/world/ikonische-stadt-bestand.md). Phase 3 kann beginnen.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
-31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe nach Justins Liste von 14:07 überarbeitet und angenommen. Größe und Breite nach seiner Tabelle. Offen: eigene Kleidung, Körperhaltung, Charakteranimationen (`leute*.py`, `quelle/koepfe.js`); dieser Thread.
+31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Köpfe nach Justins Liste von 14:07 überarbeitet und angenommen. Größe und Breite nach seiner Tabelle. Eigene Kleidung in `leute_story.py`. Offen: Körperhaltung, Charakteranimationen (`leute*.py`, `quelle/koepfe.js`); dieser Thread.
 31.12.: Station 9, Bewegungen der Figuren, Mission 1 bis 5 (`claude/project-thread-pa0zk4`; `quelle/station9regung.js`); offen: Spielprobe von Hand.
 31.12.: Station 9 – Die Kapsel, fünf Missionen spielbar (`claude/project-thread-5z2j6v`; `quelle/station9*.js`): [Stand und Lücken](../doku/missions/station9.md). Offen: Prüfung von Hand, Bewegungen, neue Figuren.
 31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
@@ -160,6 +161,8 @@ Die Reihenfolge ist unser Vorschlag.
 |---|---|---|
 | P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | in Prüfung |
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
+| P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher | in Prüfung |
+| P1 | Chalk als Frau und Chalks Ich-Sicht: Dose, Hand, Ruhe- und Laufanimationen, Sprühen, Nachladen (Justin, 31.12.); Dateien `quelle/chalkego.js`, `chalkregung.js`, `chalkdose.js`, `werkzeuge/blender/chalk_ego.py`, `chalk_frau*.py`; offen: Wortlaut beider Vorgaben in `doku/vorgaben/` | fertig, Justins Urteil offen |
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher (ersetzt durch die Zeile darunter) | in Prüfung |
 | P0 | Chalk: Radierer geht überall bis zur anderen Seite, bei höherem Ausgang hinauf (Justin, 31.12.); Dateien `quelle/chalkloch.js`, `chalklochbild.js`, `kollision.js` | fertig (PR 168) |
 | P0 | Chalk: Graffitis dezenter, T-Menü mit freischaltbaren Motiven, erstes eine Krone (Justin, 31.12.); Dateien `quelle/chalkmotive.js`, `chalkfarbe.js` | gebaut, Justins Urteil offen |

@@ -30,7 +30,7 @@ export class ChalkFigur extends OriFigur {
     } else if (o.menue && !o.kampf) {   // zwischendurch: Dose schütteln, hochwerfen, fangen, grinsen
       this.naechster -= dt; if (this.naechster < 0) { this.naechster = 9 + 4 * Math.random(); this.spiel = 0; }
       if (this.spiel >= 0) { const w = (this.spiel += dt); if (w > 4) this.spiel = -1; ruck = ein((w - 0.2) / 0.25) * ein((1.35 - w) / 0.2) * Math.sin(w * 34); wurf = (w - 1.6) / 0.75; const hoch = ein(w / 0.4) * ein((2.9 - w) / 0.5); G.konzentriert = w < 2.3 ? hoch : 0; G.grinsen = w > 2.3 ? ein((4 - w) / 0.5) : 0; this._dreh('kopf', 0.06 * hoch - 0.2 * Math.sin(Math.PI * klemm(wurf)), -0.2 * hoch, 0.04 * hoch); this._dreh('arm_r', -0.2 * hoch); this._dreh('unterarm_r', -0.25 * hoch + 0.16 * ruck); this._dreh('hand_r', 0.45 * hoch); }
-      else if (Math.sin(t * 0.31) > 0.75) G.stolz = 1;
+      else if (Math.sin(t * 0.31) > -0.2) G.stolz = 1;   // ihr schiefes Grinsen, etwas mehr als die halbe Zeit
     }
     if (sprueht) { this._dreh('arm_r', -0.62 * sprueht, 0.1 * sprueht); this._dreh('unterarm_r', -0.12 * sprueht); this._dreh('hand_r', 0.74 * sprueht); }
     if (this.T.waffe) { this.T.waffe.position.y += 0.02 * ruck; if (wurf > 0 && wurf < 1) { this.T.waffe.position.y += 1.6 * wurf * (1 - wurf); this._dreh('waffe', -6.28319 * wurf); } }

@@ -128,6 +128,7 @@ function mitBild(m, bild) {
 
 // Figuren mit Skelett (werkzeuge/blender/held_skelett.py): ein Netz, ein Material mit Bildern (Farbe, Relief, Rauheit), Knochen statt
 // Teile (o.teil[name]), dazu die leichte Stufe "fern". Jede Figur bekommt ihr eigenes Skelett. LEBEN: wer die Knochen bewegt.
+const GEMALT = new Set(['held_chalk']);   // Figuren mit gemaltem Gesicht (doku/art/gemalter-stil.md)
 const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
 let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; }, istLeicht = () => LEICHT;   // schwache PCs: immer das leichte Netz
 function skelettModell(gltf) {
@@ -135,13 +136,14 @@ function skelettModell(gltf) {
   gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = o.name === 'fern' || !!(o.parent && o.parent.name === 'fern'); o.geometry.computeBoundingBox(); } });
   return { name, teile: [], kinder: {}, haut: gltf.scene };
 }
-const mitKarten = (m, q) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
+const mitKarten = (m, q, gemalt) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
   const alle = m.userData.karten || (m.userData.karten = new Map());
   if (!alle.has(q)) {
     const n = new m.constructor(), u = m.userData; m.userData = {}; n.copy(m); m.userData = u; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; if (m.defines) n.defines = { ...m.defines };   // copy() wirft die Comic-Schalter weg
+    if (gemalt) n.defines = { ...n.defines, COMIC_GEMALT: 1 };   // gemalte Figur: keine Punkte in den Schatten
    
     n.vertexColors = false; n.side = THREE.DoubleSide; n.shadowSide = THREE.FrontSide; n.map = q.map; if (q.map) q.map.anisotropy = 4;
-    if (n.isMeshStandardMaterial) { n.normalMap = q.normalMap; n.roughnessMap = n.metalnessMap = q.roughnessMap; n.aoMap = q.aoMap; n.roughness = n.metalness = 1; }
+    if (n.isMeshStandardMaterial) { n.normalMap = q.normalMap; n.roughnessMap = n.metalnessMap = q.roughnessMap; n.aoMap = q.aoMap; n.roughness = q.roughnessMap ? 1 : q.roughness; n.metalness = q.metalnessMap ? 1 : q.metalness; }
     alle.set(q, n);
   }
   return alle.get(q);
@@ -149,7 +151,7 @@ const mitKarten = (m, q) => {   // das Material der Art mit den Bildern der Figu
 function mitSkelett(modell, mat) {
   const o = new THREE.Group(), k = klone(modell.haut), netze = []; o.name = modell.name; o.teil = {}; o.add(k);
   k.traverse((x) => { if (x.isBone) o.teil[x.name] = x; if (x.isSkinnedMesh) netze.push(x); });
-  for (const x of netze) { x.material = mitKarten(mat('bild'), x.material); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
+  for (const x of netze) { x.material = mitKarten(mat('bild'), x.material, GEMALT.has(modell.name)); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
   const nah = netze.filter((x) => !x.userData.fern), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
   // weit weg oder auf schwachen PCs das leichte Netz; stufe(true) erzwingt es
   const stufe = (weit) => { const f = fern.length > 0 && (weit || LEICHT); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };

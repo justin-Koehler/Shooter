@@ -4,6 +4,10 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Eigene Kleidung für die Story-Personen** (31.12.): Noras Schürze, Aydins Strickjacke, Maras Trenchcoat mit Presseausweis und Ledertasche, Bens alte Jacke mit dem Abzeichen der Wache 9, Oskars Werkzeuggurt (`leute_story.py`, `modelle/story.glb`).
+- **Noras Kiosk, Häuserblock Phase 1** (Justin, 31.12.): neue Markisen mit Falten und Lichterketten, Eistruhe, Kreidetafel, Wassernapf, Dosenpflanzen, schlafende Katze, persönliche Zettel und Bilder; Nora steht hinter dem Tresen, mit F holt man sich etwas (angeschrieben, noch ohne Geld). Die oberen Fenster von Kiosk, Restwert und Pixel zeigen, wer dahinter wohnt.
+- **Chalk ist eine Frau** (Justin, 31.12.): neuer gemalter Kopf mit Locken, Mimik und Kopfhörern, neues Spielmodell.
+- **Chalks Ich-Sicht lebt** (Justin, 31.12.): Atmen, Gehen, Sprinten, Springen; nach längerer Ruhe dreht, schüttelt, prüft und wirft sie die Dose. Tropfen an der Düse, neues Nachladen (1,4 s), kleines Gesicht auf der Dose, drei Armbänder, Metallkante und Dellen.
 - **Lebende Graffitis dezenter und seltener** (Justin, 31.12.): was sich bei Chalk von selbst bewegt, ist blasser und kleiner und kommt nur noch alle 30 bis 50 Sekunden. Ori und Funke unverändert.
 - **9th Precinct** (Justin, 31.12.): kleines Polizeirevier an Fulton Avenue / Water Street mit Empfang, Zellen, Verhörraum, Büros, Einsatzzentrale, Serverraum, Innenhof mit Garagen und begehbarem Dach. Vor dem Riss gehört es der Polizei, danach AEGIS (Banner, Kontrolle, Roboter, gepanzerte Transporter, Fahndungsbilder der Helden; die AEGIS-Platte sitzt über dem alten Wappen).
 - **Sieben Körperformen** (31.12.): Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar sind nach Justins Tabelle verschieden groß und breit (`quelle/koepfe.js`).

@@ -185,7 +185,7 @@ async function start() {
   // legion.glb (werkzeuge/blender/legion.py): Skyhook, the landing ship
   const mLegion = await lade('legion');
   weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
-  const mLeute = await lade('leute');   // people of the story events (leute.js)
+  const mLeute = { ...await lade('leute'), ...await lade('story') };   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed
   const mHelden = await lade('helden'), mAxt = await lade('axt'), mAxthand = await lade('axthand'); if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
