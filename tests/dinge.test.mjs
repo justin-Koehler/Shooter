@@ -5,7 +5,7 @@ import { aufStrasse } from '../quelle/pfad.js';
 import { zufall } from '../quelle/zufall.js';
 import { Schlacht } from '../quelle/gegner.js';
 import { Raum } from '../quelle/kollision.js';
-import { punkteFuer } from '../quelle/wellen.js';
+import { punkteFuer } from '../quelle/platzspiel.js';
 
 test('ein Ziel hält Treffer aus, bis seine Lebenspunkte weg sind, und meldet dann seine Zerstörung', () => {
   const d = new Dinge();

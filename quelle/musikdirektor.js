@@ -135,7 +135,6 @@ export class Musikdirektor extends Musik {
     const g = c.createGain(), o = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(an, t, 0.5); g.connect(this.haupt); this.unter = { id, g, o };
     for (const [f, v] of [[36.7, 1], [55, 0.5], [55.4, 0.5], [77.8, 0.18]]) { const q = c.createOscillator(), w = c.createGain(); q.type = f > 60 ? 'triangle' : 'sawtooth'; q.frequency.value = f; w.gain.value = v; const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 160; q.connect(l); l.connect(w); w.connect(g); q.start(t); o.push(q); }
   }
-  vonVorn() { this.menue({ vorspann: true }); if (this.thema) this.thema.currentTime = 0; }   // for the film of the first start (szene_stadt.js)
   // seconds into the main theme while it plays, for pictures that follow it (doku/umsetzung.md); null: it does not play
   themaZeit() { return this.imMenue && this.themaLaeuft && this.thema && !this.thema.paused ? this.thema.currentTime : null; }
   _ladeSchleife() {

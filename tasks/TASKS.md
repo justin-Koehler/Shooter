@@ -49,8 +49,8 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | PR 100, 102, 105, 106, 109, 111, 112, 113 und 119 nach main zusammengeführt (#118, #120, #121): 1015 Tests und Rauchtest grün, ohne Sichtprüfung auf echter Grafikkarte; offen: 101, 107, 108, 110 | fertig |
+| P0 | Altes Spiel entfernt (Kampagne, alte Stadt, alte Helden, Wellen, Comic-Regal): 790 Tests grün, im Browser auf allen vier Stufen, ohne echte Grafikkarte | fertig |
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |
-| P1 | Granit (nicht wählbar) und Volta (nur Koop-Gast) liegen mit rund 1,5 MB im ersten Download (Meldung aus der Figurenarbeit, ungeprüft) | bereit |
 | P0 | [Gleisnetz](../doku/technical/GLEISNETZ.md): Entwurf und Prüfliste geschrieben, Abgleich mit dem Gleisplan | läuft (nur Planung) |
 | P0 | [Netz und automatische Gleisprüfung](../doku/technical/GLEISNETZ.md): Kurven und Prüfungen 1, 2, A, D stehen; Wege, Stellwerk und die übrigen Prüfungen fehlen | läuft |
 | P0 | Streaming der Stadt entwerfen, zusammen mit Straßen- und Gleisplan | geplant |
@@ -162,17 +162,13 @@ Die Reihenfolge ist unser Vorschlag.
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
-| P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen (PR 27) | fertig, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen komplett entfernen (Justin, 31.12., PR 123) | fertig |
 | P1 | Missionen 04 bis 12, danach 13 bis 20 | geplant |
 | P2 | Missionen, die Helden freischalten | geplant |
 | P2 | Fehlende Ereignisse: Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf das AEGIS-HQ, Stromausfall ganzer Viertel | geplant |
 | P2 | Stadtkarte unter der Erde und in Schrägansicht | geplant |
 | P2 | Bossmusik, Musik für Ballast und Patch, Steigerung in FRACTURE | geplant |
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
-| | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
-| P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, Prüfung offen, wartet auf Justins Urteil |
-| P1 | Zwischensequenzen: neue Figuren für Captain Ruiz und die Feuerwehr einsetzen (Justin, 30.12., 19:51) | wartet auf die Figuren |
-| | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
 ## Prüfung
