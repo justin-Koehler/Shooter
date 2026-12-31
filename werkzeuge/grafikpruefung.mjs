@@ -4,7 +4,7 @@
 //   node werkzeuge/grafikpruefung.mjs tafel <out.jpg> <before> [after]      STUFE=hoch  NUR=a,b
 // <folder>/<stufe>/<name>.jpg and <folder>/messwerte.json (draw calls and triangles of all passes, over budget marked).
 // The views are werkzeuge/grafikblicke.json: fixed cameras, the reference scene (hero_*) and a few that look for a person.
-// TEILE=1 also writes which objects the triangles belong to. Software renderer: counts are valid, times and frame rates are not.
+// TEILE=1 also writes which objects the triangles (15 largest) and the draw calls belong to. Software renderer: counts are valid, times and frame rates are not.
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { BUDGET } from '../quelle/stufen.js';
@@ -51,7 +51,7 @@ async function seite(stufe, adresse) {
     r.renderBufferDirect = function (k, sz, g, m, o, gr) {
       const T = window.__teile; if (!T) return echt.apply(this, arguments);
       const vorher = r.info.render.triangles; echt.apply(this, arguments);
-      let n = o.name, x = o; while (!n && x.parent) { x = x.parent; n = x.name; } n = n || o.type; T[n] = (T[n] || 0) + r.info.render.triangles - vorher;
+      let n = o.name, x = o; while (!n && x.parent) { x = x.parent; n = x.name; } n = n || o.type; T[n] = (T[n] || 0) + r.info.render.triangles - vorher; const R = window.__rufe; R[n] = (R[n] || 0) + 1;
     };
   });
   await s.waitForFunction('window.__da()', null, { timeout: 120000, polling: 200 });   // the game's own last frame has asked for the next
@@ -60,9 +60,10 @@ async function seite(stufe, adresse) {
 // draw one frame twice (all passes), count the second
 const zaehle = (teile) => {
   const S = window.__spiel, I = S.bild.r.info;
-  S.bild.zeichne(0.016); I.autoReset = false; I.reset(); window.__teile = teile ? {} : null; S.bild.zeichne(0.016); I.autoReset = true;
+  S.bild.zeichne(0.016); I.autoReset = false; I.reset(); window.__teile = teile ? {} : null; window.__rufe = {}; S.bild.zeichne(0.016); I.autoReset = true;
   const info = { aufrufe: I.render.calls, dreiecke: I.render.triangles, geometrien: I.memory.geometries, texturen: I.memory.textures, shader: I.programs.length };
   if (teile) info.teile = Object.fromEntries(Object.entries(window.__teile).map(([n, d]) => [n, Math.round(d)]).sort((a, b) => b[1] - a[1]).slice(0, 15));
+  if (teile) info.rufe = window.__rufe;
   window.__teile = null; return info;
 };
 const bild = (s) => s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); return document.getElementById('bild').toDataURL('image/jpeg', 0.9); });
