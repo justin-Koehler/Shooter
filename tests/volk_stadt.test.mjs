@@ -51,3 +51,17 @@ test('Gefahr: sie fliehen, ducken sich, manche rufen die Polizei, dann geht das 
   for (const v of L.v) L.melde('explosion', { x: v.x + 3, z: v.z });
   lauf(L, 20); assert.ok(rufe > 0); lauf(L, 30); assert.ok(L.v.every((v) => v.angst <= 0 && v.az !== 'duckt'));
 });
+
+test('Menschen kann man treffen: zucken, stürzen, humpeln, die anderen fliehen; Kinder nie', () => {
+  const L = stadt(), v = L.v.find((v) => v.unterwegs); let opfer = 0, rufe = 0; L.opfer = () => opfer++; L.notruf = () => rufe++;
+  Object.assign(v, { x: 0, z: -80, y: undefined, weg: false, fort: false, az: 'geht' });
+  Object.assign(L.v.find((q) => q.unterwegs && q !== v), { x: 4, z: -76, y: undefined, weg: false, fort: false, az: 'geht' });
+  const o = { x: -6, y: 1.3, z: -80 }, d = { x: 1, y: 0, z: 0 };
+  const t = L.strahl(o, d, 50); assert.equal(t.v, v); assert.ok(Math.abs(t.t - 5.68) < 0.05); assert.equal(L.strahl(o, d, 3), null, 'behind a wall');
+  assert.ok(L.verletze(v, o, true)); assert.equal(v.az, 'liegt'); assert.ok(!L.verletze(v, o), 'one burst counts once'); assert.equal(opfer, 1);
+  assert.equal(L.strahl(o, d, 50), null, 'the shot passes over somebody lying');
+  lauf(L, 3); assert.equal(v.az, 'liegt'); assert.ok(Math.abs(v.x) < 0.01);
+  lauf(L, 8); assert.ok(v.sturz <= 0 && v.hinkt > 0 && v.x > 0.5, `limps away ${v.x}`);
+  lauf(L, 30); assert.ok(rufe > 0);
+  const kind = L.v.find((q) => q.rolle.tut === 'spielen'); assert.ok(!L.umkreis(kind.x, 1, kind.z, 2).includes(kind));
+});
