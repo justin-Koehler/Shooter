@@ -23,6 +23,8 @@ Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.
 
 Bezahlte Aufträge in der offenen Stadt: Paket für Nora (Angebot an ihrer Theke) und Kopfgeld auf eine AEGIS-Einheit (bei RESTWERT, erst wenn die Stadt besetzt ist). Ziele und Beträge: `quelle/auftraege.js`; im Spiel: `quelle/auftragspiel.js`. Ein laufender Auftrag wird nicht gespeichert.
 
+**Second Alarm** ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): sobald die Stadt frei ist, am Funkposten vor Feuerwache 9 einen Einsatz annehmen, hinfahren, fragen oder suchen, frei räumen (Funke auch mit der Axt), Leute rausholen, löschen. Chalk kann den Rettungsweg markieren (mehr Lohn). Ori hat dort nichts Zusätzliches (Papierdrohnen wären eine neue Fähigkeit). Vier der acht Einsatzarten; Zahlen in `quelle/secondalarm.js`.
+
 Lieferdienst DASH ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): am Posten bei Rosas Wagen bestellen, beim Lokal abholen, zu Fuß oder über die Dächer bringen. Lohn, Trinkgeld nach Zeit und Sterne: `quelle/dash.js`; im Spiel: `quelle/dashspiel.js`. Gespeichert wird nur die Bewertung.
 
 Spontane Straßenereignisse (Abschnitt 9 derselben Vorgabe): beim freien Herumlaufen, eines zur Zeit, ohne Menü und Kartenmarke; ein Zeichen erst in der Nähe. Arten, Orte, Beträge und Abstände: `quelle/strasse.js`.

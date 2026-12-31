@@ -48,7 +48,7 @@ export class Unterweltspiel extends Unterwelt {
     this.o._halt(true); this.bei = id; if (this.triff(id)) this.sichere(); this.o.d.klang.tick(); this.zeige();
   }
   _angebot(id) {
-    const h = this.o.handel, geld = h.s.bar + h.s.konto, st = this.stufe(id), belegt = this.lauf ? '<p>Finish what you are doing first.</p>' : null;
+    const h = this.o.handel, geld = h.s.bar + h.s.konto, st = this.stufe(id), belegt = this.lauf || this.o.second?.lauf ? '<p>Finish what you are doing first.</p>' : null;
     if (id === 'moth') {
       if (this.lauf?.art === 'brief') return `<p>${this.lauf.b.was}. The envelope goes to one of two people. Your choice.</p>${knopf('lass', 'Give it back', 'Moth will remember')}`;
       const b = this.brief();

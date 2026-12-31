@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Second Alarm** (Justin, 31.12.): am Funkposten vor Feuerwache 9 als Freiwillige melden; Küchenbrand, brennendes Auto, eingestürzte Halle, vermisster Bewohner; Lohn 120–350 ₵ und Sterne.
 - **Hunde und Ratten** (Justin, 31.12.): Bewohner gehen mit Hund an der Leine; der Hund schnüffelt, setzt sich, wedelt, wenn man nahe kommt, und wartet vor der Ladentür. Ratten huschen an Mülltonnen und am U-Bahn-Abgang und verschwinden vor Held, Schüssen und Explosionen. Zwei gemalte Hunde, eine Ratte.
 - **Checkpoints im Spielanfang** (Justin, 31.12.): CP01 bis CP05 (Wache, Unfallort, Fahrer befreit, Ende First Response, nach den sieben Sekunden). Laden stellt Waffen, Wrack, Daniel und Sanitäter wieder her.
 - **Flüssiger auf schwachen Rechnern** (31.12.): Mittel, Niedrig und Kartoffel zeichnen 14 bis 22 % weniger Dreiecke; Hoch sieht aus wie vorher.
