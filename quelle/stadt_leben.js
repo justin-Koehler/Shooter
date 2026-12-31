@@ -30,5 +30,5 @@ export const LEBEN = {
 // striped awning over a shop front, b metres wide, at the wall z = 0
 export function markise(f, b, farbe) {
   const c = ['#d8372c', '#2f8f6a', '#2f6f9a'][farbe], n = Math.round(b / 0.6), w = b / n;
-  for (let i = 0; i < n; i++) { const x = -b / 2 + i * w, col = F(i % 2 ? '#f4ead2' : c); f.quad([x, 3.05, 1.25], [x + w, 3.05, 1.25], [x + w, 3.6, 0.02], [x, 3.6, 0.02], col, S.stoff, [0, 1, 0]); f.quad([x, 2.82, 1.25], [x + w, 2.82, 1.25], [x + w, 3.05, 1.25], [x, 3.05, 1.25], col, S.stoff, [0, 0, 1]); }
+  for (let i = 0; i < n; i++) { const x = -b / 2 + i * w, col = F(i % 2 ? '#f4ead2' : c); f.quad([x, 3.05, 1.25], [x + w, 3.05, 1.25], [x + w, 3.6, 0.02], [x, 3.6, 0.02], col, S.tuch, [0, 1, 0]); f.quad([x, 2.82, 1.25], [x + w, 2.82, 1.25], [x + w, 3.05, 1.25], [x, 3.05, 1.25], col, S.tuch, [0, 0, 1]); }
 }

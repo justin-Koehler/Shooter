@@ -101,7 +101,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 
 ## Stadt
 
-31.12.: Straßen mit kleinen Details beleben (Justin), 5 Etappen; Etappe 1 im Pull Request, Dateien `quelle/stadt_spuren*.js`, `stadtdaten.js`. Danach Bewegung und Tiere, Häuser und kleine Geschichten, besondere Stellen, Geräusche und Licht.
+31.12.: Straßen mit kleinen Details beleben (Justin), 5 Etappen; Etappe 1 in main, Etappe 2 (Bewegung und Tiere) im Pull Request, Dateien `quelle/stadt_spuren*.js`, `stadt_regung.js`, `stadtdaten.js`. Danach Häuser und kleine Geschichten, besondere Stellen, Geräusche und Licht.
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P1 | Living Resonance: die Stadt reagiert auf Chalk, Ori und Funke (PR 129) (Justin, 30.12., 21:13 und 31.12.); Dateien `quelle/resonanz*.js` | fertig (PR 129) |
