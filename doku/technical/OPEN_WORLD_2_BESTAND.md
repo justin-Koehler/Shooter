@@ -17,7 +17,7 @@ Stand 31.12.2026, `main` dc4a33a (bis PR 208; PR 207 und 208 nur in den Ereignis
 | Economy | `geld.js`, `handel.js`, `waren.js` (16 Marken, 34 Produkte, Startwert 40 ₵) | teilweise | Verlauf, Version im Spielstand, Wohnungen, sichtbare Kosmetik, Lieferung, Kopfgeld, Werttransport |
 | Reputation | Vertrauen je Viertel 0 bis 100 (`offenwelt.js`) | teilweise | AEGIS-Bedrohung, Ruhm, Beziehungen, Verfall |
 | Savegame | `localStorage`, Schlüssel `heldenstadt.*`; `offen` (v1), Station 9 und `geld` eigene Schlüssel | teilweise | Migration alter Versionen, Weltzustand, Sicherungskopie |
-| Event Handling | Direkte Aufrufe, siehe unten | teilweise | World Event Bus (Phase 2) |
+| Event Handling | World Event Bus `weltbus.js` seit Phase 2 ([ARCHITECTURE](ARCHITECTURE.md)); Wahrnehmung und Treffer direkt | teilweise | Zeugen, Quellen für Überfall, Reparatur, Dimension, Ladenschluss |
 | Input Mapping | `eingabe.js`: belegbare `AKTIONEN`, feste `FEST`; Controller | teilweise | siehe Widersprüche |
 | Hero Abilities | Funke, Ori, Chalk (`*spiel.js`, `heldenkonfig.js`) | vollständig; Ballast ausgeblendet (`ARCHIV`), Patch und Button nicht spielbar | Weltobjekt-Tags, Paint Slide |
 | Destruction | `bruch.js`/`bruchspiel.js`, `physik.js` (Jolt) | teilweise | Häuserschäden, Reparatur, Bleiben über Neuladen |
@@ -31,6 +31,8 @@ Stand 31.12.2026, `main` dc4a33a (bis PR 208; PR 207 und 208 nur in den Ereignis
 Fehlerhafte Funktionen: [KNOWN_BUGS](../../tasks/KNOWN_BUGS.md).
 
 ## Wie die Systeme heute miteinander reden
+
+Stand Phase 1. Seit Phase 2 laufen Fahndung, Beute, Lohn, Ruf und Nachrichten über den Bus; der Abschnitt „Wo der Bus ansetzt“ ist damit umgesetzt (ohne die `melde`-Wege).
 
 | Weg | Von → an | Trägt |
 |---|---|---|

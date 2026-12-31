@@ -36,7 +36,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
-| Open World 2.0: Bestand, Ereigniswege, World Event Bus | `doku/technical/OPEN_WORLD_2_BESTAND.md` | `vorgaben/open-world-2.md` |
+| Open World 2.0: Bestand; World Event Bus (Ereignisse senden und hören) | `doku/technical/OPEN_WORLD_2_BESTAND.md`, `quelle/weltbus.js`, `weltfolgen.js` | `vorgaben/open-world-2.md` |
 | Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
