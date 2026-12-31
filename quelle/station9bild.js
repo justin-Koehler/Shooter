@@ -12,7 +12,7 @@ export function person(name, leute) {
   if (name === 'ruiz') return feuerwehr('ruiz');
   if (name.startsWith('wehr')) return feuerwehr(name);
   const [farbe, i] = AUSSEHEN[name] || [0x666a7a, 0], f = figurNetz(farbe, leute, null, i, name);
-  if (name === 'kind') f.scale.setScalar(0.66); if (name === 'aydin') f.scale.setScalar(0.93);
+  if (name === 'kind') f.scale.setScalar(0.66);
   f.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return f;
 }
 // arms and legs for figures without their own walking (the painted heroes)

@@ -5,7 +5,7 @@
 //   polizistNetz   bl, br, arme, waffe, licht, renne(sw), ziele()            front −z
 //   technikerNetz  bl, br, rumpf, armL, armR, box, kegel, stelle(o, sw, zeit) front −z
 import * as THREE from 'three';
-import { GEMALT, setzeKopf } from './koepfe.js';
+import { GEMALT, setzeKopf, statur } from './koepfe.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
@@ -87,7 +87,7 @@ export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = n
   if (!M || !M[name]) return altFigur(farbe);
   const gemalt = GEMALT.includes(wer), innen = bau(M, name, farbe, false, gemalt), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   innen.rotation.y = Math.PI;                          // the models look along −z, bystanders along +z
-  if (gemalt) setzeKopf(T.kopf, wer);
+  if (gemalt) { setzeKopf(T.kopf, wer); statur(innen, T.kopf, wer); }
   const g = new THREE.Group(); g.add(innen);
   if (hock) hock.visible = T.hockarme.visible = false;
   g.userData.hocke = (an) => {
@@ -132,7 +132,7 @@ export function technikerNetz(M = null) {
   if (!M || !M.techniker) return altTechniker();
   const g = bau(M, 'techniker', undefined, true, true), T = g.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   hock.visible = false;
-  setzeKopf(T.kopf, 'oskar');
+  setzeKopf(T.kopf, 'oskar'); statur(g, T.kopf, 'oskar');
   const kegel = new THREE.SpotLight(0xffe8b0, 30, 22, 0.5, 0.6, 1.4); kegel.target.position.set(0, -1.64, -5.8); T.lampe.add(kegel, kegel.target);
   const u = g.userData;
   Object.assign(u, { bl: T.bein_l, br: T.bein_r, rumpf: R, armL: T.arm_l, armR: T.arm_r, box: T.kiste, kegel });
