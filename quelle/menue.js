@@ -88,6 +88,7 @@ export class Menue {
     if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
     if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';
     if (d.infinity) $('i-infinity').textContent = d.infinity;
+    if (d.station9 && $('i-station9')) $('i-station9').textContent = d.station9;
   }
 
   // Hero choice, first view: three slanted comic panels side by side. aktiv: the chosen hero; vorschau: not playable yet
