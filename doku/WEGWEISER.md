@@ -36,6 +36,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
+| Open World 2.0: Bestand, Ereigniswege, World Event Bus | `doku/technical/OPEN_WORLD_2_BESTAND.md` | `vorgaben/open-world-2.md` |
 | Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
@@ -53,6 +54,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
+| Wohnungen kaufen und ausbauen (Zimmer über dem Friseur) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |

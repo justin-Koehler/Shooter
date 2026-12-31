@@ -1,9 +1,10 @@
 # Justins Vorgaben im Wortlaut
 
-Alle vom 30.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert, nur Überschriften und Tabellen sind für Markdown gesetzt. Bei Widerspruch gilt die neuere Aussage; geklärte Fälle stehen in [ART_BIBLE](../art/ART_BIBLE.md) und [DECISIONS](../core/DECISIONS.md). Das Agentenhandbuch von 15:35 ist in die Fachdateien und [templates](../../templates/) aufgegangen und liegt deshalb nicht noch einmal hier. Weitere Texte von ihm im Wortlaut: [Dokumentationsübersicht](../README.md).
+Alle vom 30. und 31.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert, nur Überschriften und Tabellen sind für Markdown gesetzt. Bei Widerspruch gilt die neuere Aussage; geklärte Fälle stehen in [ART_BIBLE](../art/ART_BIBLE.md) und [DECISIONS](../core/DECISIONS.md). Das Agentenhandbuch von 15:35 ist in die Fachdateien und [templates](../../templates/) aufgegangen und liegt deshalb nicht noch einmal hier. Weitere Texte von ihm im Wortlaut: [Dokumentationsübersicht](../README.md).
 
 | Zeit | Text | Gilt für |
 |---|---|---|
+| 31.12., 18:58 | [Open World 2.0 (Masterprompt)](open-world-2.md) | Übergeordnete Richtlinie für die offene Welt, zwölf Phasen. Bestand und Widersprüche: [OPEN_WORLD_2_BESTAND](../technical/OPEN_WORLD_2_BESTAND.md). Oris Fähigkeiten bleiben unverändert. |
 | 21:13 | [Living Resonance: die Welt reagiert auf den Helden](living-resonance.md) | Konzept für passive Weltreaktionen je Held. Ori bleibt Papier mit seinen heutigen Fähigkeiten. |
 | 21:02 | [Story, Antagonist und Zusammenhalt des Spiels](story-welt-helden.md) | Konzept für Story, Akte, Gegenspieler und Heldenentwicklung. Nennt Namen und Rollen, die vom heutigen Stand abweichen können; vor dem Umsetzen abgleichen. |
 | 20:58 | [Ballast „The Last Conductor“ und weitere Heldengeschichten](heldenakten-the-last-conductor.md) | Konzept für Heldenhintergründe. Weicht ab: Ballast heißt heute Gabriel „Gabe“ Moreno; offen, was gilt. |

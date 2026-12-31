@@ -119,3 +119,7 @@ test('race medals: fast is gold, slow is bronze', async () => {
   const d = { ort: [0, 0], punkte: [[90, 0]] };   // 90 m: 10 s at sprint speed
   assert.equal(medaille(d, 11), 'gold'); assert.equal(medaille(d, 13), 'silver'); assert.equal(medaille(d, 20), 'bronze');
 });
+
+test('leaving the catastrophe does not pay the first mission twice', () => {
+  const w = new OffeneWelt(); assert.ok(w.beende('first').erst); w.s.fertig = {}; assert.equal(w.beende('first').erst, false);
+});

@@ -5,6 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 31.12., 18:58 | [Open World 2.0](../vorgaben/open-world-2.md): übergeordnete Richtlinie, zwölf Phasen, „Erweitere die Karte vorerst nicht“, keine automatische Veröffentlichung. Widersprüche zum Stand (Tasten H/F, Fahndungsschwellen, Wohnorte Iron District und Downtown) samt Vorschlag: [Bestand](../technical/OPEN_WORLD_2_BESTAND.md) |
 | 31.12., 17:53 | „Falten nicht im Flug“: E wirkt erst nach der Landung; ändert den Vorschlag von 17:52 |
 | 31.12., 17:52 | „Ok“ zum Vorschlag für Oris Kombi („ähnlich wie bei genjis dash“, 17:50): Flieger markiert auch knapp neben der Bahn, ist abschießbar, nach dem Falten sofort wieder bereit, jeder Gefaltete verkürzt E. Dritte ausdrückliche Ausnahme von der Ori-Regel (30.12., 16:03). Die Zahlen sind unser Vorschlag |
 | 31.12., 16:45 | „sobal der gegner makiert wurde also einmal abgeschossen dann kann man den falten“, auf Rückfrage „Ja, alle markierten auf einmal“: zweite ausdrückliche Ausnahme von der Ori-Regel (16:03), nur für E. **Lesart:** die Marke bleibt, bis der Gegner weg ist; E wirkt rundum bei freier Sicht |
