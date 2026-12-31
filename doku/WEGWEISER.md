@@ -78,7 +78,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände, Überblenden), `leute.js` (Figuren, gemalter Stoff), `lider.js` (Blinzeln) | `world/BEWOHNER.md` |
 | Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
-| Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
+| Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` (Master Shader, Pinselschicht), `farben.js` (Farbdramaturgie, `?farben=alt`) | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 
 ## Spielablauf, Story, Oberfläche, Ton
 | Bereich | Hier anfangen | Gilt |

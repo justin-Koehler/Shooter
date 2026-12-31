@@ -1,5 +1,6 @@
 // Before/after pictures and measurements of the look, the same every run (visual overhaul, phase 1):
 //   node werkzeuge/grafikpruefung.mjs <folder> [names,…]      STUFEN=kartoffel,niedrig,mittel,hoch  BREIT=1280  TEILE=1  REVIER=0
+//   ZEIT=gold (what the game plays; the first pictures of phase 1 were taken with tag)  ZUSATZ='&farben=alt' (more address)
 //   node werkzeuge/grafikpruefung.mjs tafel <out.jpg> <before> [after]      STUFE=hoch  NUR=a,b
 // <folder>/<stufe>/<name>.jpg and <folder>/messwerte.json (draw calls and triangles of all passes, over budget marked).
 // The views are werkzeuge/grafikblicke.json: fixed cameras, the reference scene (hero_*) and a few that look for a person.
@@ -76,7 +77,7 @@ for (const stufe of stufen) {
   const ordner = path.join(ziel, stufe); fs.mkdirSync(ordner, { recursive: true });
   const stadt = Object.entries(BLICKE).filter(([n]) => !wahl || wahl.includes(n));
   if (stadt.length) {
-    const s = await seite(stufe, `auto=1&zeit=tag&stadt=brooklyn&karte=gross${process.env.REVIER === '0' ? '' : '&revier=polizei'}`);
+    const s = await seite(stufe, `auto=1&zeit=${process.env.ZEIT || 'gold'}&stadt=brooklyn&karte=gross${process.env.ZUSATZ || ''}${process.env.REVIER === '0' ? '' : '&revier=polizei'}`);
     await s.evaluate(() => window.__bilder(600));   // twenty seconds of city life
     for (const [name, v] of stadt) {
       const da = await s.evaluate((v) => {
@@ -105,7 +106,7 @@ for (const stufe of stufen) {
   }
   const helden = REFERENZ.filter((n) => !wahl || wahl.includes('hero_' + n));
   if (helden.length) {
-    const s = await seite(stufe, 'modus=referenz&stadt=brooklyn&zeit=gold&intro=0&warm=0');
+    const s = await seite(stufe, `modus=referenz&stadt=brooklyn&zeit=gold&intro=0&warm=0${process.env.ZUSATZ || ''}`);
     for (const n of helden) {
       await s.evaluate((n) => { const R = window.__spiel.referenz; R.zeige(n); R.t = 0; window.__bilder(8); }, n);
       const info = await s.evaluate(zaehle, !!process.env.TEILE);

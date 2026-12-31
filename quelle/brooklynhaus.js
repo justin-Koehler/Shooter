@@ -6,6 +6,7 @@ import { scheibe, WARE as WARE_L } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
 import { DACH } from './brooklynoben.js';
 import { fensterEigen } from './bruchplan.js';
+import { wahl } from './farben.js';
 import { ZUSTAND, ZU, TIEFE, oeffnungen, nische } from './brooklynauslage.js';
 
 const STEIN = '#ecd0b4', EISEN = '#23262b';
@@ -20,7 +21,7 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
 
 export function fenster(f, l, o, r) {
   const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
-  f.laibung(l, t, F(o.farbe, 0.8), S.ziegel);
+  f.laibung(l, t, F(o.farbe, wahl(0.64, 0.8)), S.ziegel);   // contact shade painted into the reveal
   scheibe(f, [x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], x1 - x0);
   const b = 0.14, z0 = -t, z1 = -t + 0.13;
   f.k(x0, x0 + b, y0, y1, z0, z1, rf, S.lack, 'hlou'); f.k(x1 - b, x1, y0, y1, z0, z1, rf, S.lack, 'hrou'); f.k(x0, x1, y1 - b, y1, z0, z1, rf, S.lack, 'hlro'); f.k(x0, x1, y0, y0 + b, z0, z1, rf, S.lack, 'hlru');
