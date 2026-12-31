@@ -4,12 +4,13 @@
 //   beben(s)             Trauma dazu (Einheiten wie spieler.beben: 0.1 klein, 0.5 Treffer, 1.2+ Explosion)
 //   kick(grad)           kurzer FOV-Stoß (+ weiter, − enger), klingt in ~0,2 s ab
 //   halt(s)              Haltebild (Hit-Stop), s ≤ 0.1
+//   wumms(s, halt)       alles zusammen für einen Schlag der Stärke 0..1: Ruck, Sichtfeld, Haltebild, tiefer Ton (gefuehl.js wuchtWerte)
 //   ton(name, ...)       ein Ton aus gefuehlklang.js (sprung, sprint, heil, fund, waffe, gerettet, panzer, serie, heiss, ziel, klick, ueber)
 //   aufsammeln(art, pos, partner)   Teilchen + Ring + Ton + Puls; art: herz, kaffee, axt, akte, kern, bewohner, kater, sonst allgemein
 //   abschuss(g)          zählt Serien (Doppel-, Dreifachabschuss …): Ton und Schriftzug
 //   puls(text, farbe)    kurzer Schriftzug unter dem Fadenkreuz
 import * as THREE from 'three';
-import { Vorrat, Serie, serieName, WUCHT } from './gefuehl.js';
+import { Vorrat, Serie, serieName, wuchtWerte, WUCHT } from './gefuehl.js';
 import { TOENE, TON_KLASSE } from './gefuehlklang.js';
 
 const N = 224, RINGE = 4, PRO = 30;
@@ -73,6 +74,12 @@ export class Gefuehlbild {
   beben(s) { this.spieler.beben += s; }
   kick(grad) { if (this.spieler.wackeln) this.spieler.fovKick = Math.max(-WUCHT.kickMax, Math.min(WUCHT.kickMax, (this.spieler.fovKick || 0) + grad)); }
   halt(s) { if (this._halt) this._halt(Math.min(0.1, s)); }
+  // nimmt jeweils den stärkeren Stoß, statt zu addieren: Dauerfeuer schaukelt sich nicht auf
+  wumms(s, halt = true) {
+    if (!(s > 0)) return; const w = wuchtWerte(Math.min(1, s)), p = this.spieler;
+    p.beben = Math.max(p.beben, w.beben); if (p.wackeln) p.fovKick = Math.min(p.fovKick || 0, -w.kick);
+    if (halt && w.halt) this.halt(w.halt); this.ton('wucht', Math.min(1, s));
+  }
   ton(name, ...a) { const k = this.klang; if (!k || !k.ctx || !TOENE[name]) return; const [g, pr] = TON_KLASSE[name] || ['interface', 95]; if (k.als) k.als(g, pr, () => TOENE[name](k, ...a)); else TOENE[name](k, ...a); }
 
   puls(text, farbe = '#fff') {

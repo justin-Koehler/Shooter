@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Treffer und Fähigkeiten haben Gewicht (Justin; `claude/project-thread-845wfc`; `wuchtWerte` in `quelle/gefuehl.js`): fertig. Offen: Spielprobe und Justins Urteil zum Gefühl und Ton.
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
 31.12.: Häuserblock Noras Kiosk, Phase 2 Werkstatt, Kreuzung, RESTWERT (Justin; `claude/project-thread-7rfe8m`; `quelle/stadt_werkstatt.js`, `stadt_restwert.js`, `stadt_heightsgarage.js`): fertig. Offen: Spielprobe von Hand; bewegter Mechaniker, Lieferwagen, wehende Blätter, flackerndes Schild, Klang (Phasen 5 und 6); warmes Licht bei Nacht (Phase 4). Nächste: Phase 3 Hinterhof.
 31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
