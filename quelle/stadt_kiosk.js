@@ -7,7 +7,7 @@ import { fahrrad } from './brooklyngehweg.js';
 import { schrift } from './schrift.js';
 
 const EISEN = '#23262b', GOLD = '#e8b04a', CREME = '#fff0d2', HOLZ = '#9a6238', HELL = '#c98a4a', PI = Math.PI;
-const GRUEN = ['#4a7f62', '#efe6cc'];   // a green that the sun has faded
+const STREIFEN = ['#c4303a', '#f4ecd8'];   // red and white (Justin, 31.12.)
 const BUNT = ['#e0452f', '#ffc63e', '#2f8fd0', '#e8468a', '#3f9d58', '#7a4fc0'], bunt = (i) => F(BUNT[i % BUNT.length]);
 
 // ---- painted boards of the kiosk
@@ -47,14 +47,14 @@ function markise(f, x0, x1, y, seed) {
   const n = Math.round((x1 - x0) / 0.4) | 1, b = (x1 - x0) / n, t = 1.25, h = 0.66, K = 8, Q = 4, r = lcg(seed), falte = Array.from({ length: n + 1 }, () => 0.02 + r() * 0.035);
   const p = (i, q, k, d = 0) => { const u = k / K, v = q / Q, x = x0 + (i + v) * b, bauch = Math.sin(u * PI), durch = bauch * (0.07 + 0.06 * Math.sin((x - x0) / (x1 - x0) * PI)) + Math.sin(v * PI) * bauch * falte[i] + Math.sin(u * PI * 3 + x * 5) * 0.008; return [x, y - h * u - durch - d, 0.04 + (t - 0.04) * u]; };
   for (let i = 0; i < n; i++) {
-    const c = GRUEN[i % 2], G = [], D = [];
+    const c = STREIFEN[i % 2], G = [], D = [];
     for (let k = 0; k <= K; k++) { G.push([0, 1, 2, 3, 4].map((q) => p(i, q, k))); D.push([0, 1, 2, 3, 4].map((q) => p(i, q, k, 0.035))); }
     f.haut(G, (k, q) => F(c, q === 0 || q === Q - 1 ? 0.9 : 1.02), S.tuch, 1); f.haut(D, () => F(c, 0.55), S.tuch, -1);
     const Z = [[], []]; for (let q = 0; q <= 6; q++) { const v = q / 6, a = p(i, v * Q, K), tief = 0.09 + 0.14 * Math.sqrt(Math.max(0, 1 - (v * 2 - 1) ** 2)); Z[0].push(a); Z[1].push([a[0], a[1] - tief, t + 0.02 + 0.035 * Math.sin(v * PI)]); }
     f.haut(Z, () => F(c, 0.93), S.tuch, -1); f.haut(Z, () => F(c, 0.6), S.tuch, 1);
     for (let q = 0; q < 6; q++) f.stab([Z[0][q][0], Z[0][q][1] - 0.012, t + 0.012], [Z[0][q + 1][0], Z[0][q + 1][1] - 0.012, t + 0.012], 0.028, F(c, 0.72), S.stoff);
   }
-  for (const [x, s] of [[x0, -1], [x1, 1]]) { for (let k = 0; k < K; k++) { const a = p(s < 0 ? 0 : n - 1, s < 0 ? 0 : Q, k), e = p(s < 0 ? 0 : n - 1, s < 0 ? 0 : Q, k + 1); for (const o of [s, -s]) f.quad([x, y - h, a[2]], [x, y - h, e[2]], e, a, F(GRUEN[0], o === s ? 0.85 : 0.55), S.tuch, [o, 0, 0]); } f.stab([x, y - h - 0.06, 0], [x, y - h - 0.02, t], 0.035, F(EISEN), S.metall); }
+  for (const [x, s] of [[x0, -1], [x1, 1]]) { for (let k = 0; k < K; k++) { const a = p(s < 0 ? 0 : n - 1, s < 0 ? 0 : Q, k), e = p(s < 0 ? 0 : n - 1, s < 0 ? 0 : Q, k + 1); for (const o of [s, -s]) f.quad([x, y - h, a[2]], [x, y - h, e[2]], e, a, F(STREIFEN[0], o === s ? 0.85 : 0.55), S.tuch, [o, 0, 0]); } f.stab([x, y - h - 0.06, 0], [x, y - h - 0.02, t], 0.035, F(EISEN), S.metall); }
   f.stab([x0, y - h - 0.02, t - 0.01], [x1, y - h - 0.02, t - 0.01], 0.035, F('#5f6f7c'), S.metall);
 }
 // small warm bulbs on a sagging wire
@@ -90,22 +90,6 @@ export function kioskAussen(f, T) {
   // on the glass: hours, offers, neighbours' notes, the debt, a child's train, a sticker
   for (const [n, x, y, b, h] of [['zeiten', 5.52, 1.55, 0.22, 0.3], ['angebot', 1.0, 2.1, 0.5, 0.31], ['lostcat', 2.95, 1.25, 0.42, 0.26], ['schuld', 6.15, 1.3, 0.4, 0.3], ['kindbahn', 8.0, 2.05, 0.46, 0.34], ['chalk', 3.0, 0.85, 0.17, 0.17]]) { tafel(T, f, n, x, y, n === 'zeiten' ? 0.17 : -0.1, b, h); if (n !== 'chalk' && n !== 'zeiten') f.k(x - 0.05, x + 0.05, y + h / 2 - 0.02, y + h / 2 + 0.03, -0.1, -0.095, F('#f4ecc8'), S.stoff, 'h'); }
   tafel(T, f, 'spaet2', 4.5, 3.08, 0.2, 1.6, 0.2);
-}
-
-// ---- inside: what is hers
-export function kioskInnen(f, M, T) {
-  const [tx0, , tz0, tz1, th] = M.theke, x = tx0 + 0.22;
-  // on the counter: free sweets, a small lamp, her cup, the debt slip by the till
-  f.zyl(x, tz1 - 1.25, th, th + 0.09, 0.09, 0.16, 12, F('#cfe6ea'), S.glas, 'u'); for (let i = 0; i < 16; i++) f.kugel(x + Math.cos(i * 2.4) * 0.09 * (i % 3) / 2, th + 0.09 + (i % 3) * 0.016, tz1 - 1.25 + Math.sin(i * 2.4) * 0.09 * (i % 3) / 2, 0.026, 6, bunt(i), S.lack);
-  f.zyl(x + 0.25, tz0 + 0.55, th, th + 0.03, 0.09, 0.08, 10, F(GOLD), S.metall, 'u'); f.stab([x + 0.25, th + 0.03, tz0 + 0.55], [x + 0.25, th + 0.34, tz0 + 0.55], 0.022, F(GOLD), S.metall); f.zyl(x + 0.25, tz0 + 0.55, th + 0.28, th + 0.45, 0.14, 0.07, 10, F('#3f8a5c'), S.lack, ''); f.kugel(x + 0.25, th + 0.3, tz0 + 0.55, 0.04, 6, F('#ffe6a0'), S.leucht);
-  f.zyl(x + 0.1, tz1 - 0.95, th, th + 0.11, 0.045, 0.05, 10, F('#f4efe2'), S.lack, 'o');
-  f.in(tx0 - 0.04, 0, tz0 + 0.7, -PI / 2, () => { tafel(T, f, 'schuld', 0, th - 0.22, 0.02, 0.3, 0.23); tafel(T, f, 'angebot', 0.55, th - 0.3, 0.02, 0.36, 0.22); });
-  // on the fridge a sticker of Chalk; the crew of Station 9, a child's picture, the calendar and the brands on the walls
-  const [kx0, , , kz1] = M.kuehl; tafel(T, f, 'chalk', kx0 + 1.6, 1.72, kz1 + 0.05, 0.22, 0.22);
-  f.in(8.68, 0.82, -3.2, -PI / 2, () => { f.k(-0.42, 0.42, 1.98, 2.62, 0, 0.03, F(GOLD), S.metall, 'h', 0.012); tafel(T, f, 'foto9', 0, 2.3, 0.035, 0.74, 0.56); tafel(T, f, 'kind9', 0.8, 2.2, 0.02, 0.5, 0.38); tafel(T, f, 'kalender', -0.72, 2.2, 0.02, 0.36, 0.48); });
-  f.in(0.31, 0, -5.6, PI / 2, () => tafel(T, f, 'marken', 0, 2.3, 0.02, 0.7, 1.0));
-  // a little fan on the newspaper shelf
-  f.in(0.55, 1.45, -0.8, PI / 2 - 0.4, () => { f.zyl(0, 0, 0, 0.04, 0.11, 0.1, 10, F('#2f8f9a'), S.lack, 'u'); f.stab([0, 0.04, 0], [0, 0.2, 0], 0.03, F('#2f8f9a'), S.lack); for (let i = 0; i < 14; i++) { const P = (k) => [Math.cos(k / 7 * PI) * 0.17, 0.33 + Math.sin(k / 7 * PI) * 0.17, 0.05]; f.stab(P(i), P(i + 1), 0.014, F('#c9d0da'), S.metall); if (i % 2) f.stab([0, 0.33, 0.05], P(i), 0.008, F('#c9d0da'), S.metall); } for (let i = 0; i < 3; i++) { const a = i * 2.1; f.dreieck([0, 0.33, 0.02], [Math.cos(a) * 0.14, 0.33 + Math.sin(a) * 0.14, 0.02], [Math.cos(a + 0.9) * 0.14, 0.33 + Math.sin(a + 0.9) * 0.14, 0.02], F('#7fc8d0'), S.lack, [0, 0, 1]); } f.kugel(0, 0.33, 0.05, 0.035, 6, F(GOLD), S.metall); });
 }
 
 // ---- the windows above: each flat tells who lives there. Drawn in the reveal, before the pane (z -0.34 .. 0)
