@@ -5,6 +5,7 @@ import { S, F } from './brooklynform.js';
 import { DING } from './brooklynauslage.js';
 import { waren } from './brooklynhaus.js';
 import { schrift } from './schrift.js';
+import { fahrrad } from './brooklyngehweg.js';
 import { figurNetz } from './leute.js';
 import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
 
@@ -48,6 +49,15 @@ export const RAUM_LAEDEN = {
     // in the window: cans, crates and the evening paper, seen from the street
     for (const x of [1.0, 1.9, 2.8, 6.4, 7.3]) { f.k(x - 0.38, x + 0.38, 0, 0.62, -0.75, -0.36, F(HOLZ), S.holz, 'u', 0.02); if (x < 3) ding(f, 'dosen', x, 0.62, -0.55, 0, r, BUNT[x * 3 % 6 | 0]); else ding(f, 'stapel', x, 0.62, -0.55, 0.2, r, 3); }
     f.in(2.0, 0, -8.38, 0, () => ort.tafeln.push({ name: 'brett', m: f.m.clone(), x: 5.6, y: 2.9, z: 0.04, b: 0.9, h: 0.68 })); ort.tafeln.push({ name: 'p5', m: f.m.clone(), x: 5.75, y: 1.9, z: -8.47, b: 0.6, h: 0.9 });
+    // Nora's things: photos over the newspapers, a small television, price tags, the regulator for Oskar, a can lid on a shelf
+    f.in(0.31, 0, -1.2, PI / 2, () => { for (const [x, y, b, h] of [[0.1, 2.05, 0.42, 0.32], [0.65, 2.25, 0.3, 0.4], [1.1, 1.95, 0.46, 0.34], [1.7, 2.2, 0.34, 0.26], [2.2, 2.0, 0.3, 0.42], [2.65, 2.3, 0.44, 0.3]]) { f.k(x, x + b, y, y + h, 0, 0.03, F(GOLD), S.metall, 'h', 0.01); f.k(x + 0.035, x + b - 0.035, y + 0.035, y + h - 0.035, 0.03, 0.035, F('#e8d8c0'), S.lack, 'h'); f.kugel(x + b / 2, y + h * 0.52, 0.04, h * 0.14, 6, F('#c4785a'), S.stoff); f.k(x + b * 0.28, x + b * 0.72, y + 0.04, y + h * 0.36, 0.035, 0.045, bunt(x * 7 | 0), S.stoff, 'h'); } });
+    f.in(8.4, 2.75, -0.75, -PI / 4, () => { f.stab([0, 0.2, -0.35], [0, 0.2, 0], 0.06, F(EISEN), S.metall); f.k(-0.34, 0.34, -0.04, 0.46, -0.05, 0.14, F('#2a2630'), S.lack, '', 0.04); f.k(-0.28, 0.28, 0.03, 0.39, 0.14, 0.145, F('#8fd8ff'), S.leucht, 'h'); });
+    for (const [x0, x1, z0, z1, h] of M.regale) for (let i = 0; i < 4; i++) for (const x of [x0 - 0.012, x1 + 0.012]) f.k(x - 0.006, x + 0.006, 0.34 + (i % 2) * 0.55, 0.42 + (i % 2) * 0.55, z0 + 0.3 + i * 0.65, z0 + 0.52 + i * 0.65, F('#fff6d8'), S.stoff);
+    f.in(6.55, M.theke[4], -2.3, -PI / 2, () => { f.k(-0.16, 0.16, 0, 0.14, -0.12, 0.12, F('#b98a5a'), S.stoff, 'u', 0.01); schrift(f, 'OSKAR', 0, 0.035, 0.122, 0.012, F('#2a2438'), S.lack, 0.004); });
+    { const [x0, x1, z0] = M.regale[0]; f.zyl((x0 + x1) / 2, z0 + 0.5, M.regale[0][4], M.regale[0][4] + 0.035, 0.06, 0.06, 10, F('#42dccb'), S.lack); }
+    // the delivery door to the yard and the little store behind the bead curtain
+    for (const [x, z, n] of [[1.0, -12.0, 3], [1.8, -12.1, 2], [2.7, -12.2, 4], [3.6, -12.0, 1], [8.1, -11.9, 3], [8.1, -10.9, 2]]) kisten(f, x, z, n, r);
+    f.k(6.15, 7.45, 2.82, 3.05, -12.68, -12.62, F('#3f9d58'), S.leucht, 'h'); schrift(f, 'YARD', 6.8, 2.86, -12.6, 0.022, F('#fff6dc'), S.leucht, 0.008);
     for (const z of [-1.8, -4.4, -6.8]) haenge(f, 4.4, z, '#e8a03a', 2.6, 0.32); for (const z of [-2.6, -5.8]) haenge(f, 7.6, z, '#c4322c'); for (const z of [-2.4, -6]) haenge(f, 1.4, z, '#e8b04a');
   },
   // the junk shop: a rummage crate, a workbench, old machines
@@ -105,8 +115,18 @@ function pluesch(f, x, y, z, s, k) {
 
 // what makes each house its own, seen from the street (frame of the front, y 0 = shop floor)
 const aufFront = (f, h, fn) => { const s = h.S[0]; f.in(s.a[0], h.y, s.a[1], s.w, fn); };
-export function aussenSpaetschicht(f, h) { aufFront(f, h, () => { f.in(8.2, 5.4, 0.1, 0, () => { f.stab([0, 0, 0], [0, 0, 1.0], 0.07, F(EISEN), S.metall); for (const s of [1, -1]) f.in(s * 0.09, 0, 1.0, s * PI / 2, () => { f.k(-0.42, 0.42, -0.5, 0.35, -0.05, 0.03, F('#ffd86a'), S.leucht, '', 0.12); f.k(0.42, 0.62, -0.28, 0.14, -0.04, 0.02, F('#ffd86a'), S.leucht); for (const x of [-0.2, 0, 0.2]) f.stab([x, 0.45, 0], [x + 0.08, 0.75, 0], 0.06, F('#fff6dc'), S.leucht); }); });
-  f.in(0.9, 0, 0.5, 0, () => { f.k(-0.35, 0.35, 0, 1.0, -0.22, 0.22, F('#c4322c'), S.lack, 'u', 0.05); for (let i = 0; i < 4; i++) f.k(-0.28 + (i % 2) * 0.3, -0.02 + (i % 2) * 0.3, 0.35 + (i >> 1) * 0.32, 0.6 + (i >> 1) * 0.32, 0.22, 0.24, F(CREME), S.stoff, 'h'); }); }); }
+export function aussenSpaetschicht(f, h, g, tafeln) { aufFront(f, h, () => { f.in(8.2, 5.4, 0.1, 0, () => { f.stab([0, 0, 0], [0, 0, 1.0], 0.07, F(EISEN), S.metall); for (const s of [1, -1]) f.in(s * 0.09, 0, 1.0, s * PI / 2, () => { f.k(-0.42, 0.42, -0.5, 0.35, -0.05, 0.03, F('#ffd86a'), S.leucht, '', 0.12); f.k(0.42, 0.62, -0.28, 0.14, -0.04, 0.02, F('#ffd86a'), S.leucht); for (const x of [-0.2, 0, 0.2]) f.stab([x, 0.45, 0], [x + 0.08, 0.75, 0], 0.06, F('#fff6dc'), S.leucht); }); });
+  const Y = -0.16, H = F(HOLZ), E = F(EISEN);   // Y: the pavement lies a step below the shop floor
+  // crates of drinks (Nora knows hers again: the red one), a regular's bicycle, the newspaper stand
+  for (let i = 0; i < 3; i++) f.in(0.55 + (i % 2) * 0.04, Y + i * 0.3, 0.32, i * 0.07, () => { const c = F(['#2f5fb0', '#3f9d58', '#c4322c'][i]); f.k(-0.36, 0.36, 0, 0.07, -0.24, 0.24, c, S.lack, 'u'); for (const [a, b] of [[-0.36, -0.3], [0.3, 0.36]]) f.k(a, b, 0.07, 0.28, -0.24, 0.24, c, S.lack); for (const z of [-0.24, 0.18]) f.k(-0.3, 0.3, 0.18, 0.28, z, z + 0.06, c, S.lack); for (let n = 0; n < 6; n++) f.zyl(-0.18 + (n % 3) * 0.18, -0.09 + (n / 3 | 0) * 0.18, 0.07, 0.27, 0.05, 0.02, 7, F('#7ab8a0'), S.glas); });
+  f.in(1.85, Y, 0.3, 0, () => fahrrad(f, '#d8582c', true));
+  f.in(3.15, Y, 0.28, 0, () => { f.k(-0.4, 0.4, 0, 0.3, -0.22, 0.22, H, S.holz, 'u', 0.02); for (let j = 0; j < 2; j++) { const y = 0.42 + j * 0.34, z = 0.14 - j * 0.16; f.k(-0.4, 0.4, y - 0.12, y - 0.08, z - 0.1, z + 0.08, H, S.holz); for (const [n, x] of [['zeitung1', -0.2], ['zeitung2', 0.2]]) tafeln.push({ name: n, m: f.m.clone(), x, y: y + 0.11, z, b: 0.34, h: 0.38 }); } for (const x of [-0.4, 0.4]) f.stab([x, 0, -0.18], [x, 1.0, -0.18], 0.04, E, S.metall); });
+  // the little bench under the window, the notice board above it, the ice-cream board at the door, the bell
+  f.in(7.2, Y, 0.35, 0, () => { for (const x of [-0.85, 0.85]) f.k(x - 0.05, x + 0.05, 0, 0.45, -0.2, 0.22, E, S.metall, 'u'); for (let i = 0; i < 3; i++) f.k(-1, 1, 0.45, 0.5, -0.2 + i * 0.15, -0.08 + i * 0.15, F('#2f7a52'), S.holz, '', 0.01); f.k(-1, 1, 0.68, 0.86, -0.25, -0.21, F('#2f7a52'), S.holz, '', 0.01); });
+  f.k(6.45, 7.55, 1.3, 2.2, 0.02, 0.06, H, S.holz, 'h', 0.02); tafeln.push({ name: 'brett', m: f.m.clone(), x: 7.0, y: 1.75, z: 0.07, b: 0.98, h: 0.78 });
+  f.in(5.75, Y, 0.95, -0.35, () => { f.k(-0.28, 0.28, 0.06, 0.9, -0.03, 0.02, H, S.holz, '', 0.02); tafeln.push({ name: 'eis', m: f.m.clone(), x: 0, y: 0.5, z: 0.03, b: 0.48, h: 0.72 }); for (const x of [-0.24, 0.24]) f.stab([x, 0.85, -0.02], [x, 0, -0.32], 0.035, E, S.metall); });
+  tafeln.push({ name: 'spaet2', m: f.m.clone(), x: 4.5, y: 3.08, z: 0.2, b: 1.6, h: 0.2 });
+  f.in(8.65, Y, 0.5, 0, () => { f.k(-0.28, 0.28, 0, 1.0, -0.22, 0.22, F('#c4322c'), S.lack, 'u', 0.05); for (let i = 0; i < 4; i++) f.k(-0.22 + (i % 2) * 0.24, -0.02 + (i % 2) * 0.24, 0.35 + (i >> 1) * 0.32, 0.6 + (i >> 1) * 0.32, 0.22, 0.24, F(CREME), S.stoff, 'h'); }); }); }
 export function aussenRestwert(f, h) { aufFront(f, h, () => { f.in(4, 5.8, 0.2, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; f.stab([Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0], [Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0], 0.22, F('#c9842c'), S.metall); const b = (i + 1) / 12 * 2 * PI; f.stab([Math.cos(a) * 0.75, Math.sin(a) * 0.75, 0], [Math.cos(b) * 0.75, Math.sin(b) * 0.75, 0], 0.22, F('#e8a83a'), S.metall); } schrift(f, 'R', 0, -0.35, 0.14, 0.1, F('#ffe9a8'), S.leucht, 0.05); });
   for (const [x, i] of [[0.9, 0], [6.9, 1]]) f.in(x, -0.15, 0.6, i ? -0.3 : 0.25, () => { f.k(-0.36, 0.36, 0, 0.3, -0.25, 0.25, F('#8a5a38'), S.holz, 'u', 0.02); if (i) { f.k(-0.28, 0.28, 0.3, 0.76, -0.22, 0.2, F('#c9c2b0'), S.lack, 'u', 0.06); f.k(-0.2, 0.1, 0.39, 0.66, 0.2, 0.215, F('#35505a'), S.glas, 'h'); } else for (let k = 0; k < 8; k++) f.stab([-0.25 + k * 0.07, 0.3, 0], [-0.3 + k * 0.09, 0.62 + (k % 3) * 0.1, (k % 2) * 0.12 - 0.06], 0.035, F(['#c9d0da', '#c9842c', '#8a8f9a'][k % 3]), S.metall); }); }); }
 export function aussenPixel(f, h) { aufFront(f, h, () => f.in(6.7, 5.5, 0.3, 0, () => { f.k(-0.95, 0.95, -0.55, 0.65, -0.08, 0.06, F('#fff6dc'), S.lack, '', 0.2); f.dreieck([-0.5, -0.5, 0.06], [-0.1, -0.5, 0.06], [-0.6, -0.95, 0.06], F('#fff6dc'), S.lack, [0, 0, 1]); schrift(f, 'POW!', 0, -0.18, 0.08, 0.075, F('#ff4a5a'), S.leucht, 0.05); })); }
