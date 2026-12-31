@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- 31.12.: Stadt, räumliche Grundstruktur: ungleiche Dachlinie, Stege und Trägerbrücken über die Straßen, gegliederte Höfe in A1 und B1.
 - **Oris Blattstapel kleiner** (Justin, 31.12.): das Magazin an der linken Hand ist in der Ich-Sicht auf 60 % verkleinert. Blattzahl und Fähigkeiten unverändert.
 - **Ungenutzte Reste entfernt** (31.12.): `gleisnetz`, `gleisplan.json`, `stadtleben_*` und ihre Tests. Im Spiel ändert sich nichts.
 - **Patch und Button archiviert** (Justin, 31.12.): Code, Modelle und Tafeln sind aus dem Spiel, zurückholbar aus `archiv/patch-button`. Patchs drei Funksätze in „Lockdown“ bleiben, sie gehören zur Geschichte.
