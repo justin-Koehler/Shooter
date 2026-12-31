@@ -9,7 +9,7 @@ import { Bruchklang } from './bruchklang.js';
 // vor dem Raum: Kästen der Karte anpassen, Regeln anlegen
 export function bruchFuer(kaesten) { vorbereite(kaesten); return new Bruch(bruchPlan(), { autos: AUTOS_B.map(([, x, z, a]) => ({ x, z, a })), kugeln: KUGELN.map(([x, z], i) => ({ x, y: 2.86, z, licht: LAMPEN.length + i })) }); }
 
-// d: { scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, axtHitze() 0..1, axtKuehle(f), lauf, schattenNeu(), stufe(), held, stil(name, g), schlag() }
+// d: { bus (weltbus.js), scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, axtHitze() 0..1, axtKuehle(f), lauf, schattenNeu(), stufe(), held, stil(name, g), schlag() }
 export class Bruchspiel {
   constructor(d) {
     this.d = d; const { bruch, raum, gefecht, luft } = d;
@@ -70,7 +70,7 @@ export class Bruchspiel {
       else if (e.typ === 'gegessen') klang.sammeln();
       else if (e.typ === 'wolke') klang.zischen(Math.hypot(e.w.x - k.x, e.w.z - k.z));
       else if (e.typ === 'mastLiegt') { klang.blech(Math.hypot(e.x - k.x, e.z - k.z) / 10, true); spieler.beben = Math.min(1.2, spieler.beben + 0.3 * Math.max(0, 1 - Math.hypot(e.x - k.x, e.z - k.z) / 20)); }
-      if (e.typ === 'bruch' && e.neu === 2) this._lohn(e.o);
+      if (e.typ === 'bruch' && e.neu === 2) { this._lohn(e.o); if (lauf.art !== 'menue') this.d.bus?.sende('BUILDING_DAMAGED', { ziel: `${e.o.art}_${e.o.id}`, ort: e.o }); }
     }
     if (P) this._loses(P, k, dt);
     if (P) { const L = this._koerper; L.length = 0; for (const q of P.dinge) if (q.wach) L.push(q); for (const q of P.teile) if (q.bruch && q.wach) L.push(q); if (L.length) bruch.geschosse(dt, L, S.gegner, u.schade); }

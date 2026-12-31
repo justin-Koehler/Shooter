@@ -29,6 +29,15 @@ Speicher im Browser: Schlüssel beginnen mit `heldenstadt.`. Die Namen bleiben, 
 - `umwelt.js` (`TATEN`) und `umweltspiel.js` (`TU`): Stadt-Interaktionen, noch auf dem Branch.
 - `resonanz.js` (Regeln, `TATEN`), `resonanzplan.js` (Orte), `resonanzspiel.js` (Vorführung), `resonanzbild.js`/`resonanzpapier.js`/`resonanzfunke.js` (Netze): die Stadt reagiert von selbst auf Funke, Chalk und Ori.
 
+## Weltereignisse (World Event Bus)
+
+`spiel.bus` (`quelle/weltbus.js`, reine Regel): Quellen rufen `bus.sende(ART, { ziel, ort, daten })`, Empfänger `bus.hoere(ART, tu, rang)`; `main.js` stellt einmal je Bild zu. Arten, Schwere und Sperren stehen in `ARTEN`. Payload nach Abschnitt 3 der [Vorgabe](../vorgaben/open-world-2.md), dazu `daten` je Art; `districtId` ist `station` oder `heights`, `witnesses` bleibt leer, bis Bewohner IDs haben (Phase 3).
+
+- Doppelt zählt nicht: je Ziel nur einmal (`einmal`) oder erst nach `sperre` Sekunden. Ketten brechen nach `TIEFE` Gliedern und im Kreis ab.
+- Folgen in der freien Stadt: `quelle/weltfolgen.js` (Fahndung, Beute, Lohn, Vertrauen, Nachrichten). Neue Folgen dort oder als eigener Empfänger, nicht als direkter Aufruf an der Quelle.
+- Gesendet wird: AEGIS_ATTACKED, AEGIS_DESTROYED, VEHICLE_DESTROYED (Transporter), CIVILIAN_RESCUED, CIVILIAN_INJURED, BUILDING_DAMAGED, MISSION_COMPLETED (Missionen, Einsätze, Rennen), DISTRICT_LOCKDOWN, PLAYER_IDENTIFIED, PLAYER_ESCAPED, ITEM_PURCHASED. Die übrigen Arten haben noch keine Quelle.
+- Nicht auf dem Bus: Wahrnehmung je Bild (`melde('explosion'|'kampf')` an Verkehr, Tauben, Bewohner) und Treffer im Gefecht.
+
 ## Gemeinsame Grundlage für Weltobjekte (geplant)
 Justins Handbuch nennt Bausteine wie `InteractableObject`, `DamageableComponent` und `ObjectState`. Wir haben kein Komponentensystem. Vorschlag: denselben Zweck mit dem erfüllen, was es gibt, und keine zweite Verwaltung daneben bauen.
 

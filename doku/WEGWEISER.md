@@ -36,7 +36,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
-| Open World 2.0: Bestand, Ereigniswege, World Event Bus | `doku/technical/OPEN_WORLD_2_BESTAND.md` | `vorgaben/open-world-2.md` |
+| Open World 2.0: Bestand; World Event Bus (Ereignisse senden und hören) | `doku/technical/OPEN_WORLD_2_BESTAND.md`, `quelle/weltbus.js`, `weltfolgen.js` | `vorgaben/open-world-2.md` |
 | Ganze Karte | `quelle/stadtplan.js`, `stadtdaten.js` (feste Häuser und Straßendinge), `brooklyn.js` | `world/WORLD_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
@@ -56,7 +56,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer über dem Friseur) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
-| Noras Kiosk, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
+| Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
+| Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |

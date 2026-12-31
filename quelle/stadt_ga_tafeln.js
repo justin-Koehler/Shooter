@@ -1,5 +1,6 @@
 // Signs, posters and dials of Grand Avenue: one canvas, one mesh. Every entry is painted once: [width, height, draw(x, w, h)].
 import * as THREE from 'three';
+import { raumStoff } from './raumlicht.js';
 
 const T = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
 export const satz = (x, t, w, h, { y = h / 2, gr = h * 0.72, c = '#fff0d2', dick = 800, f = T, breit = 0.92, kippe = '' } = {}) => { let g = gr; do { x.font = `${kippe} ${dick} ${g}px ${f}`; g -= 2; } while (g > 8 && x.measureText(t).width > w * breit); x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, w / 2, y); };
@@ -41,7 +42,11 @@ export function tafelNetz(L) {
   for (const n of da) { const [w, h] = TAFELN[n]; if (x0 + w > W) { x0 = 0; y0 += hoch + 4; hoch = 0; } lage[n] = [x0, y0, w, h]; x0 += w + 4; hoch = Math.max(hoch, h); } const H = c.height = Math.ceil((y0 + hoch) / 256) * 256, x = c.getContext('2d');
   for (const n of da) { const [a, b, w, h] = lage[n]; x.save(); x.beginPath(); x.rect(a, b, w, h); x.clip(); x.translate(a, b); TAFELN[n][2](x, w, h); x.restore(); }
   const p = [], nrm = [], uv = [], ix = [], v = new THREE.Vector3(), q = new THREE.Vector3();
-  for (const s of L) { const [a, b, w, h] = lage[s.name], i = p.length / 3; for (const [u, t] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { v.set(s.x + (u - 0.5) * s.b, s.y + (t - 0.5) * s.h, s.z).applyMatrix4(s.m); p.push(v.x, v.y, v.z); q.set(0, 0, 1).transformDirection(s.m); nrm.push(q.x, q.y, q.z); uv.push((a + 1 + u * (w - 2)) / W, 1 - (b + 1 + (1 - t) * (h - 2)) / H); } ix.push(i, i + 1, i + 2, i, i + 2, i + 3); }
+  for (const s of L) {   // s.r: a label wrapped round a body of that radius, s.x/s.z the axis, s.b the length of the arc
+    const [a, b, w, h] = lage[s.name], i = p.length / 3, n = s.r ? 6 : 1;
+    for (let k = 0; k <= n; k++) { const u = k / n, w_ = s.r ? (u - 0.5) * s.b / s.r : 0; q.set(Math.sin(w_), 0, Math.cos(w_)).transformDirection(s.m); for (const t of [0, 1]) { v.set(s.r ? s.x + Math.sin(w_) * s.r : s.x + (u - 0.5) * s.b, s.y + (t - 0.5) * s.h, s.r ? s.z + Math.cos(w_) * s.r : s.z).applyMatrix4(s.m); p.push(v.x, v.y, v.z); nrm.push(q.x, q.y, q.z); uv.push((a + 1 + u * (w - 2)) / W, 1 - (b + 1 + (1 - t) * (h - 2)) / H); } }
+    for (let k = 0; k < n; k++) { const j = i + k * 2; ix.push(j, j + 2, j + 3, j, j + 3, j + 1); }
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.16, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })); me.name = 'ga_tafeln'; me.receiveShadow = true; return me;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.16, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })); raumStoff(me.material); me.name = 'ga_tafeln'; me.receiveShadow = true; return me;
 }

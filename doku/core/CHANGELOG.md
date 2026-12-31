@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Noras Kiosk innen neu** (Justin, 31.12.): Verpackungen mit eigener Form und Marke in Regalfächern, eigenes Licht (Sonne durch die Schaufenster mit Markisenschatten, Lampen, türkise Kühlschränke), dunkles Holz und Kirschrot, Kasse mit ihren Kleinigkeiten, Katze, Pinnwand des Viertels, rot-weiße Markisen.
+- **World Event Bus** (Open World 2.0 Phase 2, 31.12.): Spielsysteme melden Ereignisse an eine Stelle; Fahndung, Beute, Lohn, Vertrauen und Nachrichten hören dort zu. Im Spiel soll sich nichts anders verhalten.
 - **Meridian Bank** (Justin, 31.12.): begehbare Bank an Water Street / Fulton Avenue gegenüber dem Revier, mit Vorplatz und Brunnen, Schalterhalle, Galerie, Büros, Schließfächern, Tresorraum mit runder Tür und Hintertür zum Hof. Kundschaft, Personal und ein Wachroboter; Konto am Schalter und an den Automaten. Bei Alarm schließen die Schalter, die Kundschaft duckt sich. Überfälle gibt es noch nicht.
 - **Zwei Fehler aus der Bestandsaufnahme Open World 2.0** (31.12.): Wer „Seven Seconds“ verlässt, bekommt „First Response“ nicht mehr erneut bezahlt; Bewohner hören jede Explosion nur noch einmal.
 - **Erste eigene Wohnung** (Justin, 31.12.): das Zimmer über Sal’s Barber kaufen (1.500 ₵), betreten, dort ruhen und speichern, für 600 ₵ (Vorschlag) einrichten; Funke, Ori und Chalk hinterlassen je eigene Sachen.
