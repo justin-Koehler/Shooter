@@ -321,6 +321,7 @@ export function baueChalk(c) {
     const taste = eingabe.war('waffe1'); if (!taste && !(eingabe.feuer && !klick)) { klick = klick || eingabe.feuer; return; }
     klick = eingabe.feuer; blick(); const a = gefecht.abfrage(_o, _d, 10), K = a.kasten;
     if (a.art !== 'welt' || a.t > 9.999 || !a.normale || (K && (K.fangt || K.robot || K.rand || K.auto)) || !flach(a.punkt, a.normale) || !motive.spruehe(motive.wahl, a.punkt, a.normale, spieler.gier)) { klang.leer(); anzeige.hinweis('Aim at a flat wall or the ground', 1.2); return; }
+    gefecht.gemalt = (gefecht.gemalt || 0) + 1;   // the artists notice (ansehenspiel.js)
     motive.zeige(false); eingabe.rad = null; stoss(0.45, 5200, 0.14, 'highpass', 0.7);
   }
 
