@@ -132,7 +132,7 @@ export function pose(g, v, az, t, dt = 0.1) {
     }
     const a = tut(az, v, t, p, alt); if (a) { r = a.r || (sitzt ? SCHOSS : LOCKER); l = a.l || (sitzt ? SCHOSS : LOCKER); }
     if (v.gruss && !sitzt && v.nr % 3 === 0) r = [[0.9, 0.1, -0.2], [0.1 + Math.sin(t * 8) * 0.35, 1, -0.12]];
-    if (v.sprung > 0) r = l = [[1, 0.15, 0], [0.7, 0.75, -0.1]];
+    if (v.sprung > 0 || v.stolper > 0) r = l = [[1, 0.15, 0], [0.7, 0.75, -0.1]];
     const atem = Math.sin(t * 1.9 + p) * 0.012;                 // breathing lifts the shoulders
     O.position.y += atem * 0.5; P.position.y += atem * 0.5;
     arm(O, T.unterarm_r, r, 1, wie); arm(P, T.unterarm_l, l, -1, wie);
@@ -142,6 +142,8 @@ export function pose(g, v, az, t, dt = 0.1) {
         liest ? 0 : Math.sin(t * 0.23 + p * 1.7) * Math.sin(t * 0.11 + p) * 0.45, ruht ? h.neig : 0);
     }
   }
+  // eyes on something: the head turns, the shoulders follow a little
+  if (T.kopf && az !== 'tippen' && az !== 'zeitung' && Math.abs(v.kopf || 0) > 0.04) { T.kopf.rotation.y = v.kopf; if (T.rumpf && ruht) T.rumpf.rotation.y += v.kopf * 0.2; }
   if (!ding && geht && v.unterwegs && v.nr % 5 === 1 && v.angst <= 0) { ding = 'tasche'; O.rotation.x *= 0.25; if (T.unterarm_r) T.unterarm_r.rotation.x = 0.08; }
   ueberblende(g.userData, [O, P, T.unterarm_r, T.unterarm_l, T.bein_r, T.bein_l, T.rumpf, T.kopf], `${az}|${sitzt}|${geht}`, dt);
   halte(innen, T, ding);
