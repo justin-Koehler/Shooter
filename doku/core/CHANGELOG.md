@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Zwischensequenzen entfernt** (Justin): kein Vorspann, kein Startfilm, keine Szenen und Kamerafahrten mehr; Missionen beginnen direkt im Spiel, die Sätze daraus kommen als Funk. Mit den Szenen sind auch die zerstörte Fassade und der Hauseinsturz in Mission 01 weg.
+- **Chalk: Radierer nur noch für saubere Löcher** (Justin, 31.12.): Keine Nische, nichts hoch oben in der Wand und nichts in den Hang hinein, sonst „No way through here“ ohne Abklingzeit. Geht ein Loch zu, während er darin steht, landet er nie in einer Wand.
 - **Chalk: Ball, Hand und Stern** (Justin, 31.12.): Der Ball trifft härter und schubst Gegner beim Überrollen und Platzen weg, große weniger weit. Die Hand hält den Stern sichtbar zwischen den Fingern und wirft ihn, wohin Chalk zielt; ohne Hand landet er nur knapp vor ihm. Weiten in `quelle/chalk.js`.
 - **Straße vor Station 9 aufgeräumt** (Justin, 31.12.): Bus, umgekippter Lieferwagen, umgestürzter Baum, Asphaltplatte, Gerüst, Baustelle, geteiltes Auto und zwei Parkwagen sind weg; weniger Dampf, Laub, fliegende Blätter, Notkabel, Tüten und Fahrräder
 - **Patch, Ballast und Button ausgeblendet** (Justin, 31.12.): spielbar und sichtbar sind Funke, Chalk und Ori; alte Spielstände und `?held=`-Links fallen auf Funke zurück. Der Code bleibt, die Liste `ARCHIV` in `quelle/heldenkonfig.js` holt sie zurück.
