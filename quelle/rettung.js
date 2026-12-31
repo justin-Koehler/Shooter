@@ -2,6 +2,7 @@
 // stages with the axe, the weight handed over with two knocks, and the driver carried to safety. The last three are
 // 'szene' steps (kampagne.js) that any mission can use again; the pictures are in rettungbild.js.
 import * as B from './rettungbild.js';
+import { handPose, KLOPF_DAUER } from './rettunghand.js';
 
 export const SPRECHER = { kollege: { name: 'Firefighter', farbe: '#ffb070' }, daniel: { name: 'Daniel', farbe: '#e8dcc0' } };
 
@@ -73,10 +74,11 @@ const SZENEN = {
       if (!druck) return true;
       const was = u.druecke();
       if (was === 'greifen') { B.griff(S); S._funk(...Z.hast); }
-      else { B.klopf(S); if (was === 'uebergeben') { B.loslassen(S); S._funk(...Z.habIhn); S.karte.griff(null); } }
+      else { s.klopfZeit = KLOPF_DAUER; B.klopf(S); if (was === 'uebergeben') { B.loslassen(S); S._funk(...Z.habIhn); S.karte.griff(null); } }
       return true;
     },
     schritt(S, s, dt) {
+      if (s.klopfZeit > 0) s.klopfZeit -= dt;
       if (s.last.schritt(dt)) S._funk(...Z.zweimal);
       return s.last.fertig && (s.nach += dt) > 1.2;
     },
@@ -91,6 +93,7 @@ const SZENEN = {
     schritt(S, s, dt) {
       if (!s.traegt) {
         s.zug = Math.max(0, s.zug + (s.haelt ? dt / 1.6 : -dt * 0.6)); s.haelt = false;
+        B.zieht(S, s.zug);
         if (s.zug < 1) return false;
         s.traegt = true; S.karte.griff(null); B.raus(S);
         S.d.lauf.kampagne.funkListe.push(...WEG.map(zeile));
@@ -123,5 +126,8 @@ export const RETTUNGSTEIL = {
   takt(S, dt) {
     if (S.rettung?.getragen && szene(S)?.d.szene !== 'trage') { S.rettung.getragen = false; S.tempoF = 1; }   // left or restarted while carrying
     B.takt(S, dt);
+    // Jonas' own hands (rettunghand.js); main.js shows them
+    const s = szene(S), k = S.d.spieler?.k;
+    S.handPose = s && k ? handPose(s.d.szene, s, S.uhr, abstand(k, TUER) <= 2.4) : null;
   },
 };
