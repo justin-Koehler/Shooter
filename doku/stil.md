@@ -116,7 +116,6 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `anzeige.funk(sprecher, text, wer)`: Funk mit Bild des Sprechers (`FUNKBILD` in `quelle/hudportraet.js`), der eigene Held spricht ohne Bild, lange Texte werden zu Seiten. `anzeige.rede(name, text, dauer, farbe)`: Rufe von Gegnern, unten Mitte.
 - `anzeige.waffe({ zahl, max, hitze, stufe, knapp, axt, kombo })`, `anzeige.neben([...])`: Waffe und kleine Zusatztasten.
 - `anzeige.bossAuftritt(boss, kurz)` zeigt das Banner (1,45 s, kurz 0,75 s) und gibt die Dauer zurück. `anzeige.boss(boss)`: eine Platte je Phase nach `boss.grenzen`. Neuer Boss: Bild und Zeichen in `quelle/hudboss.js`.
-- Bilder aller HUD-Zustände: `node werkzeuge/hudbilder.mjs <ordner> [namen]`.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.
 
 ## Licht, Schatten und Material der Umgebung (Environment Review, 30.12. 14:29)

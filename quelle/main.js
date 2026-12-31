@@ -81,7 +81,6 @@ import { Sendung } from './sendung.js';
 import { Gefecht } from './gefecht.js';
 import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
-import { hitzeStufe } from './hudruhe.js';
 import { Menue } from './menue.js';
 import { Lobby } from './lobby.js';
 import { Menuebuehne } from './menuebuehne.js';
@@ -243,12 +242,11 @@ async function start() {
   klang.stufe(stufe);
   { let mix = {}; try { mix = JSON.parse(merk.hol('mix')) || {}; } catch (e) { /* noch nichts gemerkt */ } for (const n of REGLER) if (mix[n] !== undefined) klang.regler(n, mix[n]); }
   const anzeige = new Anzeige();
-  anzeige.tasten(eingabe.belegung, tastenName);
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, leute: mLeute, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
   // game feel (gefuehlbild.js): shake, FOV kick, hit-stop, pickups, multi-kills, jump/sprint/menu/objective sounds – other modules call spiel.gefuehl
   const gefuehl = gefecht.gefuehl = new Gefuehlbild({ scene, spieler, klang, anzeige, halt: (s) => { haltBild = Math.max(haltBild, s); } });
   { const g = klang.geschafft.bind(klang); klang.geschafft = () => { g(); schuss.sieg(); }; }   // Funke dreht nach einem Sieg das Gewehr
-  anzeige.beiZiel = () => gefuehl.ton('ziel'); anzeige.beiHeil = () => gefuehl.ton('heil'); anzeige.beiUlti = () => gefuehl.ton('einrasten'); anzeige.beiBereit = () => gefuehl.ton('bereit'); anzeige.beiBruch = () => gefuehl.ton('platte');
+  anzeige.beiZiel = () => gefuehl.ton('ziel'); anzeige.beiHeil = () => gefuehl.ton('heil'); anzeige.beiUlti = () => gefuehl.ton('einrasten'); anzeige.beiBereit = () => gefuehl.ton('bereit');
   // buildings you can enter: cellars and shafts below 0, and the walk graph for robots
   for (const b of W.innen || []) raum.gruben.push(...(b.gruben || [])); if (GB && GB.gelaende) raum.gelaende = GB.gelaende;
   gefecht.schlacht.innen = W.innen || [];
@@ -568,8 +566,8 @@ async function start() {
   netz.an('sw', (m) => { if (lauf.art === 'mit') gefecht.fernGenommen(m.x, m.z); });
   netz.an('ke', (e) => {
     if (lauf.art !== 'mit') return;
-    if (e.typ === 'start') { anzeige.mission(e.kapitel, e.titel); anzeige.banner(e.titel, '', 3.4); klang.fanfare(); }
-    else if (e.typ === 'geschafft') { anzeige.banner('Mission complete', e.titel, 3.4, 'blau'); klang.geschafft(); held.heile(100); ereignisse.leeren(); }
+    if (e.typ === 'start') { anzeige.mission(e.kapitel, e.titel); klang.fanfare(); }
+    else if (e.typ === 'geschafft') { klang.geschafft(); held.heile(100); ereignisse.leeren(); }
     else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
     else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `They took a civilian – ${e.rest} left. Stop the pairs at the monument!` : 'The civilians are gone', 2.4);
     else if (e.typ === 'gescheitert') anzeige.hinweis('Funke fell – back at the last safe point', 3);
@@ -643,11 +641,11 @@ async function start() {
     });
   };
   let wahl = liesWahl(merk.hol('anzeige'));
-  const nimmWahl = (w) => { wahl = w; wende(sichtWahl(w, spiel.heldId), document.documentElement); anzeige.masse(WAHLMASS[w.hud]); anzeige.dauernd(w.hudArt === 'immer'); [bild.raster, bild.effekte] = comicKraft(w); };
+  const nimmWahl = (w) => { wahl = w; wende(sichtWahl(w, spiel.heldId), document.documentElement); anzeige.masse(WAHLMASS[w.hud]); [bild.raster, bild.effekte] = comicKraft(w); };
   spiel.nimmWahl = () => nimmWahl(wahl); nimmWahl(wahl);
   const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl: sichtWahl(wahl, spiel.heldId), flugsicht: merk.hol('flugsicht') || 'hinten', wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: schw.name, hilfe: schw.hilfeAn, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
     empfZiel: eingabe.empfZiel, sicht: spieler.sicht, dynsicht: spieler.sichtDynamisch, autosprint: autoSprint, autolade: Blaster.selbst, zielart: zielUm ? 'um' : 'halten', tasten: eingabe.belegung });
-  const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); anzeige.tasten(b, tastenName); einstellInfo(); };
+  const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); einstellInfo(); };
 
   const aegisD = { gefecht, anzeige, klang, held, spieler, fertig: () => zumMenue(), marke: (p) => { lauf.marke = p; }, glut: () => spiel.heldId === 'funke' && brenner.weiss, lebenVoll: () => held.max };
   const aegisTest = new AegisLauf(aegisD), patrouille = new Patrouille(aegisD); let aegisLauf = aegisTest;   // both share lauf.aegis
@@ -870,7 +868,7 @@ async function start() {
       anzeige.hinweis('Back next to Funke', 2.5);
       return;
     }
-    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { if (wieder === 'vorn' || wieder === 'aus') { lauf.kampagne.vonVorn(); if (offen && offen.an) offen.w.s.sicher = null; else if (lauf.lockdown) merk.setz(lauf.lockdown.id, ''); anzeige.banner('No revivals left', 'The mission starts over', 3.4, 'rot'); } else { lauf.kampagne.gescheitert(); anzeige.hinweis(schw.rest === null ? 'Back at the last safe point' : schw.rest ? `Back at the last safe point · ${schw.rest} ${schw.rest === 1 ? 'revival' : 'revivals'} left` : 'Back at the last safe point · last chance', 3); } if (koop.wirt()) netz.sende('ke', { typ: 'gescheitert' }); }
+    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { if (wieder === 'vorn' || wieder === 'aus') { lauf.kampagne.vonVorn(); if (offen && offen.an) offen.w.s.sicher = null; else if (lauf.lockdown) merk.setz(lauf.lockdown.id, ''); anzeige.hinweis('No revivals left · the mission starts over', 3.4); } else { lauf.kampagne.gescheitert(); anzeige.hinweis(schw.rest === null ? 'Back at the last safe point' : schw.rest ? `Back at the last safe point · ${schw.rest} ${schw.rest === 1 ? 'revival' : 'revivals'} left` : 'Back at the last safe point · last chance', 3); } if (koop.wirt()) netz.sende('ke', { typ: 'gescheitert' }); }
     else gefecht.raeume();
   };
 
@@ -1451,7 +1449,7 @@ async function start() {
   const himmelBild = (dt, imMenue) => {
     himmel.kuppel.position.copy(kamera.position);
     if (!himmelFest) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
-      if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (referenz ? 'invasion' : menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : offen && offen.an ? offen.himmelsphase() : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art || !!(offen && offen.an && himmelArt && himmelArt !== 'menue'); himmelArt = lauf.art;
+      if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (referenz ? 'invasion' : menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : gefecht.bosse.some((b) => b.zustand !== 'wartet') ? 'vorfinale' : offen && offen.an ? offen.himmelsphase() : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art || !!(offen && offen.an && himmelArt && himmelArt !== 'menue'); himmelArt = lauf.art;
       himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
     }
     const rissKraft = rissFest >= 0 ? rissFest : himmel.riss;
@@ -1650,13 +1648,13 @@ async function start() {
         if (lauf.platz) infinity.ereignis(e);
         if (heldenspiel.aktiv && heldenspiel.aktiv.ereignis) heldenspiel.aktiv.ereignis(e);
         if (e.typ === 'gesammelt' && koop.wirt()) netz.sende('sw', { x: e.ding.x, z: e.ding.z });   // co-op: the guest's copy goes too
-        if (e.typ === 'bossErwacht') { if (!e.boss.vorgestellt) { const gesehen = 'boss_' + e.boss.name.toLowerCase(); anzeige.bossAuftritt(e.boss, merk.hol(gesehen) === '1'); merk.setz(gesehen, '1'); } klang.ducke('boss', 2); }   // vorgestellt: its cutscene (szene_goliath.js) has shown it; the scene before the title card: Zwischensequenzen
+        if (e.typ === 'bossErwacht') { klang.ducke('boss', 2); }
         else if (e.typ === 'bossPhase') { anzeige.hinweis((e.boss.sprueche && e.boss.sprueche.phase[e.boss.phase]) || e.boss.name + ' unleashes its full power', 2.8); }
         else if (e.typ === 'bossTaumelt') anzeige.hinweis((e.boss.sprueche && e.boss.sprueche.taumelt) || 'Stance broken – aim for the core!', 2.6);
         else if (e.typ === 'kuehlungZu') { anzeige.hinweis('COOLING CLOSED – it opens when Goliath overheats', 2); klang.geblockt(); }
         else if (e.typ === 'teilAb') { anzeige.hinweis({ schild: 'SHIELD DESTROYED', antrieb: 'DRIVE DAMAGED – it limps', kuehlung: 'COOLING DESTROYED' }[e.teil], 1.8); klang.marker(true); if (e.teil !== 'schild') gefecht.bild.explosion(e.g.k.x, e.g.k.y + (e.teil === 'antrieb' ? 1 : 3.8), e.g.k.z, 1.5); }
         else if (e.typ === 'seitenroute') { lauf.marke = [e.x, e.z]; anzeige.hinweis('A side route is open – finish it or slip past', 3.2); }
-        else if (e.typ === 'bossUmgangen') { lauf.marke = null; if (!musik.finale()) { musik.schnitt(2); klang.sieg(); } anzeige.sieg('Slipped past ' + e.boss.name); }
+        else if (e.typ === 'bossUmgangen') { lauf.marke = null; if (!musik.finale()) { musik.schnitt(2); klang.sieg(); } }
         else if (e.typ === 'schildBruch') { anzeige.hinweis('STANCE BROKEN', 1); klang.marker(true); }
         else if (e.typ === 'heilungAus') anzeige.hinweis('Repair interrupted', 0.9);
         else if (e.typ === 'schildWeg') { anzeige.hinweis('SHIELD SHATTERED', 1); klang.marker(true); }
@@ -1674,7 +1672,7 @@ async function start() {
         else if (e.typ === 'ruestungAb') klang.blech(Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) / 10, true);
         else if (e.typ === 'bossTot') {
           if (e.boss.ausgang) lauf.marke = null;
-          if (!gefecht.bosse.length) { if (!musik.finale()) { musik.schnitt(2); klang.sieg(); } anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
+          if (!gefecht.bosse.length) { if (!musik.finale()) { musik.schnitt(2); klang.sieg(); } zeitlupe = 1.8; }
         }
         else if (e.typ === 'spricht') {
           if (e.g && e.g.regel) continue;
@@ -1775,7 +1773,7 @@ async function start() {
           if (e.typ === 'leuteWeg') lauf.verloren = true;
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.mission(e.mission.nummer ?? e.mission.kapitel, e.mission.titel); klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }
           else if (e.typ === 'geschafft') {
-            anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); if (!musik.finale(false)) { musik.schnitt(3); klang.geschafft(); }
+            if (!musik.finale(false)) { musik.schnitt(3); klang.geschafft(); }
             held.heile(100); gefecht.raeume(); verkehr.fuellen(); ereignisse.leeren(true);
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }
@@ -1799,10 +1797,8 @@ async function start() {
       for (const g of schlacht.gegner) {
         const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; nah = g; }
       }
-      anzeige.boss(gefecht.bosse.find((b) => b.zustand !== 'wartet') || (lauf.platz && infinity.bossBild && infinity.bossBild()) || null);
       // the goal with its distance stands in the world, not in the corner
-      if (lauf.marke) anzeige.zielmarke({ x: lauf.marke[0], y: k.y + 1.7, z: lauf.marke[1] }, Math.hypot(lauf.marke[0] - k.x, lauf.marke[1] - k.z), false, kamera, _bv);
-      else if (nah && schlacht.gegner.length <= 3 && lauf.platz && lauf.platz.laeuft && !lauf.platz.drops.length) anzeige.zielmarke({ x: nah.k.x, y: nah.k.y + nah.a.h + 0.9, z: nah.k.z }, nd, true, kamera, _bv);
+      if (nah && schlacht.gegner.length <= 3 && lauf.platz && lauf.platz.laeuft && !lauf.platz.drops.length) anzeige.zielmarke({ x: nah.k.x, y: nah.k.y + nah.a.h + 0.9, z: nah.k.z }, nd, kamera, _bv);
       else anzeige.zielmarke(null);
       if (lauf.kampagne) anzeige.fortschritt(lauf.kampagne.anteil);
       anzeige.lage(nd, spiel.lage); if (eingabe.feuer) anzeige.ruhe.regung();
@@ -1810,12 +1806,11 @@ async function start() {
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       // missions on the small map: the same beam and golden cracks as in the open world (N shows the cracks again)
       if (lauf.art !== 'offen') {
-        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
+        weg.t += dt; const z = lauf.marke, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
         weg.still = los ? 0 : weg.still + dt; if (neu || eingabe.war('wo') || (los && weg.stand > 3)) weg.zeig = true; weg.stand = weg.still; weg.ziel = '' + z;
         Offenbild.prototype.fuehrung.call(weg, k, z, weg.zeig, (a, b) => raum.sicht(a[0], k.y + 0.5, a[2], b[0], k.y + 0.5, b[2])); weg.zeig = false;
       } else weg.g.visible = false;
       anzeige.leben(held);
-      anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke) {
         funkeAnzeige.schritt(dt, brenner, blaster); schuss.schwach = bild.wirkung.not; schuss.imKampf = bild.wirkung.kampf > 0;   // the rifle and the sleeve show the values (funkeanzeige.js); no lasting sparks
         const sehrHeiss = brenner.stufen >= FUNKE.hieb.welleAb;
@@ -1841,15 +1836,7 @@ async function start() {
     bild.vorn.sichtbar = waffeAn; schuss.halter.visible = waffeAn;
     const spalt = istFunke ? (zielt ? 3 : 7 + Math.min(10, spieler.tempo * 0.9)) + blaster.streuung * (zielt ? 160 : 520) : hA ? hA.spalt : 6;
     kreuz.style.setProperty('--spalt', spalt.toFixed(1) + 'px');
-    // the weapon corner: rounds and heat, or the axe with its combo and the heat stored in the blade
-    if (!imMenue) {
-      if (istFunke) {
-        const h = brenner.hitze / 100;
-        anzeige.waffe(ohneWaffe ? null : mitAxt || hiebLauf && !brenner.weiss ? { axt: true, kombo: mitAxt ? (axt.schlag ? axt.kette + 1 : 0) : hiebFolge.n % 3 + 1, hitze: mitAxt ? axtGlut : Math.max(axtGlut, hiebLauf.glut / FUNKE.ueberhitzen.stufen), stufe: hitzeStufe(mitAxt ? axtGlut : Math.max(axtGlut, hiebLauf.glut / FUNKE.ueberhitzen.stufen)) }
-          : { zahl: brenner.weiss ? '∞' : blaster.magazin, max: brenner.weiss ? 0 : blaster.groesse, knapp: blaster.magazin <= 6 && !brenner.weiss, laedt: blaster.laedt ? blaster.fortschritt : 0, hitze: brenner.weiss ? 1 : h, stufe: hitzeStufe(h, brenner.weiss, brenner.ueberhitzt && brenner.stufen >= FUNKE.ueberhitzen.stufen * 0.9) });
-        anzeige.neben([{ heiss: brenner.stufen >= FUNKE.hieb.welleAb && !brenner.weiss }]);
-      } else { const m = hA && hA.munition; anzeige.waffe(m ? { zahl: m.zahl, max: m.max, knapp: m.knapp, hitze: m.hitze ?? null, stufe: m.stufe || 'kalt', laedt: m.laedt ?? m.balken, einheit: m.einheit, marke: m.marke, bild: m.bild } : null); }
-    }
+    if (!imMenue) anzeige.nahkampf(istFunke && !ohneWaffe && !!(mitAxt || hiebLauf && !brenner.weiss));   // axe out: brackets instead of the cross
     // Schadenszahlen: jeder Treffer dieser Runde; die Zahl folgt dem Roboter, solange er lebt
     if (!imMenue) {
       // Funke's heat shows in his numbers: warm, hot, glowing (plain hits only; head and core keep their colours)
@@ -1865,11 +1852,10 @@ async function start() {
     zahlenbild.zeige(zahlen.liste(), kamera);
     if (!imMenue) {
       anzeige.chips(hA ? hA.chips : funkeChips());
-      if (hA) anzeige.superkraft(hA.ulti.voll * 100, hA.ulti.bereit, hA.ulti.aktiv, handy ? '!' : 'Q', hA.ulti.teile);
+      if (hA) anzeige.superkraft(hA.ulti.voll * 100, hA.ulti.bereit, hA.ulti.aktiv);
       else if (istFunke) {
         const st = brenner.glutStand;
-        anzeige.superkraft(st / 6 * 100, false, brenner.weiss ? st / 6 : 0, 'AUTO');
-        if (anzeige.zellen) anzeige.zellen(st, brenner.weiss ? 'aktiv' : 'laden');
+        anzeige.superkraft(st / 6 * 100, false, brenner.weiss ? st / 6 : 0);
         $('hud').classList.toggle('zielt', zielt); $('t-schild').classList.toggle('aktiv', zielt);
         schuss.zielt = zielt; zeigeAbprall();
       }

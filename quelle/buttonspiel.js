@@ -87,7 +87,7 @@ export function baueButton(c) {
       if (k.boden && v > 1) { weg += v * dt; if (weg > (b.aktiv ? 3.4 : 1.7)) { weg = 0; stoff(b.aktiv ? 0.7 : 0.16, b.aktiv ? 90 : 210); if (b.aktiv) { beben(0.14, 0.5); gefecht.bild.rauch.staub(k.x, k.z, 1.6, 1); } } }
     },
     ereignis(e) { if (e.typ === 'tot' && b.griff && b.griff.g === e.g) b.griff = null; },
-    bild(dt) { anzeige.neben([{ an: b.griffUhr <= 0 }]); bild.schritt(dt, b, { kamera, spieler, raum, extra: gefecht.extra, ruhig: !S().gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30) }); },
+    bild(dt) { bild.schritt(dt, b, { kamera, spieler, raum, extra: gefecht.extra, ruhig: !S().gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30) }); },
     anzeige() {
       const B = BUTTON, voll = Math.round(b.aktiv ? 100 : b.voll * 100), a = (uhr, ganz) => 1 - uhr / ganz;
       return {
