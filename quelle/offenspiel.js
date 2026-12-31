@@ -7,6 +7,8 @@ import { Wohnen } from './wohnungspiel.js';
 import { LOHN } from './geld.js';
 import { erkennt } from './fahndung.js';
 import { Fahndungswelt } from './fahndungswelt.js';
+import { Drohnenjagd, JAGD } from './jagddrohnen.js';
+import { jagdFigur } from './drohne.js';
 import { Durchsagen } from './stadt_propaganda.js';
 import { OffeneWelt, MISSION, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, medaille, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN, PERSONEN, ALARM } from './offenplan.js';
@@ -31,13 +33,14 @@ const vonAegis = (g) => !g.a.hollow && !g.friedlich;
 // In the free city AEGIS leaves you alone until you do something to it (Justin, 31 Dec): peaceful while nobody is wanted and you
 // have not touched that robot. Missions and arenas are not the free city.
 const HOERT = 22;   // metres a unit at peace hears a shot
-export function friede(gegner, an) { for (const g of gegner) g.ruht = an && !g.gereizt && !g.boss && vonAegis(g); }
+export function friede(gegner, an) { for (const g of gegner) g.ruht = an && !g.gereizt && !g.boss && !g.a.jagd && vonAegis(g); }
 
 export class Offenspiel {
   // d: everything of the game it needs (see main.js)
   constructor(d) {
     this.d = d; this.karte = new Offenkarte({ GB: d.GB, handy: d.handy, taste: d.taste, klang: d.klang }); this.k = {};
     this.boden = (x, z) => { const s = x.toFixed(1) + '|' + z.toFixed(1); if (s in this.k) return this.k[s]; const q = { x, y: (hoeheBei(x, z) || 0) + 3, z, vy: 0, r: 0.3, h: 1.7, boden: false }; d.raum.bewege(q, 0, 0, 1e-4); for (let i = 0; i < 40 && !q.boden; i++) d.raum.bewege(q, 0, 0, 0.05); return (this.k[s] = q.y); };
+    this.jagd = new Drohnenjagd();
     this.fahndung = new Fahndungswelt(d.scene, this.boden, d.klang);
     this.bild = new Offenbild(d.scene, { leute: d.leute, helden: d.helden, figurStoff: d.figurStoff, boden: this.boden, funken: d.funken, stufe: () => d.spiel.stufe, kamera: d.kamera || d.spiel.kamera, wirkung: d.bild.wirkung });
     this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
@@ -289,11 +292,11 @@ export class Offenspiel {
 
   // after everything moved
   schritt(dt) {
-    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); const A = this.alarm, L0 = A.suche.letzte; this.fahndung.schritt(dt, A.stufe, !A.gesehen && L0 || k, d.spiel.heldId, VIERTEL[viertelBei((L0 || k).x, (L0 || k).z)].name); this._wehr(dt);   // the drones circle where they think you are
+    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); const A = this.alarm, L0 = A.suche.letzte; this.fahndung.schritt(dt, A.stufe, d.spiel.heldId, VIERTEL[viertelBei((L0 || k).x, (L0 || k).z)].name); this._wehr(dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
     friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && this.alarm.stufe < 2); this._streifen(dt); this._anfahrt(dt);   // at Suspicion the weapons stay down
-    d.gefecht.schlacht.suche = L.art === 'offen' && W.offen ? this._suchZiel ||= (g) => this.alarm.stufe && g.a.aegis && !g.a.hollow && !g.ruht ? (g.fahndet = true, this.alarm.suche.ziel(g, ALARM[this.alarm.stufe].radius)) : null : null;
+    d.gefecht.schlacht.suche = L.art === 'offen' && W.offen ? this._suchZiel ||= (g) => this.alarm.stufe && (g.a.aegis || g.a.jagd) && !g.a.hollow && !g.ruht ? (g.fahndet = true, this.alarm.suche.ziel(g, ALARM[this.alarm.stufe].radius)) : null : null;
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._melde(dt);
     // signs over heads
     if (frei) this._schilder(ort);
@@ -369,12 +372,30 @@ export class Offenspiel {
       this._horchen(k); const g = G.find((q) => q.gereizt && vonAegis(q));   // you touched one of them
       if (g) this._sage('AEGIS_ATTACKED', { ziel: d.spiel.bus.kennung(g, 'aegis'), ort: k });
     }
+    this._drohnen(dt, k);
     for (const e of A.schritt(dt, { gesehen: this.gesehen, sicher: !!this.sicherHier && !this.gesehen, unten: k.y < -1.5 || k.y > this.boden(k.x, k.z) + 5 || k.y > 6.5, held: k })) {
       if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 3) this._sage('DISTRICT_LOCKDOWN', { ort: k }); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); } else if (e.stufe === 0) { this._sage('PLAYER_ESCAPED', { ort: k }); for (const g of G) g.gereizt = false; A.suche.neu(); d.anzeige.hinweis('They lost you', 2.4); } }
-      else if (d.gefecht.lebend() + (this.anfahrt?.wartet() || 0) - G.filter((g) => g.ruht).length + e.arten.length <= 10) this._trupp(e.arten);
+      else if (this._truppen() + (this.anfahrt?.wartet() || 0) - G.filter((g) => g.ruht).length + e.arten.length <= 10) this._trupp(e.arten);
     }
     if (!A.stufe) this._abzug(k);
   }
+  // the pursuit drones (jagddrohnen.js): they fly in one after the other, and shooting them all and getting away loses them
+  _drohnen(dt, k) {
+    const d = this.d, A = this.alarm, q = ALARM[A.stufe], ort = A.suche.letzte || k, fern = (g) => Math.hypot(g.k.x - k.x, g.k.z - k.z);
+    const D = d.gefecht.schlacht.gegner.filter((g) => g.a.jagd && g.leben > 0);
+    for (const g of D) {
+      g.heim = q.drohnen ? 0 : (g.heim || 0) + dt;   // called off: it climbs away
+      g.irrt = fern(g) > 90 ? (g.irrt || 0) + dt : 0;
+      if (g.heim > 4 || g.irrt > 5) d.entferneGegner(g);
+    }
+    const e = this.jagd.schritt(dt, { soll: q.drohnen || 0, nach: q.nachschub, leben: D.length, nah: D.filter((g) => fern(g) < JAGD.nah).length, gesehen: this.gesehen, abstand: Math.hypot(k.x - ort.x, k.z - ort.z) });
+    if (e.verloren) A.hitze = 0;
+    if (!e.eine) return;
+    const w = Math.random() * 6.2832, x = ort.x + Math.cos(w) * JAGD.fern, z = ort.z + Math.sin(w) * JAGD.fern;
+    d.gefecht.setze('jagddrohne', x, z, { y: k.y + 14, figur: jagdFigur });
+  }
+  // ground units on the field (the drones have their own count)
+  _truppen() { return this.d.gefecht.lebend() - this.d.gefecht.schlacht.gegner.filter((g) => g.a.jagd).length; }
   // Suspicion: a shot near a unit at peace – the two nearest go and look, weapons down (chalk drawing never counts)
   _horchen(k) {
     const d = this.d; if (!d.eingabe.feuer || d.spiel.heldId === 'chalk' || (this.horchUhr || 0) > this.uhr) return;
@@ -411,7 +432,7 @@ export class Offenspiel {
     d.gefecht.wagen = an ? this._ziele ||= { treffer: (w, s) => this._wagenGetroffen(this.anfahrt.treffer(w, s)), knall: (x, y, z, r, s) => this.anfahrt.knall(x, y, z, r, s).forEach((e) => this._wagenGetroffen(e)) } : null;
     if (!A) return; const k = d.spieler.k;
     // a transporter on patrol near somebody wanted turns on them (Justin, 31 Dec)
-    if (an && this.alarm.stufe && A.zahl('aegis') < ANFAHRT.hoechstens) { const w = A.V.liste.find((q) => q.typ === 'aegis' && !q.dienst && Math.hypot(q.x - k.x, q.z - k.z) < 45); if (w) A.uebernimm(w, d.gefecht.lebend() + A.wartet() + ANFAHRT.besatzung.length <= 10 ? ANFAHRT.besatzung : [], k); }
+    if (an && this.alarm.stufe && A.zahl('aegis') < ANFAHRT.hoechstens) { const w = A.V.liste.find((q) => q.typ === 'aegis' && !q.dienst && Math.hypot(q.x - k.x, q.z - k.z) < 45); if (w) A.uebernimm(w, this._truppen() + A.wartet() + ANFAHRT.besatzung.length <= 10 ? ANFAHRT.besatzung : [], k); }
     this._anDer ||= {
       setze: (art, x, z) => { const p = { x, y: this.boden(x, z) + 0.3, z, vy: 0, r: 0.6, h: 2, boden: false }; d.raum.bewege(p, 0, 0, 1e-4); d.gefecht.setze(art, p.x, p.z); },
       aussteigen: (x, z, blick) => { const f = polizistNetz(d.leute); f.position.set(x, this.boden(x, z), z); f.rotation.y = blick + Math.PI; d.scene.add(f); return f; },   // the officer looks along −z
@@ -435,7 +456,7 @@ export class Offenspiel {
   }
   abschuss(g) {
     const V = this.d.spiel.volk; if (V && V.melde && g.k) V.melde('besiegt', { x: g.k.x, y: g.k.y, z: g.k.z, stark: g.boss ? 1 : 0.5 });
-    if (vonAegis(g)) this._sage('AEGIS_DESTROYED', { ziel: this.d.spiel.bus.kennung(g, 'aegis'), ort: g.k, daten: { boss: !!g.boss, wache: !!this.wacht?.includes(g), frei: !!this.w.offen && this.d.lauf.art === 'offen' } });
+    if (vonAegis(g) && !g.a.jagd) this._sage('AEGIS_DESTROYED', { ziel: this.d.spiel.bus.kennung(g, 'aegis'), ort: g.k, daten: { boss: !!g.boss, wache: !!this.wacht?.includes(g), frei: !!this.w.offen && this.d.lauf.art === 'offen' } });
   }
   // races
   _rennen(q) { this.bild.erfolgWeg(); this.rennen = new Rennen(q); this.ein.ende(); this._raeumEinsatz(); this._ring(); }

@@ -1,5 +1,7 @@
 # Die ersten 20 Minuten
 
+**Überholt seit 31.12.:** Es gilt [der Masterprompt](../vorgaben/erste-20-minuten.md), der Stand steht in [ERSTE_20_BESTAND](../technical/ERSTE_20_BESTAND.md).
+
 **Stand 30.12.2026. Ziel von Justin (17:39): „die ersten 20 min richtig genial“.** Die Zeiten sind Zielzeiten, nicht gemessen. **Heute** beschreibt den Hauptstand samt Mission 02 mit Äxten und Wache, gelesen aus den Missionsdaten. **V** = Vorschlag.
 
 ## Faden
