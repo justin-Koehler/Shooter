@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Pixel & Pappe innen auf Kiosk-Niveau (Justin; `claude/project-thread-1v8uue`; `quelle/stadt_pixel_innen.js`, `raumlicht.js`, `stadt_laeden*.js`): Schritt 1 „der Raum“ (Comicregale mit sieben Ausgaben, Sammlervitrine, Spieltisch mit zwei Bewohnern, drei Automaten, eigenes Licht), **Justin prüft von Hand.** Offen: Automaten und Tischspiel spielbar (eigene Threads), Glockenton und Arcade-Klang, Besitzer schaut beim Eintreten hoch, Heldenfiguren erst nach Bekanntheit, Schaufenster wechselt.
 31.12.: Funke, Jackenschnitt (Justin; `claude/project-thread-j0orwc`; `werkzeuge/blender/funke_koerper.py`, `funke_geraet.py`, `modelle/helden.glb`): im Pull Request. Als Nächstes im selben Thread Materialien, dann Gewehr und Axt.
 
 31.12.: Funke neu, Schritt 1: Anatomie, Gesicht, Haare (Justin; `claude/project-thread-burztc`; `werkzeuge/blender/funke_*.py`, `helden_funke.py`, `modelle/helden.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Materialien, Gewehrhitze, Pose.
