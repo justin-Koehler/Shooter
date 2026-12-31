@@ -23,6 +23,7 @@ const TATEN = {
   MISSION_COMPLETED: (e) => {
     const id = String(e.targetId);
     if (id.startsWith('dash_') || id.startsWith('liefern_')) return { haendler: 4, volk: 1 };
+    if (id.startsWith('wehr_')) return { volk: 4, haendler: 2 };
     if (MISSIONEN[id]) return { volk: 3, forscher: 5 };   // STATION 9: the capsule
     return { volk: 3, aegis: 2, helios: 1 };
   },
