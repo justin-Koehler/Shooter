@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Riss im Bankraub** (Justin, 31.12.): statt der lila Klötze schiebt sich eine zweite, verschobene Version der Hallenwand aus dem Boden: gebrochene Steinstücke, goldene Bruchkanten, petrolfarbene Teile aus der anderen Fassung, ein blasses Echo daneben. Wege und Takt wie bisher; durch die Wand sieht man nicht mehr hindurch.
 - **Ferne Bewohner auf schwachen Rechnern** (31.12.): auf Niedrig und Kartoffel werden Menschen ab etwa 14 und 10 Metern vereinfacht gezeichnet; es sind nicht weniger.
 - **Wände, Höfe, Straßen** (Grafik-Umbau Phase 4, 31.12.): blinde Brandwände und Hofmauern tragen gemalte Geschichten (zugemauerte Fenster, alte Werbung, Wandbilder, Putzflicken, Fallrohre, Plakate); Rinnsteine und Fahrspuren; die dunklen Platten auf der Fahrbahn sind jetzt ausgebesserte Stellen; ein paar Räder, Bänke und Cafétische erzählen etwas.
 - **Mrs. Alvarez gemalt** (Justin, 31.12.): eigener Kopf (sehr alt, weißer Knoten) und eigene Kleidung (Schultertuch, Strickjacke, langer Rock).

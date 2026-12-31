@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Raubzug, BETROFFENE, BETROFFEN, TREFF, HELDENSAETZE, AUFGABEN, ZIVILISTEN, ZIFFERN, RAD, BEUTEORTE, TRUPPS, WAHLEN, NACHRICHT_NACH, inDerBank } from './raubzug.js';
 import { BANK, FL, setzeTresor } from './stadt_bank.js';
+import { risswand } from './risswand.js';
 import { KONTAKT } from './unterwelt.js';
 import { ALARM } from './offenplan.js';
 
@@ -157,23 +158,20 @@ export class Raubzugspiel extends Raubzug {
   _riss(dt) {
     const o = this.o, k = o.d.spieler.k, F = this._waende(true);
     if (!this.wand || !o.bild.dinge.includes(this.wand)) {
-      const g = new THREE.Group(), stein = new THREE.MeshStandardMaterial({ color: '#4a3a6a', emissive: '#813bdb', emissiveIntensity: 0.45, roughness: 0.7, transparent: true, opacity: 0.72 }), kante = new THREE.LineBasicMaterial({ color: '#ffbc48' });
-      const block = ([x0, x1, z0, z1]) => { const e = new THREE.BoxGeometry(x1 - x0, 2.6, z1 - z0), m = new THREE.Mesh(e, stein); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(e), kante)); m.position.set((x0 + x1) / 2, FL + 1.3, (z0 + z1) / 2); g.add(m); return m; };
-      g.userData.waende = [...WAENDE, TUER].map(block);
-      g.userData.brocken = Array.from({ length: 18 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12 + (i % 3) * 0.1, 0.1 + (i % 4) * 0.07, 0.18), stein); m.position.set(-25 + (i * 3.7) % 13, FL + 2 + (i % 5) * 0.4, -59 - (i * 2.9) % 8); g.add(m); return m; });
+      const g = new THREE.Group();
+      g.userData.waende = [...WAENDE, TUER].map(([x0, x1, z0, z1], i) => { const q = risswand(x1 - x0, 2.6, z1 - z0, 11 + i * 4); q.netz.position.set((x0 + x1) / 2, FL, (z0 + z1) / 2); g.add(q.netz); return q; });
       this.wand = o.bild._dazu(g, null, 'raubzug');
     }
-    this.t += dt; const u = this.wand.o.userData;
-    u.waende.forEach((m, i) => {
+    this.t += dt;
+    this.wand.o.userData.waende.forEach((q, i) => {
       let hoch;
       if (i < WAENDE.length) {
         hoch = (this.t / 12 + WAENDE[i][4]) % 1 < 0.5 && this.drin.phase !== 'beute';
         // never close on the player
         const [x0, x1, z0, z1] = WAENDE[i]; if (hoch && F[i].y0 < 0 && k.x > x0 - 0.8 && k.x < x1 + 0.8 && k.z > z0 - 0.8 && k.z < z1 + 0.8) hoch = false;
       } else hoch = !this.drin.getan.includes('tuer');
-      this._setze(F[i], hoch); m.visible = hoch;
+      this._setze(F[i], hoch); q.schritt(dt, hoch);
     });
-    u.brocken.forEach((m, i) => { m.rotation.x += dt * (0.3 + (i % 4) * 0.2); m.rotation.y += dt * 0.4; m.position.y = FL + 2 + (i % 5) * 0.4 + Math.sin(this.t * 1.3 + i) * 0.25; });
   }
   _ruhe() {
     const F = this._waende(false); F?.forEach((b) => this._setze(b, false)); setzeTresor(false);
