@@ -4,6 +4,7 @@
 // for times with `maler2`; the other times keep their old sky.
 import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
+import { wahl } from './farben.js';
 
 // sky by story phase; colours are what the player should see on the screen. ?himmel=<name> shows one.
 // luft: [above, upper, middle, horizon, towards the sun, near the sun, around the rift]; wolke: [top, edge, turn, underside, shade]
@@ -13,7 +14,7 @@ import { zufall as rng } from './zufall.js';
 const LUFT = ['#4266c5', '#528de0', '#87c4f1', '#d6c9ed', '#ffd2a0', '#fff2cb', '#9162dc'], WOLKE = ['#fff3de', '#ffd68a', '#f5bccb', '#bba7e4', '#8b98d8'];
 export const PHASEN = {
   fulton: { luft: LUFT, wolke: WOLKE, riss: 1, blitz: 4, platten: 0, sonne: 1, licht: [1, 1], stufe: 0.3 },
-  prolog: { luft: ['#2f6fd6', '#4a9cf0', '#8fd3f8', '#e6dcef', '#ffd9a0', '#fff4cf', '#9162dc'], wolke: ['#fff6e2', '#ffdc92', '#ffd2c4', '#c9bdec', '#9fb4e6'], riss: 0, blitz: 0, platten: 0, sonne: 1.1, licht: [1.05, 1], stufe: 0, stadt: ['#ffc880', '#8fb2f2', '#c49a88', '#cfe0f4'] },
+  prolog: { luft: ['#2f6fd6', '#4a9cf0', '#8fd3f8', '#e6dcef', '#ffd9a0', '#fff4cf', '#9162dc'], wolke: ['#fff6e2', '#ffdc92', '#ffd2c4', '#c9bdec', '#9fb4e6'], riss: 0, blitz: 0, platten: 0, sonne: 1.1, licht: [1.05, 1], stufe: 0, stadt: wahl(['#ffc988', '#8cb4d6', '#b89478', '#c8dcea'], ['#ffc880', '#8fb2f2', '#c49a88', '#cfe0f4']) },
   risse: { luft: LUFT, wolke: WOLKE, riss: 0.5, blitz: 1, platten: 0, sonne: 1, licht: [1, 1], stufe: 0.15 },
   invasion: { luft: ['#3a3fa8', '#5a62cc', '#9a8fe0', '#e0b4dc', '#ffbf9a', '#ffe6bd', '#8a3fe0'], wolke: ['#f4d9ee', '#ffc27a', '#d88fd0', '#8a62c8', '#5c4aa8'], riss: 1, blitz: 9, platten: 0.15, sonne: 0.8, licht: [0.85, 1], stufe: 0.5, stadt: ['#ffa05a', '#8f86e8', '#b46c86', '#c6b2e4'] },
   eskalation: { luft: ['#33308c', '#5450b4', '#8f74cc', '#d79ac8', '#ffa878', '#ffdca8', '#a040f0'], wolke: ['#e9c6e4', '#ffb464', '#b870c0', '#6c48ac', '#443a90'], riss: 1, blitz: 16, platten: 0.8, sonne: 0.65, licht: [0.7, 0.95], stufe: 0.75, stadt: ['#ff8c4e', '#8a70e2', '#aa5c80', '#b698d8'] },

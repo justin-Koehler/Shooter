@@ -5,21 +5,21 @@ import { BEUTE, WARE, verkaufe } from './geld.js';
 import { LAEUFE } from './offenplan.js';
 import { medaille, MISSION } from './offenwelt.js';
 import { lokalGA } from './stadt_grandavenue.js';
-import { Keller } from './kellerspiel.js';
+import { Daheim } from './daheimspiel.js';
 
 const welt = (w, [x, z]) => lokalGA(hausVon(w).s, x, z);
 const blickt = (von, nach) => Math.atan2(von[0] - nach[0], von[1] - nach[1]);   // the player looks along -z
 
 export class Wohnen {
   // o: the open world (offenspiel.js), after its Handel
-  constructor(o) { this.o = o; this.seite = null; this.netz = o.wohnNetz ||= bauWohnungen(o.bild.g, WOHNUNGEN); this.keller = new Keller(this, 'keller'); this.zeigeBild(); }
-  schritt(dt) { this.keller.schritt(dt); }
+  constructor(o) { this.o = o; this.seite = null; this.netz = o.wohnNetz ||= bauWohnungen(o.bild.g, WOHNUNGEN); this.heime = Object.keys(WOHNUNGEN).filter((id) => WOHNUNGEN[id].daheim).map((id) => new Daheim(this, id)); this.zeigeBild(); }
+  schritt(dt) { for (const h of this.heime) h.schritt(dt); }
   get s() { return this.o.handel.s; }
   // for tools and tests: the data, a place in the world, the two heights of a flat
   daten(id) { return WOHNUNGEN[id]; }
   welt(id, p) { return welt(WOHNUNGEN[id], p); }
   hoehe(id) { const h = hausVon(WOHNUNGEN[id]); return { strasse: h.y, raum: h.raum }; }
-  zeigeBild() { for (const [id, n] of Object.entries(this.netz)) { const q = stufe(this.s, id); n.stufen.forEach((m, i) => { m.visible = q === i + 1; }); n.schild.visible = !q; } this.zeigeHeld(); this.stelleAus(); this.keller?.zeigeBild(); }
+  zeigeBild() { for (const [id, n] of Object.entries(this.netz)) { const q = stufe(this.s, id); n.stufen.forEach((m, i) => { m.visible = q === i + 1; }); n.schild.visible = !q; } this.zeigeHeld(); this.stelleAus(); for (const h of this.heime || []) h.zeigeBild(); }
   zeigeHeld() { const held = this.o.d.spiel.heldId; for (const [id, n] of Object.entries(this.netz)) { const da = stufe(this.s, id) > 0; for (const [wer, m] of Object.entries(n.helden)) m.visible = da && wer === held; } }
   // the shelf: one cup per race medal, one plaque per finished mission, one piece per collectable
   pokale() {
@@ -39,7 +39,7 @@ export class Wohnen {
     if (this.o.d.lauf.art !== 'offen') return null;
     const k = this.o.d.spieler.k; this.zeigeHeld();
     for (const [id, w] of Object.entries(WOHNUNGEN)) {
-      if (w.keller) { const t = this.keller.nah(k); if (t) return t; continue; }
+      if (w.daheim) { const t = this.heime.find((h) => h.id === id).nah(k); if (t) return t; continue; }
       const h = hausVon(w), y = h.raum, da = (p, r) => { const [a, b] = welt(w, p); return Math.hypot(k.x - a, k.z - b) < r; }, q = stufe(this.s, id);
       if (Math.abs(k.y - y) < 1.5) {
         if (w.terrasse) { const T = terrassenTuer(w); if (q && da(T.innen, 0.9)) return { text: 'Step onto the terrace', tu: () => this.tritt(w, T.aussen, 1) }; if (da(T.aussen, 0.9)) return { text: 'Back inside', tu: () => this.tritt(w, T.innen, -1) }; }
@@ -62,7 +62,7 @@ export class Wohnen {
   }
   oeffne(id) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.seite = id; this.zeige(); }
   zeige() {
-    if (this.keller.zeige(this.seite)) return;
+    if (this.heime.some((h) => h.zeige(this.seite))) return;
     const id = this.seite, w = WOHNUNGEN[id], q = stufe(this.s, id), s = this.s;
     const L = w.stufen.map((t, i) => `<button data-o="w-bau" data-w="${id}"${i !== q || s.bar + s.konto < t.preis ? ' disabled' : ''}><span><b>${i ? t.name : `Buy · ${t.name}`} · ${i < q ? 'yours' : `${t.preis} ₵`}</b><small>${t.text}${i > q ? ' · after the step before' : ''}</small></span></button>`).join('');
     this.o.karte._seite('handel', w.name, `Cash ${s.bar} ₵ · Account ${s.konto} ₵`, `<div class="spalten"><section><h3>${q ? 'Improve' : 'For sale'}</h3>${L}</section></div>`);
@@ -73,7 +73,7 @@ export class Wohnen {
     this.o.karte._seite('handel', 'Workbench', `Cash ${s.bar} ₵`, `<div class="spalten"><section><h3>Loot</h3>${L || '<p>Nothing to take apart. Robots drop scrap.</p>'}</section></div>`);
   }
   wahl(a, id) {
-    if (this.keller.wahl(a, id)) return;
+    if (this.heime.find((h) => h.id === this.seite)?.wahl(a, id)) return;
     if (a === 'w-werk') { if (verkaufe(this.s, id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); } this.zeigeWerk(); return; }
     if (a === 'w-bau') this.kaufe(id);
   }
