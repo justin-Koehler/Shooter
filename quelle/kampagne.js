@@ -124,6 +124,15 @@ export function pruefe(missionen, sprecher) {
   return f;
 }
 
+// The step a saved checkpoint resumes from. A save from before steps were added may point at a step that is none:
+// then the last 'sicher' before it counts.
+export function sicherSchritt(schritte, nr) {
+  let n = Math.min(nr, schritte.length - 1);
+  if (RAST.has(schritte[n]?.typ)) return n;
+  while (n > 0 && schritte[n].typ !== 'sicher') n--;
+  return n;
+}
+
 export class Kampagne {
   // stand = { mission: Index der nächsten Mission } (aus dem Speicher)
   constructor(missionen, welt, stand) {
@@ -230,6 +239,8 @@ export class Kampagne {
     for (const n of nach) for (const x of n.oeffnet || []) weg.add(x);
     const krieg = nach.some((n) => n.feindlich);
     this.dinge = {};
+    const bewaffnet = vor.findLast((d) => d.waffen);   // what the story allowed at that point
+    if (bewaffnet && this.w.waffen) this.w.waffen(bewaffnet.waffen);
     for (const d of vor) this._stelle({ bauen: (d.bauen || []).filter((b) => !weg.has(b[0])), stehen: krieg ? [] : d.stehen });
   }
   // what opening a named thing sets off: doors that open with it, own people who turn, the power that awakens

@@ -72,7 +72,7 @@ Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckfl
 
 ## Phase 2: kleine Aufträge
 
-P2.0 ist fertig. Jetzt P2.1 bis P2.3 gleichzeitig, P2.4 zuletzt.
+P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 bis CP11 und die fünf Weltzustände fehlen noch.
 
 | Auftrag | Ziel | Eigene Dateien |
 |---|---|---|

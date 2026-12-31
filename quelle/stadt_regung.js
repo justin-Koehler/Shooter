@@ -110,6 +110,7 @@ function katzenPlaetze() {
 }
 
 function tiere(welt, stoff) {
+  let sicht = Infinity;
   const bau = (fn) => { const f = new Form(); fn(f); return f; };
   // the cat: moves on while nobody is near
   const P = katzenPlaetze(), k = netz(bau(katze), stoff, welt, 'st_katze'), rk = lcg(77);
@@ -130,6 +131,7 @@ function tiere(welt, stoff) {
       if (!g.flug && Math.hypot(g.x - ort.x, g.z - ort.z) < 6 && ort.y < g.y + 6) g.flug = 0.001;
       if (g.flug) { g.flug += dt; if (g.flug > 14 && Math.hypot(g.x - ort.x, g.z - ort.z) > 8) g.flug = 0; }
       const u = g.flug, hoch = u ? Math.min(1, u / 3) * Math.min(1, Math.max(0, (14 - u) / 3)) : 0, w = u * 0.9 + g.a;
+      g.m.visible = Math.hypot(g.x - ort.x, g.z - ort.z) < sicht;   // three draw calls each
       g.m.position.set(g.x + Math.sin(w) * 6 * hoch, g.y + 4.5 * hoch, g.z + Math.cos(w) * 6 * hoch);
       g.m.rotation.y = hoch ? w + Math.PI / 2 : g.a + Math.sin(t * 0.4 + g.a) * 0.3;
       const s = hoch ? Math.sin(t * 9 + g.a) * 0.6 : -1.35; g.l.rotation.z = s; g.r.rotation.z = s; g.l.scale.x = g.r.scale.x = hoch ? 1 : 0.45;
@@ -140,6 +142,7 @@ function tiere(welt, stoff) {
       else if (eu < 8.5) { e.position.set(bx - 0.22, y0 + (eu - 6) * 1.3, bz); e.rotation.set(-Math.PI / 2, Math.PI / 2, 0); e.visible = true; }
       else { e.visible = eu > 15.5; e.position.set(bx - 0.22, y0 + (18 - eu) * 1.3, bz); e.rotation.set(Math.PI / 2, Math.PI / 2, 0); } }
   });
+  return (s) => { sicht = { mittel: 120, niedrig: 60, kartoffel: 35 }[s] || Infinity; };
 }
 
 export function baueRegung(welt, stoff) {
@@ -151,7 +154,7 @@ export function baueRegung(welt, stoff) {
   // a few birds far above the roofs, gulls over the river
   { const f = new Bewegt(), r = lcg(8); for (const [cx, cy, cz, n, rad] of [[-90, 40, -20, 3, 9], [112, 9, 40, 5, 4]]) for (let i = 0; i < n; i++) { const p = [cx, cy, cz]; f.weg(B.vogel, i * 0.9 + r(), cy > 20 ? 0.16 : 0.24, rad, p, () => { const g = cy > 20 ? 1.0 : 0.45; for (const s of [-1, 1]) f.dreieck([cx, cy, cz - 0.15], [cx + s * g, cy, cz], [cx, cy, cz + 0.2], F(cy > 20 ? '#3a3448' : '#f4f2ec'), S.stoff, [0, 1, 0]); }); }
     const me = f.netz(); me.material = mat || me.material; me.name = 'st_voegel'; welt.add(me); }
-  tiere(welt, stoff);
+  const tierSicht = tiere(welt, stoff);
   let weit = WEIT.hoch; beimBlick((o) => { for (const me of meshes) { const b = me.geometry.boundingBox; me.visible = Math.hypot(Math.max(b.min.x - o.x, 0, o.x - b.max.x), Math.max(b.min.z - o.z, 0, o.z - b.max.z)) < weit; } });
-  return { setzeStufe(s) { weit = WEIT[s] || WEIT.hoch; } };
+  return { setzeStufe(s) { weit = WEIT[s] || WEIT.hoch; tierSicht(s); } };
 }

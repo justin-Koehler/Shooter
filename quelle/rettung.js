@@ -116,6 +116,8 @@ const SZENEN = {
 export const RETTUNGSTEIL = {
   ereignisse: {
     tueroffen(S) { S.bild.wagen?.tuer(1.15); },
+    // loaded after the rescue: Daniel and the paramedic are where they were left (played live they are there anyway)
+    daniel(S, e, still) { if (still) B.versorgt(S, BEHANDLUNG); },
   },
   szeneAn(S, d, s) { SZENEN[d.szene]?.an(S, s); },
   szene(S, d, s, dt) { return SZENEN[d.szene]?.schritt(S, s, dt); },
