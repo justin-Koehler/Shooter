@@ -4,6 +4,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Funke neu, Schritt 1** (Justin, 31.12.): eigenes, breites Gesicht mit schiefer Nase, kurzem Vollbart mit erstem Grau und Brandnarbe; kleinerer Kopf (7,1 Kopfhöhen), längere Beine; auch unter Helm und Maske das neue Gesicht. Jacke in gebranntem Orange und Dunkelblau, ruhigere Falten, weniger Brandlöcher, ohne Karabiner und Sternanhänger.
+- **Fahndung: Sicht, Suche, Verdacht** (Justin, 31.12.): AEGIS weiß nur, was sie sehen. Ohne Sichtkontakt suchen sie am letzten bekannten Ort; wer den Suchkreis verlässt oder lange genug versteckt bleibt, hängt sie ab. Ein Schuss nahe einer Streife macht sie erst misstrauisch, ein Treffer löst die Verfolgung aus. Bildschirme zeigen „Last seen“ statt Stufensymbole.
+
 - **Aufträge zum Geldverdienen** (Justin, 31.12.): Bei Nora ein Paket ausliefern (50–120 ₵, je nach Weg), bei RESTWERT ein Kopfgeld auf eine AEGIS-Einheit annehmen (80–250 ₵, gibt Fahndung). Lichtsäule und Karte zeigen das Ziel.
 - **Bewohner mit Alltag** (Open World 2.0 Phase 3, 31.12.): sie lesen Zeitung, essen, telefonieren, trinken Kaffee, fotografieren, stehen verschieden; acht Charaktere, Zeugen erinnern sich und helfen Gestürzten auf.
 - **Loft und Penthouse** (Justin, 31.12.): Loft (5.000 ₵) auf dem Lagerhaus, Penthouse (15.000 ₵) mit Dachterrasse auf dem Haus mit dem Plattenladen an der Water Street, beide mit echten Fenstern auf die Stadt. In allen Wohnungen neu: Trophäenregal (400 ₵) und Werkbank (800 ₵, beides Vorschlag).

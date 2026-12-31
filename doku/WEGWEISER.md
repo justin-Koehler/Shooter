@@ -27,6 +27,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
 | Goliath | `quelle/goliath.js` | |
 | Verstärkung bei Fahndung: Transporter, Polizeiauto (fahren selbst, nicht auf Verkehrsspuren), Carrier | `quelle/anfahrt.js`, `_trupp` in `offenspiel.js`, Carrier `landung.js` | |
+| Fahndung: Wahrnehmung, letzte bekannte Position, Suche; Stufen `Alarm` in `offenwelt.js`, Werte `ALARM` in `offenplan.js` | `quelle/fahndung.js`, `_alarm` in `offenspiel.js` | `vorgaben/open-world-2.md` |
 | AEGIS-Trupps der freien Stadt (Wege, Posten, Besetzung) | `quelle/streifen.js`, Gang in `gegner.js` `_ruhen` | |
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
 | Schwierigkeit | `quelle/schwierigkeit.js`, `schwierigspiel.js`, `schwierigbild.js` | `schwierigkeit.md` |
