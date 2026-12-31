@@ -37,7 +37,8 @@ def forme(name, teil, v):
         d[:, 2] -= kiefer * 1.15 + lippen * .15; return d
     unten = np.clip((zm - z) / .05 + .5, 0, 1); breit = np.exp(-(ax / 2.3) ** 4)
     if teil == 'haut':
-        d[:, 2] -= unten * vorn * (kiefer * 1.15 * np.exp(-(ax / 4.2) ** 4) * np.clip((z + 14) / 4, 0, 1) + lippen * .38 * breit * _g(z, zm, 2.0))
+        tief = np.clip((zm - z) / 1.8, 0, 1); weit = np.clip((2.5 - ax) / 1.1, 0, 1) * (1 - tief) + np.exp(-(ax / 4.2) ** 4) * tief      # Mundwinkel bleiben ganz
+        d[:, 2] -= unten * vorn * (kiefer * 1.15 * weit * np.clip((z + 14) / 4, 0, 1) + lippen * .38 * breit * _g(z, zm, 2.0))
         d[:, 2] += (1 - unten) * vorn * lippen * .16 * breit * _g(z, zm, .9)
     ecke = _g(ax, 2.3, 1.2) * _g(z, zm, 1.2) * vorn; k = paar('winkel')
     d[:, 2] += .62 * k * ecke; d[:, 0] += .34 * seite * np.maximum(k, 0) * ecke; d[:, 1] += .2 * np.maximum(k, 0) * ecke
@@ -49,6 +50,6 @@ def forme(name, teil, v):
     nah = np.clip((3.0 - r) / .5, 0, 1) * (ry < 0) * np.clip((2.3 - np.abs(rx)) / .7, 0, 1)
     ob = nah * np.clip((el + 6) / 8, 0, 1) * np.clip((62 - el) / 34, 0, 1); un = nah * np.clip((2 - el) / 8, 0, 1) * np.clip((el + 58) / 30, 0, 1)
     if teil.startswith('braue'): ob = ob * 0; un = un * 0
-    a = np.radians(36 * paar('lidO') * ob - 16 * paar('lidU') * un)        # positiv: nach unten
+    a = np.radians(16 * paar('lidU') * un - 38 * paar('lidO') * ob)        # lidO/lidU > 0: Lid schließt
     d[:, 1] += (ry * np.cos(a) - rz * -np.sin(a)) - ry; d[:, 2] += (-ry * np.sin(a) + rz * np.cos(a)) - rz
     return d
