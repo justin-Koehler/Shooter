@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Funke: Gewehr als Rettungswerkzeug** (Justin, 31.12.): Brechklaue unter der Mündung, dunkler Stahl, der über Dunkelrot und Orange hell glüht, 09 am Schaft.
+- **Die Rettung am Unfallauto** (Justin, 31.12.): die Fahrertür mit der Axt in vier Hieben aufbrechen, die Last vom Kollegen übernehmen und zweimal klopfen, Daniel herausziehen und zur Sanitäterin stützen.
 - **Ruf bei den Gruppen** (Justin, 31.12.): sieben Gruppen merken sich deine Taten. Bewohner grüßen oder weichen aus, jemand zeichnet dir Kreidebilder auf den Gehweg, Preise ändern sich, bei schlechtem Ruf scannen dich AEGIS-Roboter.
 - **Polizeirevier innen neu beleuchtet** (Justin, 31.12.): jeder Raum mit eigenem Licht und bemaltem Boden und Wänden, Gitterschatten in den Zellen, Pendelleuchte im Verhör, Bildschirme mit Inhalt, im Empfang eine Vermisstenwand mit Hanas Bild.
 - **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.
