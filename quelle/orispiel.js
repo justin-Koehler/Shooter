@@ -21,7 +21,7 @@ export function baueOri(c) {
   gefecht.bild.falte = (g, o) => bild.an && bild.falz.besiegt(g, o);   // wen Ori besiegt, der faltet sich zusammen
   const S = () => gefecht.schlacht;
   let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0, flogVoll = false, falzNr = 0;
-  let sprache = -99, wirft = false; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
+  let sprache = -99, wirft = false, spurUhr = 0; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
   const papier = oriKlang(klang);
@@ -88,12 +88,17 @@ export function baueOri(c) {
   // erst die Handbewegung, dann der Flug
   function falteFlieger() { if (flug.an || planUhr > 0) return; if (flug.kuehl > 0) { klang.leer(); return; } planUhr = ORI.flug.falten; bild.falteHaende('flieger', ORI.flug.falten + 0.06); papier.wahl(); }
   function starte() {
+    if (flug.an) { if (flug.starte()) { papier.falte(); stoss(0.4, 700, 0.24, 'bandpass', 0.7, { bis: 2400 }); spieler.fovKick = 5; } return; }
     if (!flug.starte()) return;
     spieler.koerper(ORI.flug.koerper); klein = true; k.y += passt(1.9, 0.3) ? 0.95 : 0.35; spieler.augeY = k.y + ORI.flug.koerper.auge; k.boden = false; gleitet = false; bild.falte(true); papier.falte(); stoss(0.6, 500, 0.24, 'bandpass', 0.7, { bis: 1800 }); ton('sine', 260, 720, 0.3, 0.08); spieler.fovKick = 5;
   }
   function lande() {
     if (!flug.an && !gleitet) return; const w = spieler.gier, h = Math.hypot(spieler.vx, spieler.vz); if (flug.an) flug.lande(); gleitet = false; spieler.vx = -Math.sin(w) * Math.min(h, 10); spieler.vz = -Math.cos(w) * Math.min(h, 10); spieler.schwungUhr = 0.4; k.vy = Math.min(k.vy, 2.5); spieler._hoch = k.y;
     bild.falte(false); papier.entfalte(); ton('sine', 620, 260, 0.2, 0.07); wachse();
+  }
+  // zu viele Treffer im Flug: das Papier reißt, er fällt, und die Kette ist vorbei
+  function stuerze() {
+    lande(); flug.stuerze(); spieler.vx *= 0.35; spieler.vz *= 0.35; k.vy = Math.min(k.vy, -1); bild.fetzen(_p.set(k.x, k.y + 0.6, k.z), 26, 6); papier.klappt(); stoss(0.3, 1400, 0.5, 'bandpass', 1, { bis: 260 }); ton('sine', 420, 90, 0.35, 0.16); wumms(0.6); anzeige.hinweis('Shot down – the plane is torn', 1.6);
   }
   // zurück auf volle Größe, sobald Platz ist; sonst erst geduckt
   function wachse() {
@@ -106,11 +111,16 @@ export function baueOri(c) {
     spieler.vx = -Math.sin(w) * h; spieler.vz = -Math.cos(w) * h; k.vy = y + 20 * dt; spieler.dash = 0; spieler.rennt = false; spieler._hoch = k.y;
     raum.bewege(k, spieler.vx * dt, spieler.vz * dt, dt, extra ? extra.filter((b) => !b.robot) : null, GRENZE); k.y = Math.max(k.y, 0.02); if (gleitet && k.boden) lande();
     for (const g of lebt()) if (!flug.schon.has(g) && streift({ ...alt, y: alt.y + 0.25 }, { x: k.x, y: k.y + 0.25, z: k.z }, g.k, g.a.r + 0.65, g.a.h) >= 0) { flug.schon.add(g); const tot = schneide(g, F.schaden, { x: -Math.sin(w), y: 0, z: -Math.cos(w) }, { kraft: 3 }); melde(tot); _p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z); bild.fetzen(_p, 12); schuss.funkenWurf(_p, _n.set(0, 1, 0), 16, GOLD, 8); stoss(0.14, 2400, 0.36, 'bandpass', 1.2, { bis: 700 }); c.halt(0.03); }
+    // Spur: wer nah an der Bahn steht, bekommt ohne Schaden die goldenen Falten
+    for (const g of lebt()) if (!falten.hat(g) && !flug.nah.has(g) && streift(alt, k, { x: g.k.x, y: g.k.y - F.spur, z: g.k.z }, g.a.r + F.spur, g.a.h + 2 * F.spur) >= 0 && raum.sicht(k.x, k.y + 0.3, k.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, gefecht.extra)) { flug.nah.add(g); linie(g); schuss.funkenWurf(_p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), _n.set(0, 1, 0), 8, GOLD, 4); }
+    if ((spurUhr -= dt) <= 0) { spurUhr = 0.05; schuss.funkenWurf(_p.set(k.x, k.y + 0.2, k.z), _n.set(Math.sin(w), 0.2, Math.cos(w)), 2, GOLD, 1.5); }
   }
-  const schirm = (w) => (flug.an || gleitet ? w * ORI.flug.schutz : w);
+  // im Flug abschießbar: der Schaden zählt voll und zusätzlich gegen das Papier
+  const schirm = (w) => { if (flug.an || gleitet) flug.getroffen(w); return w; };
 
   // ---------- FOLD: E faltet Gegner zu Kranichen, die auf andere Gegner fliegen
   function falteGegner() {
+    if (flug.an || gleitet) { klang.leer(); anzeige.hinweis('Land first, then fold', 1); return; }   // Justin, 31.12., 17:53: „Falten nicht im Flug“
     if (faltKuehl > 0) { klang.leer(); anzeige.hinweis(`Fold ready in ${Math.ceil(faltKuehl)} s`, 1); return; }
     blick(); const { ziele, warum } = faltZiele(_o, lebt().filter((g) => !imFalten.has(g)), falten, (g) => raum.sicht(_o.x, _o.y, _o.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, gefecht.extra));
     if (!ziele.length) { klang.leer(); anzeige.hinweis({ marke: 'Hit an enemy first to mark it', boss: 'Bosses can’t be folded', weit: 'Marked enemies are out of reach' }[warum], 1.4); return; }
@@ -121,7 +131,7 @@ export function baueOri(c) {
     for (const [g, t] of imFalten) {
       if (g.leben <= 0) { imFalten.delete(g); continue; } S().betaeube(g, 0.2); g.k.vy = Math.max(g.k.vy, 0); if (t + dt < ORI.falten.dauer) { imFalten.set(g, t + dt); continue; }
       imFalten.delete(g); const y = g.k.y + g.a.h * 0.55, gross = klemm(g.a.h / 1.8, 0.7, 2); _p.set(g.k.x, y, g.k.z); g.leise = true; g.ruestung = g.schild = 0; for (let i = 0; i < 9 && g.leben > 0; i++) S().treffe(g, g.leben * 6 + 50, false, false, 3); if (g.leben > 0) { g.leise = false; continue; }
-      bild.fetzen(_p, 16, 5); schuss.funkenWurf(_p, _n.set(0, 1, 0), 18, GOLD, 6); wumms(laut ? 1 : 0, g.k, 2.2 * gross); if (laut) { laut = false; melde(true); folge([[784, 0, 0.08], [1175, 60, 0.1], [1568, 130, 0.22]], 'triangle', 0.13); papier.kraniche(); }
+      faltKuehl = Math.max(0, faltKuehl - ORI.falten.je); bild.fetzen(_p, 16, 5); schuss.funkenWurf(_p, _n.set(0, 1, 0), 18, GOLD, 6); wumms(laut ? 1 : 0, g.k, 2.2 * gross); if (laut) { laut = false; melde(true); folge([[784, 0, 0.08], [1175, 60, 0.1], [1568, 130, 0.22]], 'triangle', 0.13); papier.kraniche(); }
       for (let i = 0; i < ORI.kranich.je; i++) { const w = zeit * 3 + i * 2.6; kraniche.push({ x: _p.x, y, z: _p.z, vx: Math.cos(w) * 2.5, vy: 6.5, vz: Math.sin(w) * 2.5, ziel: null, uhr: 0, such: 0.3 + i * 0.08, nr: kraniche.length, gross: 1.1 * gross }); }
       if (flug.bereit()) { ton('sine', 620, 1240, 0.22, 0.08, { bei: 0.16 }); anzeige.hinweis('TAILWIND – Paper Plane is ready', 1.4); }
     }
@@ -188,10 +198,11 @@ export function baueOri(c) {
       eingabe.war('nahkampf'); eingabe.war('waffe1'); eingabe.war('waffe2'); eingabe.war('waffeRad');
       if (darf) {
         if (sup && !drache.an) ulti();
-        if (um) { if (luft) lande(); else falteFlieger(); }
-        if (!flug.an && !gleitet) { if (rechts) rufe(); if (kraft && !drache.an) falteGegner(); }
+        if (um) { if (flug.an && flug.frei) starte(); else if (luft) lande(); else falteFlieger(); }
+        if (kraft && !drache.an) falteGegner(); if (rechts && !flug.an && !gleitet) rufe();
       } else if (luft) lande();
       if (planUhr > 0 && (planUhr -= dt) <= 0 && darf) starte();
+      if (flug.kaputt && (flug.an || gleitet)) stuerze();
       if (flug.schritt(dt) && flug.an) { const u = raum.strahl(k.x, k.y + 0.2, k.z, 0, -1, 0, 1.6, gefecht.extra); if (!u && !k.boden && (eingabe.tasten.has('ShiftLeft') || eingabe.tasten.has('ShiftRight'))) { flug.lande(); gleitet = true; anzeige.hinweis('Gliding – let go of Shift to land', 1.2); } else lande(); }
       if (gleitet && !(eingabe.tasten.has('ShiftLeft') || eingabe.tasten.has('ShiftRight'))) lande(); if (klein) wachse();
       spieler.ruhig = !!(darf && (eingabe.feuer || mag.laedt > 0)) && !luft;
@@ -211,7 +222,7 @@ export function baueOri(c) {
       const luft = flug.an || gleitet;
       return {
         munition: { zahl: mag.zahl, max: ORI.klinge.groesse, knapp: mag.zahl <= 5, balken: mag.fortschritt },
-        chips: [{ a: klingen.kuehl > 0 ? 1 - klingen.kuehl / ORI.rueck.abklingen : 1, an: ruftUhr > 0, n: klingen.draussen || undefined }, { a: flug.an ? flug.rest / ORI.flug.dauer : 1 - flug.kuehl / ORI.flug.abklingen, an: luft }, { a: 1 - faltKuehl / ORI.falten.abklingen, an: imFalten.size > 0 || !!kraniche.length }],
+        chips: [{ a: klingen.kuehl > 0 ? 1 - klingen.kuehl / ORI.rueck.abklingen : 1, an: ruftUhr > 0, n: klingen.draussen || undefined }, { a: flug.an ? (flug.frei ? 1 : flug.rest / ORI.flug.dauer) : 1 - flug.kuehl / ORI.flug.abklingen, an: luft }, { a: 1 - faltKuehl / ORI.falten.abklingen, an: imFalten.size > 0 || !!kraniche.length }],
         ulti: { voll: drache.voll, bereit: drache.bereit, aktiv: drache.an ? drache.rest / ORI.drache.dauer : 0 }, spalt: 11 + Math.min(6, spieler.tempo * 0.45), laedt: mag.fortschritt,
       };
     },
