@@ -1,0 +1,41 @@
+"""Entwurf Chalk als Frau: weiblicher Körper unter Chalks heutiger Kleidung. Nichts davon geht ins Spiel.
+
+    KOERPER_DATEN=<anny/data/mpfb2> SCHMIER=/tmp/frau python3 chalk_frau.py <schritt wie held_chalk.py>
+"""
+import sys, os, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chalk_leib as L
+
+_alt = L.ziele
+HOEHE = 1.72
+
+
+def ziele():
+    z = {k: v for k, v in _alt().items() if 'universal-male' not in k and 'male-young' not in k}
+    for k in ('torso/torso-vshape-incr', 'torso/measure-shoulder-dist-incr', 'hip/hip-scale-horiz-decr'): z.pop(k)
+    b = L.MA + 'universal-female-young-'
+    z.update({b + 'averagemuscle-minweight': .45, b + 'averagemuscle-averageweight': .30, b + 'maxmuscle-minweight': .25,
+              L.MA + 'african-female-young': .40, L.MA + 'caucasian-female-young': .60,
+              'torso/measure-shoulder-dist-decr': .15, 'torso/measure-waist-circ-decr': .55, 'hip/hip-scale-horiz-incr': .25,
+              'neck/neck-scale-horiz-decr': .7, 'chin/chin-prominent-incr': .2, 'chin/chin-bones-incr': .2})
+    for s in 'lr':
+        z.update({'hands/%s-hand-scale-incr' % s: .35, 'feet/%s-foot-scale-incr' % s: .25, 'arms/%s-lowerarm-muscle-incr' % s: .25, 'arms/%s-upperarm-shoulder-muscle-incr' % s: 0})
+    return z
+
+
+L.ziele = ziele
+
+
+def schnitze(k):      # das alte Gesicht wird durch den gemalten Kopf ersetzt, also nicht nachformen
+    k.mundz = L.MUND; k.ring = L.np.full(len(k.V), 99)
+
+
+L.schnitze = schnitze
+_K = L.Koerper
+L.Koerper = lambda z, h, **kw: _K(z, HOEHE, **kw)
+
+import held_chalk as H
+
+if __name__ == '__main__':
+    a = sys.argv[1]; t0 = time.time(); H.leeren()
+    {'koerper': H.koerper, 'kleid': H.kleid, 'kopf': H.kopf, 'kram': H.kram, 'malen': H.malen, 'backen': lambda: H.backen(2048)}.get(a, lambda: H.stoff(a))(); print(a, '%.0f s' % (time.time() - t0))
