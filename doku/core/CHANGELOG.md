@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Bewohner mit gemalten Gesichtern und Haltung** (Grafik-Umbau Phase 3, erster Schritt, 31.12.): sechs neue Köpfe, Ellbogen, sieben Arten zu stehen, Atmen und Umschauen.
+
 - **Werkstatt innen neu** (Justin, 31.12.): ein Wagen auf der Hebebühne mit abgenommenem Vorderrad, Motorrad im Aufbau, Werkzeugwagen, Werkbank mit Lochwand, Familienfotos und Auftragsbrett, Wand aus beschrifteten Schubladen, ausgebaute Teile, Ölflecken; eigenes Licht (Arbeitslampe unter dem Wagen, Nachmittagssonne durch Tor und Fenster).
 - **Fehler behoben, Station 9:** ohne laufende Mission blieb im Story-Modus das Bild stehen (seit den Geldaufträgen, mit DASH erneut).
 - **Spielanfang** (Justin, 31.12.): New Game beginnt „First Response“ sofort in der Wache.
