@@ -4,10 +4,12 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Aufgeräumte freie Stadt** (Justin, 31.12.): auch mit offenem Himmel stehen ohne Mission keine kaputten Autos, Trümmer, schwebenden Dinge oder Anomalien (samt der sieben Stadtwunder) herum. In Story-Missionen sind sie wieder da.
+- **Chalks Dose ohne Gesicht** (Justin, 31.12.): „entferne den smiley auf der dose“. Der Smiley auf dem Handschuh bleibt.
 - **Ori: erst treffen, dann falten** (Justin, 31.12.): ein Treffer markiert einen Gegner mit goldenen Falten, E faltet alle markierten in Reichweite auf einmal, auch große. Bosse bleiben unfaltbar, Abklingzeit wie vorher.
 - **Chalk heißt Marisol Rivera** (Justin, 31.12.), auch in den englischen Texten im Spiel.
 - **Chalk, Gesicht und Wechsel** (Justin, 31.12.): schmalere Wangenknochen, die Löcher zwischen Schläfe und Ohr sind geschlossen, runde Kopfhörer. Beim Wechsel zu ihr steht die Kamera nicht mehr in der Wand, sie schaut danach ins Freie, und Hand und Dose erscheinen auch in einem neuen Spielstand.
-- **Chalks Dose und Farbe** (Justin, 31.12.): aufgeräumte Dose mit großem Gesicht und kleinen Zeichen, Spritzer und herunterlaufende Farbe an Wänden, stotternder Strahl bei fast leerer Dose, ab und zu malt sie sich einen Smiley auf den Handschuh.
+- **Chalks Dose und Farbe** (Justin, 31.12.): aufgeräumte Dose mit kleinen Zeichen, Spritzer und herunterlaufende Farbe an Wänden, stotternder Strahl bei fast leerer Dose, ab und zu malt sie sich einen Smiley auf den Handschuh.
 - **Papier folgt Ori nicht mehr** (Justin, 31.12.): einzelne Blätter liegen am Weg; läuft er daran vorbei, werden zwei oder drei zu Kranichen und fliegen davon. Seltener und kleiner als vorher. `quelle/resonanzspiel.js`
 - **Werkstatt, Kreuzung und RESTWERT, Häuserblock Phase 2** (Justin, 31.12.): Familienwerkstatt an der Station Street mit halb offenem Tor, Auto auf der Hebebühne, Mechanikerbeinen und Werkzeug; Kreuzung mit Flickstellen, Deckeln, Abläufen, Laub, Fußgängerampeln, Hydrant und Plakaten; RESTWERT mit neuem Schild und zwei Schaufenstern.
 - **Fahndungsdrohne** (Justin, 31.12.): gemalte HELIOS-Drohne mit orangem Sensor und drehenden Rotoren kreist jetzt bei der Fahndung.

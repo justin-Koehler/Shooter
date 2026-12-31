@@ -104,7 +104,6 @@ export class Chalkbild {
 
   // ---------- Die Zeichnungen
   neu(b) {
-    this.ego.kram.zeige('froh');
     const F = new KUNST[b.art](b), o = F.o, w = F.wurzel = new THREE.Group(); F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') w.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); w.add(o); w.position.set(b.x, b.y, b.z);
     if (b.art === 'linie') { w.rotation.y = -b.dreh; w.scale.set(b.s, b.w, Math.sqrt(b.w)); } else w.scale.setScalar(b.w * (b.art === 'dreieck' ? B.dreieck.radius / 0.95 : 1)); if (b.art === 'dreieck') o.rotation.y = b.gier;
     F.lauf = 0; this.welt.add(w); this.figuren.set(b.id, F);

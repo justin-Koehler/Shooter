@@ -256,7 +256,7 @@ export function planeBrooklyn() {
   k(ZEICHEN_B.uhr[0] - 0.3, ZEICHEN_B.uhr[0] + 0.3, ZEICHEN_B.uhr[1] - 0.3, ZEICHEN_B.uhr[1] + 0.3, 0, 4.5, { laterne: true });
   kaesten.push(schraegerKasten(WAGEN_B[0], WAGEN_B[1], 2, 1.1, -WAGEN_B[2], 0, BORD + 1.3, { deckung: true }));
   for (const [bx, bz, a] of AEGIS_B) kaesten.push(schraegerKasten(bx, bz, 3, 0.8, a, 0, BORD + 1.3, { deckung: true, art: 'stahl', stahl: true }));
-  for (const A of ANOMALIEN) if (A.taxi) kaesten.push(schraegerKasten(A.x, A.z, 5.2, 2, -A.a, 0, 2.9, { deckung: true, art: 'stahl', stahl: true })); else k(A.x - 0.8, A.x + 0.8, A.z - 0.8, A.z + 0.8, 0, 3.2, { ding: true });
+  for (const A of ANOMALIEN) if (A.taxi) kaesten.push(schraegerKasten(A.x, A.z, 5.2, 2, -A.a, 0, 2.9, { deckung: true, art: 'stahl', stahl: true, anomalie: true })); else k(A.x - 0.8, A.x + 0.8, A.z - 0.8, A.z + 0.8, 0, 3.2, { ding: true, anomalie: true });
   for (const [typ, cx, cz, a] of AUTOS_B) if (SEDAN[typ]) kaesten.push(schraegerKasten(cx, cz, 5.2, 1.9, -a, 0, 1, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(cx - 0.33 * Math.cos(a), cz + 0.33 * Math.sin(a), 2.1, 1.5, -a, 1, 1.46, { art: 'stahl', stahl: true }));
   { const [rx, rz] = RISS_B.streifen; k(rx - 0.75, rx + 0.75, rz - 3, rz + 2.8, 0, 1.2, { ding: true }); kaesten.push(schraegerKasten(SZENEN_B.telefon[0], SZENEN_B.telefon[1], 1.05, 1.05, 0, 0, BORD + 2.7, { ding: true, deckung: true })); }
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });

@@ -8,6 +8,7 @@ import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngesch
 import { baueFuelle } from './brooklynplatz.js';
 import { WAGEN as REVIER_WAGEN } from './stadt_revier.js';
 import { richteRevierEin } from './stadt_revier_leute.js';
+import { blickNeu } from './sicht.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
 import { EIGENE } from './bruchplan.js';
@@ -139,8 +140,12 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const fest = festerSchatten(welt, ferne); park.geladen.then((da) => { if (da) fest.neu(); });
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#8f9a8c', gelaende: '#3f6a5a', limo: '#8f2f2a' };
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
+  // Open sky, free city (Justin, 31.12.): W.ruhig keeps wrecks and anomalies away; they are there only for the story.
+  const krumm = P.kaesten.filter((b) => b.anomalie), offen = park.liste.filter((w) => w.typ.endsWith('_offen')).map((w) => [w, w.typ]); let wild = true;
   return { welt, bilder, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: P.innen, zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
-      STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
-      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, rissDa(da) { if (!haelt) revier?.(da); if (zug.visible !== da) { for (const o of [zug, schwebt, anomalien, ufer.userData.riss]) o.visible = da; ufer.userData.heil.visible = !da; } }, fest, ferne, boden: new Bodenschatten(scene),
+      if (this.ruhig) v = 0; STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
+      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, ruhig: false, rissDa(da) { if (!haelt) revier?.(da); const an = da && !this.ruhig; if (an === wild) return; wild = an;
+      for (const o of [zug, schwebt, anomalien, ufer.userData.riss]) o.visible = an; ufer.userData.heil.visible = !an; zeichen.userData.wild(an);
+      for (const b of krumm) b.aus = !an; for (const [w, typ] of offen) w.typ = an ? typ : typ.replace('_offen', ''); blickNeu(); }, fest, ferne, boden: new Bodenschatten(scene),
     schritt(dt, t) { this._t = t; baender.userData.schritt(t); schwebt.position.y = Math.sin(t * 0.25) * 1.2; zug.position.y = Math.sin(t * 0.21) * 0.25; zug.userData.licht.visible = Math.sin(t * 1.3) + Math.sin(t * 7.1) * 0.6 > -0.5; zeichen.userData.schritt(dt, t); anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); taxiSteht(anomalien.children[0], STUFE.value); } };
 }
