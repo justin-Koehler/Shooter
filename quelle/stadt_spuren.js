@@ -9,6 +9,7 @@ import { hoeheBei, stadtplan, BORD_S, ARTEN } from './stadtplan.js';
 import { HAUS_GA, ave, W_AVE } from './stadt_grandavenue.js';
 import { SPUREN, LAUB } from './stadt_spuren_plan.js';
 import { GESCHICHTEN, haeuserGeschichten } from './stadt_geschichten.js';
+import { WUNDER_FEST } from './stadt_wunder.js';
 
 export const MASTEN_L = [[3.2, -1.6], [2.6, 3.0]];
 const FELD = 80, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 115 };
@@ -137,7 +138,7 @@ function kino(dazu) {
 export function baueSpuren(welt, stoff) {
   const felder = new Map(), dazu = (x, z, y, a, fn) => { const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); if (a === null) fn(f); else f.in(x, y, z, a, () => fn(f)); };
   for (const [art, x, z, a, hoch] of SPUREN) { // the park lies a little higher than a pavement, the playground has its mats on top
-    const y = art === 'boje' ? -2.45 : hoch !== undefined ? hoch : boden(x, z) + (art === 'decke' || art === 'blumen' ? 0.04 : art.startsWith('kreide') ? 0.03 : 0); const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); f.in(x, y, z, a, () => (DINGE[art] || GESCHICHTEN[art])(f)); }
+    const y = art === 'boje' ? -2.45 : hoch !== undefined ? hoch : boden(x, z) + (art === 'decke' || art === 'blumen' ? 0.04 : art.startsWith('kreide') ? 0.03 : 0); const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Form()); f.in(x, y, z, a, () => (DINGE[art] || GESCHICHTEN[art] || WUNDER_FEST[art])(f)); }
   eingaenge(dazu); raender(dazu); laub(dazu); kino(dazu); haeuserGeschichten(dazu, DINGE.trikot);
   const meshes = [...felder].map(([k, f]) => { const geo = f.geometrie(); sortiere(geo); geo.computeBoundingBox(); const me = new THREE.Mesh(geo, stoff); me.name = 'st_spuren_' + k; me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return me; });
   let weit = WEIT.hoch; beimBlick((o) => { for (const me of meshes) { const b = me.geometry.boundingBox; me.visible = Math.hypot(Math.max(b.min.x - o.x, 0, o.x - b.max.x), Math.max(b.min.z - o.z, 0, o.z - b.max.z)) < weit; } });

@@ -12,6 +12,7 @@ import { HAUS_GA } from './stadt_grandavenue.js';
 import { SPUREN } from './stadt_spuren_plan.js';
 import { MASTEN_L, boden } from './stadt_spuren.js';
 import { sonderHaus, fensterMitte } from './stadt_geschichten.js';
+import { wunderBewegt } from './stadt_wunder.js';
 
 const FELD = 90, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 110 };
 const LAUBF = ['#e9a52c', '#cf7a22', '#f0c04a', '#a8501e', '#c4602a'], EISEN = '#26333a', PETROL = '#1f5a5e';
@@ -130,7 +131,7 @@ function tiere(welt, stoff) {
 export function baueRegung(welt, stoff) {
   const felder = new Map(), dazu = (x, z, fn) => { const k = Math.floor(x / FELD) + ',' + Math.floor(z / FELD); let f = felder.get(k); if (!f) felder.set(k, f = new Bewegt()); fn(f); };
   const dunst = new Dunst();
-  baeume(dazu); laubwehen(dazu); haengendes(dazu); technik(dazu, dunst);
+  baeume(dazu); laubwehen(dazu); haengendes(dazu); technik(dazu, dunst); wunderBewegt(dazu, B);
   let mat = null; const meshes = [...felder].map(([k, f]) => { const me = f.netz(); if (mat) me.material = mat; else mat = me.material; me.name = 'st_regung_' + k; me.geometry.computeBoundingSphere(); me.geometry.boundingSphere.radius += 6; me.geometry.computeBoundingBox(); me.frustumCulled = true; me.visible = false; welt.add(me); return me; });
   welt.add(dunst.netz());
   // a few birds far above the roofs, gulls over the river
