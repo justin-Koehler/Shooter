@@ -12,18 +12,27 @@ Stand 31.12.2026, durchgespielt auf `main` ce6d53f. Danach kamen PR 216, 220 und
 
 ## Ablauf heute
 
-1. **New Game** stellt Jonas in die Wache `[43, 55]`, ohne Waffe und ohne Mission. Nach 5 s ruft Ruiz. Die Mission beginnt erst, wenn man draußen das Zeichen annimmt.
+1. **New Game** stellt Jonas in die Wache `[43, 55]` und beginnt `first` sofort (seit P2.0).
 2. **`first`:** zum Auto an der Fulton Avenue, zwei Feuer löschen, Tür aufbrechen, Fahrer holen (je eine gehaltene Taste), zurücklaufen, weißer Blitz.
 3. **`sekunden`:** Platz räumen, Haltestelle, Funkes Feuer erwacht, Crawler mit der Axt, Gewehr, Vorplatz halten, HELIOS-Zelt, Zaun, AEGIS schießt, Zugkampf mit Kapsel, Rückblende zu Mia, freie Stadt.
 4. Danach wartet `ausnahme` (Lockdown). Der Spieler startet sie selbst.
 
-Die Daten stehen in `quelle/offenmissionen.js`, die Schritte in `quelle/kampagne.js`, die Ereignisse in `quelle/offenspiel.js` (`ereignis`).
+Seit P2.0 liegt jeder Teil in einer eigenen Datei (alle in `quelle/`):
+
+| Datei | Inhalt | Nächster Auftrag |
+|---|---|---|
+| `erste_first.js` | Daten und Ereignisse von `first` | P2.1 |
+| `rettung.js` | die drei Schritte am Auto (Flammen, Tür, Fahrer) | P2.2 |
+| `risssequenz.js` | Ereignis `sekunden` | P2.3 |
+| `erste_sekunden.js` | Daten und Ereignisse von `sekunden` | später |
+
+Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel.js` führt sie in `TEILE`. Neue Ereignisse und Abläufe brauchen dort keine Änderung. Die Schrittmaschine bleibt `kampagne.js`.
 
 ## Soll und Ist je Abschnitt
 
 | Abschnitt | Heute vorhanden | Fehlt |
 |---|---|---|
-| 05 Intro | nichts: `offenspiel._frei` ruft `d.szenen`, das es seit dem Entfernen der Zwischensequenzen nicht gibt | ganze Sequenz, Übergang in die Ich-Sicht |
+| 05 Intro | nichts (keinem P2-Auftrag zugeteilt) | ganze Sequenz, Übergang in die Ich-Sicht |
 | 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Handgruß, Becher, FIZZ!-Mango (nur andere Sorten), Foto, alte Frau, Rauchsäule als Ziel |
 | 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Stützen und Tragen (der Gerettete läuft allein), Daniel als gespeicherte Person |
 | 07 Sieben Sekunden | weißes Bild, Beben, Taubheit, Himmelswechsel | Zeitleiste, eingefrorene Welt, zweite Stadt, Mia, Spiegelbild |
@@ -63,7 +72,7 @@ Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckfl
 
 ## Phase 2: kleine Aufträge
 
-P2.0 läuft allein und zuerst. Danach P2.1 bis P2.3 gleichzeitig, P2.4 zuletzt.
+P2.0 ist fertig. Jetzt P2.1 bis P2.3 gleichzeitig, P2.4 zuletzt.
 
 | Auftrag | Ziel | Eigene Dateien |
 |---|---|---|
