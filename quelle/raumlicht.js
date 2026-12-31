@@ -4,9 +4,11 @@
 // stadt_laeden_innen.js: x along the front, z < 0 inwards, y 0 = floor. Another room: one more entry in RAEUME.
 import { HAUS_GA, lokalGA, DECKE } from './stadt_grandavenue.js';
 import { MOEBEL_LAEDEN } from './stadt_laeden.js';
+import { MOEBEL_S9 } from './stadt_s9raeume.js';
 import { G as GM } from './material.js';
 import { WACHE_LICHT } from './raumlicht_wache.js';
 import { WERK_LICHT } from './raumlicht_werkstatt.js';
+import { PULSE_GLSL } from './raumlicht_pulse.js';
 
 export const LAMPEN_KIOSK = [   // [x, y, z, colour, strength]: stadt_kiosk_innen.js hangs a lamp at every one of these
   [2.6, 2.75, -2.4, [1.0, 0.72, 0.4], 1.5], [2.0, 2.75, -5.6, [1.0, 0.72, 0.4], 1.1], [6.6, 2.55, -2.2, [1.0, 0.66, 0.36], 1.4], [6.6, 2.55, -4.6, [1.0, 0.66, 0.36], 1.4], [4.5, 3.0, -7.0, [1.0, 0.8, 0.55], 1.0], [8.2, 2.4, -3.4, [1.0, 0.6, 0.3], 0.6], [4.6, 3.2, -10.8, [0.9, 0.75, 0.6], 0.9],
@@ -17,7 +19,18 @@ export const LAMPEN_RESTWERT = [
   [1.55, 2.6, -2.3, [1.0, 0.6, 0.28], 1.0], [3.9, 2.75, -3.6, [1.0, 0.62, 0.3], 0.9], [1.6, 2.35, -6.4, [1.0, 0.7, 0.38], 1.6, 0.45], [6.2, 2.6, -7.6, [1.0, 0.62, 0.3], 1.2],
   [3.4, 2.3, -10.2, [1.0, 0.72, 0.4], 1.5, 0.3], [3.6, 3.4, -11.7, [1.0, 0.7, 0.4], 1.7, 0.35], [7.0, 2.55, -3.6, [1.0, 0.78, 0.48], 2.4, 0.8], [5.7, 2.5, -3.8, [1.0, 0.68, 0.34], 1.6, 0.65], [6.9, 1.9, -11.6, [0.55, 0.22, 1.0], 0.9],
 ];
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert;
+// Pixel & Pappe: violet dusk, warm islands over the comics and the table, turquoise and pink in the arcade corner and the cabinet.
+export const LAMPEN_PIXEL = [
+  [1.7, 2.75, -3.6, [1.0, 0.74, 0.42], 1.5, 0.2], [2.4, 2.75, -9.4, [1.0, 0.7, 0.4], 1.4], [5.5, 2.45, -8.1, [1.0, 0.76, 0.4], 1.9, 0.45], [4.1, 2.7, -5.4, [1.0, 0.6, 0.55], 1.2, 0.4],
+  [5.9, 2.9, -10.1, [0.35, 0.8, 0.9], 1.3], [6.2, 3.2, -3.0, [0.4, 0.85, 0.9], 0.9], [6.2, 3.2, -6.0, [1.0, 0.4, 0.7], 0.8], [1.3, 3.2, -7.6, [0.95, 0.45, 0.8], 0.8], [3.9, 3.5, -1.8, [1.0, 0.82, 0.55], 0.9],
+];
+// Frau Aydin's flat (stadt_aydin_innen.js), places in world coordinates: [x, y, z, strength, colour, what hangs there]
+export const LAMPEN_AYDIN = [
+  [-166.6, 2.6, -76.2, 1.3, [1.0, 0.7, 0.36], 'haenge'], [-168.1, 1.55, -73.75, 0.9, [1.0, 0.62, 0.28], 'steht'], [-165.0, 2.5, -79.0, 0.5, [1.0, 0.66, 0.34], 'haenge'],
+  [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
+];
+const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -51,7 +64,50 @@ const ANSTRICH_RESTWERT = () => ({
         c *= 1.0 - 0.2 * smoothstep( 2.6, 3.9, p.y ) * rrausch( q * vec2( 3.0, 0.6 ) ); }
       else { float f = fract( q.x / 0.55 ); c *= mix( 0.6, 1.0, smoothstep( 0.0, 0.03, f ) ) * ( 0.85 + 0.3 * rrausch( q * vec2( 4.0, 2.0 ) ) ); c = mix( c, vec3( 0.2, 0.11, 0.07 ), 0.6 * smoothstep( 0.6, 0.84, rrausch( q * vec2( 3.0, 5.0 ) + 7.0 ) ) * smoothstep( 1.1, 0.0, p.y ) ); glanz = 0.3; }   // petrol sheet metal, rusting from the foot`,
 });
+const ANSTRICH_PIXEL = (r) => ({
+  boden: BODEN_DIELEN(r, ...r.weg) + `
+      if ( p.z < -9.0 && p.x > 4.2 ) { vec2 t = p.xz / 0.34, f = fract( t ) - 0.5; float h = rzahl( floor( t ) ); c = vec3( 0.07, 0.035, 0.14 ) * ( 0.85 + 0.3 * rrausch( p.xz * 30.0 ) );   // the arcade's carpet
+        float form = h < 0.33 ? step( abs( length( f ) - 0.2 ), 0.04 ) : h < 0.66 ? step( abs( f.x + f.y ), 0.05 ) * step( length( f ), 0.3 ) : step( length( f ), 0.09 );
+        c = mix( c, h < 0.33 ? vec3( 0.05, 0.55, 0.55 ) : h < 0.66 ? vec3( 0.8, 0.12, 0.35 ) : vec3( 0.85, 0.6, 0.05 ), form ); glanz = 0.0; }`,
+  decke: `c *= 0.8 + 0.3 * rrausch( p.xz * 1.6 ) + 0.1 * step( 0.5, fract( p.x / 0.4 ) );`,
+  wand: `( p.x > 7.58 || p.x < 0.32 || p.z < -11.66 )`,
+  waende: `
+      if ( p.y > 1.25 ) {   // violet paper with a faint pattern of little squares, painted by hand
+        vec2 t = q / 0.26; t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = abs( fract( t ) - 0.5 ); c *= 1.0 + 0.16 * step( max( f.x, f.y ), 0.12 ) * step( 0.4, rzahl( floor( t ) ) );
+        c *= 0.86 + 0.3 * rrausch( q * vec2( 2.2, 1.3 ) ) - 0.14 * smoothstep( 2.8, 3.9, p.y ); }
+      else { float f = fract( q.x / 0.2 ); c *= mix( 0.55, 1.0, smoothstep( 0.0, 0.07, f ) ) * ( 0.85 + 0.3 * rrausch( vec2( q.x * 26.0, q.y * 1.4 ) ) ); glanz = 0.2; }   // warm boards`,
+});
+// her floor, walls and ceiling: honey boards and a tiled kitchen floor, papered living room over terracotta, tiles in the kitchen
+const ANSTRICH_AYDIN = () => ({
+  boden: `bool kue = p.z < -6.1;
+      if ( boden && kue ) {   // terracotta and cream squares
+      vec2 t = p.xz / 0.32, f = fract( t ); float k = mod( floor( t.x ) + floor( t.y ), 2.0 ), fuge = smoothstep( 0.0, 0.03, f.x ) * smoothstep( 0.0, 0.03, f.y );
+      c = mix( vec3( 0.14, 0.07, 0.05 ), mix( vec3( 0.46, 0.14, 0.07 ), vec3( 0.66, 0.48, 0.28 ), k ) * ( 0.85 + 0.3 * rzahl( floor( t ) ) ), fuge ); c *= 1.0 - 0.3 * smoothstep( 0.6, 0.8, rrausch( p.xz * 5.0 ) ) * rrausch( p.xz * 1.1 ); glanz = 0.45 * fuge;
+    } else if ( boden ) {
+      float br = floor( p.x / 0.14 ), lang = p.z / 0.9 + rzahl( vec2( br, 3.0 ) ), h1 = rzahl( vec2( br, floor( lang ) ) );
+      c = mix( vec3( 0.3, 0.13, 0.05 ), vec3( 0.52, 0.27, 0.1 ), h1 ); c *= 1.0 + 0.24 * ( rrausch( vec2( p.x * 46.0, p.z * 3.0 + h1 * 20.0 ) ) - 0.5 );
+      c *= mix( 0.45, 1.0, smoothstep( 0.0, 0.08, fract( p.x / 0.14 ) ) * smoothstep( 0.0, 0.012, fract( lang ) ) );
+      float ab = 1.0 - smoothstep( 0.2, 1.1, length( vec2( p.x - 3.9, max( abs( p.z + 1.4 ) - 0.9, 0.0 ) ) ) + 0.5 * ( rrausch( p.xz * 3.0 ) - 0.5 ) ); c = mix( c, c * 1.4 + 0.02, ab * 0.6 ); glanz = 0.3 * ( 1.0 - ab );
+    }`,
+  decke: `c = vec3( 0.78, 0.66, 0.46 ) * ( 0.92 + 0.14 * rrausch( p.xz * 1.6 ) );`,
+  wand: `( p.x < 0.32 || p.x > 7.18 || p.z < -11.68 || p.z > -0.32 || ( p.z < -5.98 && p.z > -6.22 && abs( n.z ) > 0.7 ) )`,
+  waende: `
+      bool kue = p.z < -6.1;
+      if ( kue && p.y < 1.62 ) { vec2 t = q / 0.18, f = fract( t ) - 0.5; float fuge = smoothstep( 0.5, 0.46, max( abs( f.x ), abs( f.y ) ) ), bunt = step( 0.84, rzahl( floor( t ) + 7.0 ) );
+        c = mix( vec3( 0.34, 0.24, 0.17 ), vec3( 0.8, 0.72, 0.56 ) * ( 0.88 + 0.2 * rzahl( floor( t ) ) ), fuge ); c = mix( c, vec3( 0.06, 0.24, 0.27 ), bunt * fuge * smoothstep( 0.34, 0.3, abs( f.x ) + abs( f.y ) ) ); c = mix( c, vec3( 0.55, 0.16, 0.08 ), bunt * fuge * smoothstep( 0.12, 0.1, length( f ) ) ); glanz = 0.6 * fuge;
+        if ( p.y > 1.55 ) c = vec3( 0.42, 0.13, 0.07 ); }
+      else if ( kue ) c = vec3( 0.72, 0.46, 0.2 ) * ( 0.9 + 0.18 * rrausch( q * 1.7 ) );
+      else if ( p.y > 1.15 ) { vec2 t = q / vec2( 0.26, 0.32 ); t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = ( fract( t ) - 0.5 ) * vec2( 0.26, 0.32 ); float a = atan( f.y, f.x ), bl = smoothstep( 0.038, 0.03, length( f ) * ( 1.0 - 0.28 * cos( 5.0 * a ) ) );
+        c = vec3( 0.76, 0.55, 0.26 ) * ( 0.94 + 0.1 * step( 0.5, fract( q.x / 0.13 ) ) ); c = mix( c, vec3( 0.55, 0.18, 0.1 ), bl ); c = mix( c, vec3( 0.86, 0.66, 0.2 ), smoothstep( 0.012, 0.009, length( f ) ) ); c = mix( c, vec3( 0.2, 0.28, 0.12 ), smoothstep( 0.022, 0.016, length( ( f - vec2( 0.03, -0.055 ) ) * vec2( 1.0, 2.2 ) ) ) );
+        c *= 1.0 - 0.18 * smoothstep( 0.55, 0.8, rrausch( q * 1.1 ) ) - 0.12 * smoothstep( 2.6, 3.9, p.y ); if ( p.y < 1.23 ) c = vec3( 0.22, 0.09, 0.05 ); }
+      else { vec2 f = vec2( fract( q.x / 0.62 ), q.y ); float feld = step( 0.14, f.x ) * step( f.x, 0.86 ) * step( 0.22, f.y ) * step( f.y, 0.98 ); c = vec3( 0.42, 0.12, 0.06 ) * ( 0.85 + 0.25 * rrausch( q * vec2( 4.0, 6.0 ) ) ) * ( 1.0 + 0.18 * feld ); if ( p.y < 0.1 ) c = vec3( 0.16, 0.07, 0.04 ); }`,
+});
 export const RAEUME = [{
+  haus: 'aydin', anstrich: ANSTRICH_AYDIN, x: [0.29, 7.21], z: [-11.71, -0.28], lampen: LAMPEN_AYDIN.map(([x, y, zz, k, f]) => [ayX(zz), y, ayZ(x), f, k]),
+  schatten: [[0.07, 0.07, 0.15], [0.2, 0.15, 0.24]], himmel: [[0.02, 0.03, 0.07], [0.34, 0.3, 0.3]], sonne: [2.4, 1.5, 0.7],
+  fenster: [[0.55, 2.6, 0.65, 3.1], [5.0, 6.95, 0.65, 3.1], [3.0, 4.6, 0.0, 2.8]],
+  moebel: Object.values(MOEBEL_S9.aydin).filter((q) => !q[5]).map(([x0, x1, z0, z1, hh]) => [ayX(z0), ayX(z1), ayZ(x1), ayZ(x0), hh]),
+}, {
   haus: 'spaetschicht', anstrich: ANSTRICH_KIOSK, markise: true,
   schatten: [[0.07, 0.07, 0.15], [0.2, 0.15, 0.24]], himmel: [[0.02, 0.03, 0.07], [0.34, 0.3, 0.3]], sonne: [2.4, 1.5, 0.7],
   x: [0.29, 8.71], z: [-12.69, -0.28], lampen: LAMPEN_KIOSK,
@@ -64,6 +120,12 @@ export const RAEUME = [{
   schatten: [[0.06, 0.13, 0.16], [0.13, 0.25, 0.28]], himmel: [[0.02, 0.04, 0.08], [0.28, 0.38, 0.4]], sonne: [1.7, 1.15, 0.6],
   fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.45, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
   moebel: [...R.regale, R.theke, R.bank, R.wuehl, R.tvs, R.schraenke, R.hinten, R.verboten, R.automat],
+}, {
+  haus: 'pixel', anstrich: ANSTRICH_PIXEL, markise: true, x: [0.29, 7.61], z: [-11.72, -0.28], staub: 0.03, lampen: LAMPEN_PIXEL,
+  schatten: [[0.13, 0.1, 0.25], [0.31, 0.27, 0.43]], himmel: [[0.02, 0.03, 0.08], [0.36, 0.36, 0.42]], sonne: [2.0, 1.35, 0.7],
+  fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.35, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
+  moebel: [P.kisten, P.figuren, P.vitrine, P.theke, P.automat, P.tisch, P.spiele],
+  weg: [[4.0, -0.4], [2.6, -8.2]],
 }];
 
 const z = (v) => v.toFixed(4), v3 = (a) => `vec3( ${a.map(z).join(', ')} )`, v4 = (a) => `vec4( ${a.map(z).join(', ')} )`;
@@ -115,7 +177,8 @@ export const RAUMFARBE = `
   float rzahl( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
   float rrausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rzahl( i ), rzahl( i + vec2( 1, 0 ) ), f.x ), mix( rzahl( i + vec2( 0, 1 ) ), rzahl( i + vec2( 1, 1 ) ), f.x ), f.y ); }
   ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}
-  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); }
+  ${PULSE_GLSL}
+  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); }
 `;
 export const raumUniforms = (sh) => { sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; };
 // a textured material (signs, labels) under the same light: stands in the room like painted enamel
