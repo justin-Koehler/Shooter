@@ -2,6 +2,7 @@
 // All stems run in sync from the first bar; only their levels move. More intensity enters on the next half bar, less leaves on the next
 // bar. Hits, White Heat and the end of a fight answer at once (on the next eighth note).
 // The old story missions keep their own music (musik.js: the hummed Lichterlied, Brask); it also steps in if the files are missing.
+import { nachMenue } from './spaeter.js';
 import { Musik } from './musik.js';
 import { ABSCHNITT, AKZENTE, EBENEN, FACH, LAENGE, MENUE, RAND, RATE, RUN, SPUREN, STAND, TAKT, THEMA, akkord } from './musikdaten.js';
 
@@ -111,7 +112,7 @@ export class Musikdirektor extends Musik {
   // vorspann: true plays the theme from the start again (the intro film), false goes straight to the loop
   menue({ vorspann = !this.gehoert } = {}) {
     if (this.imMenue && !(vorspann && this.gehoert)) { if (this.thema && this.thema.paused && !this.schleife && this.themaLaeuft) this.thema.play().catch(() => {}); return; }
-    this._stemsAus(0.3); this.lade();
+    this._stemsAus(0.3); nachMenue.then(() => this.lade());   // the fight music is not needed for the menu
     if (!this._knoten() || this.fehlt) return;
     const c = this.k.ctx, t = c.currentTime; this.imMenue = true;
     if (!this.themaG) { this.themaG = c.createGain(); this.themaG.gain.value = 0; const f = this.themaF = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 20000; this.themaG.connect(f); f.connect(this.haupt); if (this.farbe) this.stimmung(this.farbe); }

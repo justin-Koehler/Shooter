@@ -80,7 +80,8 @@ body.film #funk, body.film #rede { bottom: calc(9vh / var(--hz, 1) + 26px); }
 /* score (paused only), wave and help text */
 #punkte { zoom: var(--hz, 1); } #punkte { top: 40px; right: calc(44px + var(--seite, 0px)); font: 700 42px/1 var(--h-zahl); color: var(--h-text); text-shadow: 0 3px 0 var(--h-dunkel); } #punkte::before { font: var(--h-titel); color: var(--akzent); letter-spacing: 0.05em; }
 #welle-text { font-size: calc(30px * max(var(--hz, 1), 0.7)); font-weight: 800; } #welle-rest { font: 700 calc(19px * max(var(--hz, 1), 0.7))/1.1 var(--h-zahl); letter-spacing: 0.04em; } #hinweis { font: 700 calc(22px * max(var(--hz, 1), 0.72))/1.2 var(--h-zahl); text-shadow: 0 2px 0 var(--h-dunkel), 0 0 9px rgba(16, 22, 39, 0.9); }
-body:has(#funk.an) #hinweis { top: 30%; }   /* never under the subtitle box */
+body:has(#funk.an, #of-tafel.an) #hinweis { top: 30%; }   /* never under the subtitle box or the mission card */
+body.handy:has(#funk.an, #of-tafel.an) #hinweis { top: 22%; }
 
 /* ---------- phone: thumbs own the lower corners ---------- */
 body.handy #pult { --rand: 20px; } body.handy #figur { top: 16px; bottom: auto; }

@@ -29,6 +29,7 @@ import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
 import { ladePaket } from './paket.js';
+import { nachMenue, menueSteht } from './spaeter.js';
 import { setzeFiguren } from './figuren.js';
 import { aegisFigur } from './aegisfigur.js';
 import { Raum } from './kollision.js';
@@ -226,7 +227,7 @@ async function start() {
   let belBasis = null;   // exposure before Brask's broadcast: the city's light flickers while he talks
   klang.duck = (t, d) => musik.duck(t, d);
   klang.herzTakt = (schnell) => musik.puls(schnell);
-  stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
+  nachMenue.then(() => stimme.lade());   // fetched as soon as the menu stands, so the first line of a mission already has one
   const schuss = new Schuss(scene, mWaffe, M), funkeAnzeige = new Funkeanzeige(schuss);
   bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
   bild.setze(stufe, scene, kamera);
@@ -309,7 +310,7 @@ async function start() {
   };
   spiel.physik = null;
   if (url.get('physik') !== '0') {
-    ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
+    nachMenue.then(() => ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href))).then((J) => {
       const P = new Physik(J, { max: handy ? 36 : 90, koerper: W.koll.length + 1500 });
       P.welt([...W.koll, ...(bruch ? bruch.feste : []), ...(baelle ? korbKaesten() : [])], 1200, raum.gruben);
       gefecht.physikAn(P, new Physikbild(scene, handy));
@@ -1511,6 +1512,7 @@ async function start() {
     if (url.get('seite') === 'zusammen') koop.zeige();
     if (url.get('beitreten')) { $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
   }
+  menueSteht();
 
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
