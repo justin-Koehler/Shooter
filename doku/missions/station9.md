@@ -32,7 +32,7 @@ Nicht gebaut: Reparatur der Hochbahn (im Spiel ist sie nicht beschädigt), ein H
 - Figuren außer Funke, Ruiz und Feuerwehr sind vorhandene Bewohnermodelle; Chalk hat noch die heutige Figur (die neue kommt aus eigenem Thread).
 - Frau Aydins Wohnung (Willow Street, Nordwestblock, mit Balkon und Außentreppe) und die Redaktion des Daily Pulse sind begehbare Räume: `quelle/stadt_s9raeume.js` (Kollision), `stadt_s9raeume_innen.js` (Bild). Von der Dachjagd zum Balkon führt ein Schnitt, keine durchgehende Dachstrecke.
 - Keine Sprachaufnahmen, nur Untertitel. Dialoge deutsch, übrige Oberfläche englisch.
-- Animationen sind einfach (Gehen, Hocken, Armschwung); keine Hand-IK, keine Mimik.
+- Bewegungen: `quelle/station9regung.js` (Schritte nach zurückgelegtem Weg, weiches Drehen, Atmen, Blicke, Sprechen, Gesten, Haltungen; gilt für jede Figur mit `teil`, also auch für neue Modelle). Nach Justins Zeitplan ausgearbeitet ist Mission 1 (Abschnitte 4.3 und 7): Ruiz an der Wand, gestaffelte Reaktionen beim Unfall, Funkes Hände an Lappen, Tür und Kapsel. Die Figuren haben keine Ellbogen und Finger und außer der Feuerwehr keinen eigenen Kopf, deshalb bleiben Arme steif. Missionen 2 bis 5 folgen.
 
 ## Stand der Prüfung (31.12.)
 Alle fünf Missionen liefen im Browser ohne Grafikkarte bis zum Ende, gesteuert von einem Testskript, das an die Punkte springt. Verfolgung (Mission 2) und der leise Weg durchs Seitentor liefen auch mit echten Tasten. **Nicht geprüft:** Mensch an Maus und Tastatur, die übrigen Schleichwege, flüssige Bewegungen, einen Teil der 25 Bildsituationen, Bildrate, Klang.

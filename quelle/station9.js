@@ -7,7 +7,7 @@ export const S9_SPRECHER = {
   oskar: { name: 'Oskar', farbe: '#d8c0a0' }, nora: { name: 'Nora', farbe: '#ffb0c8' }, levin: { name: 'Levin', farbe: '#e8dcc0' },
   gegner: { name: 'Mann', farbe: '#ff5a4a' }, aydin: { name: 'Frau Aydin', farbe: '#c9a8ff' }, tv: { name: 'Nachrichten', farbe: '#8fd8ff' },
   mara: { name: 'Mara', farbe: '#9fc8ff' }, ben: { name: 'Ben', farbe: '#b8c8a0' }, wehr: { name: 'Feuerwehrfrau', farbe: '#ffd27a' },
-  kind: { name: 'Kind', farbe: '#9fe8b0' }, alt: { name: 'Alter Mann', farbe: '#d8c0a0' }, bild: { name: 'Video', farbe: '#f5f1e6' },
+  nachbarin: { name: 'Nachbarin', farbe: '#ffb0c8' }, kind: { name: 'Kind', farbe: '#9fe8b0' }, alt: { name: 'Alter Mann', farbe: '#d8c0a0' }, bild: { name: 'Video', farbe: '#f5f1e6' },
 };
 
 // real places of the city, [x, z] in metres; all inside the small map (x -186..100, z -131..122)
