@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk: Ball, Hand und Stern** (Justin, 31.12.): Der Ball trifft härter und schubst Gegner beim Überrollen und Platzen weg, große weniger weit. Die Hand hält den Stern sichtbar zwischen den Fingern und wirft ihn, wohin Chalk zielt; ohne Hand landet er nur knapp vor ihm. Weiten in `quelle/chalk.js`.
 - **Straße vor Station 9 aufgeräumt** (Justin, 31.12.): Bus, umgekippter Lieferwagen, umgestürzter Baum, Asphaltplatte, Gerüst, Baustelle, geteiltes Auto und zwei Parkwagen sind weg; weniger Dampf, Laub, fliegende Blätter, Notkabel, Tüten und Fahrräder
 - **Patch, Ballast und Button ausgeblendet** (Justin, 31.12.): spielbar und sichtbar sind Funke, Chalk und Ori; alte Spielstände und `?held=`-Links fallen auf Funke zurück. Der Code bleibt, die Liste `ARCHIV` in `quelle/heldenkonfig.js` holt sie zurück.
 - **Drei Schwierigkeitsgrade** (Justin, 20:04): STORY, HERO, GODSLAYER in allen Modi; RECRUIT und LEGEND sind weg, alte Einstellungen werden übernommen. Werte an die stärkeren Helden angepasst (eigen): HERO-Gegner spielen klüger, GODSLAYER schickt mehr Gegner mit kürzeren Pausen. CUSTOM regelt jetzt auch die Ultimates von Chalk und Button.
