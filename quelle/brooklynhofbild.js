@@ -2,6 +2,8 @@
 import { S, F, lcg } from './brooklynform.js';
 import { BORD } from './brooklynplan.js';
 import { LOT, ZAUN, KORB, TRIBUENE, MASTEN, TONNEN, HINTEN, STAHLTOR } from './brooklynhof.js';
+import { BANK } from './stadt_bank.js';
+import { KARTE } from './stadtplan.js';
 import { eul } from './brooklynriss.js';
 import { plakate } from './brooklynbilder.js';
 import { scheibe } from './brooklynzimmer.js';
@@ -97,7 +99,7 @@ function mast(f, [x, z, s], dunst) {
 
 function rueckwand(g, ost, r, schilder, bilder) {   // the backs that close the alley to the north
   const L = LOT, z = L.z0, f = g;
-  for (const [x0, x1, h, farbe, fe] of [[L.west - 0.5, -41, 9.4, '#9c4a3e', '#b98a6a'], [-41, L.ost, 7.6, '#c07a5c', '#6f9aa0']]) ((f) => f.in(x0, 0, z, 0, () => {
+  for (const [x0, x1, h, farbe, fe] of [[L.west - 0.5, -41, 9.4, '#9c4a3e', '#b98a6a'], [-41, KARTE.gross ? BANK.x0 : L.ost, 7.6, '#c07a5c', '#6f9aa0']]) ((f) => f.in(x0, 0, z, 0, () => {
     const w = x1 - x0, lo = []; for (let u = 1.6; u < w - 2; u += 3.4) lo.push([u, u + 1.7, h - 3.4, h - 1.7]);
     f.wand(w, 0, h, lo, F(farbe), S.ziegel); for (const l of lo) { f.laibung(l, 0.25, F(farbe, 0.7), S.ziegel); scheibe(f, [l[0], l[2], -0.25], [l[1], l[2], -0.25], [l[1], l[3], -0.25], [l[0], l[3], -0.25], 1.7); for (const u of [0.33, 0.67]) f.k(l[0] + 1.7 * u - 0.03, l[0] + 1.7 * u + 0.03, l[2], l[3], -0.25, -0.18, F(fe), S.lack, 'hou'); f.k(l[0], l[1], (l[2] + l[3]) / 2 - 0.03, (l[2] + l[3]) / 2 + 0.03, -0.25, -0.18, F(fe), S.lack, 'hlr'); f.k(l[0] - 0.12, l[1] + 0.12, l[2] - 0.2, l[2], 0, 0.12, F(STEIN), S.stein, 'h', 0.04); }
     f.k(-0.1, w, h, h + 0.22, -6, 0.14, F(STEIN), S.stein, 'u', 0.05); f.quad([0, h + 0.225, -6], [w, h + 0.225, -6], [w, h + 0.225, -0.3], [0, h + 0.225, -0.3], F('#6a6478'), S.dach, [0, 1, 0]); for (let u = 0; u <= w + 0.01; u += w / 3) f.k(Math.max(0, u - 0.25), Math.min(w, u + 0.25), 0, h, 0, 0.1, F(farbe, 1.12), S.ziegel, 'hou');
@@ -128,7 +130,7 @@ export function baueHof(ort) {
   boden(f, g); korb(f, dunst); tribuene(f, bilder); for (const m of MASTEN) mast(f, m, dunst);
   for (const [i, [a, b]] of ZAUN.teile.entries()) f.in(a, BORD, ZAUN.front, 0, () => zaun(f, b - a, ZAUN.h, r, [i > 0, i < 2])); for (const [i, [a, b]] of ZAUN.seite.entries()) f.in(LOT.x0, BORD, a, Math.PI / 2, () => zaun(f, a - b, ZAUN.h, r, [i === 1, i === 0]));
   f.in(LOT.x0, 0, LOT.z1, Math.PI / 2, () => f.in(0.45, 1.35, 0, 0, () => wandbild(f, 13.1, 15.2, schilder, bilder)));
-  f.in(LOT.x1, 0, LOT.hinten, -Math.PI / 2, () => { bilder.push({ name: 'tag_moth', m: f.m.clone(), x: 5.4, y: 3.1, z: 0.02, b: 4.2, h: 2.0, schief: 0.05 }); });
+  f.in(KARTE.gross ? BANK.x0 - 0.02 : LOT.x1, 0, LOT.hinten, -Math.PI / 2, () => { bilder.push({ name: 'tag_moth', m: f.m.clone(), x: 5.4, y: 3.1, z: 0.02, b: 4.2, h: 2.0, schief: 0.05 }); });
   rueckwand(g, f, r, schilder, bilder);
   TONNEN.forEach(([x, z, a], i) => g.in(x, BORD, z, a, () => container(g, ['#1f7f88', '#7a4fa8'][i]))); for (const [art, x, z, w, d, h] of HINTEN) zelle(x, z).in(x, BORD, z, art === 'kuehl' ? Math.PI : 0, (q) => DINGE[art](q, w, d, h));
   // way out to the west: tags that lead in, bulbs across, steam from the drain

@@ -5,7 +5,8 @@ import { S, F } from './brooklynform.js';
 import { DING } from './brooklynauslage.js';
 import { waren } from './brooklynhaus.js';
 import { schrift } from './schrift.js';
-import { kioskAussen, kioskInnen } from './stadt_kiosk.js';
+import { kioskAussen } from './stadt_kiosk.js';
+import { kioskRaum } from './stadt_kiosk_innen.js';
 import { restwertFenster, restwertFront } from './stadt_restwert.js';
 import { figurNetz } from './leute.js';
 import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
@@ -13,7 +14,7 @@ import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
 const EISEN = '#23262b', GOLD = '#e8b04a', CREME = '#fff0d2', HOLZ = '#9a6238', HELL = '#c98a4a', PI = Math.PI;
 const BUNT = ['#e0452f', '#ffc63e', '#2f8fd0', '#e8468a', '#3f9d58', '#7a4fc0'], bunt = (i) => F(BUNT[i % BUNT.length]);
 export const STIL_LAEDEN = {   // floor [colour, surface], lower wall, upper wall, ceiling
-  spaetschicht: [['#c98a4a', 'holz'], '#1f4f6a', '#f0b860', '#f6dca8'], restwert: [['#7a6a5c', 'stein'], '#4a3424', '#a87a52', '#6a5444'], pixel: [['#8a5a9a', 'stoff'], '#2b2350', '#f0b86a', '#3a2a5a'],
+  spaetschicht: [['#6a3a22', 'holz'], '#8a1f2a', '#f0dcae', '#e8d4ae'], restwert: [['#7a6a5c', 'stein'], '#4a3424', '#a87a52', '#6a5444'], pixel: [['#8a5a9a', 'stoff'], '#2b2350', '#f0b86a', '#3a2a5a'],
 };
 
 // things used more than once
@@ -23,45 +24,8 @@ function bord(f, l, y, t = 0.34) { f.k(0, l, y - 0.05, y, 0, t, F('#7a4228'), S.
 function kisten(f, x, z, n, r) { for (let i = 0; i < n; i++) f.in(x + (r() - 0.5) * 0.08, i * 0.3, z, (r() - 0.5) * 0.3, () => { const c = bunt(i * 2 + 1); f.k(-0.28, 0.28, 0, 0.06, -0.2, 0.2, c, S.lack, 'u'); for (const [a, b, d, e] of [[-0.28, -0.24, -0.2, 0.2], [0.24, 0.28, -0.2, 0.2], [-0.24, 0.24, -0.2, -0.16], [-0.24, 0.24, 0.16, 0.2]]) f.k(a, b, 0.06, 0.27, d, e, c, S.lack); for (let k = 0; k < 6; k++) f.zyl(-0.15 + (k % 3) * 0.15, -0.07 + (k / 3 | 0) * 0.14, 0.06, 0.34, 0.035, 0.015, 7, F('#3f7a3a'), S.glas); }); }
 
 export const RAUM_LAEDEN = {
-  // the kiosk: narrow aisles, a radio, fridges, newspapers
-  spaetschicht(f, M, r, ort, { tresen, kasse, haenge, roehre }) {
-    glocke(f, 4.5);
-    // partition to the store room with its door and a bead curtain
-    { const [x0, x1, z0, z1, h] = M.lager; f.k(x0, 6.2, 0, h, z0, z1, F('#f0b860'), S.putz, 'u'); f.k(7.4, M.lager2[1], 0, h, z0, z1, F('#f0b860'), S.putz, 'u'); f.k(6.2, 7.4, 2.4, h, z0, z1, F('#f0b860'), S.putz); f.k(6.2, 7.4, 0, 2.4, z0, z0 + 0.04, F('#4a2a1c'), S.holz, 'hu'); for (let i = 0; i < 9; i++) f.stab([6.27 + i * 0.133, 2.4, z1], [6.27 + i * 0.133, 0.7 + (i % 3) * 0.12, z1], 0.035, bunt(i), S.lack); }
-    // counter with radio, gum stand, lottery tickets, till; behind it sweets up to the ceiling
-    tresen(f, M.theke, '#c4322c', '#e6d0a8'); { const [x0, x1, z0, z1, h] = M.theke, m = (x0 + x1) / 2; kasse(f, m, h, z0 + 0.75, -PI / 2);
-      f.in(m, h, z1 - 0.55, -PI / 2 + 0.25, () => { f.k(-0.3, 0.3, 0, 0.3, -0.1, 0.1, F('#2f8f9a'), S.lack, 'u', 0.04); for (const x of [-0.17, 0.17]) f.kugel(x, 0.15, 0.1, 0.085, 8, F(EISEN), S.stoff); f.k(-0.06, 0.06, 0.19, 0.25, 0.1, 0.11, F('#ffe6a0'), S.leucht, 'h'); f.stab([0.24, 0.3, 0], [0.42, 0.75, -0.05], 0.015, F('#c9d0da'), S.metall); });
-      f.in(m - 0.1, h, z0 + 1.35, -PI / 2, () => { f.k(-0.36, 0.36, 0, 0.08, -0.16, 0.16, F(HELL), S.holz, 'u'); for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) f.k(-0.34 + i * 0.115, -0.24 + i * 0.115, 0.08 + j * 0.09, 0.16 + j * 0.09, -0.1, 0.1, bunt(i + j * 3), S.lack, 'u', 0.01); });
-      f.in(m, h, z0 + 0.25, -PI / 2, () => { f.k(-0.22, 0.22, 0, 0.42, -0.04, 0.02, F('#f5e663'), S.lack, 'u', 0.02); for (let i = 0; i < 6; i++) f.k(-0.18 + (i % 3) * 0.13, -0.07 + (i % 3) * 0.13, 0.06 + (i / 3 | 0) * 0.17, 0.2 + (i / 3 | 0) * 0.17, 0.02, 0.035, bunt(i), S.lack, 'h'); }); }
-    f.in(8.68, 0, -6.3, -PI / 2, () => { waren(f, 0, 5.4, 1.1, 2.7, 0.0, r, 0.3); f.k(0, 5.4, 0, 1.0, 0, 0.45, F('#7a4228'), S.holz, 'hu', 0.02); for (let i = 0; i < 8; i++) ding(f, 'glas', 0.35 + i * 0.66, 1.0, 0.25, 0, r); });
-    // fridges along the partition
-    { const [x0, x1, z0, z1, H] = M.kuehl, n = 4, b = (x1 - x0) / n; for (let i = 0; i < n; i++) { const a = x0 + i * b, e = a + b; f.k(a, e, 0, H, z0, z0 + 0.1, F('#e6e2ea'), S.lack, 'u'); f.k(a, a + 0.06, 0, H, z0 + 0.1, z1, F('#c4322c'), S.lack); f.k(e - 0.06, e, 0, H, z0 + 0.1, z1, F('#c4322c'), S.lack); f.k(a, e, 0, 0.22, z0 + 0.1, z1, F('#c4322c'), S.lack, 'u'); f.k(a, e, H - 0.26, H, z0 + 0.1, z1, F('#c4322c'), S.lack); f.k(a + 0.1, e - 0.1, H - 0.21, H - 0.06, z1, z1 + 0.012, F('#fff6dc'), S.leucht, 'h');
-        f.quad([a + 0.06, 0.22, z0 + 0.12], [e - 0.06, 0.22, z0 + 0.12], [e - 0.06, H - 0.26, z0 + 0.12], [a + 0.06, H - 0.26, z0 + 0.12], F('#d8f0ff'), S.leucht, [0, 0, 1]); for (let j = 0; j < 4; j++) { const y = 0.3 + j * 0.44; f.k(a + 0.06, e - 0.06, y - 0.03, y, z0 + 0.12, z1 - 0.08, F('#c9d0da'), S.metall); for (let q = 0; q < 8; q++) { const x = a + 0.15 + q * (b - 0.3) / 7, c = bunt(q + j * 2 + i); if (j % 2) { f.zyl(x, z1 - 0.2, y, y + 0.17, 0.05, 0.05, 7, c, S.lack); } else { f.zyl(x, z1 - 0.2, y, y + 0.2, 0.052, 0.052, 7, c, S.glas); f.zyl(x, z1 - 0.2, y + 0.2, y + 0.3, 0.02, 0.02, 5, c, S.glas); } } } f.stab([e - 0.14, 0.7, z1 + 0.03], [e - 0.14, 1.5, z1 + 0.03], 0.035, F('#c9d0da'), S.metall); ort.g.m = f.m; ort.g.quad([a + 0.06, 0.22, z1], [e - 0.06, 0.22, z1], [e - 0.06, H - 0.26, z1], [a + 0.06, H - 0.26, z1], F('#cfe6ea'), 0); } }
-    // ice chest with a glass lid, a postcard spinner by the door, bundled papers
-    { const [x0, x1, z0, z1, h] = M.truhe; f.k(x0, x1, 0, h - 0.06, z0, z1, F('#eef0f4'), S.lack, 'u', 0.08); f.k(x0 + 0.04, x1 - 0.04, h - 0.06, h, z0 + 0.04, z1 - 0.04, F('#9fd0e8'), S.glas, '', 0.02); f.k(x0, x1, 0.34, 0.5, z1, z1 + 0.015, F('#2f8fd0'), S.lack, 'h'); schrift(f, 'ICE', (x0 + x1) / 2, 0.55, z1 + 0.02, 0.045, F('#c4322c'), S.lack, 0.01); }
-    f.zyl(2.6, -1.5, 0, 1.5, 0.025, 0.025, 6, F(EISEN), S.metall); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) f.in(2.6, 0.55 + j * 0.25, -1.5, i * PI / 2 + j * 0.4, () => f.k(-0.09, 0.09, 0, 0.2, 0.14, 0.155, bunt(i + j * 2), S.stoff));
-    for (let i = 0; i < 4; i++) f.in(1.2 + (i % 2) * 0.1, i * 0.13, -7.3, i * 0.4, () => { f.k(-0.22, 0.22, 0, 0.12, -0.3, 0.3, F('#d8cfb8'), S.stoff, 'u', 0.015); f.k(-0.02, 0.02, 0.12, 0.128, -0.3, 0.3, F('#c4322c'), S.stoff); });
-    // newspapers on a slanted rack
-    { const [x0, , z0, z1] = M.zeitungen, l = z1 - z0; f.in(x0, 0, z1, PI / 2, () => { f.k(0, l, 0, 0.35, 0, 0.45, F('#7a4228'), S.holz, 'u', 0.02); for (let j = 0; j < 3; j++) { const y = 0.35 + j * 0.36; f.k(0, l, y, y + 0.06, 0, 0.42 - j * 0.1, F(HELL), S.holz, 'h'); for (let i = 0; i < 6; i++) ort.tafeln.push({ name: ['zeitung1', 'zeitung2', 'zeitung3'][(i + j) % 3], m: f.m.clone(), x: 0.3 + i * 0.56, y: y + 0.27, z: 0.34 - j * 0.1, b: 0.3, h: 0.4 }); } }); }
-    // the snack shelf in the middle, drink crates, a coffee machine
-    for (const [x0, x1, z0, z1, h] of M.regale) { const l = z1 - z0; f.k(x0, x1, 0, 0.16, z0, z1, F('#1f4f6a'), S.lack, 'u'); f.k((x0 + x1) / 2 - 0.02, (x0 + x1) / 2 + 0.02, 0.16, h, z0, z1, F(CREME), S.lack); f.in(x0 + 0.3, 0, z0, -PI / 2, () => waren(f, 0, l, 0.2, h, 0.0, r, 0.28)); f.in(x1 - 0.3, 0, z1, PI / 2, () => waren(f, 0, l, 0.2, h, 0.0, r, 0.28)); f.k(x0, x1, h, h + 0.04, z0, z1, F(HOLZ), S.holz); for (let i = 0; i < 4; i++) ding(f, 'tuete', (x0 + x1) / 2, h + 0.04, z0 + 0.4 + i * 0.7, 0.4 * i, r, BUNT[i]); }
-    kisten(f, 5.75, -8.2, 4, r); kisten(f, 0.7, -5.2, 3, r); kisten(f, 0.7, -5.75, 2, r); kisten(f, 8.2, -6.6, 3, r);
-    f.in(8.2, 0, -7.7, -PI / 2, () => { f.k(-0.4, 0.4, 0, 0.9, -0.3, 0.3, F('#7a4228'), S.holz, 'u', 0.02); f.k(-0.28, 0.28, 0.9, 1.5, -0.24, 0.2, F('#c4322c'), S.lack, 'u', 0.06); f.k(-0.1, 0.1, 1.28, 1.38, 0.2, 0.22, F('#7fe0d8'), S.leucht, 'h'); for (let i = 0; i < 3; i++) ding(f, 'tasse', -0.2 + i * 0.2, 0.9, 0.26, 0, r); });
-    // in the window: cans, crates and the evening paper, seen from the street
-    for (const x of [1.0, 1.9, 2.8, 6.4, 7.3]) { f.k(x - 0.38, x + 0.38, 0, 0.62, -0.75, -0.36, F(HOLZ), S.holz, 'u', 0.02); if (x < 3) ding(f, 'dosen', x, 0.62, -0.55, 0, r, BUNT[x * 3 % 6 | 0]); else ding(f, 'stapel', x, 0.62, -0.55, 0.2, r, 3); }
-    f.in(2.0, 0, -8.38, 0, () => ort.tafeln.push({ name: 'brett', m: f.m.clone(), x: 5.6, y: 2.9, z: 0.04, b: 0.9, h: 0.68 })); ort.tafeln.push({ name: 'p5', m: f.m.clone(), x: 5.75, y: 1.9, z: -8.47, b: 0.6, h: 0.9 });
-    // Nora's things: photos over the newspapers, a small television, price tags, the regulator for Oskar, a can lid on a shelf
-    f.in(0.31, 0, -1.2, PI / 2, () => { for (const [x, y, b, h] of [[0.1, 2.05, 0.42, 0.32], [0.65, 2.25, 0.3, 0.4], [1.1, 1.95, 0.46, 0.34], [1.7, 2.2, 0.34, 0.26], [2.2, 2.0, 0.3, 0.42], [2.65, 2.3, 0.44, 0.3]]) { f.k(x, x + b, y, y + h, 0, 0.03, F(GOLD), S.metall, 'h', 0.01); f.k(x + 0.035, x + b - 0.035, y + 0.035, y + h - 0.035, 0.03, 0.035, F('#e8d8c0'), S.lack, 'h'); f.kugel(x + b / 2, y + h * 0.52, 0.04, h * 0.14, 6, F('#c4785a'), S.stoff); f.k(x + b * 0.28, x + b * 0.72, y + 0.04, y + h * 0.36, 0.035, 0.045, bunt(x * 7 | 0), S.stoff, 'h'); } });
-    f.in(8.4, 2.75, -0.75, -PI / 4, () => { f.stab([0, 0.2, -0.35], [0, 0.2, 0], 0.06, F(EISEN), S.metall); f.k(-0.34, 0.34, -0.04, 0.46, -0.05, 0.14, F('#2a2630'), S.lack, '', 0.04); f.k(-0.28, 0.28, 0.03, 0.39, 0.14, 0.145, F('#8fd8ff'), S.leucht, 'h'); });
-    for (const [x0, x1, z0, z1, h] of M.regale) for (let i = 0; i < 4; i++) for (const x of [x0 - 0.012, x1 + 0.012]) f.k(x - 0.006, x + 0.006, 0.34 + (i % 2) * 0.55, 0.42 + (i % 2) * 0.55, z0 + 0.3 + i * 0.65, z0 + 0.52 + i * 0.65, F('#fff6d8'), S.stoff);
-    f.in(6.55, M.theke[4], -2.3, -PI / 2, () => { f.k(-0.16, 0.16, 0, 0.14, -0.12, 0.12, F('#b98a5a'), S.stoff, 'u', 0.01); schrift(f, 'OSKAR', 0, 0.035, 0.122, 0.012, F('#2a2438'), S.lack, 0.004); });
-    { const [x0, x1, z0] = M.regale[0]; f.zyl((x0 + x1) / 2, z0 + 0.5, M.regale[0][4], M.regale[0][4] + 0.035, 0.06, 0.06, 10, F('#42dccb'), S.lack); }
-    // the delivery door to the yard and the little store behind the bead curtain
-    for (const [x, z, n] of [[1.0, -12.0, 3], [1.8, -12.1, 2], [2.7, -12.2, 4], [3.6, -12.0, 1], [8.1, -11.9, 3], [8.1, -10.9, 2]]) kisten(f, x, z, n, r);
-    f.k(6.15, 7.45, 2.82, 3.05, -12.68, -12.62, F('#3f9d58'), S.leucht, 'h'); schrift(f, 'YARD', 6.8, 2.86, -12.6, 0.022, F('#fff6dc'), S.leucht, 0.008);
-    for (const z of [-1.8, -4.4, -6.8]) haenge(f, 4.4, z, '#e8a03a', 2.6, 0.32); for (const z of [-2.6, -5.8]) haenge(f, 7.6, z, '#c4322c'); for (const z of [-2.4, -6]) haenge(f, 1.4, z, '#e8b04a');
-    kioskInnen(f, M, ort.tafeln);
-  },
+  // the kiosk, a room of its own: stadt_kiosk_innen.js
+  spaetschicht: kioskRaum,
   // the junk shop: a rummage crate, a workbench, old machines
   restwert(f, M, r, ort, { tresen, kasse, haenge, roehre }) {
     glocke(f, 4);

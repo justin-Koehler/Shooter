@@ -59,8 +59,8 @@ export class Durchsagen {
   }
 }
 
-// screens: [house, side, metres along the wall, height, width, height of the screen] (o1 is gone on the big map)
-export const SCHIRME = [['n1', 0, 9.6, 5.7, 5.2, 2.6], ['eckhaus', 1, 8, 6.0, 5.2, 2.6]];
+// screens: [house, side, metres along the wall, height, width, height of the screen] (o1 and n1 are gone on the big map)
+export const SCHIRME = [['q1', -1, 6.5, 5.7, 5.2, 2.6], ['eckhaus', 1, 8, 6.0, 5.2, 2.6]];
 
 // the frame of a wall: seite 0 = front (x along it from its left end), 1 / -1 = the right / left side wall
 export function wand(h, seite = 0) {
@@ -72,13 +72,13 @@ export function wand(h, seite = 0) {
 // posters: [house, side, along the wall, names, size]
 const AN_WAENDEN = [
   ['bodega', 1, 2.2, ['pr_freiheit', 'pr_freiheit', 'pr_melden'], 1.25], ['bodega', 1, 8.4, ['pr_drin', 'pr_drin'], 1.25],
-  ['buch', -1, 2.0, ['pr_wach', 'pr_wach', 'pr_freiheit'], 1.25], ['n1', 1, 3.0, ['pr_stadt', 'pr_melden', 'pr_stadt'], 1.25], ['eckhaus', 1, 1.6, ['pr_drin', 'pr_freiheit'], 1.25],
+  ['buch', -1, 2.0, ['pr_wach', 'pr_wach', 'pr_freiheit'], 1.25], ['q1', -1, 3.0, ['pr_stadt', 'pr_melden', 'pr_stadt'], 1.25], ['eckhaus', 1, 1.6, ['pr_drin', 'pr_freiheit'], 1.25],
 ];
 const poster = (L, name, m, x, y, z, b) => L.push({ name, m, x, y, z, b, h: b * 1.5 });
 export function orte() {
   const vor = [], dann = [];
   // friendly and small before the rift
-  for (const [id, s, u] of [['bodega', 1, 3.4], ['buch', -1, 6.0], ['n1', 1, 7.0]]) poster(vor, 'pr_heim', wand(haus(id), s), u, 1.75, 0.045, 0.95);
+  for (const [id, s, u] of [['bodega', 1, 3.4], ['buch', -1, 6.0], ['q1', -1, 8.0]]) poster(vor, 'pr_heim', wand(haus(id), s), u, 1.75, 0.045, 0.95);
   for (const [id, s, u, namen, b] of AN_WAENDEN) { const m = wand(haus(id), s); namen.forEach((n, i) => poster(dann, n, m, u + i * (b + 0.08), 1.8 + (i % 2) * 0.06, 0.05 + i * 0.001, b)); }
   { const m = new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(DEPOT.x0, BORD, DEPOT.z0); ['pr_drin', 'pr_wach', 'pr_stadt', 'pr_melden'].forEach((n, i) => poster(dann, n, m, 4.4 + i * 1.34, 1.8, 0.05, 1.25)); }
   // banners on every street lamp, both faces
