@@ -24,6 +24,7 @@ import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
 import { richteKoepfeEin } from './koepfe.js';
+import { ohneKleidMalerei } from './leute.js';
 import { setzeDrohne } from './drohne.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
@@ -162,7 +163,7 @@ async function start() {
     if (!STUFEN[stufe]) { probe2 = leistungstest(probe); stufe = startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory, ...probe2 }); merk.setz('profil2', stufe); }
   }
   const S = STUFEN[stufe];
-  leichteFiguren(stufe === 'kartoffel'); if (S.spar) sparshader({ kartoffel: stufe === 'kartoffel' });
+  leichteFiguren(stufe === 'kartoffel'); if (S.spar) { sparshader({ kartoffel: stufe === 'kartoffel' }); ohneKleidMalerei(); }
   document.body.classList.toggle('handy', handy);
 
   // die Modelle kommen als eigene Datei und laden schon, während die Texturen entstehen
@@ -637,7 +638,7 @@ async function start() {
   const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ bus: spiel.bus, W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), lage: () => ({ held: spiel.heldId, wetter: wetter.regen > 0.3 ? 'regen' : 'trocken', weg: !!(spiel.offen && spiel.offen.an && spiel.offen.story) }), ki: url.get('ki') === '1' ? 'http://127.0.0.1:8787' : null, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = url.get('karte') === 'gross' ? new (url.get('modus') === 'station9' ? Station9 : Offenspiel)({
-    stadtBesetzt: () => !!W.besetzt, himmel, GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
+    stadtBesetzt: () => !!W.besetzt, himmel, GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null, hand: () => schuss.handKopie(), chor: (z) => stimme.chor(z),
     blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
     schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     zeichnungen: () => heldenspiel.aktiv?.blatt?.liste || [],

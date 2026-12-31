@@ -41,6 +41,9 @@ ROLLEN = {
     'junge':    ('A seven year old American boy. High, honest, brave voice.', NAH),
     'sal':      ('A seventy year old Italian American man from Brooklyn, a street musician. Raspy, slow, warm, amused.', NAH),
     'lindgren': ('A Swedish scientist, a woman in her sixties, speaking English with a light Swedish accent. Curious, dry, delighted.', NAH),
+    'diaz':     ('A Puerto Rican American firefighter, a man around thirty. Bright, quick, teasing voice, loud across a garage.', NAH),
+    'alte':     ('A seventy five year old woman from Brooklyn. Thin, high, lively voice, calling after a neighbour, affectionate and scolding.', NAH),
+    'medic':    ('A calm American paramedic, a man in his thirties. Steady, soft, reassuring voice.', NAH),
     'relief':   ('A friendly synthetic helper robot voice, male, soft, warm and smooth like a corporate hotline, unnaturally calm.', NAH + ',aecho=0.8:0.6:7:0.35'),
 }
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
