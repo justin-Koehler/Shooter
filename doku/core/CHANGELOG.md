@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Fahndungsdrohne** (Justin, 31.12.): gemalte HELIOS-Drohne mit orangem Sensor und drehenden Rotoren kreist jetzt bei der Fahndung.
 - **Eigene Kleidung für die Story-Personen** (31.12.): Noras Schürze, Aydins Strickjacke, Maras Trenchcoat mit Presseausweis und Ledertasche, Bens alte Jacke mit dem Abzeichen der Wache 9, Oskars Werkzeuggurt (`leute_story.py`, `modelle/story.glb`).
 - **Noras Kiosk, Häuserblock Phase 1** (Justin, 31.12.): neue Markisen mit Falten und Lichterketten, Eistruhe, Kreidetafel, Wassernapf, Dosenpflanzen, schlafende Katze, persönliche Zettel und Bilder; Nora steht hinter dem Tresen, mit F holt man sich etwas (angeschrieben, noch ohne Geld). Die oberen Fenster von Kiosk, Restwert und Pixel zeigen, wer dahinter wohnt.
 - **Chalk ist eine Frau** (Justin, 31.12.): neuer gemalter Kopf mit Locken, Mimik und Kopfhörern, neues Spielmodell.

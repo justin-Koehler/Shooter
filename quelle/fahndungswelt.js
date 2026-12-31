@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ALARM } from './offenplan.js';
+import { drohnenSchwarm } from './drohne.js';
 
 // [x, z, facing] — the plaza, Station 9 and Grand Avenue: all inside the small map (x -186..100, z -131..122)
 export const ORTE = [[41, 29, 3.14], [56, 22, -1.57], [30, -5, 0]];
@@ -27,9 +28,8 @@ export class Fahndungswelt {
     }
     g.add(new THREE.Mesh(mergeGeometries(bilder), new THREE.MeshBasicMaterial({ map: this.tex, color: this.tex ? 0xffffff : 0x1d2233, toneMapped: false })));
     g.add(new THREE.Mesh(mergeGeometries(rahmen), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })));
-    const drohne = mergeGeometries([kasten(0.7, 0.24, 0.9, 0, 0, 0, '#e9edf2'), kasten(1.7, 0.05, 0.12, 0, 0.05, 0, '#2a3044'), kasten(0.6, 0.03, 0.6, -0.85, 0.13, 0, '#3c4764'), kasten(0.6, 0.03, 0.6, 0.85, 0.13, 0, '#3c4764'), kasten(0.22, 0.12, 0.08, 0, -0.04, 0.48, '#ff3a4a')]);
-    this.drohnen = new THREE.InstancedMesh(drohne, new THREE.MeshBasicMaterial({ vertexColors: true }), MAX); this.drohnen.count = 0; this.drohnen.frustumCulled = false; g.add(this.drohnen);
-    this.m = new THREE.Object3D(); this._male();
+    this.drohnen = drohnenSchwarm(MAX); g.add(this.drohnen.g);
+    this.m = new THREE.Object3D(); this.m.scale.setScalar(1.5); this._male();   // larger than life, to be seen and hit
   }
 
   // every frame of the open world. ort: the player { x, y, z }
@@ -49,9 +49,9 @@ export class Fahndungswelt {
     for (let i = 0; i < n; i++) {
       const a = this.t * (0.25 + 0.05 * n) + i * 6.2832 / n;
       this.m.position.set(ort.x + Math.cos(a) * r, ort.y + h + Math.sin(this.t * 2 + i * 2) * 0.35, ort.z + Math.sin(a) * r);
-      this.m.lookAt(ort.x, ort.y + 1, ort.z); this.m.updateMatrix(); this.drohnen.setMatrixAt(i, this.m.matrix);
+      this.m.lookAt(ort.x, ort.y + 1, ort.z); this.m.updateMatrix(); this.drohnen.setze(i, this.m.matrix);
     }
-    this.drohnen.instanceMatrix.needsUpdate = true;
+    this.drohnen.fertig(n, this.t);
   }
 
   aus() { this.g.visible = false; if (this.stufe) this.klang.polizei?.(false); this.stufe = 0; this.drohnen.count = 0; this._male(); }

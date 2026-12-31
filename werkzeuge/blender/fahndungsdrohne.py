@@ -1,6 +1,7 @@
-"""HELIOS-Fahndungsdrohne im gemalten Stil (doku/art/gemalter-stil.md). Entwurf, noch nicht im Spiel.
+"""HELIOS-Fahndungsdrohne im gemalten Stil (doku/art/gemalter-stil.md). Von Justin abgenommen (31.12.). Im Spiel: quelle/drohne.js.
 
 python3 fahndungsdrohne.py ausgabeordner   -> Bilder und fahndungsdrohne.glb
+python3 fahndungsdrohne.py spiel           -> modelle/drohne.glb (braucht zusätzlich xatlas), danach npm run bauen
 Maße: 1 Einheit = 3 cm im Spiel (Spannweite rund 90 cm). Front nach -y, z oben.
 """
 import os, sys
@@ -173,7 +174,67 @@ def glb(T_, pfad, ziel=14000):
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(pfad), export_apply=True)
 
 
+def spielmodell(pfad, gr=512, m_je_einheit=.03):
+    """modelle/drohne.glb fürs Spiel: Rumpf, Leuchtteile und zwei Rotoren, vereinfacht, alle auf einem gemalten Blatt."""
+    import xatlas
+    from PIL import Image
+    from scipy.spatial import cKDTree
+    from scipy.ndimage import distance_transform_edt
+    T_ = teile(); nabe = np.array([ROTOR[0], ROTOR[1], .55])
+    ziel = dict(schale=2600, mechanik=1500, blaetter=300, zier=260, sensor=240)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    def weniger(v, t, n):
+        o = netz_objekt('x', v, t, np.ones((len(v), 3)), bpy.data.materials.new('x')); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, n / len(t)); m.use_collapse_triangulate = True
+        e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles()
+        a = np.array([q.co[:] for q in e.vertices]); b = np.array([q.vertices[:] for q in e.loop_triangles]); bpy.data.objects.remove(o); return a, b
+    stuecke = []
+    for name, (v, t, c, _) in T_.items():
+        a, b = weniger(v, t, ziel[name])
+        if name == 'blaetter':
+            for seite, knoten in ((1, 'rotor_l'), (-1, 'rotor_r')):
+                wahl = b[(a[b][:, :, 0] * seite > 0).all(1)]; u, inv = np.unique(wahl, return_inverse=True); stuecke.append((knoten, a[u], inv.reshape(-1, 3), v, c))
+        else:
+            stuecke.append(('glut' if name in ('zier', 'sensor') else 'drohne', a, b, v, c))
+    at = xatlas.Atlas()
+    for _, a, b, _, _ in stuecke: at.add_mesh(a.astype('f4'), b.astype('u4'))
+    po = xatlas.PackOptions(); po.resolution = gr; po.padding = 2; at.generate(pack_options=po)
+    bild_ = np.zeros((gr, gr, 3)); da = np.zeros((gr, gr), bool); fertig = []
+    for i, (knoten, a, b, v, c) in enumerate(stuecke):
+        vm, ti, uv = at.get_mesh(i); ti = ti.astype(int); P = a[vm]; px = uv * [at.width, at.height]; px *= gr / max(at.width, at.height)
+        k = cKDTree(v); ort, wo = [], []
+        for f in ti:
+            p, q, r = px[f]; x0, y0 = np.floor(np.minimum(np.minimum(p, q), r)).astype(int); x1, y1 = np.ceil(np.maximum(np.maximum(p, q), r)).astype(int); X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); X, Y = X.ravel(), Y.ravel()
+            de = (q[1] - r[1]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[1] - r[1])
+            if abs(de) < 1e-9: continue
+            w0 = ((q[1] - r[1]) * (X + .5 - r[0]) + (r[0] - q[0]) * (Y + .5 - r[1])) / de; w1 = ((r[1] - p[1]) * (X + .5 - r[0]) + (p[0] - r[0]) * (Y + .5 - r[1])) / de; w = np.stack([w0, w1, 1 - w0 - w1], 1); g = (w > -.05).all(1) & (X >= 0) & (Y >= 0) & (X < gr) & (Y < gr)
+            ort.append(w[g] @ P[f]); wo.append(np.c_[Y[g], X[g]])
+        ort, wo = np.concatenate(ort), np.concatenate(wo); d, j = k.query(ort, k=3); g = 1 / (d + .01); bild_[wo[:, 0], wo[:, 1]] = (c[j] * g[..., None]).sum(1) / g.sum(1)[:, None]; da[wo[:, 0], wo[:, 1]] = True
+        fertig.append((knoten, P, ti, px / gr))
+    _, (iy, ix) = distance_transform_edt(~da, return_indices=True); bild_ = np.clip(bild_[iy, ix], 0, 1)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    jpg = pfad + '.jpg'; Image.fromarray((bild_ * 255).astype('u1')).save(jpg, quality=90); blatt = bpy.data.images.load(jpg)
+    mats = {}
+    for name in ('lack_fffffb', 'leucht_fffffb'):
+        m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = blatt
+        m.node_tree.links.new(t.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color']); mats[name] = m
+    objekte = {}
+    for knoten in ('drohne', 'glut', 'rotor_l', 'rotor_r'):
+        stk = [f for f in fertig if f[0] == knoten]; V, T, UV, o = [], [], [], 0
+        for _, P, ti, uv in stk: V.append(P); T.append(ti + o); UV.append(uv); o += len(P)
+        V, T, UV = np.concatenate(V), np.concatenate(T), np.concatenate(UV)
+        mitte = nabe * ([1, 1, 1] if knoten == 'rotor_l' else [-1, 1, 1]) if knoten.startswith('rotor') else np.zeros(3)
+        me = bpy.data.meshes.new(knoten); me.from_pydata(((V - mitte) * m_je_einheit).tolist(), [], T.tolist()); me.polygons.foreach_set('use_smooth', np.ones(len(T), bool))
+        lage = me.uv_layers.new(); st = UV[T.ravel()]; st = np.c_[st[:, 0], 1 - st[:, 1]]; lage.data.foreach_set('uv', st.astype('f').ravel())
+        me.set_sharp_from_angle(angle=np.radians(48)); me.materials.append(mats['leucht_fffffb' if knoten == 'glut' else 'lack_fffffb'])
+        obj = bpy.data.objects.new(knoten, me); obj.location = (mitte * m_je_einheit).tolist(); bpy.context.scene.collection.objects.link(obj); objekte[knoten] = obj
+    for k in ('glut', 'rotor_l', 'rotor_r'): objekte[k].parent = objekte['drohne']
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(pfad), export_apply=True, export_image_format='JPEG', export_jpeg_quality=88, export_yup=True)
+    os.remove(jpg); print('Spielmodell', sum(len(f[2]) for f in fertig), 'Dreiecke', os.path.getsize(pfad), 'Bytes')
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'spiel': spielmodell(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modelle', 'drohne.glb')); sys.exit()
     o = sys.argv[1]; os.makedirs(o, exist_ok=True); ruhe = teile()
     for name, grad, hoch in (('schraeg', 35, 12), ('vorn', 0, 0), ('seite', 90, 3), ('unten', 28, -38), ('oben', 30, 48)):
         bild(ruhe, f'{o}/{name}.png', grad, hoch)
