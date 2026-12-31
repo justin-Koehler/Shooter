@@ -34,9 +34,23 @@ export function koerperStoff() {
   return (_koerper = m);
 }
 
+// Painted cloth: a factor per vertex, worked out once from where it sits on the figure (leute.glb stays small).
+// x, y, z local to the node, ny the normal's height; knoten: rumpf, arm_l, bein_r …
+const STOFFE = /^(mantel|manteld|mantelh|matt|leder|signal|gummi)$/;
+const rausch = (x, y, z) => Math.sin(x * 31 + y * 11) * Math.sin(y * 23 - z * 17) * Math.sin(z * 29 + x * 13);
+export function malton(knoten, x, y, z, ny, leder = false) {
+  let f = 1 + rausch(x, y, z) * 0.11 + ny * 0.1;                          // brush patches; lit from above
+  if (/^arm/.test(knoten)) f *= 1 + 0.07 * Math.sin(y * 34 + x * 22) - (y > -0.07 ? 0.05 : 0) + (Math.abs(y + 0.27) < 0.05 ? -0.12 : 0);
+  else if (/^bein/.test(knoten)) {
+    if (leder && y < -0.8) f *= z < -0.09 ? 0.8 : 1;                      // the toe cap of a shoe
+    else f *= (y > -0.2 ? 0.86 : 1) + 0.07 * Math.sin(y * 27 + x * 40) + (Math.abs(y + 0.43) < 0.05 && z < 0 ? 0.1 : 0) - (y < -0.72 ? 0.08 : 0);   // worn knees, dusty hems
+  } else if (/rumpf|hock/.test(knoten)) f *= 0.9 + 0.2 * Math.min(1, Math.max(0, (y + 0.3) / 0.75)) + 0.06 * Math.sin(y * 38 + x * 19) * (y < 0.2 ? 1 : 0.3) - Math.max(0, Math.abs(x) - 0.13) * 0.9;
+  return Math.min(1.22, Math.max(0.68, f));
+}
+
 // all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe, or with menge the instance colour
 const _c = new THREE.Color(), LAGER = new Map();
-function verschmelze(teile, farbe, menge) {
+function verschmelze(teile, farbe, menge, knoten) {
   const liste = teile.map(({ art, geo }) => {
     const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
     g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
@@ -46,9 +60,19 @@ function verschmelze(teile, farbe, menge) {
       for (let i = 0; i < n; i++) { a[i * 3] = Math.min(1, _c.r * t); a[i * 3 + 1] = Math.min(1, _c.g * t); a[i * 3 + 2] = Math.min(1, _c.b * t); }
       col = new THREE.BufferAttribute(a, 3);
     }
+    const toene = new Float32Array(n).fill(menge ? TON[art] || 0 : 0);
+    if (STOFFE.test(art)) {   // paint the cloth: into the colour, or for a crowd coat into its share of the instance colour
+      const p = geo.attributes.position, nn = geo.attributes.normal, a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const m = malton(knoten, p.getX(i), p.getY(i), p.getZ(i), nn.getY(i), art === 'leder');
+        a[i * 3] = Math.min(1, col.getX(i) * m); a[i * 3 + 1] = Math.min(1, col.getY(i) * m); a[i * 3 + 2] = Math.min(1, col.getZ(i) * m);
+        toene[i] *= m;
+      }
+      col = new THREE.BufferAttribute(a, 3);
+    }
     g.setAttribute('color', col);
     g.setAttribute('glueht', new THREE.BufferAttribute(new Float32Array(n).fill(GLUEHT[art] || 0), 1));
-    g.setAttribute('toene', new THREE.BufferAttribute(new Float32Array(n).fill(menge ? TON[art] || 0 : 0), 1));
+    g.setAttribute('toene', new THREE.BufferAttribute(toene, 1));
     const st = new Float32Array(n * 2), rau = RAUH[art] ?? 0.72, met = art === 'metall' ? 0.6 : 0.02;
     for (let i = 0; i < n; i++) { st[i * 2] = rau; st[i * 2 + 1] = met; }
     g.setAttribute('stoff', new THREE.BufferAttribute(st, 2));
@@ -58,7 +82,7 @@ function verschmelze(teile, farbe, menge) {
   g.computeBoundingSphere();
   return g;
 }
-function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge))); return g; }
+function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge, k.split(':')[1]))); return g; }
 
 // Elbows: the model's arm is one piece hanging from the shoulder; it is cut at the elbow so that it can bend
 // (crossed arms, hands in pockets, a phone at the ear). A ball in the joint closes the gap. -> { oben, unten, e, hand }
@@ -87,8 +111,8 @@ function ellbogen(k, geo) {
   for (const i of seite[0]) { const d = v.fromBufferAttribute(p, i).distanceTo(e); if (d < wie) { wie = d; nah = i; } }
   let radius = 0, n = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.04) { v.fromBufferAttribute(p, i); radius += Math.hypot(v.x - e.x, v.z - e.z); n++; }
   // a ball of this radius at o, coloured and finished like the vertex i
-  const ball = (r, i, o) => {
-    const h = new THREE.IcosahedronGeometry(r, 1).translate(o.x, o.y, o.z); h.deleteAttribute('uv');
+  const ball = (r, i, o, fein = 1) => {
+    const h = new THREE.IcosahedronGeometry(r, fein).translate(o.x, o.y, o.z); h.deleteAttribute('uv');
     for (const name of namen) {
       if (name === 'position' || name === 'normal') continue;
       const a = g.attributes[name], s = a.itemSize, f = new Float32Array(h.attributes.position.count * s);
@@ -98,7 +122,7 @@ function ellbogen(k, geo) {
     return h;
   };
   // elbow and shoulder: a raised or bent arm would show the open end of the sleeve
-  const r2 = Math.min(0.055, (radius / (n || 1)) * 0.96), oben = mergeGeometries([stueck(seite[0], new THREE.Vector3()), ball(r2 * 1.12, nah, new THREE.Vector3(0, -0.015, 0))]);
+  const r2 = Math.min(0.055, (radius / (n || 1)) * 0.96), oben = mergeGeometries([stueck(seite[0], new THREE.Vector3()), ball(r2 * 0.98, nah, new THREE.Vector3(0, -0.022, 0), 2)]);
   const unten = mergeGeometries([stueck(seite[1], e), ball(r2, nah, new THREE.Vector3())]);
   oben.computeBoundingSphere(); unten.computeBoundingSphere(); unten.computeBoundingBox();
   GELENK.set(k, (r = { oben, unten, e, hand: hand.sub(e) }));
