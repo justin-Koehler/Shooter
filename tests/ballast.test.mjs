@@ -1,7 +1,7 @@
 // Ballasts Regeln: Schwung, Seil, Fäuste, Notbremsung, Schwungräder
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Ballast, BALLAST } from '../quelle/ballast.js';
+import { Ballast } from '../quelle/ballast.js';
 import { Raum } from '../quelle/kollision.js';
 import { Held } from '../quelle/held.js';
 import { TRIO } from '../quelle/heldenkonfig.js';

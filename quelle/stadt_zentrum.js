@@ -147,7 +147,7 @@ export const HQ = {
 };
 
 // ---------------------------------------------------------------- Metro 9: x -81..-11, z -258..-219; the front looks to Fulton Avenue
-const CREME = F('#f0dfc4'), ROT = F('#d9482f'), ROTD = F('#a8352b'), PETROL = F('#17606a'), NACHT = F('#1c2350'), SONNE = F('#ffc63e'), LILA = F('#a344ff'), HOLZ = F('#b57a45');
+const CREME = F('#f0dfc4'), ROT = F('#d9482f'), ROTD = F('#a8352b'), PETROL = F('#17606a'), NACHT = F('#1c2350'), SONNE = F('#ffc63e'), HOLZ = F('#b57a45');
 const DACH = 8.54, OST = -36, SUD = -222, NORD = -258, WESTW = -81, MITTE = -52;   // roof, outer walls, wall between hall and studio
 // a wall with openings [from, to, foot, top] along x ('x') or z ('z')
 const mauer = (b, ax, p, d, a, e, y0, y1, L, c, st, o = {}) => { const box = (u, v, q, r) => { if (v - u > 0.02 && r - q > 0.02) (ax === 'x' ? b.box(u, v, q, r, p - d / 2, p + d / 2, c, st, { fase: 0, haus: true, ...o }) : b.box(p - d / 2, p + d / 2, q, r, u, v, c, st, { fase: 0, haus: true, ...o })); }; let u = a; for (const [l0, l1, f0, f1] of L) { box(u, l0, y0, y1); box(l0, l1, f1, y1); box(l0, l1, y0, f0); u = l1; } box(u, e, y0, y1); };

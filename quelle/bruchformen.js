@@ -6,15 +6,6 @@
 import * as THREE from 'three';
 import { Form, F, S, lcg } from './brooklynform.js';
 
-export const BRUCH_MASS = {
-  hydrant: { w: 0.5, d: 0.48, h: 0.95 }, marktstand: { w: 2.4, d: 1.2, h: 2.3 }, automat: { w: 1.06, d: 0.88, h: 2.0 },
-  loescher: { w: 0.4, d: 0.32, h: 1.35 }, stromkasten: { w: 1.15, d: 0.53, h: 1.5 }, laterne: { w: 0.58, d: 0.58, h: 5.12 },
-  holztuer: { w: 1.7, d: 0.14, h: 2.8 }, metalltuer: { w: 1.7, d: 0.18, h: 2.4 }, lager: { w: 3.2, d: 2.6, h: 2.7 },
-  schaufenster: { w: 4.6, d: 0.13, h: 2.4 }, dose: { w: 0.13, d: 0.13, h: 0.2 }, muelltonne: { w: 0.6, d: 0.6, h: 0.95 },
-  orange: { w: 0.18, d: 0.18, h: 0.22 }, apfel: { w: 0.18, d: 0.18, h: 0.22 }, melone: { w: 0.34, d: 0.34, h: 0.34 }, sack: { w: 0.42, d: 0.4, h: 0.45 },
-  pizza: { w: 0.42, d: 0.56, h: 0.38 }, katze: { w: 0.18, d: 0.54, h: 0.38 }, zeitung: { w: 0.35, d: 0.26, h: 0.05 }, preisschild: { w: 0.2, d: 0.03, h: 0.3 },
-};
-
 // --- helpers -------------------------------------------------------------------------------------------------------
 function teil(L, n, da, masse, fn, mehr) { const f = new Form(); fn(f); const t = { n, f, da, glas: false, masse, s: null, ...mehr }; L.push(t); return t; }
 function mitte(f) { const b = new THREE.Box3(), v = new THREE.Vector3(); for (let i = 0; i < f.p.length; i += 3) b.expandByPoint(v.fromArray(f.p, i)); return b.getCenter(new THREE.Vector3()); }

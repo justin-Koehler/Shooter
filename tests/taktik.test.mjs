@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Trupp, TAKTIK } from '../quelle/taktik.js';
 import { Schlacht, ARTEN } from '../quelle/gegner.js';
-import { Kampagne } from '../quelle/kampagne.js';
 
 const fest = () => 0.3;   // fixed random numbers
 const roboter = (art, x, z, mehr = {}) => ({ art, a: ARTEN[art], leben: ARTEN[art].leben, ruestung: ARTEN[art].ruestung || 0, zustand: 'jagt', k: { x, y: 0, z }, sieht: true, ...mehr });

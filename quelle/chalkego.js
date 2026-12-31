@@ -4,8 +4,9 @@
 // Raum: +z zeigt nach vorn, +x nach links (Chalkbild dreht die Gruppe um 180 Grad). Die Kreidespitze der linken Hand ist der Ursprung.
 import * as THREE from 'three';
 import { DosenKram, Rubbel, radiergummi, glasMantel } from './chalkdose.js';
+import { klemm } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
+const ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const HOCH = 0.114, WEG = 0.0032, _u = new THREE.Vector3(), _q = new THREE.Quaternion(), _o = new THREE.Vector3(), _n = new THREE.Vector3(), _e = new THREE.Euler(), SEHEN = 2.9;
 
 export class ChalkEgo {

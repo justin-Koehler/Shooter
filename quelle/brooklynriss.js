@@ -8,7 +8,7 @@ import { bauStoff, STUFE } from './brooklynstoff.js';
 import { rissPuls, flaechenrisse } from './goldriss.js';
 import { BORD, HAEUSER, RISS_B, biege, lage } from './brooklynplan.js';
 
-export const RISS = [0.117, 0.545, -0.83], GOLD = '#ffe58b', VIOLETT = '#a344ff', EISEN = '#23262b';
+export const GOLD = '#ffe58b', EISEN = '#23262b';
 export const eul = (x, y, z, a = 0, b = 0, c = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b, a, c, 'YXZ')).setPosition(x, y, z);
 const _p = new THREE.Vector3();
 

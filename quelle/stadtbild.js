@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
 import { ARTEN, STRASSEN, BLOECKE, GRENZE_S, KERN, LAND, BORD_S, DIAGONALEN, stadtplan, platten, viertelBei, teilHoehe } from './stadtplan.js';
 import { GEH, BORDSTEIN, HUEGEL, BRUCH_X, BRUCH_Z, strassenHoehe, seiten, versetzt, stuecke, ohneStueck } from './gelaende.js';
-import { eigenNah, eigenFern, mauernNah, mauernFern } from './stadt_eigen.js';
+import { eigenNah, eigenFern, mauernNah } from './stadt_eigen.js';
 import { baueNah, baueFern } from './stadthaus.js';
 import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';

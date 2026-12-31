@@ -3,7 +3,7 @@
 import { S, F, lcg } from './brooklynform.js';
 import { WARE } from './brooklynzimmer.js';
 import { GLATT, LEUCHT } from './stadtfern.js';
-import { Bau, Y0, PETROL, TUERKIS, GELB, EISEN, GRAU, CREME, STAHL, ZIEGEL, HOLZ, eben, rad, wort, treppe, gelaender, steg, pfosten, lichtmast, mastFern, fass, kiste, rolle, gras, spruehbild, teil, fleck, busch } from './stadt_depot.js';
+import { Bau, Y0, PETROL, TUERKIS, GELB, EISEN, CREME, STAHL, ZIEGEL, HOLZ, eben, rad, wort, treppe, gelaender, steg, pfosten, lichtmast, mastFern, fass, kiste, rolle, gras, spruehbild, teil, fleck, busch } from './stadt_depot.js';
 
 const HQ = Math.PI / 2, CL = 6.1, CB = 1.3, CH = 2.9, RAND = { rand: true };
 const BUNT = ['#d6502e', '#2f8f90', '#e0a02c', '#2f5f9a', '#a8403c', '#5f8f4a', '#d9c4a0', '#7a4f8a'], FIRMA = ['TIDE', 'NORDLAND', 'KORAL', 'BLUE LINE', 'ATLAS', '', '', 'ORCA'], HELL = '#eef3f6';
