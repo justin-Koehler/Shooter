@@ -3,6 +3,7 @@
 // fehlte bisher auch deren Farbstimmung; hier steckt sie in den Materialien, damit die Palette auf jeder Stufe gleich bleibt.
 // Muss vor dem ersten Übersetzen laufen; ein Wechsel zwischen einfach und voll gilt deshalb erst nach dem nächsten Laden.
 import { ShaderChunk } from 'three';
+import { v3 } from './farben.js';
 
 let an = false;
 export const sparAn = () => an;
@@ -47,8 +48,8 @@ void RE_IndirectSpecular_Spar( const in vec3 radiance, const in vec3 irradiance,
 #ifdef TONE_MAPPING
 {
 	vec3 sC = gl_FragColor.rgb; float sL = dot( sC, vec3( 0.2126, 0.7152, 0.0722 ) );
-	sC *= mix( vec3( 0.99, 0.99, 1.04 ), vec3( 1.05, 1.01, 0.94 ), smoothstep( 0.1, 0.7, sL ) );
-	sC += vec3( 0.012, 0.014, 0.034 ) * ( 1.0 - smoothstep( 0.0, 0.25, sL ) );
+	sC *= mix( mix( ${v3([0.95, 1.01, 1.035], [0.99, 0.99, 1.04])}, ${v3([1.015, 1.0, 0.975], [1.02, 1.0, 0.99])}, smoothstep( 0.05, 0.35, sL ) ), ${v3([1.045, 1.01, 0.94], [1.05, 1.01, 0.94])}, smoothstep( 0.35, 0.75, sL ) );
+	sC += ${v3([0.008, 0.017, 0.027], [0.012, 0.014, 0.034])} * ( 1.0 - smoothstep( 0.0, 0.25, sL ) );
 	float sH = max( sC.r, max( sC.g, sC.b ) ), sS = ( sH - min( sC.r, min( sC.g, sC.b ) ) ) / max( sH, 0.001 );
 	gl_FragColor.rgb = clamp( mix( vec3( dot( sC, vec3( 0.2126, 0.7152, 0.0722 ) ) ), sC, 1.0 + smoothstep( 0.03, 0.3, sL ) * ( 0.26 - 0.4 * sS ) ), 0.0, 1.0 );
 }
