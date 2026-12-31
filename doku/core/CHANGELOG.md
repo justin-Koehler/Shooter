@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Checkpoints im Spielanfang** (Justin, 31.12.): CP01 bis CP05 (Wache, Unfallort, Fahrer befreit, Ende First Response, nach den sieben Sekunden). Laden stellt Waffen, Wrack, Daniel und Sanitäter wieder her.
 - **First Response ausgebaut** (Justin, 31.12.): Ausrüstung am Spind holen, freiwillige Blicke in der Wache (Kaffee, FIZZ!-Dose, Mannschaftsfoto, Einsatzkarte, Diaz), Zurufe, die Nachbarin mit der kaputten Lampe, Passanten am Rauch; nach der Rettung die FIZZ!-Dose, HELIOS im Radio, Junge mit rotem Papierkranich und ein atmendes Wandbild.
 - **Bewohner: gemalte Kleidung** (Grafik-Umbau Phase 3, 31.12.): Kragen, Nähte, Taschen, Reißverschlüsse, Falten und Stoffe (Strick, Cord, Denim, Wolle) sind aufgemalt, auf Hoch und Mittel.
 - **Smartphone** (Justin, 31.12.): Taste J (am Handy PHONE) öffnet MAPS, DASH, BOUNTY und VAULT; Aufträge von überall annehmen, Kontostand und letzte Buchungen sehen.
