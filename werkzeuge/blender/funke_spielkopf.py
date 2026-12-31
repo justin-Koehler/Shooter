@@ -1,7 +1,7 @@
 """Funkes bemalter Kopf fürs Spiel: vereinfachen, Farben auf ein Texturblatt übertragen, in modelle/helden.glb einsetzen.
 
-Aufruf: python3 funke_spielkopf.py teile.npz [ziel.glb]   (teile.npz aus funke_grau_farbe.py; nach helden.py und glb_klein.py)
-Danach hat der Knoten "kopf" zwei Kinder: "einsatz" (Helm und Maske wie bisher) und "offen" (der bemalte Kopf).
+Aufruf: python3 funke_spielkopf.py teile.npz [ziel.glb]   (teile.npz aus funke_neu_kopf.py; nach helden.py und glb_klein.py)
+Danach hat der Knoten "kopf" zwei Kinder: "einsatz" (Helm und Maske) und "offen" (der bemalte Kopf, mit Kind "schopf" = Deckhaar).
 """
 import io, json, os, struct, sys
 import numpy as np
@@ -14,7 +14,7 @@ HIER = os.path.dirname(os.path.abspath(__file__)); GLB = os.path.join(HIER, '..'
 quelle, ziel = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else GLB
 GR, GUETE = 1024, 88
 E = np.load(quelle); namen = sorted({k.split('|')[0] for k in E.files})
-ZIEL = dict(haut=4600, kappe=700, braue=420, schnurrbart=460, h=330, s=110, auge=240); ART = dict(haut='haut', braue='haar', haar='haar', auge='auge')
+ZIEL = dict(haut=6000, kappe=900, braue=420, bart=1600, h=330, s=110, auge=240); ART = dict(haut='haut', braue='haar', haar='haar', auge='auge')
 norm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 
@@ -69,12 +69,13 @@ def lies(a):
 
 
 kopf = j['nodes'][K['kopf']]; alt = {j['materials'][p['material']]['name'].split('_')[0]: lies(p['attributes']['POSITION']) for p in j['meshes'][kopf['mesh']]['primitives']}
-au = alt['auge']; mi = np.median(au[:, 0]); L_, R_ = [au[s].mean(0) for s in (au[:, 0] > au[:, 0].mean(), au[:, 0] <= au[:, 0].mean())]; m = (L_ + R_) / 2; print('alte Augen', L_, R_, 'alte Haut', alt['haut'].min(0), alt['haut'].max(0))
-G = json.loads(os.environ.get('LAGE', '{}')); s = G.get('s', .0133); sys.path.insert(0, HIER); import math
+au = alt['auge']; mi = np.median(au[:, 0]); L_, R_ = [au[s].mean(0) for s in (au[:, 0] > au[:, 0].mean(), au[:, 0] <= au[:, 0].mean())]; m = (L_ + R_) / 2; print('alte Augen', L_, R_)
+j['meshes'][kopf['mesh']]['primitives'] = [p for p in j['meshes'][kopf['mesh']]['primitives'] if not j['materials'][p['material']]['name'].startswith('auge')]   # alte Augen
+G = json.loads(os.environ.get('LAGE', '{}')); s = G.get('s', .0101); sys.path.insert(0, HIER); import math
 def dreh(gier, nick, roll):
     a, b, c = map(math.radians, (gier, nick, roll)); Y = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); X = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]]); Z = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]]); return Y @ X @ Z
 quer = norm(L_ - R_); D = dreh(G.get('gier', math.degrees(math.atan2(-quer[2], quer[0]))), G.get('nick', 4), G.get('roll', math.degrees(math.asin(quer[1])))); print('Lage', G, 'quer', quer)
-welt = lambda p: (np.c_[p[:, 0], p[:, 2], -p[:, 1]] * s) @ D.T; auge = welt(np.array([[0, -1.0, -.42]]))[0]; sch = m - auge + np.array(G.get('schub', [0, .022, .006]))
+welt = lambda p: (np.c_[p[:, 0], p[:, 2], -p[:, 1]] * s) @ D.T; auge = welt(np.array([[0, -1.0, -.42]]))[0]; sch = m - auge + np.array(G.get('schub', [0, .017, .0045]))
 def anhang(b):
     while len(bn) % 4: bn.append(0)
     j['bufferViews'].append({'buffer': 0, 'byteOffset': len(bn), 'byteLength': len(b)}); bn.extend(b); return len(j['bufferViews']) - 1
@@ -82,15 +83,16 @@ def acc(a, typ, ct):
     q = {'bufferView': anhang(a.tobytes()), 'componentType': ct, 'count': len(a), 'type': typ}
     if typ == 'VEC3': q['min'], q['max'] = a.min(0).tolist(), a.max(0).tolist()
     j['accessors'].append(q); return len(j['accessors']) - 1
-j['images'].append({'name': 'funke_offen', 'mimeType': 'image/jpeg', 'bufferView': anhang(puffer.getvalue())}); j['textures'].append({'source': len(j['images']) - 1, **({'sampler': 0} if j.get('samplers') else {})}); tex = len(j['textures']) - 1; prim = []
-for art, rau in (('haut', .72), ('haar', .72), ('auge', .15)):
+j['images'].append({'name': 'funke_offen', 'mimeType': 'image/jpeg', 'bufferView': anhang(puffer.getvalue())}); j['textures'].append({'source': len(j['images']) - 1, **({'sampler': 0} if j.get('samplers') else {})}); tex = len(j['textures']) - 1; prim, schopf = [], []                 # Schopf = Deckhaar, unter dem Helm ausgeblendet
+for art, rau, oben in (('haut', .72, False), ('haar', .72, False), ('auge', .15, False), ('haar', .72, True)):
     V, NN, UV, T, o = [], [], [], [], 0
     for q in teile:
-        if q['art'] != art: continue
+        if q['art'] != art or (q['n'].rstrip('0123456789') in ('h', 's')) != oben: continue
         V.append(welt(q['v'][q['vm']]) + sch); N = q['N'][q['vm']]; NN.append(np.c_[N[:, 0], N[:, 2], -N[:, 1]] @ D.T); UV.append(q['uv']); T.append(q['ti'].astype(int) + o); o += len(q['vm'])
     j['materials'].append({'name': art + '_fffffb', 'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0, 'roughnessFactor': rau}})
-    prim.append({'attributes': {'POSITION': acc(np.concatenate(V).astype('<f4'), 'VEC3', 5126), 'NORMAL': acc(np.concatenate(NN).astype('<f4'), 'VEC3', 5126), 'TEXCOORD_0': acc(np.concatenate(UV).astype('<f4'), 'VEC2', 5126)}, 'indices': acc(np.concatenate(T).ravel().astype('<u4'), 'SCALAR', 5125), 'material': len(j['materials']) - 1})
-j['meshes'].append({'name': 'offen', 'primitives': prim}); j['nodes'] += [{'name': 'einsatz', 'mesh': kopf.pop('mesh'), 'children': kopf['children']}, {'name': 'offen', 'mesh': len(j['meshes']) - 1}]; kopf['children'] = [len(j['nodes']) - 2, len(j['nodes']) - 1]
+    (schopf if oben else prim).append({'attributes': {'POSITION': acc(np.concatenate(V).astype('<f4'), 'VEC3', 5126), 'NORMAL': acc(np.concatenate(NN).astype('<f4'), 'VEC3', 5126), 'TEXCOORD_0': acc(np.concatenate(UV).astype('<f4'), 'VEC2', 5126)}, 'indices': acc(np.concatenate(T).ravel().astype('<u4'), 'SCALAR', 5125), 'material': len(j['materials']) - 1})
+for n_, p_ in (('offen', prim), ('schopf', schopf)): j['meshes'].append({'name': n_, 'primitives': p_})
+N0 = len(j['nodes']); j['nodes'] += [{'name': 'einsatz', 'mesh': kopf.pop('mesh'), 'children': kopf['children']}, {'name': 'offen', 'mesh': len(j['meshes']) - 2, 'children': [N0 + 2]}, {'name': 'schopf', 'mesh': len(j['meshes']) - 1}]; kopf['children'] = [N0, N0 + 1]
 while len(bn) % 4: bn.append(0)
 j['buffers'][0]['byteLength'] = len(bn); J = json.dumps(j, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4)
 open(ziel, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(J) + len(bn), len(J), 0x4E4F534A) + J + struct.pack('<II', len(bn), 0x004E4942) + bytes(bn)); print('geschrieben', ziel, os.path.getsize(ziel))
