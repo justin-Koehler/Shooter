@@ -9,6 +9,7 @@ import { G as GM } from './material.js';
 import { WACHE_LICHT } from './raumlicht_wache.js';
 import { WERK_LICHT } from './raumlicht_werkstatt.js';
 import { PULSE_GLSL } from './raumlicht_pulse.js';
+import { REVIER_LICHT } from './raumlicht_revier.js';
 
 export const LAMPEN_KIOSK = [   // [x, y, z, colour, strength]: stadt_kiosk_innen.js hangs a lamp at every one of these
   [2.6, 2.75, -2.4, [1.0, 0.72, 0.4], 1.5], [2.0, 2.75, -5.6, [1.0, 0.72, 0.4], 1.1], [6.6, 2.55, -2.2, [1.0, 0.66, 0.36], 1.4], [6.6, 2.55, -4.6, [1.0, 0.66, 0.36], 1.4], [4.5, 3.0, -7.0, [1.0, 0.8, 0.55], 1.0], [8.2, 2.4, -3.4, [1.0, 0.6, 0.3], 0.6], [4.6, 3.2, -10.8, [0.9, 0.75, 0.6], 0.9],
@@ -176,9 +177,9 @@ export const RAUMFARBE = `
   uniform float uRegen;
   float rzahl( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
   float rrausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rzahl( i ), rzahl( i + vec2( 1, 0 ) ), f.x ), mix( rzahl( i + vec2( 0, 1 ) ), rzahl( i + vec2( 1, 1 ) ), f.x ), f.y ); }
-  ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}
+  ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}${REVIER_LICHT}
   ${PULSE_GLSL}
-  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); }
+  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); raumRevier( farbe, albedo, stoff, wp, wn ); }
 `;
 export const raumUniforms = (sh) => { sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; };
 // a textured material (signs, labels) under the same light: stands in the room like painted enamel
