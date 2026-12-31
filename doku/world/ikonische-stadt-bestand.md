@@ -28,6 +28,9 @@ Wo kein Haus den Rand schließt, steht ein Bauzaun; an den Straßenmündungen Sp
 ## Freizuhaltende Plätze (Justin 13:43/13:44)
 Noras Kiosk und Hinterhof (Orange Street, eigener Thread: x -159..-99, z -29..27 und Kreuzung x -105..-70, z -5..55), Daily Pulse (dreieckiges Haus, Grand Avenue), Wohnung Aydin (A1), Ballasts Wohnung (A1), HELIOS-Ausstellung (C1), AEGIS-Außenposten (B2), Schule (A3), Werkstatt und Umspannwerk (B3), Transit-Depot (C3). HELIOS Tower, AEGIS-Hauptquartier und Metro 9 außerhalb; Labor unterirdisch.
 
+## 9th Precinct (31.12.)
+Haus x 11..33, z -67..-51, Hof x 11..45, z -81..-67, Garagentrakt x 45..55, Ausfahrt zur Water Street x 33..41. Dafür weichen in der großen Karte die Kulissenhäuser o1, o2 und k4. Startpunkte für die Fahndung (Garagentore, Rolltor, Drohnenplattformen, Funkmast): `REVIER` in `quelle/stadt_revier.js`. Polizei oder AEGIS folgt dem Riss (`rissDa`).
+
 ## Archiv `archiv/grosse-stadt`
 | Datei dort | Inhalt | Für | Aufwerten |
 |---|---|---|---|

@@ -94,7 +94,7 @@ export function stadtplan() {
   const leben = { dinge: LEBENDINGE.map((d) => ({ ...d })), markisen: MARKISEN.map((d) => ({ ...d })) };
   for (const d of leben.dinge) { const [w, t, h] = MASS[d.art]; kaesten.push(schraegerKasten(d.x, d.z, w, t, -d.a, d.y - 0.3, d.y + h, { ding: true, deckung: h > 0.9 })); }
   kaesten.push(...spurenKaesten((x, z) => Math.max(hoeheBei(x, z), BORD_S)));
-  const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { kaesten.push({ x0, x1, z0, z1, y0, y1, ...extra }); }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
+  const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { const b = { x0, x1, z0, z1, y0, y1, ...extra }; kaesten.push(b); return b; }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
   for (const T of TEILE) if (T.plan) { const y = teilHoehe(T); if (!y) { T.plan({ k, schraeg, haken, knoten, kanten, prisma, hoehe: hoeheBei }); continue; } const hk = []; T.plan({ k: (x0, x1, z0, z1, y0, y1, e) => k(x0, x1, z0, z1, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), schraeg: (x, z, w, t, a, y0, y1, e) => schraeg(x, z, w, t, a, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), haken: hk, knoten, kanten }); haken.push(...hk.map((q) => ({ ...q, y: q.y + y }))); }
   return (_s = { leben, eigen, mauern, treppen, haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: BLOECKE.length + 3 });
 }

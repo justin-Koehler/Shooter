@@ -35,7 +35,7 @@ export function bauePlakate(zelle, bilder) {
   am(haus('friseur'), (f) => f.in(haus('friseur').w * 0.52, 0, -5.4, 0, () => dachtafel(f, bilder, 'tafel_bean', 10, 5, H0 + 2 * HS + 0.4)));
   am(haus('o3'), (f) => f.in(7, 0, -5, 0, () => dachtafel(f, bilder, 'tafel_helios', 11, 5.5, H0 + HS + 2.6)));
   // posters: free side walls, between shop front and corner, fire station, ends of the shops under the railway
-  const seite = (id, s, fn) => am(haus(id), (f) => { const h = haus(id); f.in(s > 0 ? h.w : 0, 0, s > 0 ? 0 : -h.d, s * Math.PI / 2, () => fn(f, h)); });
+  const seite = (id, s, fn) => haus(id) && am(haus(id), (f) => { const h = haus(id); f.in(s > 0 ? h.w : 0, 0, s > 0 ? 0 : -h.d, s * Math.PI / 2, () => fn(f, h)); });
   seite('bodega', 1, (f) => { plakate(bilder, f.m, 1, 12, 1.75, 0.03, ['festival', 'fizz', 'rush', 'basket', 'frau'], 3, 0.95); plakate(bilder, f.m, 7.6, 12, 2.05, 0.034, ['iron', 'taube', 'bean'], 4, 0.9); });
   seite('buch', -1, (f) => plakate(bilder, f.m, 1.2, 12, 1.8, 0.03, ['iron', 'nimbus', 'pickles', 'bunny', 'rush', 'festival'], 5, 0.95));
   seite('eckhaus', 1, (f) => { bilder.push({ name: 'goetter', m: f.m.clone(), x: 8, y: 2.1, z: 0.03, b: 9, h: 2.25 }); });
