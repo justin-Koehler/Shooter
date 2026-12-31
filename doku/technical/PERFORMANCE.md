@@ -23,6 +23,18 @@ Apple M3 Pro, Chrome, 1920 × 1080, feste Qualität, Akkubetrieb, je 10 bis 12 S
 
 Mehr als 120 zeigt der Bildschirm nicht. Folge: Macs starten auf Mittel statt Hoch (`quelle/stufen.js`). Ein M1 ist nicht gemessen, geschätzt sind auf Mittel 30 bis 55, sein Ziel von 60 ist also offen. Die Funde stehen in [KNOWN_BUGS](../../tasks/KNOWN_BUGS.md).
 
+## Stand 31.12.2026: 60 feste Blicke (kleine Stadt)
+Vor dem Grafik-Umbau (main b09e56b), `node werkzeuge/grafikpruefung.mjs <ordner>`, Software-Grafik: Zeichenaufrufe und Dreiecke aller Durchläufe sind gültig, Zeiten und Bildraten nicht. Werte je Blick: [grafikblicke.json](../messung/grafikblicke.json).
+
+| Stufe | Aufrufe Median / max (Budget) | Dreiecke Median / max (Budget) | Blicke über Budget |
+|---|---|---|---|
+| Hoch | 182 / 395 (400) | 974.000 / 1.645.000 (1.000.000) | 28 von 60 |
+| Mittel | 166 / 380 (275) | 718.000 / 1.243.000 (600.000) | 49 von 60 |
+| Niedrig | 127 / 344 (150) | 595.000 / 1.008.000 (250.000) | 58 von 60 |
+| Kartoffel | 116 / 338 (80) | 499.000 / 866.000 (100.000) | 60 von 60 |
+
+Die größten Posten: Fernstadt (`st_fern`, bis 135.000), zerstörbare Dinge (`bruch_fest`, 85.000 in jedem Blick), Block Grand Avenue (`st_teil_grandavenue`, bis 360.000), Karussell (127.000), Uferpark (bis 156.000).
+
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 

@@ -4,11 +4,15 @@
 export const AYDIN = { y: 3.45, P: [[-169.4, -80.6], [-169.4, -73.1], [-157.4, -73.1], [-157.4, -80.6]], wandX: -163.4 };
 export const BALKON = { x0: -171.1, x1: -169.4, z0: -80.6, z1: -73.1 };
 export const STIEGE = { x0: -172.3, x1: -171.1, z0: -73.1, z1: -66, n: 14, boden: 0.14 };   // from the pavement up to the balcony's south end
-// boxes [x0, x1, z0, z1, height over the floor]
+export const TUER_AYDIN = [-78.9, -77.6, 2.5];   // the doorway in her dividing wall: z from, z to, height
+// boxes [x0, x1, z0, z1, top over the floor, bottom (0)]
 export const MOEBEL_S9 = {
   aydin: {
-    wand: [-163.4, -163.2, -80.3, -73.4, 3.95], tisch: [-167.3, -166.3, -76.0, -75.2, 0.55], sofa: [-167.6, -165.6, -74.4, -73.4, 0.6],
+    wand: [-163.4, -163.2, -80.3, TUER_AYDIN[0], 3.95], wandSued: [-163.4, -163.2, TUER_AYDIN[1], -73.4, 3.95], sturz: [-163.4, -163.2, TUER_AYDIN[0], TUER_AYDIN[1], 3.95, TUER_AYDIN[2]], tisch: [-167.3, -166.3, -76.0, -75.2, 0.55], sofa: [-167.6, -165.6, -74.4, -73.4, 0.6],
     fernseher: [-164.1, -163.4, -77.4, -76.2, 0.6], kommode: [-166.6, -164.8, -80.3, -79.7, 0.9],
+    buecher: [-165.35, -164.15, -73.75, -73.4, 2.1], lampe: [-168.25, -167.95, -73.9, -73.6, 1.7],
+    // the kitchen behind the dividing wall
+    zeile: [-162.5, -158.55, -80.3, -79.68, 0.9], kuehlschrank: [-158.45, -157.7, -80.3, -79.6, 1.85], esstisch: [-161.25, -159.95, -77.5, -76.7, 0.76], anrichte: [-160.9, -159.5, -73.82, -73.4, 0.85],
   },
   zeitung: {
     mara: [-167.1, -165.5, -16.5, -15.7, 0.82], pult2: [-169.2, -167.6, -22.6, -21.8, 0.82], pult3: [-169.2, -167.6, -26.4, -25.6, 0.82],

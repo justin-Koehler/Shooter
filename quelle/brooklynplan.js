@@ -11,6 +11,8 @@ import { planHof, platten } from './brooklynhof.js';
 import { planArena, SUEDTOR } from './brooklynarena.js';
 import { UFER_LINIE } from './stadt_ufer.js';
 import { KARTE, GRENZE_S, LAND, STREIFEN, STRASSEN, DIAGONALEN, stadtplan, netzS, hoeheBei } from './stadtplan.js';
+import { DEPOT, WACHE_AUTO, WACHE_MOEBEL } from './brooklynwacheplan.js';
+export { DEPOT, WACHE_AUTO, WACHE_MOEBEL };
 
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
 export const STRASSE_B = { halb: 6, geh: 11, querNord: -46, querSued: -34, gehNord: -51, gehSued: -29 };
@@ -107,7 +109,6 @@ export const H0 = 4.3, HS = 3.35;                          // ground floor, stor
 export const hoehe = (h) => (DACH[h.id] ? dachHoehe(h) : H0 + h.n * HS + 1.1);   // walkable roofs end at the surface: parapets come from brooklynoben.js
 
 // The depot (area E): walls with gates; [x0, x1, z0, z1, y0, y1]
-export const DEPOT = { x0: 30, x1: 56, z0: 44, z1: 72, h: 9.5, tore: [[34, 39.5], [46.5, 52]], westtor: [54, 60], torH: 5.2, saeulen: [[39, 53], [47, 53], [39, 63], [47, 63]] };
 export { STATION };                                        // stairs down to the subway
 export const BODEGA = { tuer: [6.2, 8.0], hinten: [9.6, 11.2], fenster: [[1.0, 5.6], [8.6, 13.0]] };   // local x on front/back wall
 
@@ -142,7 +143,6 @@ export const RISS_B = { streifen: [4.5, 60.9], ampel: [6.75, 53.1], lampen: mit(
 export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], kinderwagen: [55, 30, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[biege(-2.2, -11.5), -11.5, 0.5]] };
 export const KABEL_B = [[[-11, 9, -30], [16, 9.4, -51.2]]];
 export const CONTAINER_B = [[-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the second one is the fire engine of Station 9
-export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
 // forecourt of Station 9 (brooklynvorplatz.js): brush truck on its jack, Funke's motorbike, Patch's charging station [x, z, turn]
 export const VORPLATZ_B = { brush: [54.0, 41.35, Math.PI / 2 + 0.1], motorrad: [29.05, 50.4, Math.PI / 2 + 0.1], laden: [29.95, 62.55, -Math.PI / 2] };
 export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -68.5, -44.8, 3.13], ['transporter', 45.5, -10.2, GASSE_A], ['polizei', -19.6, -43.2, 0.5]]);
@@ -213,6 +213,7 @@ export function planeBrooklyn() {
   dk(D.x0, D.x0 + 0.5, D.z0, D.westtor[0]); dk(D.x0, D.x0 + 0.5, D.westtor[1], D.z1); dk(D.x0, D.x0 + 0.5, D.westtor[0], D.westtor[1], D.torH);
   dk(D.x0, SUEDTOR[0], D.z1 - 0.5, D.z1); dk(SUEDTOR[1], D.x1, D.z1 - 0.5, D.z1); dk(SUEDTOR[0], SUEDTOR[1], D.z1 - 0.5, D.z1, SUEDTOR[3]); dk(D.x1 - 0.5, D.x1, D.z0, D.z1); dk(D.x0, D.x1, D.z0, D.z1, D.h - 0.4, D.h + 0.6);
   const spiegel = [], haken = [], magnet = [];
+  for (const [x0, x1, z0, z1, h] of Object.values(WACHE_MOEBEL)) k(x0, x1, z0, z1, 0, BORD + h, { ding: true });
   for (const [sx, sz] of D.saeulen) k(sx - 0.35, sx + 0.35, sz - 0.35, sz + 0.35, 0, D.h, { art: 'stahl', stahl: true });
   k(WACHE_AUTO[0] - 1.25, WACHE_AUTO[0] + 1.25, 54, WACHE_AUTO[1] + 3.7, 0, 2.6, { art: 'stahl', stahl: true });   // tail of the fire engine; the rest of it is the third CONTAINER_B box
   // railway: columns, deck

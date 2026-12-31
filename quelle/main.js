@@ -1819,6 +1819,7 @@ async function start() {
 
     gefuehl.schritt(dt, schuss.uF.uHoehe.value);
     const hA = heldenspiel.aktiv && !imMenue ? heldenspiel.aktiv.anzeige() : null;
+    if (spiel.blick) spiel.blick(kamera);   // pictures and measurements: a fixed camera (werkzeuge/grafikpruefung.mjs)
     schuss.schritt(dt, kamera, spieler, himmel, istFunke ? blaster.fortschritt : hA ? hA.laedt || 0 : 0, blick, raum);
     if (hA && heldenspiel.aktiv.bild) heldenspiel.aktiv.bild(dt);
     heldenbild.schritt(dt);

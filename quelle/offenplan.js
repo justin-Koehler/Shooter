@@ -88,7 +88,7 @@ export const RUIZ_WISSEN = [
   { nach: 'sekunden', frage: 'The seven seconds', antwort: 'My watch lost them. Every clock in this house did. The coffee was cold afterwards.' },
   { nach: null, frage: 'Your first fire', antwort: 'A bakery on Orange Street. We saved the oven. The old man baked for us every Sunday until he died.' },
 ];
-export const RUIZTISCH = { tisch: [43.6, 63.2], ort: [43.6, 64.5], gier: Math.PI };
+export const RUIZTISCH = { tisch: [45.25, 63.2], ort: [45.25, 64.6], gier: Math.PI };
 // Races: through the rings in time.
 export const LAEUFE = [
   { id: 'lauf_f', art: 'sport', titel: 'Hydrant Run', v: 'station', ort: [8.6, 52], text: 'Four hundred metres of Fulton Avenue', zeit: 52, punkte: [[4, 34], [-3, 14], [4, -8], [0, -30], [-14, -40], [-44, -40], [-66, -40]] },
@@ -101,8 +101,8 @@ export const SICHER = [
 ];
 // Fire Station 9 from the inside: what can be done with [F]
 export const WACHE = [
-  { id: 'kaffee', name: 'Coffee', knopf: 'Drink', ort: [33, 57] }, { id: 'karte', name: 'Operations map', knopf: 'Open the city map', ort: [46, 66] },
-  { id: 'spind', name: 'Lockers', knopf: 'Change hero', ort: [35, 68.6] }, { id: 'wand', name: 'Investigation wall', knopf: 'Look at the wall', ort: [53, 68] },
+  { id: 'kaffee', name: 'Coffee', knopf: 'Drink', ort: [54, 47.6] }, { id: 'karte', name: 'Operations map', knopf: 'Open the city map', ort: [45.25, 61.3] },
+  { id: 'spind', name: 'Lockers', knopf: 'Change hero', ort: [32.9, 49] }, { id: 'wand', name: 'Investigation wall', knopf: 'Look at the wall', ort: [53, 68] },
   { id: 'dach', name: 'Bunk room', knopf: 'Rest until another time of day', ort: [53.6, 63] }, { id: 'labor', name: "Patch's lab", knopf: 'Enter FRACTURE', ort: [50.6, 58] },
 ];
 // Comic pages: ORION HOPE, the comic Mia reads.
@@ -121,14 +121,14 @@ export const HELDENORTE = [
   H('ori', [72, 58], 'kraniche', 'Nine hundred and twelve. Nine hundred and thirteen.'), H('ori', [-166, 52], 'kraniche', 'One for everyone who was here.'),
 ];
 // AEGIS alert (Open World 2.0, section 4). ab: heat from which the level holds; trupp: who comes; takt: seconds between two
-// squads; suche: seconds they search before it cools; radius: how far the search circle grows.
+// squads; drohnen: pursuit drones in the air at once, nachschub: s until a shot one is replaced (jagddrohnen.js); suche: seconds they search before it cools; radius: how far the search circle grows.
 export const ALARM = [
   { name: 'Undetected', ab: 0 },
   { name: 'Suspicion', ab: 10, trupp: ['trooper'], takt: 34, radius: 35 },
   { name: 'Identified', ab: 25, trupp: ['trooper', 'trooper', 'hound'], takt: 30, suche: 20, radius: 50 },
-  { name: 'Contained', ab: 45, trupp: ['trooper', 'trooper', 'bulwark', 'marksman'], takt: 28, suche: 30, radius: 65 },
-  { name: 'High risk', ab: 65, trupp: ['trooper', 'bulwark', 'hound', 'hound', 'engineer'], takt: 26, suche: 40, radius: 80 },
-  { name: 'Extermination protocol', ab: 85, trupp: ['bulwark', 'bulwark', 'trooper', 'trooper', 'marksman', 'engineer'], takt: 26, suche: 50, radius: 95 },
+  { name: 'Contained', drohnen: 2, nachschub: 14, ab: 45, trupp: ['trooper', 'trooper', 'bulwark', 'marksman'], takt: 28, suche: 30, radius: 65 },
+  { name: 'High risk', drohnen: 4, nachschub: 11, ab: 65, trupp: ['trooper', 'bulwark', 'hound', 'hound', 'engineer'], takt: 26, suche: 40, radius: 80 },
+  { name: 'Extermination protocol', drohnen: 6, nachschub: 9, ab: 85, trupp: ['bulwark', 'bulwark', 'trooper', 'trooper', 'marksman', 'engineer'], takt: 26, suche: 50, radius: 95 },
 ];
 // Trust per quarter (section 10)
 export const VERTRAUEN = [

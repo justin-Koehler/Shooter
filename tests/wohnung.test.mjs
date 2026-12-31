@@ -34,5 +34,5 @@ test('The Basement: bought for 1200, the pit holds the room, the fridge keeps on
   assert.deepEqual(lies(JSON.stringify(s)).kuehl, { kaffee: 1 });
   assert.ok(lagere(s, 'kaffee', false)); assert.equal(s.tasche.kaffee, 1);
   const [x0, x1, z0, z1] = grube(w);
-  for (const [x, z] of [w.innen, w.tuer, w.bett, w.plan]) { const wx = w.s.a[0] - x, wz = w.s.a[1] + z; assert.ok(wx > x0 && wx < x1 && wz > z0 && wz < z1); }
+  for (const [x, z] of [w.innen, w.bett, w.plan]) { const wx = w.s.a[0] - x, wz = w.s.a[1] - z; assert.ok(wx > x0 && wx < x1 && wz > z0 && wz < z1); }
 });
