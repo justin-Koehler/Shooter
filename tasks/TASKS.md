@@ -161,7 +161,7 @@ Die Reihenfolge ist unser Vorschlag.
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach Prüfung in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |
 | P0 | Ori-Kopf im gemalten Stil (Justin, 31.12.); Datei `werkzeuge/blender/ori_stil.py`, Branch `claude/project-thread-glqb60` | Entwurf bei Justin, nicht im Spiel |
-| P1 | Oris Blattstapel an der Hand kleiner (Justin, 31.12.); Datei `quelle/orianzeige.js` | fertig, Justins Urteil offen |
+| P1 | Oris Ich-Sicht: Anzeige an der Kleidung, Magazin im Ärmel, Handhaltung, Sen ([Justin, 31.12.](../doku/vorgaben/ori-ich-sicht.md)); Dateien `quelle/orianzeige.js`, `orihand.js`, `orisen.js`, `werkzeuge/blender/held_ori_hand.py` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |
