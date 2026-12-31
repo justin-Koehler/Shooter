@@ -484,9 +484,9 @@ body.handy #k-fps { display: none; }
   #m-platz.besetzt .plus { background: var(--partner, #b48cff); font-size: 0; } #m-platz.besetzt .plus::after { content: '✓'; font-size: 28px; }
   @media (max-width: 760px), (max-height: 480px) { #m-held { display: none !important; } }
 </style>
-<link rel="stylesheet" href="stil.css?v=d151829e">
-<link rel="stylesheet" href="hud.css?v=d151829e">
-<link rel="stylesheet" href="offen.css?v=d151829e">
+<link rel="stylesheet" href="stil.css?v=aa3735b3">
+<link rel="stylesheet" href="hud.css?v=aa3735b3">
+<link rel="stylesheet" href="offen.css?v=aa3735b3">
 </head>
 <body>
 <canvas id="bild"></canvas>
@@ -497,6 +497,7 @@ body.handy #k-fps { display: none; }
   <nav class="tafel" id="m-haupt">
     <button class="haupt" id="b-offen" data-a="offen"><b>Continue</b><small id="i-offen"></small></button>
     <button id="b-offen-neu" data-a="offen-neu"><b>New Game</b></button>
+    <button data-a="station9"><b>Station 9</b><small id="i-station9">Die Kapsel · fünf Missionen</small></button>
     <button data-a="infinity"><b>FRACTURE</b></button>
     <button data-a="helden"><b>Heroes</b></button>
     <button data-a="sammlung"><b>Collection</b></button>
@@ -522,7 +523,7 @@ body.handy #k-fps { display: none; }
     <div id="sg-extra"><button class="haupt" id="sg-start" data-a="stufeStart"><b>Start</b></button><button data-a="stufe" data-w="director"><b>Director</b><small>Adapts to how you play</small></button><button data-a="stufe" data-w="custom"><b>Custom</b><small>Set your own rules</small></button><button data-a="zurueck"><b>Back</b></button></div>
   </nav>
   <nav class="tafel seite" id="m-arcade"><h2>Arcade</h2><p>Short fights without a story.</p>
-    <button class="halle" data-a="lockdown" style="--bild: url(zeichen/karten/modus-story-o.webp?v=d151829e)"><b>Lockdown</b><small>Three months later: hold the station, face Goliath</small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp?v=d151829e)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp?v=d151829e)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
+    <button class="halle" data-a="lockdown" style="--bild: url(zeichen/karten/modus-story-o.webp?v=aa3735b3)"><b>Lockdown</b><small>Three months later: hold the station, face Goliath</small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp?v=aa3735b3)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp?v=aa3735b3)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3 id="s-eigen-titel">Custom records</h3><div class="zahlen" id="s-eigen"></div><h3>Difficulty rewards</h3><div id="s-lohn"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-zugang"><h2>Accessibility</h2><p>Everything here takes effect at once. The same switches sit in the settings.</p><div id="u-reihen"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
@@ -625,6 +626,6 @@ body.handy #k-fps { display: none; }
 </div>
 <div id="inf-bau" role="dialog" aria-label="Your build"></div>
 <div id="fehler" class="voll"><h2>Something went wrong</h2><div id="fehler-text"></div></div>
-<script type="module" src="heldenstadt.js?v=d151829e"></script>
+<script type="module" src="heldenstadt.js?v=aa3735b3"></script>
 </body>
 </html>
