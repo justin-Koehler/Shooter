@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Menschen im Verkehr, Reaktionen wie in GTA** (Justin, 31.12.): in den Autos sitzen Menschen. Sie bremsen und rufen, wenn man im Weg steht, ducken sich und geben Gas bei Schüssen, steigen aus und fliehen oder schimpfen, und schütteln einen vom Dach.
 - **Marken und Sortimente** (Justin, 31.12., Vorschlag): 16 Marken und je Laden Waren mit Preis und Wirkung als Daten. Im Spiel noch nicht zu kaufen. `quelle/waren.js`, `doku/world/marken-und-waren.md`
 - **Oris Kombi** (Justin, 31.12.): der Papierflieger markiert auch Gegner knapp neben der Bahn. Jeder mit E Gefaltete macht den Flieger sofort wieder bereit und verkürzt die Wartezeit von E. Dafür ist der Flieger abschießbar: kein Schutz mehr im Flug, nach genug Treffern reißt er und braucht die volle Wartezeit. Falten geht erst nach der Landung. Zahlen: `ORI.flug`, `ORI.falten`.
 - **Funkes Gewehr** (Justin, 31.12.): die Nadel zeigt jetzt die Hitze (bisher nur die Druckflasche). Der Flammenwerfer brennt geradeaus zum Fadenkreuz statt nach unten und reicht etwas weiter (Bild und Schaden).

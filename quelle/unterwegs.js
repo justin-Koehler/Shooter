@@ -6,6 +6,7 @@ import { Mitfahrt } from './mitfahrt.js';
 import { Ampelbild } from './ampelbild.js';
 import { Tauben } from './stadttauben.js';
 import { Volk } from './volk.js';
+import { Insassen } from './insassen.js';
 import { Nora } from './npc/nora.js';
 import { HB } from './brooklynplan.js';
 
@@ -13,7 +14,7 @@ const DUNKEL = new Set(['abend', 'nacht', 'fest', 'stromlos', 'dunkel']);
 export class Unterwegs {
   // W: the city (brooklyn.js), gefecht: its explosions scare the drivers, hinweis(text, seconds): the line in the middle of the screen
   constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch', leute = null, eingabe = null, rede = () => {}, lage = () => ({}), ki = null }) {
-    Object.assign(this, { W, spieler, klang, hinweis, gefecht }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
+    Object.assign(this, { W, spieler, klang, hinweis, gefecht }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); this.insassen = new Insassen(scene, leute, this.volk.boden); this.verkehr.sag = (n, t) => rede(n, t); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
     this.nora = new Nora({ volk: this.volk, rede, hinweis, lage, url: ki, speicher: globalThis.localStorage });
     this.ampeln = new Ampelbild(W.welt, W.welt.children.find((o) => o.name.startsWith('b_bau_')).material, this.verkehr); this.auge = { x: 0, y: 0, z: 0, dx: 0, dz: -1 }; this.halt = null; this.steig = null; this.schuss = 0; this.schussUhr = 0;
     if (gefecht) { const B = gefecht.bild, f = B.explosion; B.explosion = (x, y, z, g, ...r) => { this.melde('explosion', { x, y, z, stark: g || 1 }); return f.call(B, x, y, z, g, ...r); }; }
@@ -34,7 +35,7 @@ export class Unterwegs {
     this.tauben.schritt(dt, k && { x: k.x, z: k.z, vx: s.vx, vz: s.vz }, L);
     for (const [x, z] of L) { this.volk.leben.melde('gegner', { x, z }); this.nora.melde('gegner', { x, z }); }
     this.volk.schritt(dt, k);
-    this.verkehr.nacht = DUNKEL.has(zeit); this.verkehr.schritt(dt, k, A); this.bahn.hoere(A, k, auf); this.bahn.schritt(dt, k); if (k) { this.mitfahrt.vor(); this._ansage(k, dt); } else this.mitfahrt.auf = null;
+    this.verkehr.nacht = DUNKEL.has(zeit); this.verkehr.leben = this.volk.leben; this.verkehr.schritt(dt, k, A); this.insassen.schritt(dt, this.verkehr); this.bahn.hoere(A, k, auf); this.bahn.schritt(dt, k); if (k) { this.mitfahrt.vor(); this._ansage(k, dt); } else this.mitfahrt.auf = null;
   }
   _ansprechen(k) {
     const e = this.eingabe; if (!e || !k || this.spieler.gesperrt) return; const v = this.volk.leben.ansprechbar(k);

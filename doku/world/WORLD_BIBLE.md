@@ -44,7 +44,7 @@ Je Viertel gibt es eine Akte nach der [Vorlage](../../templates/viertel.md). Wer
 Musterblock in main (PR 46), Uferpark, Promenade, neues Karussell und Rasen in main. Brooklyn Bridge: Treppenturm und erstes Stück bei Riverside begehbar, der Rest ist Kulisse. Was mit ihr geschieht, ist eine offene Frage an Justin.
 
 ## Bewohner, Verkehr, Züge
-Bewohner und Verkehr bewegen sich von selbst. Keine Fahrzeuge zum Einsteigen oder Steuern (Justin). Mitfahren in der Hochbahn ja, Bus und Fähre vorerst nicht (Lesart).
+Bewohner und Verkehr bewegen sich von selbst. Keine Fahrzeuge zum Einsteigen oder Steuern (Justin). Mitfahren in der Hochbahn ja, Bus und Fähre vorerst nicht (Lesart). In den Autos sitzen Menschen, die auf den Helden, Schüsse und Explosionen reagieren (Justin, 31.12.; Regeln in `quelle/fahrer.js`).
 
 **In `main`:** 14 neue Fahrzeugarten, geparkt (`fahrzeuge.js`, `Parkplatz`, Farben und Arten je Viertel über `wagenFuer`), und das Zugmodell `bemalt/bahn_neu.glb`, noch nicht auf der Strecke. Bewohner sind noch die alten Figuren aus `leute.js`.
 
