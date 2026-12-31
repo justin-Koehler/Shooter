@@ -48,7 +48,7 @@ function welt() {
   return { log, gefecht, d: {
     gefecht, anzeige: rec('anzeige'), klang: rec('klang'), held: { max: 100, leben: 100, heile(n) { this.leben = Math.min(this.max, this.leben + n); } }, spieler: { k: { x: 0, y: 0, z: 0 } },
     merk: { hol: (k) => speicher[k], setz: (k, v) => { speicher[k] = v; } }, menue: rec('menue'), mitte: [0, 0], handy: false,
-    haltMit: (s) => log.push(['halt', s]), vollesMagazin: () => {}, platzAn: () => {}, zeitlupe: () => {}, skillPunkt: () => {}, marke: () => {}, gerettet: () => 0,
+    haltMit: (s) => log.push(['halt', s]), vollesMagazin: () => {}, zeitlupe: () => {}, marke: () => {}, gerettet: () => 0,
   }, speicher };
 }
 

@@ -1,6 +1,6 @@
 // Plaza waves, the run (11 Dec): wires platzwellen.js (what comes) and platzspiel.js (score, upgrades) to the fight.
 // d (from main.js): gefecht, anzeige, klang, held, spieler, merk, menue, mitte [x, z], handy,
-//   haltMit(seite), vollesMagazin(), platzAn(an), zeitlupe(s), skillPunkt(welle), marke([x, z] | null), gerettet(),
+//   haltMit(seite), vollesMagazin(), zeitlupe(s), marke([x, z] | null), gerettet(),
 //   fern(m): to the co-op guest (only while hosting); gefuehl(art, info): optional game-feel hook (shake, bursts) – art: welle, geschafft, combo, kraft, bake
 // Co-op (11 Dec): the host runs the waves; announcements, sounds, heals, pick-ups, the beacon, the upgrade offer and the end
 // go to the guest as 'pl' messages {t, ...} and PlatzGast plays them there. Upgrades are team upgrades: both players pick one.
@@ -119,8 +119,7 @@ export class PlatzLauf {
     if (P.welle > P.rekord) { P.rekord = P.welle; d.merk.setz('platzRekord', String(P.welle)); }
     this.H(30); this.Z(1.2); this.K.geschafft(); this._fx('geschafft', { welle: P.welle });
     this.A.banner(`Wave ${P.welle} cleared`, `+${en(r.bonus)}${r.unberuehrt ? '  ·  untouched ×1.5' : ''}`, 2.4, 'blau');
-    if (P.welle % 5 === 0) d.skillPunkt(P.welle);
-    this.d.platzAn(true); this.fern('c');   // torn-down cover stands again
+    this.fern('c');   // torn-down cover stands again
   }
 
   // breather: choose one of three upgrades (the game waits)

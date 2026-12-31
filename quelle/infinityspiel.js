@@ -332,7 +332,6 @@ export class InfinityLauf extends PlatzLauf {
     const r = P.s.geschafft(P.welle);
     this.H(60); this.Z(1.2); this.K.geschafft(); this._fx('geschafft', { welle: P.welle });
     if (M.art !== 'falsch') this.A.banner(`Level ${P.welle} cleared`, `+${en(r.bonus)}${r.unberuehrt ? '  ·  untouched ×1.5' : ''}`, 2.4, 'blau');
-    this.d.platzAn(true);
   }
 
   // between levels: the card, after a dimension boss the way out (the game waits, without a time limit), then it goes on by itself
