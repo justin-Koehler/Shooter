@@ -23,6 +23,10 @@ Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.
 
 Bezahlte Aufträge in der offenen Stadt: Paket für Nora (Angebot an ihrer Theke) und Kopfgeld auf eine AEGIS-Einheit (bei RESTWERT, erst wenn die Stadt besetzt ist). Ziele und Beträge: `quelle/auftraege.js`; im Spiel: `quelle/auftragspiel.js`. Ein laufender Auftrag wird nicht gespeichert.
 
+Lieferdienst DASH ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): am Posten bei Rosas Wagen bestellen, beim Lokal abholen, zu Fuß oder über die Dächer bringen. Lohn, Trinkgeld nach Zeit und Sterne: `quelle/dash.js`; im Spiel: `quelle/dashspiel.js`. Gespeichert wird nur die Bewertung.
+
+**Lesart:** Solange es kein Smartphone gibt, ist der Posten die App. Vorschlag: die vier Lokale, die Kunden und die Zeiten.
+
 ## Wohnungen
 Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem Lagerhaus und das Penthouse mit Dachterrasse auf dem hohen Haus mit dem Plattenladen nördlich der Meridian Bank (beide im Block um Station 9). Am Schild vor der Tür kaufen, unten an der Tür betreten (kurze Blende), am Bett ruhen und speichern, am Brett ausbauen: einrichten, Trophäenregal (Rennmedaillen, erledigte Missionen, Sammelstücke), Werkbank (Beute zum RESTWERT-Preis zerlegen). Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`.
 

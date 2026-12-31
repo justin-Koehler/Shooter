@@ -43,6 +43,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
+| Feuerwache 9 innen (Einrichtung, Licht, Möbelmaße) | `quelle/brooklynwacheinnen.js`, `raumlicht_wache.js`, `brooklynwacheplan.js` | `world/station-9.md` |
 | Chalks Hinterhof hinter Noras Kiosk (drei Wege, Mission 2, lose Dinge `HOF_DINGE`) | `quelle/stadt_hof.js`, `stadt_hof_bild.js`, Fluchtweg in `station9spiel.js` `_jagdWeg` | `missions/station9.md` |
 | Höfe, Spielplatz, Garagen | `quelle/stadt_heights*.js` (die anderen Viertel: Branch `archiv/grosse-stadt`) | `world/heights.md` |
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
@@ -56,14 +57,16 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
+| Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
+| Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
-| Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
+| Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js`; Frau Aydins Einrichtung in `stadt_aydin_innen.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js`; große Karte: `stadtverkehr.js`, Menschen darin `fahrer.js` (Reaktionen), `insassen.js` (Figuren) | |
@@ -96,6 +99,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Gemalter Figurenstil | `werkzeuge/blender/stil_figur.py`, `werkzeuge/blender/funke_grau_farbe.py` | `art/gemalter-stil.md` |
 | Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
 | Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |
+| Vorher-Nachher-Bilder und Messwerte der Grafik (60 feste Blicke) | `werkzeuge/grafikpruefung.mjs`, `grafikblicke.json` | `vorgaben/visual-master-overhaul.md` |
 | Filme | `werkzeuge/szenenfilm.mjs`, `szenenton.mjs`, `drachenfilm.mjs` (Aufruf im Dateikopf) | |
 | Aufgaben, Fehler, Verlauf | `tasks/TASKS.md`, `tasks/KNOWN_BUGS.md` | `core/CHANGELOG.md` |
 | Stand der Umsetzung | `umsetzung.md` (lang, nur den Abschnitt lesen) | |

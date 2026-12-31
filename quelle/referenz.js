@@ -60,7 +60,8 @@ export class Referenz {
     }
     this.bereit = true;
   }
-  silhouette(an) { this.schwarzAn = an; for (const o of Object.values(this.figuren)) o.traverse((x) => { if (x.isMesh) x.material = an ? this.schwarz : x.userData.eigen; }); }
+  // meshes that arrive after loading (painted figures) have no stored material yet: store it on the way to black
+  silhouette(an) { this.schwarzAn = an; for (const o of Object.values(this.figuren)) o.traverse((x) => { if (!x.isMesh) return; if (an) { x.userData.eigen ||= x.material; x.material = this.schwarz; } else if (x.userData.eigen) x.material = x.userData.eigen; }); }
   zeige(n) { if (ANSICHTEN[n]) { this.ansicht = n; this.dreh = this.kipp = this.nah = 0; } }
   taste(k) {
     const i = '123456789'.indexOf(k), N = Object.keys(ANSICHTEN); if (i >= 0 && N[i]) this.zeige(N[i]);

@@ -88,7 +88,7 @@ export const RUIZ_WISSEN = [
   { nach: 'sekunden', frage: 'The seven seconds', antwort: 'My watch lost them. Every clock in this house did. The coffee was cold afterwards.' },
   { nach: null, frage: 'Your first fire', antwort: 'A bakery on Orange Street. We saved the oven. The old man baked for us every Sunday until he died.' },
 ];
-export const RUIZTISCH = { tisch: [43.6, 63.2], ort: [43.6, 64.5], gier: Math.PI };
+export const RUIZTISCH = { tisch: [45.25, 63.2], ort: [45.25, 64.6], gier: Math.PI };
 // Races: through the rings in time.
 export const LAEUFE = [
   { id: 'lauf_f', art: 'sport', titel: 'Hydrant Run', v: 'station', ort: [8.6, 52], text: 'Four hundred metres of Fulton Avenue', zeit: 52, punkte: [[4, 34], [-3, 14], [4, -8], [0, -30], [-14, -40], [-44, -40], [-66, -40]] },
@@ -101,8 +101,8 @@ export const SICHER = [
 ];
 // Fire Station 9 from the inside: what can be done with [F]
 export const WACHE = [
-  { id: 'kaffee', name: 'Coffee', knopf: 'Drink', ort: [33, 57] }, { id: 'karte', name: 'Operations map', knopf: 'Open the city map', ort: [46, 66] },
-  { id: 'spind', name: 'Lockers', knopf: 'Change hero', ort: [35, 68.6] }, { id: 'wand', name: 'Investigation wall', knopf: 'Look at the wall', ort: [53, 68] },
+  { id: 'kaffee', name: 'Coffee', knopf: 'Drink', ort: [54, 47.6] }, { id: 'karte', name: 'Operations map', knopf: 'Open the city map', ort: [45.25, 61.3] },
+  { id: 'spind', name: 'Lockers', knopf: 'Change hero', ort: [32.9, 49] }, { id: 'wand', name: 'Investigation wall', knopf: 'Look at the wall', ort: [53, 68] },
   { id: 'dach', name: 'Bunk room', knopf: 'Rest until another time of day', ort: [53.6, 63] }, { id: 'labor', name: "Patch's lab", knopf: 'Enter FRACTURE', ort: [50.6, 58] },
 ];
 // Comic pages: ORION HOPE, the comic Mia reads.

@@ -46,7 +46,7 @@ Orange, Rot, Petrol.
 
 ## Betretbare Gebäude
 
-**Ist:** Feuerwache (Kaffee, Einsatzkarte, Spinde, Ermittlungswand, Schlafraum, Patchs Labor), U-Bahn-Eingang.
+**Ist:** Feuerwache (Fahrzeughalle, Küche mit Kaffee, Gemeinschaftstisch, Sofaecke, Spinde, Einsatzkarte, Werkbank, Ermittlungswand, Schlafraum, Patchs Labor, Leiter zum Dach), U-Bahn-Eingang.
 
 **Ziel:** Polizeistation und Krankenhaus.
 
