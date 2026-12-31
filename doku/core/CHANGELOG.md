@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Sieben Körperformen** (31.12.): Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar sind nach Justins Tabelle verschieden groß und breit (`quelle/koepfe.js`).
+- **Kartenrand mit Baustellen** (Justin, 31.12.): an allen Ausgängen Bauzaun, Sperren, Gitter, „ROAD CLOSED“ und Kräne; kein Held kommt mehr hinüber, auch nicht fliegend oder über das Hochbahngleis.
 - **Chalks Graffitis dezenter, Graffiti-Menü** (Justin, 31.12.): Bodenfarbe und Doodles Wandbild sind blasser und matter. T öffnet bei Chalk ein kleines Menü, erstes Motiv ist eine Krone (1 oder Klick sprüht sie auf eine ebene Wand oder den Boden). Weitere Motive später über `schalteFrei` in `quelle/chalkmotive.js`. Die Tageszeit auf T gibt es bei Chalk nur noch über den Knopf.
 - **Sieben Bewohnerköpfe überarbeitet** (31.12., von Justin mit „ja“ angenommen): je Person eigene Kopfform, Nase, Kiefer und Hals, ruhigere Haut, flachere Brauen.
 - **Friedliche Stadt** (Justin, 31.12.): Vor dem Riss schwebt nichts mehr (Hochhäuser am anderen Ufer stehen ganz, Ampel und Laternen hängen normal), mit Riss etwa 40 % weniger Kleinteile am Himmel. In der freien Stadt lassen AEGIS-Roboter den Helden in Ruhe, bis er einen trifft oder gesucht wird.
