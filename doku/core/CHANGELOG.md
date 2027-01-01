@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Polizeirevier außen und auf dem Dach** (1.1.): Pfeiler, Fenstergitter, Rollos, Giebel mit Uhr, Aushang mit Vermissten oder Gesuchten, POLICE-Schild, Scheinwerfer, Schaltschränke, Antennen. Nur auf Mittel und Hoch.
 - **Fotos für Geld** (Justin, 31.12.): neue Handy-App CAMERA; The Brooklyn Signal kauft Bilder von Skyline, Brücke, Gebäuden, Wandbildern, Straßenszenen, AEGIS, Carriern, Wesen und Riss, und zeigt gute Aufnahmen auf einem Bildschirm an Station 9.
 - **Straßenkunst für Geld** (Justin, 31.12.): Chalk malt bestellte Wandbilder für 30 bis 150 ₵, sie bleiben in der Stadt; drei AEGIS-Plakatwände lassen sich übermalen.
 - **Raubzug „Heavy Metal“** (Justin, 31.12.): nach „The Last Withdrawal“ bei Moth; Route bei Echo kaufen (dazu Dachkanone lahmlegen oder Drohnenfunk stören), an der Water Street auflauern, aufs Dach des fahrenden AEGIS-Transporters, drei Schlösser knacken während Drohnen angreifen, dann Halt mit Commander und Wache, Kiste nehmen, zu Fuß abhängen; drei Enden mit 600 bis 1.800 ₵.
