@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Wohnungen renovieren** (Justin, 31.12.): Basement und Engine House 09 sind heruntergekommen und werden Arbeit für Arbeit hergerichtet (Wände, Boden, Fenster, Licht, Bad, Küche, Dachterrasse, Garage), Myrtle bekommt den Balkon; dabei finden sich Briefe früherer Bewohner.
 - **Stimmen für neue Szenen** (01.01.): Intro, die Sätze beim Heldenwechsel und der Raubzug „Heavy Metal“ sind vertont. Neue Stimmen (Vorschlag) für Ori, Chalk, Moth, Echo und den HELIOS-Sprecher im Fernsehen.
 - **The Pit: 2 gegen 2, Turniere, Ton** (Justin, 31.12.): drei Paarkämpfe mit Tin Lou an deiner Seite, Street Cup und Team Cup über drei Runden, dazu Menge, Glocke und Anzählen.
 
