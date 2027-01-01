@@ -1,9 +1,11 @@
 // Inside the 9th Precinct (stadt_revier.js has the walls and the big furniture): what makes the rooms lived in.
 // innen: what is always there · innenPolizei: the officers' own things · innenAegis: what AEGIS put over them.
-// Everything here is picture only; the light of each room is in brooklynstoff.js (RAUMLICHT).
+// Everything here is picture only; the light of each room is in raumlicht_revier.js; what the rooms
+// tell (witness, lists, the chief's nights) is in stadt_revier_erzaehlt.js.
 import { S, F } from './brooklynform.js';
 import { schrift } from './schrift.js';
 import { EG, OG } from './stadt_revier.js';
+import { erzaehlt, erzaehltAegis } from './stadt_revier_erzaehlt.js';
 
 const PI = Math.PI, CREME = '#efe0c2', EISEN = '#2a2e36', BLAU = '#27456e', GOLD = '#e8b04a', HOLZ = '#8a5a34', ROT = '#ff2a3a', AEGISD = '#2b2f3b', PAPIER = '#f4ecd8', CYAN = '#6af0e0';
 const DE = OG - 0.34, DO = 7.06;   // the ceilings, where the lamps hang
@@ -189,9 +191,8 @@ function chef(f) {
   pflanze(f, 17.5, OG, -51.9, 1.3); pflanze(f, 11.9, OG, -56.5, 1.1);
 }
 function einsatz(f) {
-  // the city on the table: blocks, streets, the units as lamps
-  f.k(13.55, 17.25, OG + 0.9, OG + 0.915, -63.85, -62.15, F('#1f5a66'), S.leucht, 'u');
-  for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) { const x = 13.75 + i * 0.5, z = -63.7 + j * 0.55, h = 0.04 + ((i * 7 + j * 5) % 6) * 0.025; f.k(x, x + 0.34, OG + 0.915, OG + 0.915 + h, z, z + 0.36, F((i + j) % 3 ? '#8fd8d0' : '#d8f4f0'), S.lackholz, 'u'); }
+  // the map table: its live picture is stadt_revier_tisch.js
+  f.k(13.55, 17.25, OG + 0.9, OG + 0.912, -63.85, -62.15, F('#1f5a66'), S.leucht, 'u');
   f.k(13.35, 17.45, OG + 0.86, OG + 0.92, -64.05, -63.9, F(EISEN), S.metall); f.k(13.35, 17.45, OG + 0.86, OG + 0.92, -62.1, -61.95, F(EISEN), S.metall);
   for (const [x, z, a] of [[14.2, -61.4, PI], [16.4, -61.3, PI - 0.3], [15.3, -64.6, 0.2]]) stuhl(f, x, OG, z, a, '#3a4a5a');
   tasse(f, 13.5, OG + 0.92, -62.05, '#d8d4cc'); tasse(f, 17.2, OG + 0.92, -63.95, '#27456e');
@@ -265,7 +266,7 @@ export function innen(f) {
   for (const x of [14.2, 18]) { stuhl(f, x, EG, -58, 0); schirm(f, x + 0.6, 1.36, -56.5, 0.55, 0.36, '#123440', x < 16 ? 'akten' : 'post'); }
   f.k(11.4, 11.46, 1.0, 2.6, -57.6, -53.2, F(HOLZ), S.holz, 'l', 0.02);
   schirm(f, 14.3, OG + 0.92, -54.2, 0.55, 0.36, '#123440', 'post'); tastatur(f, 13.6, OG + 0.8, -54.3);
-  lobby(f); zellen(f); verhoer(f); flur(f); buero(f); chef(f); einsatz(f); server(f); gang(f); eigenes(f); drumherum(f);
+  lobby(f); zellen(f); verhoer(f); flur(f); buero(f); chef(f); einsatz(f); server(f); gang(f); eigenes(f); drumherum(f); erzaehlt(f);
 }
 
 // ---- before the fracture: the insignia of the police
@@ -294,10 +295,10 @@ export function innenAegis(f) {
   for (const [x, z] of [[21.9, -54.9], [25.8, -52.5]]) { f.k(x - 0.3, x + 0.3, OG, OG + 0.38, z - 0.25, z + 0.25, F('#b8955a'), S.holz, '', 0.02); foto(f, x - 0.08, OG + 0.3, z + 0.1, '#6a9a44'); pflanze(f, x + 0.12, OG + 0.25, z - 0.05, 0.4); }
   f.k(13.3, 14.1, t, t + 0.1, -53.53, -53.43, F(AEGISD), S.metall); schrift(f, 'AEGIS', 13.7, t + 0.025, -53.42, 0.022, F(ROT), S.leucht, 0.006);
   banner(17.94, 4.6, -51.95, -PI / 2, 1.9); banner(26.44, 4.55, -56.2, -PI / 2);
-  // operations: the city turns red with their drones over it; the server room gets their core
-  for (let i = 0; i < 6; i++) { const x = 13.9 + i * 0.62, z = -63.5 + (i * 0.618 % 1) * 1.1, y = OG + 1.25 + (i % 3) * 0.14; f.kugel(x, y, z, 0.05, 8, F(ROT), S.leucht); f.stab([x, OG + 0.92, z], [x, y, z], 0.006, F(ROT), S.leucht); }
+  // operations: their screen; the server room gets their core
   an(f, 11.47, 0, -63, PI / 2, () => { schirm(f, 0, OG + 1.45, 0.05, 2.2, 1.0, '#8a1822'); schrift(f, 'AEGIS', 0, OG + 1.82, 0.07, 0.06, F('#ffd8d0'), S.leucht, 0.01); });
   banner(19.4, 4.55, -66.55, 0);
   f.k(31.0, 31.9, OG, OG + 1.5, -52.3, -51.5, F(AEGISD), S.metall, 'u', 0.06); for (let k = 0; k < 4; k++) f.k(31.1, 31.8, OG + 0.3 + k * 0.3, OG + 0.36 + k * 0.3, -52.31, -52.3, F(ROT), S.leucht, 'v'); f.stab([31.0, OG + 1.2, -52], [29.9, OG + 2.3, -52], 0.07, F('#22252c'), S.lack);
   kiste(12, OG, -66, 0.7); kiste(12.85, OG, -66.1, 0.55);
+  erzaehltAegis(f);
 }

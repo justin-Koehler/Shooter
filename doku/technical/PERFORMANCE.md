@@ -51,7 +51,17 @@ Gleiche 60 Blicke, gegen main mit der neuen Skyline, Median je Bild. Software-Gr
 
 Was wegfällt, je schwächer die Stufe desto mehr: Kleinteile an den fernen Häusern (`FERN` in `quelle/stadtbild.js`; Wassertürme und Schüsseln bleiben, `halte` in `brooklynferndaecher.js`), dünne Teile in der Ferne (`FEIN`, `BODEN` in `quelle/brooklynferne.js`), ein Teil der Laubsorten, ferne Möwen, auf Kartoffel die kleinen Kronen der fernen Bäume. Geländer in der Nähe bleiben: die Mindesthöhe `BODEN` auf Niedrig und Kartoffel nicht anheben.
 
-Noch offen: Bewohner als Figuren kosten auf Kartoffel an belebten Blicken etwa 60 Zeichenaufrufe (je Körperteil einer), dazu je Häuserfeld einer (`b_bau`). Ohne eine einteilige Fernfigur und grobe Häuser für die Nähe sind 80 Aufrufe und 100.000 Dreiecke nicht erreichbar.
+## Ferne Bewohner (31.12.2026)
+Auf Niedrig und Kartoffel ist eine ferne Person ein einziges grobes Netz (`quelle/fernfigur.js`, Entfernungen in `FERNFIGUR`), Arme und Beine schwingen weiter. Nah, auf Mittel und auf Hoch bleiben die Teile. Gleiche 60 Blicke:
+
+| Stufe | Aufrufe Median / max (Budget) | Dreiecke Median / max (Budget) |
+|---|---|---|
+| Niedrig vorher | 152 / 434 (150) | 454.000 / 696.000 (250.000) |
+| Niedrig nachher | 143 / 294 (150) | 422.000 / 670.000 (250.000) |
+| Kartoffel vorher | 145 / 408 (80) | 324.000 / 555.000 (100.000) |
+| Kartoffel nachher | 137 / 262 (80) | 319.000 / 525.000 (100.000) |
+
+Noch offen: je Häuserfeld ein Aufruf (`b_bau`) und grobe Häuser für die Nähe; die Fahrer in den Autos sind noch in voller Fassung.
 
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.

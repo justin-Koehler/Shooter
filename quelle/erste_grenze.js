@@ -22,7 +22,7 @@ export const GRENZE = [
   { typ: 'funk', wer: 'funke', text: 'Then open the damn fence.', ziel: 'Listen' },
   { typ: 'funk', wer: 'voss', text: 'I gave that same order four minutes ago. Three of my people are dead.', ziel: 'Listen' },
   { typ: 'szene', szene: 'maedchen', ort: MAEDCHEN, text: 'Reach the girl', tipp: 'A wreck stands against the fence, one panel is loose, and the fence ends somewhere.' },
-  { typ: 'sicher' },
+  { typ: 'sicher', ereignis: [{ was: 'grenzeFaellt' }] },   // a loaded game finds the fence down
 ];
 
 // the warnings of the robot: t seconds of standing at its part of the fence → the line that is due, or 'stoss'
@@ -52,7 +52,7 @@ function aufbauen(S) {
 }
 
 function fallen(S, still) {
-  const G = S.grenze; if (!G) return; const B = S.bild;
+  const G = S.grenze; if (!G || G.offen) return; const B = S.bild;
   for (const b of [...G.kasten]) sperre(S, b);
   for (const t of [...G.teile, G.tuer]) if (t) B.weg(t); G.teile = []; G.tuer = null; G.offen = true;
   if (!still) { S.d.klang.blech(1, false); S.d.klang.explosion(8, 0.7); S.d.spieler.beben = 1.2; S.d.bild.schlag(); }

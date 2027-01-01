@@ -26,6 +26,9 @@ Bernsteinsonne, petrolfarbene Schatten, warmer Backstein, Gold ist die Farbe des
 8. Keine Linie durch Schriftzüge. Der goldene Riss bleibt nur im A des Logos.
 9. Gold steht für Aether, Rot für Gefahr, Mint für Heilung, Violett für Riss und Hollow.
 
+## Häuser je Viertel
+Backstein, Fensterform, Sturz, Gesims und Sockel der Häuser aus Bauarten unterscheiden sich in A1, A3, B1, B3 und C1; Werte in `quelle/stadt_viertel.js`. A2, B2, C2 und C3 sind von Hand gebaut.
+
 ## Geklärte Widersprüche
 | Thema | Älter | Es gilt |
 |---|---|---|

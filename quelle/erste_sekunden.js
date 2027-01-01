@@ -13,7 +13,8 @@ export const SEKUNDEN = {
   schluss: 'BROOKLYN', stadtfrei: true,
   schritte: [
     { typ: 'sicher', cp: 'CP05' },   // right after the seven seconds
-    { typ: 'tue', waffen: 'axt', orte: [['truemmer', 26, 35.5], ['mensch', 25, 36.6], ['mensch', 34.5, 27.6], ['mensch', 14, 20.4]], nach: 'wache', text: 'Help the people on the plaza', ereignis: [{ was: 'truemmerfeld' }],
+    { typ: 'szene', szene: 'aufstehen', waffen: 'keine', text: 'Get up', ereignis: [{ was: 'nachriss' }] },   // nach_dem_riss.js
+    { typ: 'tue', waffen: 'axt', orte: [['truemmer', 26, 35.5], ['mensch', 25, 36.6], ['mensch', 34.5, 27.6], ['mensch', 14, 20.4], ['kasten', 10, 27, 'Cut the live wire']], nach: 'wache', text: 'Help the people', ereignis: [{ was: 'truemmerfeld' }],
       dabei: [{ wer: 'ruiz', text: 'Keller! Talk to me! Everybody who can walk, to the station. Everybody else, we carry.' }, { wer: 'funke', text: 'You are all right. Look at me. The station is right there, red doors, go.' }] },
     { typ: 'sicher' },
     { typ: 'tue', waffen: 'axt', orte: [['feuer', 7.6, 27.6], ['hitze', 5.2, 25]], text: 'The bus shelter is burning, someone is behind it', ereignis: [{ was: 'erwacht' }],

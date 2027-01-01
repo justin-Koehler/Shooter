@@ -21,10 +21,11 @@ const F = `
     if ( t < 0.0 || h( floor( vP * 3.0 ) ) < ( t - 0.58 ) * 2.4 ) discard;
     vec3 n = normalize( vN );
     float f = dot( n, normalize( vV ) ), oben = n.y * 0.5 + 0.5, ohne = step( 1.5, vL.y );   // seed + 2: smoke only, no flash
-    vec3 rauch = uRauch * ( oben > 0.52 ? 1.0 : 0.58 ) * ( f < 0.3 ? 0.82 : 1.0 );            // two tones, darker rim
+    vec3 rauch = uRauch * ( oben > 0.52 ? 1.0 : 0.58 ) ; // two tones
     vec3 glut = f > 0.72 ? vec3( 1.0, 0.94, 0.72 ) : f > 0.42 ? vec3( 1.0, 0.62, 0.16 ) : vec3( 0.92, 0.3, 0.06 );
     vec3 c = mix( rauch, glut * 1.6, ( 1.0 - smoothstep( 0.025, 0.07, t ) ) * ( 1.0 - ohne ) );       // the flash: about a tenth of a second
     c += vec3( 1.0, 0.42, 0.1 ) * ( 1.0 - smoothstep( 0.05, 0.22, t ) ) * ( 1.0 - oben ) * 0.7 * ( 1.0 - ohne ); // lit from inside a moment longer
+    if ( f < 0.34 && t < 0.58 ) c = uRauch * 0.12 + vec3( 0.012, 0.004, 0.03 );      // ink line around every puff
     gl_FragColor = vec4( c, 1.0 );
   }`;
 

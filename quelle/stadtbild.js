@@ -7,6 +7,7 @@ import { ARTEN, STRASSEN, BLOECKE, GRENZE_S, KERN, LAND, BORD_S, DIAGONALEN, sta
 import { GEH, BORDSTEIN, HUEGEL, BRUCH_X, BRUCH_Z, strassenHoehe, seiten, versetzt, stuecke, ohneStueck } from './gelaende.js';
 import { eigenNah, eigenFern, mauernNah } from './stadt_eigen.js';
 import { baueNah, baueFern } from './stadthaus.js';
+import { viertelVon, imViertel } from './stadt_viertel.js';
 import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';
 import { ORTE, belegt, umlandOrt } from './umland.js';
@@ -15,7 +16,7 @@ import { TEILE } from './stadtteile.js';
 import './stadt_ga_bild.js';
 import './stadt_ufer_bild.js';
 import { Gras } from './gras.js';
-import { LEBEN, markise } from './stadt_leben.js';
+import { LEBEN, MEHR, markise } from './stadt_leben.js';
 import { baueSpuren } from './stadt_spuren.js';
 import { baueRegung } from './stadt_regung.js';
 import { rasen, UX0, UZ0, UZ1 } from './stadt_ufer.js';
@@ -55,9 +56,14 @@ function boden() {
   }
   // paint: double yellow line, stop lines and crossings
   const Y = 0.012;
+  const soft = (x0, x1, z0, z1, quer, q0, q1, c0, c1) => { for (const [a, b, u, v] of rest([x0, x1, z0, z1])) { const i = [[a, v], [b, v], [b, u], [a, u]].map(([x, z]) => { const t = Math.min(1, Math.max(0, ((quer ? x : z) - q0) / (q1 - q0))); return f._ecke([x, 0.005, z], [0, 1, 0], c0.map((c, k) => c + (c1[k] - c) * t), 0); }); f.i.push(i[0], i[1], i[2], i[0], i[2], i[3]); } };
+  const RINNE = F('#2e2e36'), SPUR = F('#3b3c45');
   for (const [ax, pos, halb, von, bis] of STRASSEN) {
     const quer = STRASSEN.filter(([b, p, , v, w]) => b !== ax && p > von - 1 && p < bis + 1 && pos > v - 1 && pos < w + 1).map(([, p, h]) => [p - h - 5, p + h + 5]).sort((a, b) => a[0] - b[0]), R = (q0, q1, t0, t1, c, st) => { const [a, b, u, v] = ax === 'x' ? [q0, q1, t0, t1] : [t0, t1, q0, q1]; eben(a, b, u, v, Y, c, st); const h = [Math.max(a, HK[0]), Math.min(b, HK[1]), Math.max(u, HK[2]), Math.min(v, HK[3])]; if (h[1] > h[0] + 0.01 && h[3] > h[2] + 0.01) auf(rechteck(...h), Y + 0.004, c, st); }; let t = von;
-    for (const [a, b] of [...quer, [bis, bis]]) { if (a > t) { for (const s of [-0.16, 0.08]) R(pos + s, pos + s + 0.09, t, a, GELB, 4); } t = Math.max(t, b); }
+    for (const [a, b] of [...quer, [bis, bis]]) { if (a > t) { for (const s of [-0.16, 0.08]) R(pos + s, pos + s + 0.09, t, a, GELB, 4);
+        const weich = (p, q, c0, c1) => (ax === 'x' ? soft(p, q, t, a, true, p, q, c0, c1) : soft(t, a, p, q, false, p, q, c0, c1));
+        weich(pos - halb, pos - halb + 0.8, RINNE, ASPHALT); weich(pos + halb - 0.8, pos + halb, ASPHALT, RINNE);
+        for (const s of [-1, 1]) for (const r of [-0.8, 0.8]) { const m = pos + s * halb * 0.5 + r; weich(m - 0.4, m, ASPHALT, SPUR); weich(m, m + 0.4, SPUR, ASPHALT); } } t = Math.max(t, b); }
     for (const [a, b] of quer) for (const e of [[a + 0.4, a + 3.6], [b - 3.6, b - 0.4]]) { if (e[0] < von || e[1] > bis) continue; for (let q = pos - halb + 0.4; q < pos + halb - 0.5; q += 1.15) R(q, q + 0.62, ...e, WEISS, 3); }
   }
   for (const [, halb, L] of DIAGONALEN) for (let i = 0; i + 1 < L.length; i++) { // the diagonals: white lanes, crossings before the junctions
@@ -99,9 +105,9 @@ export class Stadt {
     // buildings: detail as instances, signs once for all, far blocks
     this.fernteile = [];
     const fern = new Map(), nach = {}, fs = fernStoff(true); this.nahFeld = fs.uniforms.uNah.value;
-    for (const h of P.haeuser) (nach[h.art] || (nach[h.art] = [])).push(h);
-    for (const [id, L] of Object.entries(nach)) {
-      const A = ARTEN[id], f = new Form(), tafeln = []; baueNah(f, A, id, f, tafeln); this._gruppe(id, f, L.map((h) => { const m = M(h.x, h.y, h.z, h.a, h.s), cx = (h.box.x0 + h.box.x1) / 2, cz = (h.box.z0 + h.box.z1) / 2; for (const t of tafeln) schilder.push({ ...t, m: m.clone().multiply(t.m) }); return { m, x: cx, y: h.y + A.h / 2, z: cz, r: Math.hypot(A.w, A.h, A.d) / 2, block: h.block }; }), 0, true);
+    for (const h of P.haeuser) { const k = h.art + '@' + (h.viertel = viertelVon((h.box.x0 + h.box.x1) / 2, (h.box.z0 + h.box.z1) / 2)); (nach[k] || (nach[k] = [])).push(h); }
+    for (const L of Object.values(nach)) {
+      const id = L[0].art, A = imViertel(ARTEN[id], id, L[0].viertel), f = new Form(), tafeln = []; baueNah(f, A, id, f, tafeln); this._gruppe(id, f, L.map((h) => { const m = M(h.x, h.y, h.z, h.a, h.s), cx = (h.box.x0 + h.box.x1) / 2, cz = (h.box.z0 + h.box.z1) / 2; for (const t of tafeln) schilder.push({ ...t, m: m.clone().multiply(t.m) }); return { m, x: cx, y: h.y + A.h / 2, z: cz, r: Math.hypot(A.w, A.h, A.d) / 2, block: h.block }; }), 0, true);
       for (const h of L) { const k = Math.floor(h.x / KASTEN) + ',' + Math.floor(h.z / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, h.y, h.z, h.a, h.s), () => baueFern(g.f, A, id)); while (g.b.length < g.f.s.length) g.b.push(h.block); }
     }
     // landmarks: one mesh each near by, in the far mesh of their field otherwise
@@ -122,7 +128,8 @@ export class Stadt {
     for (const [id, L] of Object.entries(klein)) { if (id === 'baum' || id.startsWith('auto')) continue; const f = new Form(); KLEINTEILE[id](f); this._gruppe(id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 1.5, z: d.z, r: 3, block: -1 })), 1, id !== 'lampe'); }
     // street life: things by distance like the lamps, awnings with them
     { const nach = {}; for (const d of P.leben.dinge) (nach[d.art] || (nach[d.art] = [])).push(d);
-      for (const [id, L] of Object.entries(nach)) { const f = new Form(); LEBEN[id](f); this._gruppe('leben_' + id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 0.6, z: d.z, r: 2, block: -1 })), 1, false); }
+      for (const [id, L] of Object.entries(nach)) { const f = new Form(); LEBEN[id](f); this._gruppe('leben_' + id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 0.6, z: d.z, r: 2, block: -1 })), 1, false);
+        if (MEHR[id]) { const g = new Form(); MEHR[id](g); this._gruppe('mehr_' + id, g, L.filter((_, i) => i % 2 === 0).map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 0.6, z: d.z, r: 2, block: -1 })), 1, false); this.gruppen[this.gruppen.length - 1].mehr = true; } }
       const mk = {}; for (const m of P.leben.markisen) { const k = m.farbe + '_' + Math.round(m.b); (mk[k] || (mk[k] = [])).push(m); }
       for (const [k, L] of Object.entries(mk)) { const [farbe, b] = k.split('_').map(Number), f = new Form(); markise(f, b, farbe); this._gruppe('markise_' + k, f, L.map((m) => ({ m: M(m.x, m.y, m.z, m.a), x: m.x, y: m.y + 3, z: m.z, r: 5, block: -1 })), 1, true); } }
     // trees: near with leaves, far as a few coloured clumps in one mesh
@@ -151,7 +158,7 @@ export class Stadt {
   _fuelle(o, sieht, klein, grund, fein) {
     this._eigen(o, grund, fein);
     for (const g of this.gruppen) {
-      let n = 0, min = Infinity; for (const q of g.orte) { const d = Math.hypot(q.x - o.x, q.z - o.z); if (g.art === 0 ? !this.istNah(q.block) : g.art === 1 ? d > klein : g.art === 2 ? d > klein * 0.28 : d <= klein * 0.28 || d > klein * 0.8) continue; if (sieht && !sieht(q.x, q.y, q.z, q.r)) continue; g.im.setMatrixAt(n++, q.m); min = Math.min(min, Math.max(0, d - q.r * 0.8)); }
+      let n = 0, min = Infinity; for (const q of g.orte) { const d = Math.hypot(q.x - o.x, q.z - o.z); if (g.mehr && grund > BODEN.mittel ? true : g.art === 0 ? !this.istNah(q.block) : g.art === 1 ? d > klein : g.art === 2 ? d > klein * 0.28 : d <= klein * 0.28 || d > klein * 0.8) continue; if (sieht && !sieht(q.x, q.y, q.z, q.r)) continue; g.im.setMatrixAt(n++, q.m); min = Math.min(min, Math.max(0, d - q.r * 0.8)); }
       g.im.count = n; g.im.visible = n > 0; if (!n) continue; g.im.instanceMatrix.needsUpdate = true;
       if (g.h) { const grenze = grund + Math.max(0, min - 6) * fein; let a = 0, b = g.h.length; while (a < b) { const m = (a + b) >> 1; if (g.h[m] >= grenze) a = m + 1; else b = m; } g.im.geometry.setDrawRange(0, a * 3); }
     }
