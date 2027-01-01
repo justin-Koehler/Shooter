@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Hintergründe der Heldenauswahl** (Justin, 31.12.): Chalk steht vor ihrer gemalten Wand, bei Funke steigen Funken auf, bei Ori ziehen Papierkraniche vorbei. Die drei Auswahltafeln sind mit den heutigen Figuren neu aufgenommen.
 - **HELIOS, Rest von Abschnitt 10** (01.01.): die Bildschirme an zwei Häusern gehen wieder an, ein Roboter räumt drei Betonbrocken von der Straße, und den Verletzten trägt Jonas mit einem Roboter auf der Trage ins Zelt.
 - **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.
 - **Lebendigere Fahndungsdrohnen** (Justin, 31.12.): dasselbe kleine Fliegenhirn-Netz wie bei den Vögeln lenkt ihren Flug. Sie wechseln die Kreisrichtung, weichen einander aus, zucken bei einem knappen Schuss zur Seite und legen sich in die Kurve. Anzahl, Schaden und Fahndungsregeln sind unverändert.
