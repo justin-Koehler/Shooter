@@ -33,6 +33,8 @@ function hand() {
 }
 const dose = () => netz((f) => { f.zyl(0, 0, 0, 0.16, 0.042, 0.042, 16, F('#ff9a1e'), S.lack, ''); f.zyl(0, 0, 0.16, 0.172, 0.042, 0.035, 16, F(STAHL), S.metall); f.zyl(0, 0, 0.05, 0.1, 0.0428, 0.0428, 16, F('#ff5a7a'), S.lack, ''); f.k(-0.006, 0.006, 0.172, 0.178, -0.004, 0.022, F(EISEN), S.metall); });
 
+import { STIMME } from './intro.js';
+
 export class Introbild {
   // S: the Offenspiel
   constructor(o) {
@@ -52,13 +54,13 @@ export class Introbild {
     this.tipp.addEventListener('pointerdown', () => { this.weg = true; }); document.body.append(this.dunkel, this.tipp);
   }
   ab() {
-    const o = this.o, d = o.d; removeEventListener('keydown', this.taste); o.bild.raeume('intro');
+    const o = this.o, d = o.d; removeEventListener('keydown', this.taste); o.bild.raeume('intro'); d.verstumme();   // skipped mid-sentence
     d.scene.remove(this.g); this.g.traverse((m) => { if (m.isMesh && m.parent !== this.jonas && !this.jonas?.getObjectById(m.id)) m.geometry.dispose(); }); this.g = this.jonas = null;
     this.tasse.position.copy(TASSE_WEG); this.dunkel.remove(); this.tipp.remove(); document.body.classList.remove('film', 'intro');
     d.spieler.gesperrt = false; d.spieler.nick = 0; d.eingabe.einmal.clear(); d.kamera.fov = this.fov; d.kamera.updateProjectionMatrix();
     d.spieler.setzeOrt(ENDE_ORT[0], ENDE_ORT[1], ENDE_GIER, BORD + 0.3);
   }
-  satz(wer, text) { this.o.d.anzeige.rede(wer, text, 1.9); }
+  satz(wer, text) { this.o.d.anzeige.rede(wer, text, 1.9); this.o.d.sprich(STIMME[wer], text); }
   ton(n) {
     const k = this.o.d.klang; if (!k.ctx) return;
     if (n === 'maschine') { k._stoss(2.6, 3800, 0.04, 'highpass', 0, { an: 0.2, halt: 1.6 }); for (let i = 0; i < 9; i++) k._ton('sine', 240 + i * 23, 520, 0.05, 0.035, { bei: 0.4 + i * 0.17 }); }

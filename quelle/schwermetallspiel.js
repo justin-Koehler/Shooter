@@ -2,7 +2,7 @@
 // hero goes with it, mitfahrt.js), drones, the stop with its guards, the crate and the way out. Rules in schwermetall.js.
 // It hangs in the first heist (raubzugspiel.js), which passes on the marks, the [F] prompt and the pages.
 import * as THREE from 'three';
-import { Schwermetall, LAUER, HILFEN, SCHLOESSER, DAUER, TEMPO, DROHNEN_HOECHSTENS, WACHE, WAHLEN, route } from './schwermetall.js';
+import { Schwermetall, LAUER, HILFEN, SCHLOESSER, DAUER, TEMPO, DROHNEN_HOECHSTENS, WACHE, WAHLEN, route, MOTH } from './schwermetall.js';
 import { Anfahrt } from './anfahrt.js';
 import { jagdFigur } from './drohne.js';
 import { KONTAKT } from './unterwelt.js';
@@ -62,13 +62,13 @@ export class Metallspiel extends Schwermetall {
   tu(w) {
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Echo knows the route. Find Echo'); d.klang.marker(true); return; }
-    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Echo', HILFEN[x].satz, 4); this._weiter('Wait for the transporter on Water Street'); return; }
+    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Echo', HILFEN[x].satz, 4); d.sprich('echo', HILFEN[x].satz); this._weiter('Wait for the transporter on Water Street'); return; }
     if (was !== 'wahl') return;
     const q = this.entscheide(x); if (!q) return;
     o.schliesse(); o.raubzug._frei(); o.raubzug.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_metall_${x}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    d.anzeige.rede('Moth', q.moth, 4.5); d.sprich('moth', q.moth); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
   _weiter(text) { this.o.raubzug._weiter(text); }
 
@@ -91,7 +91,7 @@ export class Metallspiel extends Schwermetall {
   _los() {
     const o = this.o, d = o.d; if (d.lauf.tot || !this._setze()) return; this.los();
     o.raubzug._frei(); o.raubzug.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu(); d.klang.warnung(3);
-    d.anzeige.rede('Moth', 'There it is. Get on the roof and cut three locks. It will not stop for you.', 4.5);
+    d.anzeige.rede('Moth', MOTH.da, 4.5); d.sprich('moth', MOTH.da);
     this._drohnen();
   }
   _drohnen() {
@@ -111,7 +111,7 @@ export class Metallspiel extends Schwermetall {
   _kiste() {
     const o = this.o, d = o.d; if (!this.nimm()) return;
     d.klang.sammeln(); o.raubzug.sichere(); o.alarm.tat(ALARM[3].ab + 6);
-    d.anzeige.rede('Moth', 'You have it. Every AEGIS unit has your face now. Lose them!', 4.5);
+    d.anzeige.rede('Moth', MOTH.weg, 4.5); d.sprich('moth', MOTH.weg);
   }
   _ruhe() {
     const V = this.V, w = this.wagen; if (this.kanone?.turm) { this.kanone.turm.weg(); this.kanone = null; } this.feinde.forEach((g) => this.o.d.entferneGegner(g)); this.feinde = []; this.wagen = null; this.kanone = null;
@@ -123,7 +123,7 @@ export class Metallspiel extends Schwermetall {
 
   schritt(dt) {
     const o = this.o, d = o.d, k = d.spieler.k;
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) { const news = WAHLEN.find((w) => w.id === this.wahl).news; d.anzeige.rede('Metro 9', news, 7); d.sprich('reyes', news); }
     const w = this.wagen; if (!w) return;
     // cleared away from outside (a jump across the map)
     if (!this.V.liste.includes(w) || w.nr !== this.nr) { if (this.halt()) this._weiter('You lost the transporter. Give the signal again'); else this._ruhe(); return; }
@@ -146,7 +146,7 @@ export class Metallspiel extends Schwermetall {
       const oben = weit < 6 && Math.abs(k.y - w.y - DACH) < 0.5, n = this.schloss, q = SCHLOESSER[n];
       const u = oben ? w.k.u(k) : null, v = oben ? w.k.v(k) : null;
       if (this.knacke(dt, u, v, d.spiel.heldId)) {
-        d.anzeige.rede('Moth', q.satz, 3.5); d.funken(w.x, w.y + DACH, w.z); d.klang.blech(1, false); d.klang.geschafft(); d.spieler.beben = 0.6;
+        d.anzeige.rede('Moth', q.satz, 3.5); d.sprich('moth', q.satz); d.funken(w.x, w.y + DACH, w.z); d.klang.blech(1, false); d.klang.geschafft(); d.spieler.beben = 0.6;
         if (this.schloss < SCHLOESSER.length) this._drohnen(); else this._wache();
       } else if (this.halten > 0) { if (Math.random() < dt * 12) d.funken(k.x, k.y + 0.2, k.z); d.anzeige.hinweis(`${q.was} · ${Math.ceil((d.spiel.heldId === q.schnell ? DAUER / 2 : DAUER) - this.halten)}`, 0.3); }
       else if ((this.sagUhr = (this.sagUhr || 0) - dt) <= 0) { this.sagUhr = 6; d.anzeige.hinweis(oben ? `${q.was}: stand at the ${['rear', 'left side', 'front'][n]}` : 'Get on the roof of the transporter', 2.5); }

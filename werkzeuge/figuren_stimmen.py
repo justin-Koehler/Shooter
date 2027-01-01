@@ -51,6 +51,11 @@ ROLLEN = {
     'alte':     ('A seventy five year old woman from Brooklyn. Thin, high, lively voice, calling after a neighbour, affectionate and scolding.', NAH),
     'medic':    ('A calm American paramedic, a man in his thirties. Steady, soft, reassuring voice.', NAH),
     'relief':   ('A friendly synthetic helper robot voice, male, soft, warm and smooth like a corporate hotline, unnaturally calm.', NAH + ',aecho=0.8:0.6:7:0.35'),
+    'ori':      ('A Japanese man in his mid twenties living in New York, a paper artist. Soft, calm, thoughtful voice, gentle Japanese accent, unhurried.', NAH),
+    'chalk':    ('A Latina woman in her twenties from Brooklyn, a street artist. Lively, confident, playful, slightly husky voice.', NAH),
+    'moth':     ('A Latina woman around forty from Brooklyn who brokers illegal jobs. Low, dry, unhurried, sharp.', NAH),
+    'echo':     ('A young information broker with a quiet, low, gender neutral voice. Sly, relaxed, speaks close and softly.', NAH),
+    'helios':   ('A polished American spokesman in a television commercial, a man in his forties. Warm, smooth, optimistic, measured.', FUNK),
 }
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
 

@@ -77,7 +77,7 @@ export class Leben {
   nah(ort) {
     const S = this.S, d = S.d, G = this.w.s.gesagt, ich = d.spiel.heldId, P = LEBEN, h = this.draussen().find((q) => weg(ort, q.ort) < 2.6), y = d.spieler.k.y; if (y > 2.4 || y < -1) return null;
     if (ich === 'ballast' && !G.mias_karte && weg(ort, P.karussell.karte) < 1.9) return { text: 'Pick up the old ticket', tu: () => { G.mias_karte = 1; this.b.raeume('karte'); d.anzeige.rede(d.name('ballast'), KARUSSELL.ballast, 6); this.klang.zettel(); S.sichere(); } };
-    if (h) return { text: `Talk to ${d.name(h.held)}`, tu: () => d.anzeige.rede(d.name(h.held), h.satz[(this.nr = (this.nr || 0) + 1) % h.satz.length], 3.8) };
+    if (h) return { text: `Talk to ${d.name(h.held)}`, tu: () => { const satz = h.satz[(this.nr = (this.nr || 0) + 1) % h.satz.length]; d.anzeige.rede(d.name(h.held), satz, 3.8); d.sprich(h.held, satz); } };
     if (weg(ort, P.kaffee.ort) < 2.3) return { text: 'Buy a coffee', tu: () => { d.held.heile(40); this.klang.kaffee(); d.anzeige.rede(P.kaffee.name, KAFFEE[ich] || KAFFEE.funke, 4); } };
     const b = SITZE.find((q) => weg(ort, q.ort) < 1.9); if (b) return { text: 'Sit down', tu: () => this.setze(b) };
     if (weg(ort, P.karussell.kasten) < 1.9 && !G.karussell) return { text: 'Repair the carousel', tu: () => { G.karussell = 1; if (this.kar) this.kar.an = true; this.lampe.material.color.setRGB(0.4, 3, 0.9); this.klang.reparieren(); d.anzeige.rede(d.name(ich), ich === 'ballast' ? 'There. She would have clapped now.' : KARUSSELL[ich], 5); S._vertrauen(this.w.vertraue('station', 5), 5); S.sichere(); } };

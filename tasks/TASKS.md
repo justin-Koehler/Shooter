@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Neue Dialoge vertonen (Justin; `claude/project-thread-3xrc91`; `stimmen.*`, `werkzeuge/figuren_*`, Anschlüsse in `introbild.js`, `offenspiel.js`, `offenleben.js`, `schwermetallspiel.js`): fertig. **Justin hört sich die neuen Stimmen an.**
+
 01.01.: Heldenwechsel mit Übergängen (Justin; `claude/project-thread-glvhjd`; `quelle/heldenalltag.js`, `heldenszenen.js`, `heldenwechsel.js`, Anschlüsse in `offenleben.js`, `offenbild.js`, `offenspiel.js`, `offenwelt.js`): fertig. **Justin prüft von Hand.** Offen: Stimmen zu den neuen Sätzen, Beschäftigungen auch am Anfang der Mission ohne offene Stadt.
 
 01.01.: Hintergründe der Heldenauswahl (Justin; `claude/project-thread-6empvy`; `quelle/menuebuehne.js`, `werkzeuge/kartenbilder.mjs`, `zeichen/karten/tafel-*`): fertig. Chalk vor ihrer gemalten Wand, Funken bei Funke, Papierkraniche bei Ori, Auswahltafeln mit den heutigen Figuren. **Justin prüft von Hand.** Offen: Bildrate auf echter Grafikkarte.
