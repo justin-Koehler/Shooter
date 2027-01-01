@@ -21,6 +21,7 @@ export const KAFFEE = ['Coffee was just getting cold enough to drink.', 'Oh well
 export const ZURUFE = [[12, 'Keller, you coming?'], [35, 'We are leaving you here if you still want breakfast.']];
 export const NACHBARIN = [18, 32];
 export const GRUSS_NACHBARIN = [['alte', 'Jonas! My lamp is still broken!'], ['funke', 'Friday! This time for real!']];
+export const NACHSATZ = ['alte', 'You said that last Friday too!'];   // no voice yet (MISSION_1_BESTAND, package I)
 const BRAND = [2.4, 10];   // where the car burns (autobrand in erste_first.js)
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -80,7 +81,16 @@ export const WACHE_EREIGNISSE = {
   // the way to the car: the neighbour, and people who already look at the smoke
   strasse(S) {
     const B = S.bild;
-    alte(B, NACHBARIN, zu(NACHBARIN, [36, 40]));
+    // she knows him when he comes close: straightens up and lifts her free hand
+    const frau = alte(B, NACHBARIN, zu(NACHBARIN, [36, 40])), T = frau.fig.children[0].teil || {}, steht = frau.lauf;
+    let t = 0;
+    frau.lauf = (q, dt) => {
+      steht(q, dt);
+      if (!S.wache?.nachbarin || t > 4) return;
+      t += dt; const u = Math.min(1, t / 0.6, Math.max(0, (4 - t) / 0.8));
+      if (T.rumpf) T.rumpf.rotation.x = -0.2 * (1 - u);
+      if (T.arm_l) T.arm_l.rotation.x = u * (2.5 + Math.sin(t * 7) * 0.25);
+    };
     [[13.5, 17], [14.6, 15.6], [13.2, 19.5]].forEach((o, i) => B.mensch(...o, i + 2, { gruppe: 'dauer', gier: zu(o, BRAND), kind: i === 1 }));
   },
   // where the driver was taken: a colleague with the can Jonas left behind
@@ -111,7 +121,7 @@ export function wacheTakt(S, dt) {
     M.t += dt; const [ab, text] = ZURUFE[M.gerufen];
     if (M.t >= ab) { M.gerufen++; S._funk('diaz', text); }
   }
-  if (d.unterwegs && !M.nachbarin && weg([k.x, k.z], NACHBARIN) < 9) { M.nachbarin = true; for (const [wer, text] of GRUSS_NACHBARIN) S._funk(wer, text); }
+  if (d.unterwegs && !M.nachbarin && weg([k.x, k.z], NACHBARIN) < 9) { M.nachbarin = true; for (const [wer, text] of [...GRUSS_NACHBARIN, NACHSATZ]) S._funk(wer, text); }
 }
 
 // every line said from here, not from a mission step (for the voices, werkzeuge/figuren_liste.mjs)
