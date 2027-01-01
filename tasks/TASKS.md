@@ -6,6 +6,10 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Mission 1, Paket C „Unfall und Feuer“ (Justin; `claude/project-thread-7feqr6`; `quelle/unfallbrand.js`, `unfallauto.js`, `feuer.js`, neu `unfallszene.js`): fertig, Bilder auf vier Stufen angesehen. **Justin prüft von Hand** (Ton ungehört). Offen: HALLO (zwei Zeilen) in Paket I vertonen.
+
+01.01.: Mission 1, Paket F „Ton und Musik“ (Justin; `claude/project-thread-kqnaju`; `quelle/musik*.js`, `erste_musik.js`, neu `erste_klang.js`, `werkzeuge/musik_first.py`, `musik/`): fertig, Musikwechsel im Spiel per Skript geprüft, 1014 Tests grün. **Justin hört sich Musik und Geräusche an** (Hörprobe `sound/mission1-musik-hoerprobe.mp3` im Projektordner). Offen: Klopfgeräusch (Paket D); Foley an den Spind-Ablauf von Paket A anpassen.
+
 01.01.: Mission 1 nach neuer Produktionsvorgabe, Vergleich und Pakete (Justin; `claude/project-thread-3ihrcw`; nur `doku/`): fertig, kein Spielcode. Pakete A bis I in [MISSION_1_BESTAND](../doku/technical/MISSION_1_BESTAND.md).
 
 01.01.: Sammlerstücke bei Pixel & Pappe (Justin, Living Spaces; `claude/project-thread-25pv1a`; `quelle/moebel.js`, `moebelbild.js`, `pixelfiguren.js`, `handel.js`, `einrichten.js`, `stadt_pixel_innen.js`): fertig, aufgestellt in Engine House 09 auf allen vier Stufen angesehen, Kauf an der Theke im Spiel geprüft. **Justin prüft von Hand** (Preise und Auswahl sind Vorschlag). Offen: Aufstellen mit X nicht im Spiel geprüft; Automat nicht spielbar; NEST Home.
