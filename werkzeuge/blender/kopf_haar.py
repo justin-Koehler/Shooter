@@ -43,19 +43,27 @@ def fell(k, maske, dicke, fluss, locke, abstand, stufen=1, samen=1, glatt=6, gru
     return W, F, M
 
 
-def straehne(P, N, breite, hoehe, rillen=3, tiefe=.12, drehung=0., n=48, m=44, spitze=.55, wurzel=.5, woelb=.0):
-    """P: Stützpunkte, N: Außenrichtung je Stützpunkt. breite/hoehe: halbe Maße in cm an der dicksten Stelle; spitze: ab wo sie sich verjüngt."""
+def straehne(P, N, breite, hoehe, rillen=3, tiefe=.12, drehung=0., n=48, m=44, spitze=.55, wurzel=.5, woelb=.0, profil=None):
+    """P: Stützpunkte, N: Außenrichtung je Stützpunkt. breite/hoehe: halbe Maße in cm an der dicksten Stelle; spitze: ab wo sie sich verjüngt.
+    profil(x, y): eigener Querschnitt, liefert die Höhe zu x = cos, y = sin (etwa band() für ein gefaltetes Band)."""
     P, N = np.array(P, float), np.array(N, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1) ** .5)]; t /= t[-1]; u = np.linspace(0, 1, n)
     C = CubicSpline(t, P)(u); T = norm(np.gradient(C, axis=0)); N = CubicSpline(t, N)(u); N = norm(N - (N * T).sum(1, keepdims=True) * T); B = np.cross(T, N)
     w = drehung * u; N, B = N * np.cos(w)[:, None] + B * np.sin(w)[:, None], B * np.cos(w)[:, None] - N * np.sin(w)[:, None]
     r = (wurzel + (1 - wurzel) * stufe(0, .35, u)) * np.minimum(np.clip((1 - u) / (1 - spitze), 0, 1) ** .7, 1) + .004; f = r ** .8 * (.35 + .65 * stufe(0, .25, u)); r = r * (.3 + .7 * stufe(-.02, .13, u)) if wurzel < .5 else r
     a = np.linspace(0, 2 * np.pi, m, endpoint=False); x, y = np.cos(a), np.sin(a)
     oben = np.sign(y) * np.abs(y) ** .8 * np.where(y > 0, 1, .55); rl = 1 - tiefe * (1 + np.cos(a * rillen * 2 + .9 * np.sin(a * 3))) * (y > 0) * np.abs(y) ** .5
+    if profil: oben, rl = profil(x, y), 1
     Q = C[:, None] + (breite * r)[:, None, None] * x[None, :, None] * B[:, None] + (hoehe * f)[:, None, None] * (oben * rl - woelb * x ** 2)[None, :, None] * N[:, None]
     I = np.arange(n * m).reshape(n, m); J = np.roll(I, -1, 1); F = np.stack([I[:-1], J[:-1], J[1:], I[1:]], -1).reshape(-1, 4)
     V = np.r_[Q.reshape(-1, 3), C[:1], C[-1:]]; a, e = n * m, n * m + 1                                    # Enden schließen
     F = np.r_[F, [[a, I[0, j + 2 if j + 2 < m else 0], I[0, j + 1], I[0, j]] for j in range(0, m, 2)], [[e, I[-1, j], I[-1, j + 1], I[-1, (j + 2) % m]] for j in range(0, m, 2)]]
     return V, F
+
+
+def band(falz=.2, dicke=.45):
+    """Querschnitt eines gefalteten Papierbands: zwei ebene Flächen, die sich an einer Falzkante treffen."""
+    def f(x, y): g = 1 - np.abs(x - falz) / np.where(x > falz, 1 - falz, 1 + falz); return np.where(y >= 0, g, g - dicke)
+    return f
 
 
 def zusammen(teile):
