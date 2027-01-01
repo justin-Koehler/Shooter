@@ -1,0 +1,43 @@
+// Funke's painted head (werkzeuge/blender/kopf_spiel.py, quelle/heldenkopf.js): shapes, budget, blinking and gaze.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as THREE from 'three';
+import { ladeGlb, alsObjekt, gesicht } from '../quelle/modelle.js';
+import { lidkurve, Kopfleben } from '../quelle/heldenkopf.js';
+
+const F = alsObjekt((await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/helden.glb', import.meta.url))))).held_funke, () => new THREE.MeshStandardMaterial());
+const O = F.teil.offen, K = O.kopfleben.K, haut = O.children.find((m) => m.userData.art === 'haut');
+
+test('the head brings its shapes, both eyes and stays in the budget', () => {
+  assert.equal(haut.morphTargetInfluences.length, K.formen.length); assert.ok(F.teil.augapfel && F.teil.schopf);
+  const n = (o) => { let a = 0; o.traverse((m) => { if (m.isMesh) a += m.geometry.attributes.position.count / 3; }); return a; };
+  assert.ok(n(O) > 8000 && n(O) < 28000, 'triangles of head, eyes and hair: ' + n(O));   // Justin's table, 1 Jan, chapter 15
+});
+
+test('a shut lid covers the eyeball and never cuts through it on the way', () => {
+  const g = haut.geometry, p = g.attributes.position, M = g.morphAttributes.position, i = K.formen.indexOf('zu_l'), b = K.formen.indexOf('bogen_l'), c = new THREE.Vector3(...K.auge), v = new THREE.Vector3();
+  let bewegt = 0; for (const w of [0.25, 0.5, 0.75, 1]) for (let k = 0; k < p.count; k++) {
+    const d = Math.hypot(M[i].getX(k), M[i].getY(k), M[i].getZ(k)); if (d < 0.004) continue; bewegt++;
+    const ruhe = v.fromBufferAttribute(p, k).distanceTo(c);   // the back edge of the lid is tucked into the eyeball from the start; it must not go deeper
+    v.set(...['getX', 'getY', 'getZ'].map((f) => p[f](k) + w * M[i][f](k) + 4 * w * (1 - w) * M[b][f](k))); assert.ok(v.distanceTo(c) > Math.min(ruhe, K.r) - K.r * 0.01, `w ${w}: ${v.distanceTo(c) / K.r}`);
+  }
+  assert.ok(bewegt > 100);
+});
+
+test('helmet on: beard flat, hair away; off duty: both back', () => {
+  const i = K.formen.indexOf('glatt'); gesicht(F, false); assert.equal(haut.morphTargetInfluences[i], 1); assert.equal(F.teil.schopf.visible, false);
+  gesicht(F, true); assert.equal(haut.morphTargetInfluences[i], 0); assert.equal(F.teil.schopf.visible, true);
+});
+
+test('blinking: 100 to 180 ms, every 2 to 7 s, never quite regular', () => {
+  let auf = 0; while (lidkurve(auf + 0.001) > 0 || auf < 0.01) auf += 0.001; assert.ok(auf >= 0.1 && auf <= 0.18, String(auf));
+  let s = 7; const z = () => (s = (s * 16807) % 2147483647) / 2147483647, L = new Kopfleben(K, null, null, z), A = []; let alt = L.lid;
+  for (let t = 0; t < 300; t += 1 / 60) { L.schritt(1 / 60, new THREE.Vector3(0, 0, 2)); if (L.lid !== alt) { A.push(L.t); alt = L.lid; } }
+  const D = A.slice(1).map((x, i) => x - A[i]); assert.ok(D.length > 50 && D.length < 160, String(D.length)); assert.ok(Math.max(...D) < 7.5); assert.ok(new Set(D.map((x) => x.toFixed(1))).size > 20);
+});
+
+test('gaze: both eyes meet at the viewer and never turn apart', () => {
+  const B = [new THREE.Vector3(), new THREE.Vector3()], auge = { material: { userData: { kopf: { uKBlick: { value: B }, uKZu: { value: 0 } } } } }, L = new Kopfleben(K, null, auge, () => 0.5);
+  for (const ort of [[0, 0, 0.6], [0.4, 0.1, 1.5], [0, 0, 20]]) { for (let i = 0; i < 90; i++) L.schritt(1 / 60, new THREE.Vector3(...ort)); const [l, r] = B.map((v) => Math.atan2(v.x, v.z)); assert.ok(l <= r + 1e-6, 'never apart'); assert.ok(r - l < 0.3, 'no squint'); }
+});

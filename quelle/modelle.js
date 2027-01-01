@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
 import { OriFigur } from './orifigur.js';
 import { ChalkFigur } from './chalkleben.js';
+import { kopfStoff, Kopfleben } from './heldenkopf.js';
 
 const _c = new THREE.Color();
 // gepackte Modelle haben Normalen als 8-Bit-Zahlen: hier wieder Kommazahlen, damit sich alles zusammenlegen lässt
@@ -133,7 +134,7 @@ const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new
 let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; }, istLeicht = () => LEICHT;   // schwache PCs: immer das leichte Netz
 function skelettModell(gltf) {
   const wurzel = gltf.scene.children.find((k) => { let b = false; k.traverse((o) => { b = b || o.isBone; }); return b; }), name = wurzel.name;
-  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = o.name === 'fern' || !!(o.parent && o.parent.name === 'fern'); o.geometry.computeBoundingBox(); } });
+  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = /fern$/.test(o.name) || !!(o.parent && /fern$/.test(o.parent.name)); o.geometry.computeBoundingBox(); } });
   return { name, teile: [], kinder: {}, haut: gltf.scene };
 }
 const mitKarten = (m, q, gemalt) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
@@ -151,11 +152,20 @@ const mitKarten = (m, q, gemalt) => {   // das Material der Art mit den Bildern 
 function mitSkelett(modell, mat) {
   const o = new THREE.Group(), k = klone(modell.haut), netze = []; o.name = modell.name; o.teil = {}; o.add(k);
   k.traverse((x) => { if (x.isBone) o.teil[x.name] = x; if (x.isSkinnedMesh) netze.push(x); });
-  for (const x of netze) { x.material = mitKarten(mat('bild'), x.material, GEMALT.has(modell.name)); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
-  const nah = netze.filter((x) => !x.userData.fern), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
+  // one of the new painted heads (heldenkopf.js): own materials; its eyes stay in both stages and hang on the bone of the head
+  const kn = netze.find((x) => x.userData.kopf), K = kn && kn.userData.kopf; let augen = null;
+  if (K) {
+    o.updateMatrixWorld(true); const s = kn.skeleton, [x, y, z, ...q] = K.lage, kopf = o.teil.kopf, L = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(...q), new THREE.Vector3(1, 1, 1));
+    const innen = L.clone().invert().multiply(s.bones[0].matrixWorld).multiply(s.boneInverses[0]).multiply(kn.bindMatrix);   // mesh numbers (packed: 16 bit) -> figure at rest -> head
+    for (const n of netze) { const art = /^(haut|haar|auge)_/.exec(n.material.name)?.[1]; if (!art) continue; const m0 = mat(art), b = n.material.map; if (b) b.userData.relief = n.material; n.material = kopfStoff(meisterStoff(mitBild(m0, b), art, { ...m0.defines, COMIC_GEMALT: 1 }), art, K, innen); n.castShadow = n.receiveShadow = true; n.frustumCulled = false; n.userData.art = art; if (art === 'auge') augen = n; }
+    o.kopfleben = new Kopfleben(K, kn, augen); kn.onBeforeRender = () => {}; const raum = new THREE.Matrix4(), ruhe = kopf.matrixWorld.clone().invert().multiply(L);
+    augen.onBeforeRender = (a, b, kamera) => o.kopfleben.bild(kamera, raum.multiplyMatrices(kopf.matrixWorld, ruhe));
+  }
+  for (const x of netze) if (!/^(haut|haar|auge)$/.test(x.userData.art)) { x.material = mitKarten(mat('bild'), x.material, GEMALT.has(modell.name)); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
+  const nah = netze.filter((x) => !x.userData.fern && x !== augen), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
   // weit weg oder auf schwachen PCs das leichte Netz; stufe(true) erzwingt es
   const stufe = (weit) => { const f = fern.length > 0 && (weit || LEICHT); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };
-  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) x.onBeforeRender = pruefe; stufe(false);
+  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) { const vor = x === augen && x.onBeforeRender; x.onBeforeRender = vor ? (...a) => { vor(...a); pruefe(...a); } : pruefe; } stufe(false);
   const L = LEBEN[modell.name]; if (L) o.leben = new L(o);
   return o;
 }
@@ -163,21 +173,23 @@ function mitSkelett(modell, mat) {
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 // Figuren mit dem Charaktershader (comic.js). Funke zuerst (Justin, 30.12.), die anderen folgen mit ihren neuen Texturen.
 const MEISTER = new Set(['held_funke']);
-export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name)) {
+export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name), kopf = null) {
   if (modell.haut) return mitSkelett(modell, mat);
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), me = new THREE.Mesh(t.geo, meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.name === 'schopf' || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1); me.castShadow = true; me.userData.art = t.art; o.add(me); }
+  const K = modell.extras?.kopf || kopf;   // one of the new painted heads (heldenkopf.js)
+  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), m2 = meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.name === 'schopf' || K || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1, me = new THREE.Mesh(t.geo, K ? kopfStoff(m2, t.art, K) : m2); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
-    const k = alsObjekt(modell.kinder[n], mat, meister);
+    const k = alsObjekt(modell.kinder[n], mat, meister, K);
     k.position.copy(modell.kinder[n].pos); k.quaternion.copy(modell.kinder[n].quat);
     o.add(k); o.teil[n] = k;
     for (const u in k.teil) if (!(u in o.teil)) o.teil[u] = k.teil[u];
   }
+  if (modell.extras?.kopf) o.kopfleben = new Kopfleben(K, o.children.find((m) => m.userData.art === 'haut'), o.teil.augapfel?.children[0]);
   gesicht(o, false);
   return o;
 }
 // Funke: "offen" (bemaltes Gesicht) ist immer da; "einsatz" (Helm und Maske) und "schopf" (Deckhaar) wechseln sich ab
-export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = true; T.einsatz.visible = !offen; if (T.schopf) T.schopf.visible = !!offen; } return o; }
+export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = true; T.einsatz.visible = !offen; if (T.schopf) T.schopf.visible = !!offen; T.offen.kopfleben?.glatt(!offen); } return o; }
