@@ -118,12 +118,14 @@ function tuer(offen) {
 function vorher(S) {
   S.bild.raeume('vorher'); S.bild.raeume('nachriss'); S.bild.raeume('nachwelt');
   const g = 'vorher', V = VORHER;
-  mensch(S, 'radlerin', V.radlerin, g); ding(S, fahrrad(false), [V.radlerin[0] + 0.55, V.radlerin[1]], g, 1.6);
+  const radlerin = mensch(S, 'radlerin', V.radlerin, g), rad = ding(S, fahrrad(false), [V.radlerin[0] + 0.55, V.radlerin[1]], g, 1.6);
   const m = mensch(S, 'musiker', V.musiker, g), git = gitarre(); git.position.set(0, 1.05, 0.22); git.rotation.z = -1.1; m.fig.add(git);
   mensch(S, 'lena', [V.musiker[0] + 1.3, V.musiker[1] + 0.6], g);
   ding(S, blumen(false), V.blumen, g); mensch(S, 'blumen', [V.blumen[0], V.blumen[1] - 0.9], g, { gier: 0 });
-  mensch(S, 'halter', V.halter, g); ding(S, hund(), [V.halter[0] + 0.8, V.halter[1] + 0.2], g, -0.6);
-  mensch(S, 'passant', V.passant, g); mensch(S, 'laden', V.laden, g);
+  const halter = mensch(S, 'halter', V.halter, g), tier = ding(S, hund(), [V.halter[0] + 0.8, V.halter[1] + 0.2], g, -0.6);
+  mensch(S, 'passant', V.passant, g); const laden = mensch(S, 'laden', V.laden, g);
+  tier.eigen = false;   // the dog's shape is shared
+  S.davor = { radlerin, rad, musiker: m, halter, hund: tier, laden };   // erste_strasse.js sets them moving
 }
 
 // ---------- after it ----------

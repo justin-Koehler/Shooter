@@ -93,6 +93,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
 | FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
+| GREENHOUSE innen und Fassade (Licht in `raumlicht.js`), Pflanzen in `moebel.js`, `moebelbild.js` | `quelle/stadt_greenhouse_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
 | U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
@@ -116,6 +117,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
+| Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |

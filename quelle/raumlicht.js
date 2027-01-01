@@ -71,7 +71,7 @@ export const LAMPEN_AYDIN = [
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, G = MOEBEL_LAEDEN.greenhouse, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -165,7 +165,36 @@ export const LAMPEN_FORMA = [   // [x, y, z, colour, strength]: stadt_forma_inne
   [1.55, 1.85, -4.1, [1.0, 0.72, 0.42], 1.0], [2.0, 2.35, -7.25, [1.0, 0.74, 0.44], 1.5, 0.15], [6.1, 2.9, -5.5, [1.0, 0.85, 0.62], 1.6, 0.7], [7.7, 1.15, -4.0, [1.0, 0.66, 0.36], 0.6],
   [6.0, 2.7, -10.2, [1.0, 0.72, 0.42], 1.0], [7.2, 2.3, -11.1, [1.0, 0.68, 0.38], 0.9], [4.7, 3.05, -9.4, [1.0, 0.76, 0.46], 1.4, 0.2], [4.3, 3.35, -2.6, [1.0, 0.86, 0.66], 1.1], [4.3, 3.35, -8.4, [1.0, 0.86, 0.66], 1.0],
 ];
+// GREENHOUSE: terracotta tiles with moss in the joints, sage limewash over old white brick, and at the back right the sky behind
+// the iron glass arch (the mullions are geometry: stadt_greenhouse_innen.js).
+const ANSTRICH_GREENHOUSE = () => ({
+  boden: `{ vec2 t = p.xz / 0.34, i = floor( t ), f = abs( fract( t ) - 0.5 ); float fuge = smoothstep( 0.43, 0.48, max( f.x, f.y ) );
+      c = mix( vec3( 0.42, 0.15, 0.07 ), vec3( 0.6, 0.27, 0.12 ), rzahl( i ) ) * ( 0.86 + 0.28 * rrausch( p.xz * 7.0 ) );
+      c = mix( c, mix( vec3( 0.2, 0.15, 0.1 ), vec3( 0.12, 0.22, 0.06 ), smoothstep( 0.45, 0.65, rrausch( p.xz * 1.7 ) ) ), fuge ); glanz = 0.15; }`,
+  decke: `c = vec3( 0.78, 0.74, 0.62 ) * ( 0.94 + 0.1 * rrausch( p.xz * 1.4 ) );`,
+  wand: `( p.x < 0.32 || p.x > 8.08 || p.z < -9.68 || p.z > -0.32 )`,
+  waende: `
+      float putz = 0.88 + 0.22 * rrausch( q * vec2( 2.0, 2.6 ) ) * rrausch( q * 0.6 + 3.0 ) + 0.07 * rrausch( q * 13.0 );
+      c = vec3( 0.36, 0.45, 0.28 ) * putz;
+      float rand = 1.15 + 0.22 * ( rrausch( q * vec2( 1.7, 0.4 ) ) - 0.5 );
+      if ( p.y < rand ) { vec2 z = vec2( q.x / 0.24, q.y / 0.085 ); z.x += mod( floor( z.y ), 2.0 ) * 0.5; vec2 f = fract( z ); float fuge = step( f.x, 0.05 ) + step( f.y, 0.12 ); c = mix( vec3( 0.68, 0.62, 0.5 ) * ( 0.85 + 0.3 * rzahl( floor( z ) ) ), vec3( 0.36, 0.3, 0.22 ), min( fuge, 1.0 ) ); }
+      if ( abs( n.z ) > 0.5 && p.z < -9.68 ) { float u = p.x - 6.5; if ( abs( u ) < 1.55 && p.y > 0.4 && length( vec2( u, max( p.y - 1.75, 0.0 ) ) ) < 1.55 ) {
+        float hell = 1.0 - smoothstep( 0.02, 0.6, uFenster );
+        c = mix( vec3( 0.04, 0.07, 0.16 ), mix( vec3( 0.95, 0.72, 0.45 ), vec3( 0.42, 0.62, 0.85 ), smoothstep( 0.8, 3.1, p.y ) ), hell ) * 1.25;
+        float laub = rrausch( vec2( p.x * 3.4, p.y * 3.0 ) ) + 0.5 * rrausch( vec2( p.x * 9.0, p.y * 8.0 ) ) - ( p.y - 1.2 ) * 0.55; c = mix( c, vec3( 0.06, 0.18, 0.07 ) * ( 0.7 + rrausch( q * 11.0 ) ), smoothstep( 0.72, 0.86, laub ) ); } }
+      if ( p.y < 0.1 ) c = vec3( 0.16, 0.12, 0.08 );`,
+});
+export const LAMPEN_GREENHOUSE = [   // [x, y, z, colour, strength]: the strings of bulbs, the fire bowl, the grow light over the back
+  [2.7, 3.4, -2.2, [1.0, 0.82, 0.52], 1.5], [5.9, 3.4, -2.2, [1.0, 0.82, 0.52], 1.5], [2.7, 3.4, -6.2, [1.0, 0.8, 0.5], 1.5], [5.9, 3.4, -6.0, [1.0, 0.8, 0.5], 1.4],
+  [6.5, 0.95, -3.0, [1.0, 0.5, 0.2], 0.5], [6.4, 2.8, -8.5, [0.85, 0.95, 0.8], 1.5], [2.3, 2.6, -8.6, [1.0, 0.72, 0.4], 1.1],
+];
 export const RAEUME = [STUDIO_RAUM, {
+  haus: 'greenhouse', anstrich: ANSTRICH_GREENHOUSE, x: [0.29, 8.11], z: [-9.72, -0.28], staub: 0.04, lampen: LAMPEN_GREENHOUSE,
+  schatten: [[0.11, 0.13, 0.17], [0.27, 0.32, 0.3]], himmel: [[0.02, 0.04, 0.08], [0.44, 0.48, 0.46]], sonne: [2.2, 1.6, 0.8],
+  fenster: [[0.55, 2.9, 0.65, 3.1], [5.2, 7.85, 0.65, 3.1], [3.3, 4.8, 0.0, 2.8]],
+  moebel: [G.theke, G.regal, G.stand, G.bank, G.insel, G.schau1, G.schau2],
+  weg: [[4.1, -0.4], [2.4, -7.0]],
+}, {
   haus: 'forma', anstrich: ANSTRICH_FORMA, x: [0.29, 8.31], z: [-12.72, -0.28], staub: 0.02, lampen: LAMPEN_FORMA,
   schatten: [[0.12, 0.11, 0.17], [0.3, 0.28, 0.32]], himmel: [[0.02, 0.04, 0.08], [0.44, 0.44, 0.46]], sonne: [2.0, 1.4, 0.75],
   fenster: [[0.55, 3.1, 0.65, 3.1], [5.5, 8.05, 0.65, 3.1], [3.5, 5.1, 0.0, 2.8]],
