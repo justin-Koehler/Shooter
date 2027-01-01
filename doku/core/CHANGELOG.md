@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Raubzug „The Collector“** (Justin, 31.12.): ein Privatmuseum unter der Stadt mit drei verfluchten Stücken (eine Statue, die nur ungesehen läuft; eine Uhr, deren Ringe man überspringt; eine Spieluhr, die die Wache weckt), danach das Herz und sein Hüter. Bis 5.000 ₵. Bei Moth, nach Dead Freight. Noch ohne Vertonung.
 - **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch. Farben und Auswahl sind ein Vorschlag.
 - **Küchenbrand im Haus** (Justin, 1.1.): Der Feuerwehr-Einsatz „Kitchen Fire“ brennt nicht mehr auf der Fahrbahn, sondern in den Fenstern eines Backsteinhauses an der Willow Street. Ablauf und Bezahlung wie vorher.
 - **Chalk: Jacke, Hose, Haltung** (Justin, 31.12.): runde Bomberjacke in Petrol mit zwei verschiedenen Ärmeln, gerade dunkle Hose, kein Gelb mehr, wenige Kreidespuren, der unvollendete Kreis als Zeichen; im Stand Gewicht auf einem Bein. Ärmel in der Ich-Sicht passend.
