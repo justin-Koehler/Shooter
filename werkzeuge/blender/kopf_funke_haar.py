@@ -37,6 +37,18 @@ def bart_maske(P):
     return (1 - (1 - b) * (1 - s) * (1 - m) * (1 - ecke)) * (y < 9) * stufe(.98, 1.15, np.where(y > 5, ohr(P), 2))
 
 
+def fluss_kurz(P, N):
+    """Wuchsrichtung der Schale kurz(); auch für die Farbe gebraucht."""
+    x, y, z = P.T; s = np.sign(x + 1e-9); ax = np.abs(x); w = bogen(P)
+    hh = np.stack([0 * x, .9 + 0 * x, -.55 - .9 * stufe(120, 170, w) + .9 * stufe(6, 9, z)], 1)
+    kot = np.stack([0 * x, .15 + 0 * x, -1 + 0 * x], 1); bb = np.stack([-.10 * s * stufe(5, 2, ax), -.45 * stufe(2, 6, ax), -1 + 0 * x], 1)
+    sb = np.stack([s * 1.0, 0 * x, -.30 - .9 * stufe(2.0, 3.4, ax)], 1)
+    m = ((z > -6.6 + .0 * ax) & (ax < 4) & (y < 2))[:, None]; f = np.where(m, sb, bb); g = stufe(-3, 3.2, z)[:, None] * (y < 5.2)[:, None]
+    f = np.where((z > -3.5)[:, None], kot * (1 - g) + hh * g, f); hint = (y > 5.2)[:, None] & ((z > -.5) | (y > 9))[:, None]; f = np.where(hint, hh, f)
+    unter = ((z < -10.6) & (y > -1))[:, None]; f = np.where(unter, np.stack([0 * x, .9 + 0 * x, -.5 + 0 * x], 1), f)
+    return f - (f * N).sum(1, keepdims=True) * N
+
+
 def kurz(k):
     """Seiten, Hinterkopf, Koteletten, Bart und Schnurrbart als eine Schale."""
     ma = lambda P: np.maximum(haar_maske(P), bart_maske(P))
@@ -45,19 +57,10 @@ def kurz(k):
         h = .30 + .9 * stufe(4.5, 9, z) + .45 * stufe(100, 160, w) * stufe(-6, 2, z)
         b = .32 + .52 * np.exp(-((x / 2.6) ** 2 + ((z + 10.3) / 2.0) ** 2)) + .20 * stufe(-6, -9, z) * stufe(6.5, 3, x) + .26 * stufe(-7, -6, z) * stufe(4.2, 3.2, x) 
         return np.where(z > 0, h, np.where(y > 9, h, b * stufe(1, -3, z) + h * stufe(-3, 1, z)))
-    def fluss(P, N):
-        x, y, z = P.T; s = np.sign(x + 1e-9); ax = np.abs(x); w = bogen(P)
-        hh = np.stack([0 * x, .9 + 0 * x, -.55 - .9 * stufe(120, 170, w) + .9 * stufe(6, 9, z)], 1)
-        kot = np.stack([0 * x, .15 + 0 * x, -1 + 0 * x], 1); bb = np.stack([-.10 * s * stufe(5, 2, ax), -.45 * stufe(2, 6, ax), -1 + 0 * x], 1)
-        sb = np.stack([s * 1.0, 0 * x, -.30 - .9 * stufe(2.0, 3.4, ax)], 1)
-        m = ((z > -6.6 + .0 * ax) & (ax < 4) & (y < 2))[:, None]; f = np.where(m, sb, bb); g = stufe(-3, 3.2, z)[:, None] * (y < 5.2)[:, None]
-        f = np.where((z > -3.5)[:, None], kot * (1 - g) + hh * g, f); hint = (y > 5.2)[:, None] & ((z > -.5) | (y > 9))[:, None]; f = np.where(hint, hh, f)
-        unter = ((z < -10.6) & (y > -1))[:, None]; f = np.where(unter, np.stack([0 * x, .9 + 0 * x, -.5 + 0 * x], 1), f)
-        return f - (f * N).sum(1, keepdims=True) * N
     def locke(P):
         z, y, ax = P[:, 2], P[:, 1], np.abs(P[:, 0]); haar = (z > 0) | (y > 9); sb = (z > -6.6) & (ax < 4) & (y < 2)
         return np.where(haar, 3.6, np.where(sb, 2.4, 2.9)), np.where(haar, .36, np.where(sb, .24, .34))
-    return fell(k, ma, dicke, fluss, locke, .36, 2, samen=5)
+    return fell(k, ma, dicke, fluss_kurz, locke, .36, 2, samen=5)
 
 
 def brauen(k):
