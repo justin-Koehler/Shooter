@@ -1,6 +1,6 @@
 // Seven Seconds, after "Help the people" (vorgaben/erste-20-minuten.md, section 08): two cannot walk alone. Jonas takes
 // one at a time to the station, in the order the player likes, and asks for the name. A 'szene' step of erste_sekunden.js,
-// registered in offenspiel.js (TEILE). New lines are not recorded yet (subtitles only).
+// registered in offenspiel.js (TEILE).
 import * as THREE from 'three';
 import { haengt } from './rettungbild.js';
 

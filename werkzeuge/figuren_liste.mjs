@@ -26,6 +26,8 @@ import { WARNUNGEN } from '../quelle/erste_grenze.js';
 import { SAETZE as SCHLUSS } from '../quelle/neues_brooklyn.js';
 import { ZEILEN as NACHRISS } from '../quelle/nach_dem_riss.js';
 import { ZEILEN as HOLLOW } from '../quelle/erstes_hollow.js';
+import { VERLETZTE } from '../quelle/erste_sammelpunkt.js';
+import { ENTDECKEN, MELDUNGEN } from '../quelle/wache_danach.js';
 
 // lines the code says itself (offenspiel.js, offenleben.js, main.js) – keep in step with the code
 export const FEST = [
@@ -34,6 +36,9 @@ export const FEST = [
   ['aegis', 'Unregistered activity. A unit has been sent to verify.'],
   ['aegis', 'Extermination protocol. All units. No more questions.'],
   ['funke', 'Got you. Run – that way, away from the street.'],
+  ['aegis', 'Attention. Security protocol activated. All residents are requested to leave the streets.'],
+  ['aegis', 'Security area cleared. Regular city operation resumes.'],
+  ['aegis', 'Evacuation order. Residents, get indoors. Line A is not stopping at Station 9.'],
   // erste_grenze.js, offenzug.js
   ['funke', 'Hey. Your mum is right there. I have got you.'],
   ['frau', 'Run! Baby, run!'],
@@ -83,6 +88,8 @@ export function figurenZeilen() {
   for (const [, wer, text] of [...GESPRAECH, ...SCAN, ...SCHLUSS]) dazu(wer, text);
   for (const [, text] of WARNUNGEN) dazu('voss', text);
   for (const t of DURCHSAGEN) dazu('aegis', t);
+  for (const q of [...VERLETZTE.map((v) => v.zeilen), ...ENTDECKEN.map((e) => e[3])]) for (const [wer, text] of q) dazu(wer, text);
+  for (const t of MELDUNGEN) dazu('radio', t);
   for (const e of EINSAETZE) dazu('zentrale', e.text);
   for (const e of FAHNDUNG) dazu('ruiz', e.text);
   for (const L of Object.values(RUIZ)) for (const t of L) dazu('ruiz', t);
