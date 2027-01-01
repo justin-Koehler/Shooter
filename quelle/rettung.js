@@ -18,6 +18,7 @@ const Z = {
 };
 const WEG = [['funke', "Hey. What's your name?"], ['daniel', 'Daniel.'], ['funke', "Okay, Daniel. I'm Jonas. We're just going to walk over there."],
   ['daniel', 'My car …'], ['funke', 'Honestly? It looks pretty damn bad.'], ['daniel', "Heh … ow. Don't make me laugh."]];
+const DANK = [['daniel', 'Thanks, Jonas.'], ['funke', 'Sure. But next time, take the train.']];   // subtitles only until Paket I voices them: then into ZEILEN
 export const ZEILEN = [...Object.values(Z), ...Object.values(BRAND_ZEILEN), ...WEG];
 const zeile = ([wer, text]) => ({ wer, text });
 
@@ -78,7 +79,7 @@ const SZENEN = {
       if (!druck) return true;
       const was = u.druecke();
       if (was === 'greifen') { B.griff(S); S._funk(...Z.hast); }
-      else { s.klopfZeit = KLOPF_DAUER; B.klopf(S); if (was === 'uebergeben') { B.loslassen(S); S._funk(...Z.habIhn); S.karte.griff(null); } }
+      else { s.klopfZeit = KLOPF_DAUER; B.klopf(S, u.klopfer); if (was === 'uebergeben') { B.loslassen(S); S._funk(...Z.habIhn); S.karte.griff(null); } }
       return true;
     },
     schritt(S, s, dt) {
@@ -107,8 +108,10 @@ const SZENEN = {
       S.tempoF = 0.4 + 0.18 * Math.max(0, Math.sin(s.t * 3.7)) * (1 + Math.sin(s.t * 1.3)) / 2;   // uneven steps
       if (S.d.spieler.slide) S.d.spieler.slideEnde();
       B.stuetzen(S, s.t, dt);
+      if (S.d.lauf.kampagne.funkListe[0]?.text === WEG[4][1]) B.schaut(S, B.tuerPunkt(S));   // "My car …": he looks back
+      if (abstand(k, BEHANDLUNG) < 7) B.entgegen(S, dt);
       if (abstand(k, BEHANDLUNG) > 3) return false;
-      S.tempoF = 1; B.abgeben(S, BEHANDLUNG);
+      S.tempoF = 1; B.abgeben(S, BEHANDLUNG); S.d.lauf.kampagne.funkListe.push(...DANK.map(zeile));
       S.w.s.gesagt.daniel = 1; S.d.lauf.gerettet = (S.d.lauf.gerettet || 0) + 1;   // he is in the save from now on
       S._sage('CIVILIAN_RESCUED', { ziel: 'daniel', ort: k });
       return true;
@@ -133,6 +136,9 @@ export const RETTUNGSTEIL = {
     if (S.schwer && jetzt?.d.szene !== 'bringen') { S.schwer = false; S.tempoF = 1; }
     else if (jetzt?.d.szene === 'bringen') S.schwer = true;
     B.takt(S, dt);
+    S.tuerschlag = jetzt?.d.szene === 'tuer';   // main.js: the slow blow (axt.js)
+    const sp = S.d.spieler, last = jetzt?.d.szene === 'last' && jetzt.last.gegriffen;   // under the weight the view sinks
+    if (sp && (last || S.gesenkt > 0.001)) { const vor = S.gesenkt || 0; S.gesenkt = vor + ((last ? 0.14 : 0) - vor) * Math.min(1, 6 * dt); sp.auge += vor - S.gesenkt; }
     // Jonas' own hands (rettunghand.js); main.js shows them
     const s = szene(S), k = S.d.spieler?.k;
     S.handPose = s && k ? handPose(s.d.szene, s, S.uhr, abstand(k, TUER) <= 2.4) : grussPose(S.uhr - (S.gruss ?? -9));

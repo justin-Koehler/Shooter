@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Mission 1, Paket D „Axt, Klopfen, Daniel“ (Justin; `claude/project-thread-rkb2il`; `quelle/rettung*.js`, neu `klopfklang.js`, kleine Stellen in `axt.js`, `schuss.js`, `klang.js`, `main.js`): fertig, auf vier Stufen angesehen. **Justin prüft von Hand** (Klopfen ungehört). Offen: zwei neue Zeilen vertont Paket I.
+
 01.01.: Mission 1, Paket C „Unfall und Feuer“ (Justin; `claude/project-thread-7feqr6`; `quelle/unfallbrand.js`, `unfallauto.js`, `feuer.js`, neu `unfallszene.js`): fertig, Bilder auf vier Stufen angesehen. **Justin prüft von Hand** (Ton ungehört). Offen: HALLO (zwei Zeilen) in Paket I vertonen.
 
 01.01.: Mission 1 Paket H „Station 9 sehen“ (Justin; `claude/project-thread-o41mf9`; `quelle/brooklynwache*.js`, `raumlicht_wache.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand.** Foto und Karte gehören Paket A.

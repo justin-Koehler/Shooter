@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Axt, Klopfen, Daniel** (Mission 1, Abschnitte 11 bis 13, 1.1.): der Hieb auf die Tür holt aus, trifft nach 0,43 s, hält und federt zurück; Lack, Glas, Knarzen und Knacken je Schlag. Eigenes Klopfgeräusch, der Blick sinkt unter der Last, Daniel schaut herüber. Er wird in Schritten herausgezogen, die Sanitäterin kommt entgegen, „Thanks, Jonas“ (noch ohne Stimme).
 - **Unfall und Feuer in Mission 1** (1.1.): Lieferwagen mit Fahrer am Bordstein, Passanten, Polizist, Ruiz, verlorener Schuh; Daniel ist von Anfang an zu sehen, legt die Hand ans Glas und ruft. Beim Löschen Dampf, Spritzer, nasser Lack und Ruß, danach Glut; Sandsack mit Staub; Feuerknistern, das leiser wird, und Daniels Atem. Ton ungehört.
 - **Station 9 außen und innen** (Mission 1, Abschnitt 3, 1.1.): Feuerleiter, Fahrräder, Klimaanlagen, Regenrinnen, Leitungen, Kamera und alte Beschriftung; innen Jonas’ Dinge, Kartenspiel, vertrocknete Pflanze, Zettel am Tor und das Büro von Ruiz. Der violette Fleck am Haus erscheint erst nach dem Riss.
 - **Laden unter der Hochbahn** (1.1.): ein geladener Speicherpunkt der ersten Mission(en) und das Wiederbeleben setzen auf die Straße statt auf den Laufsteg in 3,3 m Höhe.

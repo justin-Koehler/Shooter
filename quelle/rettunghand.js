@@ -14,6 +14,24 @@ const STUETZEN = { l: [0.05, -0.21, -0.5, 0.2, -0.9, 0.5], r: [0.3, -0.27, -0.55
 
 const GRIFFE = { l: [-0.2, -0.28, -0.58, 0.2, -0.1, 0.5], r: [0.2, -0.28, -0.58, 0.2, 0.1, -0.5] };
 
+// one blow on the door, in the axe's place [x, y, z, rx, rz]: grip, wind up, accelerate, impact and hold, recoil, back
+const HIEB = [[0, 0.22, -0.52, -0.58, -0.95, 0.3], [0.12, 0.24, -0.47, -0.58, -0.8, 0.2], [0.3, 0.34, -0.36, -0.6, -0.3, -0.35],
+  [0.43, 0.08, -0.4, -0.7, -1.4, 0.55], [0.49, 0.08, -0.4, -0.7, -1.4, 0.55], [0.69, 0.18, -0.43, -0.62, -1.1, 0.4], [0.9, 0.22, -0.52, -0.58, -0.95, 0.3]];
+// A: { dauer, treffer } of the blow (axt.js); the table is stretched so that its impact falls on treffer
+export function tuerHiebPose(t, A) {
+  const u = t < A.treffer ? t / A.treffer * 0.43 : 0.43 + (t - A.treffer) / (A.dauer - A.treffer) * 0.47;
+  let i = 1; while (i < HIEB.length - 1 && u > HIEB[i][0]) i++;
+  const a = HIEB[i - 1], b = HIEB[i], q = klemm((u - a[0]) / (b[0] - a[0])), w = b[0] === 0.43 ? q * q : weich(q);
+  return a.slice(1).map((v, j) => v + (b[j + 1] - v) * w);
+}
+
+// pulling Daniel out, zug 0..1 over the 1.6 s: contact, he lets go, upper body, legs, he takes some of his weight
+const ab = (z, von, bis) => weich(klemm((z - von) / (bis - von)));
+export function zugPhasen(z) {
+  const loesen = ab(z, 0.19, 0.375), rumpf = ab(z, 0.375, 0.59), beine = ab(z, 0.59, 0.78), stehen = ab(z, 0.78, 1);
+  return { loesen, rumpf, beine, stehen, weg: 0.45 * rumpf + 0.55 * beine };   // weg: how far out of the car; the hands move with it
+}
+
 const plus = (p, d) => p.map((v, i) => v + (d[i] || 0));
 
 // szene: 'last' | 'trage', s: the running step, t: seconds, nah: one stands close enough → { l, r } or null (hands away)
@@ -29,7 +47,7 @@ export function handPose(szene, s, t, nah) {
   if (szene === 'trage' || szene === 'sammel') {
     if (!s.traegt) {
       if (!nah) return null;
-      const w = weich(klemm(s.zug)), zurueck = [0, -0.04 * w, 0.22 * w, 0.25 * w];
+      const w = zugPhasen(klemm(s.zug)).weg, zurueck = [0, -0.04 * w, 0.22 * w, 0.25 * w];
       return { l: plus(ZIEHEN.l, zurueck), r: plus(ZIEHEN.r, zurueck) };
     }
     const schritt = -Math.abs(Math.sin(t * 3.7)) * 0.025;                                         // his uneven steps pull at both

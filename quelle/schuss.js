@@ -563,7 +563,8 @@ export class Schuss {
     if (!an) return;
     const ruhe = { links: [0.02, -0.5, -0.6, -0.8, 0.95], oben: [0.22, -0.52, -0.58, -0.95, 0.3], rechts: [0.34, -0.5, -0.6, -0.8, -0.5] }[richtung] || [0.22, -0.52, -0.58, -0.95, 0.3];
     let [x, y, z, rx, rz] = ruhe; y -= Math.max(0, zieh) * 0.4;
-    if (schlag) {
+    if (schlag?.pose) [x, y, z, rx, rz] = schlag.pose;   // the car door: its own five phases
+    else if (schlag) {
       const f = schlag.f, s = schlag.art === 'schwer';
       const aus = f < (s ? 0.55 : 0.35) ? f / (s ? 0.55 : 0.35) : 1 - (f - (s ? 0.55 : 0.35)) / (s ? 0.45 : 0.65);   // wind up, then through
       if (schlag.richtung === 'oben') { rx += -1.6 * aus + (f > 0.35 ? 1.8 : 0); y += 0.15 * aus; }
