@@ -4,9 +4,11 @@ import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { lider, blinzelSelbst } from './lider.js';
 
+// evening dress of the HELIOS gala (modelle/gala.glb); their painted heads only on the better tiers, like the townsfolk's
+export const GALA = ['gala_holm', 'gala_teo', 'gala_vale', 'gala_herr', 'gala_dame', 'gala_lady'];
 export const GEMALT = ['levin', 'nora', 'aydin', 'mara', 'ben', 'oskar', 'ruiz', 'alvarez'];
 // Justin's table (31.12.): [height against the borrowed body, width]
-const STATUR = { levin: [0.967, 0.92], ruiz: [1.056, 1.05], nora: [0.97, 1.1], aydin: [0.963, 1.17], mara: [1.049, 0.92], ben: [1.022, 1.05], oskar: [0.937, 1.15], alvarez: [1.0, 1.0] };
+const STATUR = { levin: [0.967, 0.92], ruiz: [1.056, 1.05], nora: [0.97, 1.1], aydin: [0.963, 1.17], mara: [1.049, 0.92], ben: [1.022, 1.05], oskar: [0.937, 1.15], alvarez: [1.0, 1.0], gala_holm: [1.03, 0.95], gala_vale: [1.04, 1.05] };
 
 // body: the group that holds the whole model, kopf: its head node (keeps its own proportions)
 export function statur(body, kopf, name) {
@@ -27,7 +29,7 @@ function lade() {
 // Townsfolk (buerger_a … f) keep their old head for the distance: kopf.userData = { nah, fern }, volk.js shows one of them.
 export function setzeKopf(kopf, name) {
   if (!kopf) return;   // the crowd is built before the game hands over E: then the head waits
-  const volk = /^buerger_/.test(name);
+  const volk = /^(buerger|gala)_/.test(name);
   if (!volk && !GEMALT.includes(name)) return;
   const tu = () => {
     if (!M[name]) return;
