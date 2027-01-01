@@ -118,7 +118,8 @@ import { Zahlen } from './zahlen.js';
 import { Zahlenbild } from './zahlenbild.js';
 import { Physikbild } from './physikbild.js';
 import { GRENZE } from './plan.js';
-import { Netz, Nachlauf, sauberCode } from './netz.js';
+import { Netz, sauberCode, zeigeCode } from './netz.js';
+import { Mitspieler, freierPlatz } from './mitspieler.js';
 import { Partnerbild } from './partnerbild.js';
 import { SchwierigSpiel, eigenerRekord } from './schwierigspiel.js';
 import { Lohnbild, Sprays } from './lohnbild.js';
@@ -131,7 +132,7 @@ import { bildDerSchlacht, schuesse } from './koop.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
-const ONLINE_VERSION = 2;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
+const ONLINE_VERSION = 3;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
 import { alsUrl, logoSvg } from './logo.js';
 const warte = () => new Promise((r) => setTimeout(r, 0));
 // Der Speicher des Browsers kann fehlen oder gesperrt sein (eingebettete Seiten): dann geht es ohne.
@@ -480,16 +481,20 @@ async function start() {
 
   // --- Co-op (netz.js): the host runs the world, the guest joins by code; everybody plays their own hero
   const netz = spiel.netz = new Netz(url.get('netz') === 'lokal' ? 'lokal' : 'peer');
-  const partnerbild = Object.assign(new Partnerbild(scene), { raum, gegner: () => gefecht.schlacht.gegner }), partnerSpur = new Nachlauf(0.1);
+  const mit = spiel.mit = new Mitspieler(scene, { raum, gegner: () => gefecht.schlacht.gegner });
+  netz.max = 3;   // up to four in the city; Infinity is for two
+  const rissVor = (o, gier = 0) => mit.riss({ x: o.x - Math.sin(gier) * 2.2, y: o.y, z: o.z - Math.cos(gier) * 2.2, gier });
+  const letzte = () => { const l = mit.haupt(); return l && { p: l.spur.proben[l.spur.proben.length - 1].p, zuletzt: l.zuletzt, seit: l.seit }; };
   const koop = spiel.koop = {
-    uhr: 0, zuletzt: 0,
+    uhr: 0, schutz: 0, dabei: false, vorschau: null, sofort: false, ping: 0,
     gast: () => netz.offen && netz.rolle === 'gast', online: () => lauf.art === 'infinity' && !!infinity.kp, fern: () => lauf.art === 'mit' || (lauf.art === 'infinity' && !!infinity.kp && infinity.kp.gast), partner: null, wartet: null,
     wirt: () => netz.offen && netz.rolle === 'wirt',
     status: (t) => { $('z-status').textContent = t || ''; },
     startDaten: () => ({ art: lauf.art, x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier, zeit: spiel.zeit, marke: lauf.marke, ziel: koop.ziel }),
     zeige: () => {
-      const an = netz.offen || netz.zustand === 'warte' || netz.zustand === 'suche';
+      const an = netz.offen || netz.zustand === 'warte' || netz.zustand === 'suche', wirt = netz.rolle === 'wirt', imMenue = lauf.art === 'menue';
       $('m-zusammen').classList.toggle('verbunden', an);
+      const name = (h) => (HELDEN[h] || HELDEN.funke).name, da = netz.gaeste;
       const platz = $('m-platz');   // the lobby's "+" slot shows who is with you
       if (platz) {
         const partner = HELDEN[(koop.partner && koop.partner.held) || 'funke'] || HELDEN.funke;
@@ -497,64 +502,106 @@ async function start() {
         platz.querySelector('b').textContent = netz.offen ? partner.name : 'Invite';
         platz.querySelector('small').textContent = netz.offen ? 'is with you' : 'or join a friend';
       }
-      const zeigCode = netz.rolle === 'wirt' && netz.code && netz.zustand !== 'fehler';
-      $('z-code').textContent = zeigCode ? netz.code : '';
+      const zeigCode = wirt && netz.code && netz.zustand !== 'fehler';
+      $('z-code').textContent = zeigCode ? zeigeCode(netz.code) : '';
       $('z-link').textContent = zeigCode ? koop.adresse(netz.code) : '';
       if (netz.zustand === 'fehler') koop.status(koop.fehlerText + ' – try again in a moment.');
-      else if (!an) koop.status('One of you hosts, the other one joins with the code. Everybody picks their own hero.');
-      $('z-start').style.display = netz.offen && netz.rolle === 'wirt' ? '' : 'none'; $('z-wirt').style.display = netz.offen ? 'none' : ''; $('z-held').textContent = `You: ${HELDEN[spiel.heldId].name}${netz.offen && koop.partner ? ` · Partner: ${(HELDEN[koop.partner.held] || HELDEN.funke).name}` : ''}`;
-      menue.zeige('zusammen');
+      else if (!an) koop.status('Host your world and send the link, or type a friend’s code. No account needed.');
+      const v = netz.rolle === 'gast' && netz.offen && !koop.dabei ? koop.vorschau : null;
+      $('z-vorschau').hidden = !v; $('z-rein').style.display = v ? '' : 'none'; $('z-kopiere').style.display = zeigCode ? '' : 'none';
+      if (v) {
+        $('z-vname').textContent = `${name(v.held)}’s Brooklyn`;
+        $('z-vinfo').textContent = `${v.art === 'infinity' ? 'Infinity' : v.art === 'menue' ? 'Host is in the menu' : v.art === 'frei' ? 'Free city' : 'Story'} · Players ${v.da}/${v.max}${koop.ping ? ` · Ping ${koop.ping} ms` : ''}`;
+        for (const b of $('z-helden').children) b.classList.toggle('an', b.dataset.w === spiel.heldId);
+      }
+      $('z-start').style.display = wirt && netz.offen && imMenue && da === 1 ? '' : 'none'; $('z-stadt').style.display = wirt && imMenue ? '' : 'none';
+      $('z-wirt').style.display = netz.offen || wirt || !imMenue ? 'none' : ''; $('z-beitritt').hidden = an || !imMenue; $('z-trennen').style.display = an ? '' : 'none';
+      $('z-held').textContent = `You: ${name(spiel.heldId)}${wirt && da ? ` · ${da + 1} of ${netz.max + 1} players` : ''}`;
+      if (menue.seite !== 'zusammen') menue.zeige('zusammen');
     },
     oeffne: () => {
-      netz.zu(); koop.partner = null;
+      // the shared world is the big map: load it first, then host there
+      if (lauf.art === 'menue' && url.get('karte') !== 'gross') { const u = new URL(location.href); u.search = ''; for (const [k, v] of [['stadt', 'brooklyn'], ['karte', 'gross'], ['hosten', '1'], ['netz', url.get('netz')]]) if (v) u.searchParams.set(k, v); location.href = u.href; return; }
+      netz.zu(); koop.partner = null; koop.dabei = false; koop.sofort = false;
       netz.gastgeber().then(() => koop.zeige(), () => koop.zeige());
       koop.zeige();
     },
     tritt: (roh) => {
-      const code = sauberCode(roh);
-      if (code.length < 4) { koop.status('Type the code your partner sees'); return; }
-      netz.zu(); koop.partner = null;
+      const link = /beitreten=([A-Za-z0-9-]+)/.exec(roh || ''), code = sauberCode(link ? link[1] : roh);
+      if (code.length < 4) { koop.status('Type the code your friend sees'); return; }
+      netz.zu(); koop.partner = null; koop.dabei = false; koop.vorschau = null; koop.sofort = false;
       netz.beitreten(code).then(() => koop.zeige(), () => koop.zeige());
       koop.zeige();
+    },
+    // the guest says yes: into the host's world
+    komm: () => { koop.dabei = true; koop.sofort = false; netz.sende('hi', { v: ONLINE_VERSION, held: spiel.heldId }); koop.zeige(); koop.status('Connected – waiting for the host'); },
+    // the line broke without anybody leaving: try the same code again for two minutes
+    wieder: (code, gleich) => {
+      let n = 0, suche = true; koop.sofort = gleich; clearInterval(koop.neu);
+      koop.neu = setInterval(() => {
+        if (netz.offen || !suche || netz.rolle !== 'gast' || lauf.art !== 'menue' || netz.code !== code) return clearInterval(koop.neu);
+        if (++n > 24) { suche = false; koop.sofort = false; koop.status('Connection lost – join again with the code'); return clearInterval(koop.neu); }
+        netz.zu(); netz.beitreten(code).catch(() => {}); koop.status('Connection lost – reconnecting …');
+      }, 5000);
     },
   };
   // Infinity online: both need the same map and the same game. The guest's page goes to the host's map if it has to
   koop.adresse = (code, o = { karte: url.get('karte') || '' }) => { const u = new URL(location.origin + location.pathname); u.searchParams.set('stadt', 'brooklyn'); if (o.karte) u.searchParams.set('karte', o.karte); if (url.get('netz')) u.searchParams.set('netz', url.get('netz')); u.searchParams.set('beitreten', code); return u.href; };
-  koop.vorstellen = () => netz.sende('hi', { v: ONLINE_VERSION, held: spiel.heldId, karte: url.get('karte') || '' });
+  // 1. host → new line: 'info' (the preview). 2. guest presses Join: 'hi'. 3. host answers and brings them into the run
+  netz.an('info', (m) => {
+    if (netz.rolle !== 'gast') return;
+    if (m.v !== ONLINE_VERSION) { koop.status('You two have different versions of the game – both reload the page (Ctrl + F5)'); return; }
+    if ((m.karte || '') !== (url.get('karte') || '') && /^\w{0,12}$/.test(m.karte || '')) { const code = netz.code; netz.zu(); location.href = koop.adresse(code, m); return; }
+    koop.vorschau = m; koop.partner = { held: gueltigerHeld(m.held, HELDEN_WAEHLBAR) };
+    netz.sende('ping', { z: performance.now() });
+    if (koop.sofort) koop.komm(); else if (lauf.art === 'menue') koop.zeige();
+  });
+  netz.an('ping', (m) => netz.sende('pong', { z: m.z }, m.von));
+  netz.an('pong', (m) => { koop.ping = Math.max(1, Math.round(performance.now() - m.z)); if (lauf.art === 'menue' && koop.vorschau && !koop.dabei) koop.zeige(); });
   netz.an('hi', (m) => {
     koop.partner = { held: gueltigerHeld(m.held, HELDEN_WAEHLBAR) };
-    if (m.v !== ONLINE_VERSION) { koop.status('You two have different versions of the game – both reload the page (Ctrl + F5)'); koop.partner = null; return; }
-    if (netz.rolle === 'gast' && (m.karte || '') !== (url.get('karte') || '') && /^\w{0,12}$/.test(m.karte || '')) { const code = netz.code; netz.zu(); location.href = koop.adresse(code, m); return; }
-    if (netz.rolle === 'wirt' && koop.online() && !infinity.kp.da()) koop.ruf();   // a run is already on: come in
+    if (netz.rolle === 'wirt') {
+      if (m.v !== ONLINE_VERSION) return;
+      netz.sende('hi', { held: spiel.heldId }, m.von);
+      if (lauf.art !== 'menue') { anzeige.hinweis(`${HELDEN[koop.partner.held].name} stepped through the rift`, 3); if (koop.online()) koop.ruf(); else netz.sende('start', koop.startDaten(), m.von); }
+    }
     if (lauf.art === 'menue' && menue.seite === 'zusammen') koop.zeige();
   });
   // the host's run, for the guest to come in
   koop.ruf = () => netz.sende('io', { seed: infinity.P.regeln.seed, stand: infinity.kp.stand(), stufe: schw.id, x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier });
-  koop.beiMir = () => { const p = partnerSpur.proben[partnerSpur.proben.length - 1]; if (!p || performance.now() / 1000 - koop.zuletzt > 2.5) return { x: 1e9, y: 0, z: 1e9, r: 0.36, h: 1.8, tot: false, liegt: false, pause: true }; return Object.assign(koop.nachbar || (koop.nachbar = { r: 0.36, h: 1.8, partner: true }), { x: p.p.x, y: p.p.y, z: p.p.z, tot: !!p.p.tot, liegt: !!p.p.liegt, pause: !!p.p.pause, mass: p.p.mass || 1 }); };
-  netz.an('io', (m) => { if (netz.rolle === 'gast' && Number.isFinite(m.seed)) beginne('infinity', { online: m }); });
+  koop.beiMir = () => { const p = letzte(); if (!p || performance.now() / 1000 - p.zuletzt > 2.5) return { x: 1e9, y: 0, z: 1e9, r: 0.36, h: 1.8, tot: false, liegt: false, pause: true }; return Object.assign(koop.nachbar || (koop.nachbar = { r: 0.36, h: 1.8, partner: true }), { x: p.p.x, y: p.p.y, z: p.p.z, tot: !!p.p.tot, liegt: !!p.p.liegt, pause: !!p.p.pause, mass: p.p.mass || 1 }); };
+  netz.an('io', (m) => { if (netz.rolle === 'gast' && koop.dabei && Number.isFinite(m.seed)) beginne('infinity', { online: m }); });
   netz.an('in', (m) => { if (!koop.online()) return; if (m.k === 'ib') { if (koop.wirt()) infinity.kp.kommt(); } else if (m.k === 'iw') infinity.kp.geht(); else infinity.nachricht(m); });
   netz.an('status', (s) => { if (s.zustand === 'fehler') koop.fehlerText = s.text; koop.status(s.text); });
   addEventListener('pagehide', () => netz.zu());
   setInterval(() => netz.wache(), 1000);   // heartbeat apart from the frames: a paused game or a hidden tab stays connected
   $('z-codebox').addEventListener('click', () => { if (!netz.code || !navigator.clipboard) return; navigator.clipboard.writeText(koop.adresse(netz.code)).then(() => koop.status('Link copied – send it to your friend'), () => {}); });
   $('z-eingabe').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') koop.tritt(e.target.value); });
-  netz.an('p', (m) => { koop.zuletzt = performance.now() / 1000; partnerSpur.dazu(koop.zuletzt, m); });
-  netz.an('auf', () => {
+  $('z-eingabe').addEventListener('input', (e) => { const v = e.target.value; if (!v.includes('=')) e.target.value = zeigeCode(sauberCode(v).slice(0, 6)); });   // P7K-4XM while typing or pasting
+  $('z-helden').innerHTML = HELDEN_WAEHLBAR.map((h) => `<button data-a="zheld" data-w="${h}">${HELDEN[h].name}</button>`).join('');
+  netz.an('p', (m) => {
+    const wirt = netz.rolle === 'wirt', id = wirt ? m.von : m.wer || 'wirt';
+    if (wirt) netz.sende('p', { ...m, wer: id }, undefined, id);   // pass the pose on to the other guests
+    mit.pose(id, m, performance.now() / 1000);
+  });
+  netz.an('weg', (m) => mit.weg(m.wer));
+  netz.an('auf', ({ id }) => {
     klang.marker(true);
-    if (netz.rolle === 'wirt') {
-      koop.status('Your partner is here – start Infinity');
-      if (lauf.art !== 'menue') { anzeige.hinweis('Your partner joined the game', 3); if (lauf.art !== 'infinity') netz.sende('start', koop.startDaten()); }
-    } else koop.status('Connected – waiting for the host to start');
-    koop.vorstellen();
+    if (netz.rolle === 'wirt') netz.sende('info', { v: ONLINE_VERSION, held: spiel.heldId, karte: url.get('karte') || '', art: lauf.art, da: netz.gaeste, max: netz.max + 1 }, id);
+    else koop.status('Connected');
+    if (lauf.art === 'menue' && menue.seite === 'zusammen') koop.zeige();
   });
-  netz.an('zu', () => {
-    partnerSpur.proben.length = 0;
-    if (lauf.art !== 'menue') anzeige.hinweis('Your partner left the game', 3);
-    koop.partner = null; if (koop.online()) infinity.kp.geht();
-    if (lauf.art === 'mit') zumMenue();
-    if (menue.seite === 'zusammen') koop.zeige();
+  netz.an('zu', ({ id }) => {
+    if (netz.rolle === 'wirt') { mit.weg(id); netz.sende('weg', { wer: id }); if (lauf.art !== 'menue') anzeige.hinweis('A friend left the game', 3); if (!netz.offen) { koop.partner = null; if (koop.online()) infinity.kp.geht(); } }
+    else {
+      const verloren = netz.rolle === 'gast', dabei = koop.dabei, code = netz.code;
+      mit.leeren(); koop.partner = null; koop.dabei = false; if (koop.online()) infinity.kp.geht();
+      if (lauf.art === 'mit') zumMenue();
+      if (verloren) { koop.zeige(); koop.wieder(code, dabei); }
+    }
+    if (lauf.art === 'menue' && menue.seite === 'zusammen') koop.zeige();
   });
-  netz.an('start', (m) => { if (netz.rolle === 'gast') { beginne('mit', m); if (m.marke) welt.marke(m.marke); if (m.ziel) anzeige.ziel(m.ziel); } });
+  netz.an('start', (m) => { if (netz.rolle === 'gast' && koop.dabei) { beginne('mit', m); if (m.marke) welt.marke(m.marke); if (m.ziel) anzeige.ziel(m.ziel); } });
   // the story: the host's campaign talks to the world through 'welt'; these calls go to the guest as well
   const FERN_WELT = ['funk', 'ziel', 'marke', 'zeit', 'schirme', 'wetter', 'ereignis', 'versetze', 'sammler', 'begleiter'];
   let begleiterUhr = 0;   // the escorted figure moves every frame: send it ten times a second
@@ -590,7 +637,7 @@ async function start() {
     gefecht.bild.knall.zeige(m.x, m.y + 0.8, m.z, 0.9 + m.r * 0.3, 0.95 + m.f * 0.35); qualm.knall(_o.set(m.x, m.y + 1.2 + m.r * 0.15, m.z), 0.55 + m.r * 0.12);
     spieler.beben = Math.min(2, spieler.beben + Math.max(0.15, (0.5 + m.f) * (1 - w / (m.r * 4))));
   });
-  netz.an('aua', (m) => { if (koop.fern() && infinity.P) m.schaden *= infinity.P.s.schutz; if (koop.fern() && !lauf.tot) gefecht.fernAua.push(m); });
+  netz.an('aua', (m) => { if (koop.fern() && infinity.P) m.schaden *= infinity.P.s.schutz; if (koop.fern() && !lauf.tot && performance.now() > koop.schutz) gefecht.fernAua.push(m); });
   netz.an('menue', () => { if (netz.rolle !== 'gast' || lauf.art === 'menue') return; if (koop.online()) { infinity.kp.geht(); return; } zumMenue(); koop.status('The host is back in the menu – waiting'); });
   // what an Infinity run needs from the game (platzlauf.js is its base)
   const platzD = (mehr) => Object.assign({ gefecht, anzeige, klang, held, spieler, merk: rekordMerk, handy, get menue() { return menue; }, mitte: GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0],
@@ -645,7 +692,7 @@ async function start() {
     heize: (n) => { if (spiel.heldId === 'funke') zuendet(brenner.heize(n - brenner.stufen)); },   // the story fight on the train (offenzug.js)
     stadtBesetzt: () => !!W.besetzt, himmel, GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null, hand: () => schuss.handKopie(), chor: (z) => stimme.chor(z), sprich: (wer, text) => stimme.sag(wer, text), stimmDauer: (wer, text) => stimme.dauer(wer, text), verstumme: () => stimme.still(),
     blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
-    schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
+    schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => mit.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     zeichnungen: () => heldenspiel.aktiv?.blatt?.liste || [],
     taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, blende, leitAus: () => leit.aus(), leise: () => leiseKraefte(),
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
@@ -658,6 +705,8 @@ async function start() {
     const online = art === 'infinity' && netz.offen ? { gast: netz.rolle === 'gast', sende: (m) => netz.sende('in', m), partner: () => koop.beiMir(), ...(opt.online || {}) } : null;
     if (online && online.gast && !opt.online) { koop.status('The host starts the run'); return; }
     if (online && lauf.art === 'menue' && online.gast) koop.eigeneStufe = schw.id; if (online && online.gast) { schw.id = online.stufe === 'custom' ? 'hero' : gueltigeStufe(online.stufe); schw.wende(); }
+    if (art === 'infinity' && netz.gaeste > 1) { koop.status('Infinity is for two players'); return; }
+    netz.max = art === 'infinity' ? 1 : 3;
     if (spiel.entwickler) spiel.entwickler.werte.loesen(); if (offen) offen.schluss();
     klang.start(); stimme.lade(); stimme.still(); infinity.weg(); aegisLauf.weg(); training.weg();
     if ((lockdown && spiel.heldId !== 'funke') || (art === 'infinity' && !TRIO_IDS.includes(spiel.heldId))) waehleHeld('funke');
@@ -699,8 +748,9 @@ async function start() {
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
       gefecht.gastWerden((m, nr, a) => netz.sende('tr', { m, nr, a }));
-      spieler.setzeOrt((opt.x ?? 0) + 2, (opt.z ?? 0) + 2, opt.gier, (opt.y ?? 0) + 0.5);
-      verkehr.raeumen = opt.art !== 'frei';
+      const o = freierPlatz(raum, opt.x ?? 0, opt.y ?? 0, opt.z ?? 0);
+      spieler.setzeOrt(o.x, o.z, opt.gier, o.y + 0.2); rissVor(o, opt.gier); koop.schutz = performance.now() + 3000;
+      verkehr.raeumen = !['frei', 'offen'].includes(opt.art);
       if (opt.zeit) setzeZeit(opt.zeit);
     } else {
       const K = lauf.kampagne = new Kampagne([lockdown], welt, opt.neu ? {} : lockdownStand(lockdown));
@@ -730,7 +780,7 @@ async function start() {
     if (koop.online() && netz.offen && koop.gast()) netz.sende('in', { k: 'iw' });
     if (gefecht.fern) gefecht.gastEnde();
     if (koop.eigeneStufe) { schw.id = koop.eigeneStufe; koop.eigeneStufe = null; schw.wende(); } gefecht.fernRegel = null;
-    infinity.weg(); training.weg();
+    infinity.weg(); training.weg(); netz.max = 3; mit.leeren();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, platz: null, aegis: null, marke: null });
     menue.zeigeHeld(HELDEN, spiel.heldId);   // after a preview the lobby shows the playable hero again
     heldenspiel.aufraeumen('menue'); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false);
@@ -752,7 +802,7 @@ async function start() {
     lauf.pause = an; lauf.pauseSeit = performance.now();
     if (an) leiseKraefte();
     eingabe.aktiv = !an; eingabe.feuer = false; eingabe.einmal.clear();
-    if (an) { eingabe.freigeben(); menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft', schw.name + (schw.rest === null ? '' : ` · ${schw.rest} revivals left`)); menue.vorher.length = 0; menue.zeige('pause', false); const IP = infinity && infinity.P; document.getElementById('p-lauf').textContent = IP ? `Seed ${IP.regeln.seed}  ·  ${Math.floor(IP.s.zeit / 60)}:${String(Math.floor(IP.s.zeit % 60)).padStart(2, '0')}` : ''; }
+    if (an) { eingabe.freigeben(); $('p-einladen').style.display = koop.gast() ? 'none' : ''; $('p-verlassen').style.display = koop.gast() ? '' : 'none'; menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft', schw.name + (schw.rest === null ? '' : ` · ${schw.rest} revivals left`)); menue.vorher.length = 0; menue.zeige('pause', false); const IP = infinity && infinity.P; document.getElementById('p-lauf').textContent = IP ? `Seed ${IP.regeln.seed}  ·  ${Math.floor(IP.s.zeit / 60)}:${String(Math.floor(IP.s.zeit % 60)).padStart(2, '0')}` : ''; }
     else { menue.zu(); eingabe.sperren(); }
   };
   const sichereStand = () => { const K = lauf.kampagne; if (offen && offen.an) { offen.gesichert(); return; } if (lauf.lockdown && K.sicherOrt) merk.setz(lauf.lockdown.id, JSON.stringify({ schritt: K.sicherNr, ort: K.sicherOrt, tode: lauf.verbraucht || 0, stufe: lauf.stufe })); };
@@ -798,7 +848,12 @@ async function start() {
     else if (a === 'zusammen') koop.zeige();
     else if (a === 'wirt') koop.oeffne();
     else if (a === 'beitreten') koop.tritt($('z-eingabe').value);
-    else if (a === 'trennen') { netz.zu(); koop.zeige(); }
+    else if (a === 'trennen') { koop.sofort = false; koop.dabei = false; netz.zu(); if (lauf.art === 'menue') koop.zeige(); }
+    else if (a === 'einladen') { if (netz.rolle === 'wirt') koop.zeige(); else koop.oeffne(); }
+    else if (a === 'verlassen') { koop.sofort = false; koop.dabei = false; netz.zu(); if (lauf.art !== 'menue') zumMenue(); }
+    else if (a === 'komm') koop.komm();
+    else if (a === 'zheld') { waehleHeld(w); klang.sammeln(); menue.zeigeHeld(HELDEN, w); koop.zeige(); }
+    else if (a === 'kopiere') { if (netz.code && navigator.clipboard) navigator.clipboard.writeText(zeigeCode(netz.code)).then(() => koop.status('Code copied'), () => {}); }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'zugang') { einstellInfo(); menue.zeige('zugang'); }
     else if (a === 'credits' || a === 'neues') menue.zeige(a);
@@ -851,9 +906,9 @@ async function start() {
     if (lauf.aegis) { aegisLauf.nochmal(); anzeige.hinweis('Once more', 2); return; }
     if (lauf.platz) { infinity.aufgestanden(); return; }   // Second Wind: up where you fell
     if (lauf.art === 'mit') {   // co-op guest: back on your feet next to Funke
-      const q = partnerSpur.proben[partnerSpur.proben.length - 1];
-      if (q) spieler.setzeOrt(q.p.x + 1.5, q.p.z + 1.5, spieler.gier, q.p.y + 0.5);
-      anzeige.hinweis('Back next to Funke', 2.5);
+      const q = letzte();
+      if (q) { const o = freierPlatz(raum, q.p.x, q.p.y, q.p.z, gefecht.schlacht.gegner); spieler.setzeOrt(o.x, o.z, spieler.gier, o.y + 0.2); rissVor(o, spieler.gier); koop.schutz = performance.now() + 3000; }
+      anzeige.hinweis('Back with your friends', 2.5);
       return;
     }
     if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { if (wieder === 'vorn' || wieder === 'aus') { lauf.kampagne.vonVorn(); if (offen && offen.an) offen.w.s.sicher = null; else if (lauf.lockdown) merk.setz(lauf.lockdown.id, ''); anzeige.hinweis('No revivals left · the mission starts over', 3.4); } else { lauf.kampagne.gescheitert(); anzeige.hinweis(schw.rest === null ? 'Back at the last safe point' : schw.rest ? `Back at the last safe point · ${schw.rest} ${schw.rest === 1 ? 'revival' : 'revivals'} left` : 'Back at the last safe point · last chance', 3); } if (koop.wirt()) netz.sende('ke', { typ: 'gescheitert' }); }
@@ -1042,8 +1097,8 @@ async function start() {
   };
   gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => kaffeeTasse() };
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m, mAxthand && mAxthand.axthand ? alsObjekt(mAxthand.axthand, schuss.handStoff) : null); } infBild.setzeAxt(() => axtModell());
-  partnerbild.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk') || !mHelden || (mHelden[f] && mHelden[f].haut)) return null; const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
-  partnerbild.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
+  mit.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk') || !mHelden || (mHelden[f] && mHelden[f].haut)) return null; const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
+  mit.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
   let selbstFigur = null, selbstAxt = null;
   if (mHelden && mHelden.held_funke) {
     selbstFigur = alsObjekt(mHelden.held_funke, figurStoff); selbstFigur.visible = false; scene.add(selbstFigur);
@@ -1470,14 +1525,16 @@ async function start() {
     if (url.get('modus') === 'training') beginne('training');
     if (EINZEL[url.get('modus')]) beginne(url.get('modus'));
     if (['aegis', 'patrouille'].includes(url.get('modus'))) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
-    if (url.get('seite') === 'zusammen') koop.zeige();
-    if (url.get('beitreten')) { $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
+    if (url.get('hosten')) { koop.oeffne(); const u = new URL(location.href); u.searchParams.delete('hosten'); history.replaceState(null, '', u.href); }
+    else if (url.get('seite') === 'zusammen') koop.zeige();
+    if (url.get('beitreten')) { $('z-eingabe').value = url.get('beitreten'); koop.nachLaden = 3; koop.zeige(); }   // connect once the first pictures are drawn: loading takes long and would look like a dead line
   }
   menueSteht();
 
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
     leistung.an();
+    if (koop.nachLaden && !--koop.nachLaden) setTimeout(() => koop.tritt(url.get('beitreten')), 0);
     let dt = (jetzt - zuletzt) / 1000;
     zuletzt = jetzt;
     if (dt > 0.1) dt = 0.1;      // Tab war im Hintergrund: nicht nachholen
@@ -1496,7 +1553,7 @@ async function start() {
       if (!lauf.pause && (p || (e && !(dev && dev.offen))) && !lauf.tot) pause(true);
       else if (lauf.pause && p && menue.seite === 'pause' && jetzt - lauf.pauseSeit > 500) pause(false);
     }
-    if (lauf.pause) { if (koop.online() && netz.offen) { koop.uhr += dt; koop.haltung(); } leistung.pause(); eingabe.lesen(); if (jetzt - pauseBild > 100 || jetzt < pauseBild) { pauseBild = jetzt; bild.zeichne(); } return; }   // nothing moves behind the menu: ten pictures a second are enough
+    if (lauf.pause) { if (netz.offen) { koop.uhr += dt; koop.haltung(); } leistung.pause(); eingabe.lesen(); if (jetzt - pauseBild > 100 || jetzt < pauseBild) { pauseBild = jetzt; bild.zeichne(); } return; }   // nothing moves behind the menu: ten pictures a second are enough
     const dtWelt = dt * (offen && offen.an && !imMenue ? offen.weltFaktor ?? 1 : 1);   // the seven seconds: the world stands still, the player does not (risssequenz.js)
     spiel.uhr += dtWelt; bildNr++; WIND.value += dtWelt;
     if (lauf.art === 'frei') {
@@ -1688,7 +1745,7 @@ async function start() {
           if (ty && R[ty] && merk.hol('rolle_' + ty) !== '1') { merk.setz('rolle_' + ty, '1'); anzeige.hinweis(R[ty], 3.2); }
         }
         else if (e.typ === 'ruft') sprich(e.g.art, e.text, !!e.befehl);   // squad barks (taktik.js): the robots say what they plan
-        else if (e.typ === 'partnerTreffer') netz.sende('aua', { schaden: e.schaden / (koop.online() ? infinity.P.s.schutz : 1), x: e.x, z: e.z, art: e.art });
+        else if (e.typ === 'partnerTreffer') netz.sende('aua', { schaden: e.schaden / (koop.online() ? infinity.P.s.schutz : 1), x: e.x, z: e.z, art: e.art }, mit.hauptId());
         else if (e.typ === 'abriss') {
           // a Breaker tore open Funke's pressure tank: full blast, right in its hands
           if (e.d.art === 'flasche' && flaschen.liste.includes(e.d.ref)) {
@@ -1902,12 +1959,12 @@ async function start() {
     }
     // co-op host: the partner is a target for the robots; snapshots go out ~15 times a second
     const wirtLaeuft = koop.wirt() && !imMenue;
-    const pq = partnerSpur.proben[partnerSpur.proben.length - 1];
-    if (wirtLaeuft && pq && performance.now() / 1000 - koop.zuletzt < 1.5) {
+    const pq = letzte();
+    if (wirtLaeuft && pq && performance.now() / 1000 - pq.zuletzt < 1.5) {
       const P = koop.partnerK || (koop.partnerK = { r: 0.36, h: 1.8, vx: 0, vz: 0, boden: true, partner: true });
       const v = pq.p, dtp = 0.05;
       if (P.x !== undefined) { P.vx = (v.x - P.x) / dtp * 0.5 + P.vx * 0.5; P.vz = (v.z - P.z) / dtp * 0.5 + P.vz * 0.5; }
-      P.x = v.x; P.y = v.y; P.z = v.z; P.tot = !!v.tot || !!v.pause; P.mass = v.mass || 1; P.selbst = koop.online(); P.nur = koop.online() ? 'aether' : '';
+      P.x = v.x; P.y = v.y; P.z = v.z; P.tot = !!v.tot || !!v.pause || performance.now() / 1000 - pq.seit < 3; P.mass = v.mass || 1; P.selbst = koop.online(); P.nur = koop.online() ? 'aether' : '';
       schlacht.partner = P;
     } else schlacht.partner = null;
     if (wirtLaeuft) {
@@ -1921,11 +1978,8 @@ async function start() {
       }
     } else if (schlacht.neuGeschosse) { schlacht.neuGeschosse = null; gefecht.toteNr = null; }
     // co-op: send my pose ~20 times a second, draw the partner 100 ms behind
-    if (netz.offen) {
-      koop.uhr += dt; koop.haltung(imMenue);
-      const jetzt = performance.now() / 1000;
-      partnerbild.zeige(!imMenue && jetzt - koop.zuletzt < 1.5 ? partnerSpur.bei(jetzt) : null, dt);
-    } else partnerbild.zeige(null, dt);
+    if (netz.offen) { koop.uhr += dt; koop.haltung(imMenue); }
+    mit.zeige(!imMenue, performance.now() / 1000, dt);
     { const lief = sendung.an, neu = sendung.schritt(dt); if (W.sendung && (neu || lief)) W.sendung(sendung.c, sendung.an); }
     if (sendung.an) {
       const r = himmel.renderer; if (belBasis === null) belBasis = r.toneMappingExposure;
