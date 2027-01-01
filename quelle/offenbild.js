@@ -48,11 +48,11 @@ export class Offenbild {
   raeume(gruppe) { for (const d of this.dinge.filter((q) => q.gruppe === gruppe)) this.weg(d); for (const [id, d] of this.zu) if (d.gruppe === gruppe) this.zu.delete(id); }
 
   // painted flames with a column of smoke; stark 1..0 shrinks them
-  feuer(x, z, gross = 1, gruppe = null) {
+  feuer(x, z, gross = 1, gruppe = null, hoch = 0) {
     const o = new THREE.Group(), n = 15, A = new Float32Array(n * 4), e = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), g = new THREE.InstancedBufferGeometry(); g.index = e.index; g.setAttribute('position', e.attributes.position);
     for (let i = 0; i < n; i++) { const q = Math.sqrt((i + 0.4) / n), a = i * 2.39996, s = Math.abs(Math.sin(i * 12.9898 + x) * 43758.5453) % 1; A.set([Math.cos(a) * q * 0.75, Math.sin(a) * q * 0.75, 0.75 + (1 - q) * 1.15 + s * 0.5, s], i * 4); }
     g.setAttribute('aOrt', new THREE.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
-    const u = { uZeit: { value: 0 }, uFuss: { value: new THREE.Vector3(x, this.boden(x, z), z) }, uGross: { value: gross } }, m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: ZUNGE_V, fragmentShader: ZUNGE_F, side: THREE.DoubleSide })); m.frustumCulled = false; o.add(m);
+    const u = { uZeit: { value: 0 }, uFuss: { value: new THREE.Vector3(x, this.boden(x, z) + hoch, z) }, uGross: { value: gross } }, m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: ZUNGE_V, fragmentShader: ZUNGE_F, side: THREE.DoubleSide })); m.frustumCulled = false; o.add(m);
     const R = Array.from({ length: 6 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: wolke(), color: 0x2c2338, transparent: true, depthWrite: false })); s.userData.p = i / 6; o.add(s); return s; }), glut = new THREE.PointLight(0xff8a3a, 14 * gross, 11, 2); glut.position.set(x, u.uFuss.value.y + 1, z); o.add(glut);
     const d = this._dazu(o, (q, dt) => { u.uZeit.value = this.t; u.uGross.value = gross * Math.max(0.05, 1 - (q.stand || 0) * 0.85); glut.intensity = (11 + 3 * Math.sin(this.t * 17)) * gross * (1 - (q.stand || 0) * 0.8);
       for (const s of R) { const p = (s.userData.p + this.t * 0.16) % 1; s.position.set(x + Math.sin(p * 5 + s.userData.p * 9) * 0.5 + p * 1.4, u.uFuss.value.y + 1.2 + p * 7 * gross, z); s.scale.setScalar((0.8 + p * 3) * gross); s.material.opacity = 0.62 * Math.min(1, p * 5) * (1 - p); s.material.color.setHex((q.stand || 0) > 0.15 ? 0xe9e2ea : 0x2c2338); } }, gruppe); d.eigen = true; return d;
@@ -79,7 +79,7 @@ export class Offenbild {
   // a figure or thing for something to be done (offenwelt.js, Handgriffe)
   handgriff(h, gruppe = h.gruppe) {
     let d = null; const { x, z } = h;
-    if (h.was === 'feuer' || h.was === 'hitze') d = this.feuer(x, z, h.was === 'hitze' ? 1.55 : 1, gruppe);
+    if (h.was === 'feuer' || h.was === 'hitze') d = h.flamme ? this.feuer(h.flamme[0], h.flamme[1], 0.6, gruppe, h.flamme[2]) : this.feuer(x, z, h.was === 'hitze' ? 1.55 : 1, gruppe);   // flamme: in a window, away from the handle
     else if (h.was === 'mensch' || h.was === 'kind') { d = this.mensch(x, z, h.id * 3 + 1, { kind: h.was === 'kind', gruppe }); d.fig.userData.hocke && d.fig.userData.hocke(true); }
     else if (h.was === 'schweber') { d = this.mensch(x, z, h.id * 3 + 2, { gruppe }); const f = d.fig, y0 = f.position.y; d.lauf = (q) => { const s = 1 - (q.stand || 0); f.position.y = y0 + (1.5 + 0.25 * Math.sin(this.t * 1.4 + x)) * s; f.rotation.z = Math.sin(this.t * 0.7 + z) * 0.5 * s; f.rotation.x = 0.35 * s; f.userData.gehe && f.userData.gehe(Math.sin(this.t * 3 + x) * 0.5 * s); }; }
     else if (h.was === 'truemmer') { d = this.truemmer(x, z, gruppe); const p = d.o.userData.platte; d.lauf = (q) => { const s = weich(klemm(q.stand || 0)); p.position.y = 0.62 + s * 0.9; p.rotation.z = 0.2 + s * 0.6; }; }
