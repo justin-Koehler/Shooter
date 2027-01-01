@@ -6,6 +6,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 - Ori nachgebessert (Hüfte geschlossen, rundere Ärmel, kein Loch an der Schulter auf Kartoffel); Auswahlbilder von Chalk und Ori neu.
 
+- **Raubzug „High Society“** (Justin, 31.12.): die HELIOS-Gala in einem Ballsaal unter der Stadt. Drei Gäste, drei Antworten je Gast; was man sagt, bestimmt, wie misstrauisch das Haus ist und wie viele Wachen am Tresor kommen. Danach bei Moth: behalten (9.000 ₵), die Hälfte spenden oder die Spenderliste veröffentlichen. Namen, Dialoge und die zwei kleineren Beträge sind Vorschläge.
+- **Feinschliff** (Grafik-Umbau Phase 8, 1.1.): der alte Baum im Hof B1 hat eine Krone aus Blättern statt aus Kugeln, die Raben sind rund statt klotzig, das fliegende Laub hat Blattform, und an einigen Ecken wehen Zeitungen mit. Stand und Offenes: [grafik-phase8](../../reports/qa/grafik-phase8.md).
 - **Unfall in First Response ausgebaut** (Justin, 1.1.): Schlauch vom Hydranten auf den Motorbrand (ohne Wasser flammt er wieder auf), Sand auf den brennenden Treibstoff (Wasser hilft dort nicht), die verrutschte Ladung von der Fahrertür räumen. Dann erst die Axt.
 - Ori sieht aus wie Funke gebaut: neuer gemalter Kopf mit Mimik, Papiermantel mit wenigen großen Falten, ruhigere Papierfarben, engerer Stand im Menü. Fähigkeiten unverändert.
 
