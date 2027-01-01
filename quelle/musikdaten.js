@@ -6,6 +6,10 @@ export const RATE = 32000;         // Hz the loops are decoded at: mp3 at 128 kb
 export const THEMA = 'thema';      // "The City That Broke", the main theme (2:20): the first visit to the menu
 export const MENUE = { datei: 'thema_menue', laenge: 256 * 13781 / 44100 };   // then its quiet version goes round (32 bars at 96 BPM)
 
+// the story of the first 20 minutes (erste_musik.js): a quiet piano over the broken street, and the theme's great entry for the title
+export const FRAGIL = { datei: 'fragil', laenge: 128 * 13781 / 44100 };   // 16 bars at 96 BPM, looped
+export const TITELSTUECK = 'titel';   // 15 s of the main theme from bar 34 on, played once
+
 export const EBENEN = ['flaeche', 'perkussion', 'bass', 'schlagzeug', 'gitarre', 'held', 'orchester', 'glut', 'boss', 'not'];   // not: hardly any health left
 
 // "Run Back In" (Funke): 110 BPM, D minor, 16 bars. schritt = an eighth note in seconds, 8 to a bar

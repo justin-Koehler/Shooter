@@ -7,6 +7,7 @@ export const AUTO = [11.35, 31.6];          // the wreck against the fence: up o
 export const WACHE = [11, 36.4];            // the robot that holds the line
 export const MAEDCHEN = [7, 39.5];   // on the far side, clear of the van standing there
 export const HIEBE = 3;
+export const FIGUR = { mutter: 1, kind: 4 };   // which townspeople of leute.js they are, here and in the closing scene
 export const WARNUNGEN = [[0.1, 'Step back from the fence.'], [3, 'Final warning. Step back.']];
 export const STOSS = 5.5;                   // seconds: then it pushes him back, it does not hurt him
 const TREPPE = [23.7, 42.4];
@@ -47,8 +48,8 @@ function aufbauen(S) {
   G.tuer.o.rotation.z = -0.14;   // it already hangs
   B.auto(AUTO[0], AUTO[1], 0, 'zaun', '#8a3f4a');
   for (const b of G.kasten) S.d.raum.dazu(b);   // only now: the fence and the wreck are placed on the ground, not on their own boxes
-  G.mutter = B.mensch(11.3, 35, 2, { gruppe: 'zaun', gier: -Math.PI / 2, farbe: '#b0564a' });
-  G.kind = B.mensch(MAEDCHEN[0], MAEDCHEN[1], 3, { kind: true, gruppe: 'zaun', gier: Math.PI / 2, farbe: '#d9a32b' });
+  G.mutter = B.mensch(11.3, 35, FIGUR.mutter, { gruppe: 'zaun', gier: -Math.PI / 2, farbe: '#b0564a' });
+  G.kind = B.mensch(MAEDCHEN[0], MAEDCHEN[1], FIGUR.kind, { kind: true, gruppe: 'zaun', gier: Math.PI / 2, farbe: '#d9a32b' });
 }
 
 function fallen(S, still) {

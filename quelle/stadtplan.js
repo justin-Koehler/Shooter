@@ -4,6 +4,7 @@
 import { schraegerKasten } from './kollision.js';
 import { wagenFuer, wagenKaesten } from './fahrzeugkasten.js';
 import { TEILE } from './stadtteile.js';
+import { festeKaesten } from './stadt_viertelzeichen.js';
 import { GAENGE_GA } from './stadt_grandavenue.js';
 import { UFER_BAEUME, uferX, UZ0, UZ1 } from './stadt_ufer.js';
 import { GEH, BORDSTEIN, strassenHoehe, schneide, seiten, versetzt, drin, flaeche } from './gelaende.js';
@@ -101,6 +102,7 @@ export function stadtplan() {
   kaesten.push(...spurenKaesten((x, z) => Math.max(hoeheBei(x, z), BORD_S)));
   const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { const b = { x0, x1, z0, z1, y0, y1, ...extra }; kaesten.push(b); return b; }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
   for (const T of TEILE) if (T.plan) { const y = teilHoehe(T); if (!y) { T.plan({ k, schraeg, haken, knoten, kanten, prisma, hoehe: hoeheBei }); continue; } const hk = []; T.plan({ k: (x0, x1, z0, z1, y0, y1, e) => k(x0, x1, z0, z1, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), schraeg: (x, z, w, t, a, y0, y1, e) => schraeg(x, z, w, t, a, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), haken: hk, knoten, kanten }); haken.push(...hk.map((q) => ({ ...q, y: q.y + y }))); }
+  kaesten.push(...festeKaesten());
   return (_s = { leben, eigen, mauern, treppen, haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: BLOECKE.length + 3 });
 }
 // the network for traffic and people: middle lines with heights every 8 m, crossings, and the pavements as rings round the blocks

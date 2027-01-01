@@ -56,7 +56,7 @@ export const NEBEN = [
 // nach: from which main mission on. lohn: trust in the quarter.
 const E = (id, art, titel, v, ort, text, mehr) => ({ id, art, titel, v, ort, text, lohn: 8, nach: 'sekunden', ...mehr });
 export const EINSAETZE = [
-  E('wohnung', 'rettung', 'Apartment Fire', 'heights', [-182, -74], 'Smoke on Willow Street. Two people on the pavement, more flames behind them.', { eilig: 90, aufgaben: [['feuer', -184, -78], ['feuer', -180.5, -71], ['mensch', -186, -73], ['mensch', -182, -68]] }),
+  E('wohnung', 'rettung', 'Apartment Fire', 'heights', [-186, -79], 'Smoke on Willow Street. Two people on the pavement, more flames behind them.', { eilig: 90, aufgaben: [['feuer', -186.6, -78.4, undefined, [-188.85, -78.4, 2.15]], ['feuer', -186.6, -82.6, undefined, [-188.85, -82.6, 2.15]], ['mensch', -185.4, -76.6], ['mensch', -184.9, -80.5]] }),
   E('unfall', 'rettung', 'Traffic Accident', 'station', [-6, -84], 'Two cars on Station Street, one driver is trapped.', { eilig: 100, aufgaben: [['truemmer', -4, -86], ['mensch', -2.6, -83], ['mensch', -7, -87]], autos: [[-3, -88, 0.5], [1, -82, 2.2]] }),
   E('kind', 'rettung', 'Missing Child', 'station', [66, -96], 'A boy did not come home from the playground. He may be hiding.', { aufgaben: [['kind', 61, -99]] }),
   E('stromweg', 'rettung', 'Blackout', 'heights', [-182, 78], 'Willow Street is dark. The switch boxes need a hand.', { aufgaben: [['kasten', -185.6, 70], ['kasten', -185.6, 88]] }),
