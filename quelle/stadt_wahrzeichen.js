@@ -5,6 +5,9 @@
 // rails that carry something are at least DICK (brooklynferne.js) wide: thinner ones are not drawn on the weak levels.
 import { S, F } from './brooklynform.js';
 import { WAND, GLATT } from './stadtfern.js';
+import * as THREE from 'three';
+import { lcg } from './brooklynform.js';
+import { Laub } from './brooklyngruen.js';
 
 const PI = Math.PI;
 const FERN = { ziegel: WAND, stein: GLATT, metall: GLATT, lack: GLATT, holz: GLATT, dach: GLATT, laub: GLATT };
@@ -51,13 +54,23 @@ function baum(f, M, fein) {
   const { x, z } = BAUM, rinde = F('#6a4632');
   f.zyl(x, z, 0, 6, 0.85, 0.5, 10, rinde, M.holz, '');
   for (const [dx, y, dz] of [[3.2, 9.4, 0.8], [-3, 9, -1.4], [0.6, 10.4, -3], [-0.8, 9.6, 3], [0.2, 11.6, 0]]) f.stab([x, 4.6, z], [x + dx, y, z + dz], 0.42, rinde, M.holz);
-  // the crown: many clumps of three autumn colours, a broad uneven head instead of a few balls
-  for (let i = 0, n = fein ? 54 : 30; i < n; i++) {
-    const t = (i + 0.5) / n, w = i * 2.39996, q = Math.sqrt(1 - (1.7 * t - 0.85) ** 2), r = (fein ? 1.15 : 1.45) + (i % 4) * 0.22;
-    f.kugel(x + Math.cos(w) * q * (4.2 + (i % 3) * 0.5), 10.8 + (1.7 * t - 0.85) * 3.3 + (i % 5) * 0.2, z + Math.sin(w) * q * (4 + (i % 2) * 0.6), r, fein ? 7 : 5, F(['#d9822c', '#c8622a', '#e0a032', '#b8502a'][i % 4]), M.laub, 0.75);
+  // far away: the crown as clumps of three autumn colours; near by it is painted sprigs (krone)
+  if (!fein) for (let i = 0; i < 30; i++) {
+    const t = (i + 0.5) / 30, w = i * 2.39996, q = Math.sqrt(1 - (1.7 * t - 0.85) ** 2);
+    f.kugel(x + Math.cos(w) * q * (4.2 + (i % 3) * 0.5), 10.8 + (1.7 * t - 0.85) * 3.3 + (i % 5) * 0.2, z + Math.sin(w) * q * (4 + (i % 2) * 0.6), 1.45 + (i % 4) * 0.22, 5, F(['#d9822c', '#c8622a', '#e0a032', '#b8502a'][i % 4]), M.laub, 0.75);
   }
   // roots and a round bench
   for (let i = 0; i < 10; i++) f.in(x, 0, z, i * PI / 5, () => { box(f, -0.6, 0.6, 0.45, 0.58, 1.55, 2.05, '#b07c48', M.holz); if (fein) box(f, -0.06, 0.06, 0, 0.45, 1.74, 1.86, '#3a3e42', M.metall); });
+}
+
+// the near crown, grown like the other trees (brooklyngruen.js): a broad uneven head with a ragged outline
+function krone(stoff) {
+  const L = new Laub(), r = lcg(19), { x, z } = BAUM, K = [x, 10.8, z];
+  for (let i = 0; i < 22; i++) {
+    const t = (i + 0.5) / 22, w = i * 2.39996, q = Math.sqrt(1 - (1.7 * t - 0.85) ** 2);
+    L.ballen(x + Math.cos(w) * q * (3.8 + r() * 1.3), 10.8 + (1.7 * t - 0.85) * 3.2 + r() * 0.6, z + Math.sin(w) * q * (3.6 + r() * 1.3), 1.25 + r() * 0.7, 0.72, ['gold', 'rost', 'gold'][i % 3], K, 3.5, r, { karten: 46, blatt: 0.55 });
+  }
+  const me = new THREE.Mesh(L.geometrie(), stoff); me.name = 'st_teil_baum'; me.castShadow = me.receiveShadow = true; return me;
 }
 
 const SCHLOT = { x: -62.5, z: -13.5, h: 27 };
@@ -98,10 +111,10 @@ function rakete(f, M, fein) {
   for (const [y, r] of [[3.7, 1.53], [7.6, 1.46]]) for (const a of [0.6, 2.4, 4.4]) f.in(x, y, z, a, () => { f.kugel(0, 0, r - 0.12, 0.48, fein ? 12 : 6, F('#e8b82c'), M.metall); f.kugel(0, 0, r + 0.12, 0.33, fein ? 10 : 6, F('#7fc4dc'), M.lack); });
 }
 
-const teil = (id, [x0, x1, z0, z1, h], fest, bild, extra) => ({
+const teil = (id, [x0, x1, z0, z1, h], fest, bild, extra, dazu) => ({
   id: 'wahrzeichen_' + id, x0, x1, z0, z1, h,
   plan: ({ k, haken }) => { fest(k); if (extra) haken.push(extra); },
-  nah: (f) => { bild(f, NAH, true); },
+  nah: (f, { laub } = {}) => { bild(f, NAH, true); return dazu && laub ? [dazu(laub)] : []; },
   fern: (f) => halte(f, () => bild(f, FERN, false)),
 });
 const STAHL = { art: 'stahl', stahl: true }, ZIEGEL = { art: 'ziegel' }, HOLZ = { art: 'holz' };
@@ -109,7 +122,7 @@ const T = WASSERTURM, D = T.dach + 5;
 
 export const WAHRZEICHEN = [
   teil('wasserturm', [T.x - 4.3, T.x + 4.3, T.z - 4.3, T.z + 4.3, D + 9.4], (k) => { for (const i of [-2.4, 2.4]) for (const j of [-2.4, 2.4]) k(T.x + i - 0.3, T.x + i + 0.3, T.z + j - 0.3, T.z + j + 0.3, T.dach, D, STAHL); k(T.x - 4.2, T.x + 4.2, T.z - 4.2, T.z + 4.2, D, D + 0.25, { art: 'holz', tritt: true }); k(T.x - 2.4, T.x + 2.4, T.z - 2.4, T.z + 2.4, D + 0.25, D + 5.8, HOLZ); }, wasserturm, { x: T.x, y: D + 8.4, z: T.z }),
-  teil('baum', [BAUM.x - 6.2, BAUM.x + 6.2, BAUM.z - 6, BAUM.z + 6, 15], (k) => k(BAUM.x - 0.7, BAUM.x + 0.7, BAUM.z - 0.7, BAUM.z + 0.7, 0, 6, HOLZ), baum),
+  teil('baum', [BAUM.x - 6.2, BAUM.x + 6.2, BAUM.z - 6, BAUM.z + 6, 15], (k) => k(BAUM.x - 0.7, BAUM.x + 0.7, BAUM.z - 0.7, BAUM.z + 0.7, 0, 6, HOLZ), baum, null, krone),
   teil('schlot', [SCHLOT.x - 1.7, SCHLOT.x + 1.7, SCHLOT.z - 1.7, SCHLOT.z + 1.7, SCHLOT.h + 0.6], (k) => { k(SCHLOT.x - 1.5, SCHLOT.x + 1.5, SCHLOT.z - 1.5, SCHLOT.z + 1.5, 0, 2.75, ZIEGEL); k(SCHLOT.x - 1, SCHLOT.x + 1, SCHLOT.z - 1, SCHLOT.z + 1, 2.75, SCHLOT.h + 0.6, ZIEGEL); }, schlot, { x: SCHLOT.x, y: SCHLOT.h + 1, z: SCHLOT.z }),
   teil('kran', [KRAN.x - 7, KRAN.x + KRAN.arm, KRAN.z - 1.6, KRAN.z + 1.6, KRAN.h + 3.9], (k) => { k(KRAN.x - 0.9, KRAN.x + 0.9, KRAN.z - 0.9, KRAN.z + 0.9, 0, KRAN.h, STAHL); k(KRAN.x - 7, KRAN.x + KRAN.arm, KRAN.z - 0.7, KRAN.z + 0.7, KRAN.h, KRAN.h + 2.45, { ...STAHL, tritt: true }); }, kran, { x: KRAN.x + KRAN.arm - 1, y: KRAN.h + 3.9, z: KRAN.z }),
   teil('rakete', [RAKETE.x - 3, RAKETE.x + 3, RAKETE.z - 3, RAKETE.z + 3, 13], (k) => k(RAKETE.x - 1.5, RAKETE.x + 1.5, RAKETE.z - 1.5, RAKETE.z + 1.5, 1.4, 10, STAHL), rakete),

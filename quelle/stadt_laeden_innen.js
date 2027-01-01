@@ -8,13 +8,14 @@ import { kioskRaum } from './stadt_kiosk_innen.js';
 import { restwertRaum } from './stadt_restwert_innen.js';
 import { pixelRaum } from './stadt_pixel_innen.js';
 import { formaRaum, formaFront } from './stadt_forma_innen.js';
+import { greenhouseRaum, greenhouseFront } from './stadt_greenhouse_innen.js';
 import { restwertFenster, restwertFront } from './stadt_restwert.js';
 import { figurNetz } from './leute.js';
 import { HAUS_GA, lokalGA } from './stadt_grandavenue.js';
 
 const EISEN = '#23262b', PI = Math.PI;
 export const STIL_LAEDEN = {   // floor [colour, surface], lower wall, upper wall, ceiling
-  spaetschicht: [['#6a3a22', 'holz'], '#8a1f2a', '#f0dcae', '#e8d4ae'], restwert: [['#8a8680', 'stein'], '#1f5058', '#b09a80', '#5a5458'], pixel: [['#7a4a34', 'holz'], '#8a5230', '#583a9c', '#33225c'], forma: [['#c99a62', 'holz'], '#5a4028', '#ece2d0', '#f2ecde'],
+  spaetschicht: [['#6a3a22', 'holz'], '#8a1f2a', '#f0dcae', '#e8d4ae'], restwert: [['#8a8680', 'stein'], '#1f5058', '#b09a80', '#5a5458'], pixel: [['#7a4a34', 'holz'], '#8a5230', '#583a9c', '#33225c'], forma: [['#c99a62', 'holz'], '#5a4028', '#ece2d0', '#f2ecde'], greenhouse: [['#a85a3a', 'stein'], '#d8d0b8', '#b8c4a0', '#ece6d4'],
 };
 
 export const RAUM_LAEDEN = {
@@ -26,6 +27,8 @@ export const RAUM_LAEDEN = {
   pixel: pixelRaum,
   // designer furniture: stadt_forma_innen.js
   forma: formaRaum,
+  // plants and garden things: stadt_greenhouse_innen.js
+  greenhouse: greenhouseRaum,
 };
 
 // what makes each house its own, seen from the street (frame of the front, y 0 = shop floor)
@@ -36,10 +39,12 @@ export function aussenRestwert(f, h, g, tafeln) { aufFront(f, h, () => { restwer
   for (const [x, i] of [[0.9, 0], [6.9, 1]]) f.in(x, -0.15, 0.6, i ? -0.3 : 0.25, () => { f.k(-0.36, 0.36, 0, 0.3, -0.25, 0.25, F('#8a5a38'), S.holz, 'u', 0.02); if (i) { f.k(-0.28, 0.28, 0.3, 0.76, -0.22, 0.2, F('#c9c2b0'), S.lack, 'u', 0.06); f.k(-0.2, 0.1, 0.39, 0.66, 0.2, 0.215, F('#35505a'), S.glas, 'h'); } else for (let k = 0; k < 8; k++) f.stab([-0.25 + k * 0.07, 0.3, 0], [-0.3 + k * 0.09, 0.62 + (k % 3) * 0.1, (k % 2) * 0.12 - 0.06], 0.035, F(['#c9d0da', '#c9842c', '#8a8f9a'][k % 3]), S.metall); }); }); }
 export function aussenPixel(f, h) { aufFront(f, h, () => f.in(6.7, 5.5, 0.3, 0, () => { f.k(-0.95, 0.95, -0.55, 0.65, -0.08, 0.06, F('#fff6dc'), S.lack, '', 0.2); f.dreieck([-0.5, -0.5, 0.06], [-0.1, -0.5, 0.06], [-0.6, -0.95, 0.06], F('#fff6dc'), S.lack, [0, 0, 1]); schrift(f, 'POW!', 0, -0.18, 0.08, 0.075, F('#ff4a5a'), S.leucht, 0.05); })); }
 
+export function aussenGreenhouse(f, h) { aufFront(f, h, () => greenhouseFront(f)); }
 export function aussenForma(f, h, g, tafeln) { aufFront(f, h, () => formaFront(f, tafeln)); }
 
 // the people behind the counters: figures from leute.glb, hung in once main.js has loaded the models
 const WIRTE = [   // [shop, x, z, facing x, z, variant, coat, lean]
+  ['greenhouse', 2.3, -9.05, 0.1, 1, 2, 0x3f6a48, 0.04],
   ['forma', 2.2, -11.55, 0.15, 1, 3, 0x2a2a32, 0.02],
   ['restwert', 3.4, -11.3, 0, 1, 4, 0x8a5a2a, 0.03], ['pixel', 2.4, -10.6, 0.15, 1, 1, 0x7a3a8a, 0],
   // two players at the big table (a seventh number: they sit)

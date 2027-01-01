@@ -56,3 +56,10 @@ test('FORMA furniture is bought into storage too', () => {
   assert.equal(s.bar, 100 - KATALOG.vase.preis);
   assert.deepEqual(s.moebel.map((p) => [p.id, p.o]), [['vase', null]]);
 });
+
+test('GREENHOUSE plants are bought into storage too', () => {
+  const s = leer(); s.bar = 100;
+  assert.ok(kaufeMoebel(s, 'kraeuter'));
+  assert.equal(s.bar, 100 - KATALOG.kraeuter.preis);
+  assert.equal(Object.values(KATALOG).filter((q) => q.laden === 'greenhouse').length, 12);
+});
