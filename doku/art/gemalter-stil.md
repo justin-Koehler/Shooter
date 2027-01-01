@@ -55,6 +55,14 @@ Gilt für Funke, Chalk und Ori. `python3 kopf_funke_spiel.py ordner` nimmt `kopf
 - **Blick vorgeben:** `kopfleben.hin = [Grad zur linken Seite, Grad nach oben]`, `null` gibt ihn wieder frei.
 - **Verschieden dichte Strähnen:** `gitter()` in `kopf_spiel.py` nimmt je Strähne Ringe, Seiten und Platz im Blatt und liefert mit derselben Texturlage auch die Fernstufe. Scharfe Linien in der Farbe (Chalks rasierte Seite) je Bildpunkt ziehen (`nach=` in `kopf()`), nicht über die Punktfarben.
 
+### Mimik (Funke seit 1.1., Chalk und Ori noch offen)
+- **Bewegungen:** `EINHEITEN` in `kopf_mimik.py` ordnet jedem Namen im Spiel MakeHuman-Ziele zu, `EIGENE` sind von Hand geformt (Lidrand, Zornfalte, Wange). `gesicht=ZIELE` in `kopf()` schaltet alles ein, samt Mundhöhle, Zähnen und Zunge. `ZIELE` sind die Verformungen aus dem grauen Rezept des Helden.
+- **Ausdrücke:** `MIMIK[held]` in `quelle/mimik.js` mischt Bewegungen zu Gefühlen. Den Helden nennt `'wer'` in `extras.kopf` des Rezepts.
+- **Auslösen:** `mimikVon(figur)?.zeige('freude', stärke, dauer, tempo)`, `.rede(dauer)`, `.ruhe()`. Gefühle blenden ineinander über und dürfen sich mit dem Sprechen überlagern. Unter der Maske bleiben nur Augen und Brauen.
+- **Ansehen:** `node werkzeuge/mimikschau.mjs bild.jpg modelle/helden.glb funke -8 "freude,wut" 0.27`, etwa fünf Sekunden. Statt eines Gefühls geht auch `kiefer:0.3+mund_rund:0.6`.
+- **Chalk:** ihre alten Ausdrücke rufen die Namen in `FORMEN` von `quelle/chalkleben.js`. **Ori:** `laecheln` und `staunen` gibt es schon und müssen erhalten bleiben.
+- **Fallen:** Wangen und Lidrand nah am Auge ausblenden, sonst entsteht beim Blinzeln eine Lücke oder eine graue Tasche. Lächeln am Bartrand glätten (`ruhig()`). Die Eckfarbe dunkelt den Mund innen ab, auch gegen das Randlicht.
+
 ## Ins Spiel bringen
 Dieser Abschnitt beschreibt den älteren Weg, der für Ori, Chalk und die Bewohner noch gilt.
 

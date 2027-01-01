@@ -1,11 +1,13 @@
 // The painted hero heads (werkzeuge/blender/kopf_spiel.py): PantheonStylizedSkinMaterial, the eyes, and what keeps a face alive.
 // Everything a head needs to know comes with the model: node extras { kopf: { formen, auge, r, iris, pupille, senk, toene } }; formen = order of
-// its morph targets (zu_l, zu_r: lid shut; bogen_*: the lid's way round the eyeball; glatt: beard pressed flat under helmet and mask).
+// its morph targets (zu_l, zu_r: lid shut; bogen_*: the lid's way round the eyeball; glatt: beard pressed flat under helmet and mask;
+// all others are movements of the face, see mimik.js; wer: whose feelings).
 // Figures with a skeleton (modelle.js, mitSkelett) also bring lage: [x, y, z, qx, qy, qz, qw], where the head's own space lies in the resting figure; auge and r are
 // measured in that space. The eyes hang on the bone of the head, only the shader turns them.
 // senk: degrees the iris sits lower than where he looks, as sculpted.
 // The eyeball itself is only the white with the shade of the lids painted in; the iris is drawn here, so it can look around.
 import * as THREE from 'three';
+import { Mimik } from './mimik.js';
 
 const srgb = (h) => { const c = parseInt(h, 16); return new THREE.Vector3((c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255); };
 const AUGE_V = `varying vec3 vKOrt, vKSicht; uniform mat4 uKLage;
@@ -68,16 +70,17 @@ export const lidkurve = (t) => (t < 0 || t > 0.15 ? 0 : t < 0.05 ? weich(t / 0.0
 export class Kopfleben {
   constructor(K, haut, auge, zufall = Math.random) {
     Object.assign(this, { K, haut, auge, r: zufall, t: 0, lid: -1, naechster: 1 + 3 * zufall(), doppelt: false, tiefe: 1, halt: 0, ziel: [0, 0], ist: [0, 0], von: [0, 0], sprung: 1, dauer: 0.05, ruhe: 0.5, schaut: true, wende: 3, schweif: [0, 0], platt: 0 });
-    this.nr = Object.fromEntries(K.formen.map((n, i) => [n, i]));
+    this.nr = Object.fromEntries(K.formen.map((n, i) => [n, i])); this.mimik = new Mimik(K.wer, zufall); this.regt = {};
     if (haut) haut.onBeforeRender = (a, b, kamera) => this.bild(kamera, haut.matrixWorld);
   }
   // once per picture; raum: where the head's own space lies in the world
   bild(kamera, raum) { const j = performance.now() / 1000, dt = Math.min(0.1, j - (this.alt ?? j)); this.alt = j; if (dt > 0 || !this.an) { this.an = true; this.schritt(dt, kamera && kamera.isPerspectiveCamera ? _v.setFromMatrixPosition(kamera.matrixWorld).applyMatrix4(_m.copy(raum).invert()) : null); } }
   blinzle(tiefe = 1) { this.lid = this.t; this.tiefe = tiefe; }
   zu(x) { this.halt = x; }
-  glatt(ja) { this.platt = ja ? 1 : 0; this._formen(0, 0); }
+  glatt(ja) { this.platt = ja ? 1 : 0; this.mimik.maske = !!ja; this._formen(0, 0); }
   // auf: where the camera is, in the head's own space (null: unknown)
   schritt(dt, auf) {
+    this.regt = this.mimik.schritt(dt);
     this.t += dt; const r = this.r, K = this.K;
     // now and then his attention changes: to the viewer, or somewhere past him
     if ((this.wende -= dt) < 0) { this.schaut = r() < 0.7; this.wende = this.schaut ? 3 + 5 * r() : 1 + 1.6 * r(); this.schweif = [(r() - 0.5) * 30, (r() - 0.6) * 12]; this.ruhe = 0; if (r() < 0.5) this.blinzle(); }
@@ -94,5 +97,11 @@ export class Kopfleben {
     const folgt = this.ist[1] < 0 ? -this.ist[1] * 0.018 : -this.ist[1] * 0.006, w = kl(Math.max(lidkurve(this.t - this.lid) * this.tiefe, this.halt, 0) + folgt, -0.08, 1);   // the lid follows a look down
     this._formen(w, w); if (U) U.uKZu.value = this.haut && !this.haut.visible ? 0 : kl((w - 0.72) / 0.2, 0, 1);
   }
-  _formen(l, r) { const I = this.haut && this.haut.morphTargetInfluences, n = this.nr; if (!I) return; I[n.zu_l] = l; I[n.zu_r] = r; I[n.bogen_l] = 4 * l * (1 - l); I[n.bogen_r] = 4 * r * (1 - r); I[n.glatt] = this.platt; }
+  _formen(l, r) {
+    const I = this.haut && this.haut.morphTargetInfluences, n = this.nr, M = this.regt; if (!I) return;
+    for (const k in M) if (k in n) I[n[k]] = M[k];
+    const w = M.weit || 0; if (w) I[n.weit] = w * (1 - Math.max(0, l));   // wide eyes give way to a blink
+    l *= 1 - 0.15 * (M.kneif_l || 0); r *= 1 - 0.15 * (M.kneif_r || 0);   // the lower lid is already up: the upper one has less way to go
+    I[n.zu_l] = l; I[n.zu_r] = r; I[n.bogen_l] = 4 * l * (1 - l); I[n.bogen_r] = 4 * r * (1 - r); I[n.glatt] = this.platt;
+  }
 }

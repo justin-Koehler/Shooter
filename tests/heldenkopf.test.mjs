@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { ladeGlb, alsObjekt, gesicht } from '../quelle/modelle.js';
 import { lidkurve, Kopfleben } from '../quelle/heldenkopf.js';
+import { Mimik, MIMIK } from '../quelle/mimik.js';
 
 const F = alsObjekt((await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/helden.glb', import.meta.url))))).held_funke, () => new THREE.MeshStandardMaterial());
 const O = F.teil.offen, K = O.kopfleben.K, haut = O.children.find((m) => m.userData.art === 'haut');
@@ -51,4 +52,19 @@ test('Ori: new head on his skeleton, lean far stage, the old face is gone, lids 
   const p = h.geometry.attributes.position, M = h.geometry.morphAttributes.position, [z, o] = ['zu_l', 'bogen_l'].map((n) => h.morphTargetDictionary[n]), c = new THREE.Vector3(...K.auge).add(new THREE.Vector3(...K.lage)), v = new THREE.Vector3(); let n = 0;
   for (const w of [0.5, 1]) for (let k = 0; k < p.count; k++) { if (Math.hypot(M[z].getX(k), M[z].getY(k), M[z].getZ(k)) < 0.004) continue; n++; const ruhe = v.fromBufferAttribute(p, k).distanceTo(c); v.set(...['getX', 'getY', 'getZ'].map((f) => p[f](k) + w * M[z][f](k) + 4 * w * (1 - w) * M[o][f](k))); assert.ok(v.distanceTo(c) > Math.min(ruhe, K.r) - K.r * 0.01); }
   assert.ok(n > 50);
+});
+
+test('feelings: every movement is a shape of the head, none folds the face, the jaw takes teeth and tongue along', () => {
+  for (const [n, G] of Object.entries(MIMIK.funke)) for (const b in G) assert.ok(K.formen.includes(b), `${n}: ${b}`);
+  const p = haut.geometry.attributes.position, M = haut.geometry.morphAttributes.position, ix = haut.geometry.index, D = K.formen.map((n, i) => M[i]), va = [0, 1, 2].map(() => new THREE.Vector3()), lage = (G, k, v) => { v.fromBufferAttribute(p, k); for (const b in G) { const m = D[K.formen.indexOf(b)]; v.x += m.getX(k) * G[b]; v.y += m.getY(k) * G[b]; v.z += m.getZ(k) * G[b]; } return v; };
+  const flaeche = (G, i) => { const [a, b, c] = [0, 1, 2].map((q) => lage(G, ix ? ix.getX(i + q) : i + q, va[q])); return b.clone().sub(a).cross(c.clone().sub(a)); };
+  for (const [n, G] of Object.entries(MIMIK.funke)) { let um = 0, alle = 0; for (let i = 0; i < (ix ? ix.count : p.count); i += 3) { const a = flaeche({}, i), b = flaeche(G, i); if (a.length() < 1e-7) continue; alle++; if (a.normalize().dot(b.normalize()) < -0.2) um++; } assert.ok(um / alle < 0.004, `${n}: ${um} of ${alle} triangles turned over`); }
+  let unten = 0; const k = D[K.formen.indexOf('kiefer')]; for (let i = 0; i < p.count; i++) if (k.getY(i) < -0.008) unten++; assert.ok(unten > 500, String(unten));
+});
+
+test('feelings flow into one another, speech moves the mouth, under the mask only eyes and brows', () => {
+  let s = 7; const z = () => (s = (s * 16807) % 2147483647) / 2147483647, m = new Mimik('funke', z), lauf = (t, f = () => {}) => { for (let i = 0; i < t * 60; i++) f(m.schritt(1 / 60)); };
+  m.zeige('freude', 1, 1); assert.ok((m.schritt(1 / 60).laecheln_l || 0) < 0.2, 'no jump'); lauf(0.8); assert.ok(m.ist.laecheln_l > 0.5); m.zeige('ueberraschung', 0.5, 1); lauf(0.15); assert.ok(m.ist.weit > 0.1 && m.ist.laecheln_l > 0.2, 'both at once'); lauf(3); assert.ok(m.ist.laecheln_l < 0.25 && m.ist.weit < 0.01, 'and over');
+  let auf = 0, zu = 0; m.rede(2); lauf(2, (M) => { if (M.kiefer > 0.12) auf++; if ((M.kiefer || 0) < 0.07) zu++; }); assert.ok(auf > 15 && zu > 8, `${auf} ${zu}`); lauf(1); assert.ok(m.ist.kiefer < 0.02);
+  m.maske = true; m.zeige('wut'); m.rede(1); lauf(0.8); assert.ok(m.ist.braue_tief > 0.5); assert.ok(!(m.ist.kiefer > 0.02) && !(m.ist.mund_press > 0.02)); assert.deepEqual(Object.values(new Mimik('niemand').zeige('freude').schritt(0.1)), []);
 });

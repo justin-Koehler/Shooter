@@ -1,0 +1,45 @@
+// What a hero's face can do (Justin, 1 Jan, 11:18, chapter 12). The single movements are shapes of the model (werkzeuge/blender/kopf_mimik.py),
+// here they become feelings: MIMIK[hero][feeling] = { movement: 0..1 }. Feelings lie over each other and flow into one another.
+// A hero without an entry, or a head without the shapes, simply keeps still. Lids and gaze stay with heldenkopf.js.
+export const MIMIK = {
+  // Funke: warm, a little cocky; his resting smile is already carved into the head
+  funke: {
+    freude: { laecheln_l: 0.62, laecheln_r: 0.48, wange: 0.7, kneif_l: 0.7, kneif_r: 0.75, lippe_hoch: 0.6, kiefer: 0.22, lippe_runter: 0.1, falte: 0.8, braue_l: 0.35, braue_r: 0.2 },
+    wut: { braue_tief: 0.9, braue_druck: 0.3, kneif_l: 0.6, kneif_r: 0.6, nase: 0.7, mund_press: 0.9, mund_tief: 0.6, falte: 0.5 },                                // clenched jaw, the mouth stays shut
+    trauer: { braue_innen: 1, braue_druck: 0.8, mund_tief: 0.9, mund_press: 0.4, kneif_l: 0.4, kneif_r: 0.4, falte: 0.3 },                                    // held back
+    angst: { braue_innen: 0.9, braue_l: 0.4, braue_r: 0.4, braue_druck: 0.9, weit: 0.9, mund_breit: 0.8, kiefer: 0.3, lippe_runter: 0.6, mund_tief: 0.3 },
+    ueberraschung: { braue_l: 1, braue_r: 0.6, weit: 1, kiefer: 0.6, mund_rund: 0.3 },                                                                       // one brow higher
+    entschlossen: { braue_tief: 0.7, braue_druck: 0.6, kneif_l: 0.45, kneif_r: 0.45, mund_press: 0.6, laecheln_l: 0.15 },
+    schmerz: { braue_tief: 0.8, braue_innen: 0.2, kneif_l: 1, kneif_r: 1, nase: 1, wange: 0.9, lippe_hoch: 0.8, lippe_runter: 0.8, mund_breit: 0.8, kiefer: 0.1, falte: 0.8 },
+    schmunzeln: { laecheln_l: 0.55, laecheln_r: 0.05, mund_winkel: 0.3, braue_l: 0.7, kneif_r: 0.45, kneif_l: 0.25, wange: 0.3, falte: 0.45 },
+  },
+};
+// mouth shapes of speech
+const LAUTE = [{ kiefer: 0.3, lippe_runter: 0.25 }, { kiefer: 0.2, mund_breit: 0.3, lippe_hoch: 0.2 }, { kiefer: 0.2, mund_rund: 0.6 }, { kiefer: 0.1, mund_spitz: 0.6 }, { mund_press: 0.5 }, { kiefer: 0.12, lippe_runter: 0.45, mund_winkel: 0.2 }, { kiefer: 0.15, lippe_hoch: 0.25 }];
+const MUND = /^(mund_|lippe_|laecheln_|kiefer|backen|falte|nase|wange)/;   // under the mask nothing of this may move
+const kl = (x) => Math.max(0, Math.min(1, x));
+
+export class Mimik {
+  constructor(wer, zufall = Math.random) { this.gefuehle = MIMIK[wer] || {}; this.r = zufall; this.an = new Map(); this.ist = {}; this.t = 0; this.regung = 2; this.redet = 0; this.laut = null; this.lautUhr = 0; this.maske = false; }
+  // show a feeling: how strong, for how long (s), how fast it comes (1/s)
+  zeige(name, staerke = 1, dauer = Infinity, tempo = 7) { if (this.gefuehle[name]) this.an.set(name, { staerke, bis: this.t + dauer, tempo }); return this; }
+  ruhe() { this.an.clear(); this.redet = 0; return this; }
+  rede(dauer) { this.redet = Math.max(0, dauer); this.lautUhr = 0; }
+  // → { movement: 0..1 } for this picture
+  schritt(dt) {
+    this.t += dt; const soll = {}, r = this.r, ist = this.ist, dazu = (G, w) => { for (const n in G) soll[n] = (soll[n] || 0) + G[n] * w; }; let tempo = 5;
+    for (const [n, a] of this.an) { if (this.t > a.bis) { this.an.delete(n); continue; } dazu(this.gefuehle[n], a.staerke); tempo = Math.max(tempo, a.tempo); }
+    // in rest the face is never quite still: now and then one corner of the mouth or a brow
+    if ((this.regung -= dt) < 0) { this.regung = 1.5 + 4 * r(); this.klein = { [['laecheln_l', 'laecheln_r', 'braue_l', 'braue_innen', 'mund_press', 'kneif_r'][Math.floor(r() * 6)]]: 0.08 + 0.14 * r() }; }
+    if (this.klein && this.gefuehle.freude) dazu(this.klein, 1);
+    for (const n in soll) if (!(n in ist)) ist[n] = 0;
+    const sprich = this.redet > 0;
+    if (sprich) {
+      this.redet -= dt; if ((this.lautUhr -= dt) < 0) { this.lautUhr = 0.08 + 0.1 * r(); this.laut = r() < 0.12 ? {} : LAUTE[Math.floor(r() * LAUTE.length)]; this.betont = 0.6 + 0.5 * r(); }
+      for (const n in soll) if (/^(mund_|kiefer|lippe_)/.test(n)) soll[n] *= 0.35;   // the words need the mouth
+      dazu(this.laut, this.betont); dazu({ braue_l: 0.3, braue_r: 0.3 }, this.betont > 0.95 ? 1 : 0); for (const n in soll) if (!(n in ist)) ist[n] = 0;
+    }
+    for (const n in ist) { const z = this.maske && MUND.test(n) ? 0 : kl(soll[n] || 0), v = sprich && /^(mund_|kiefer|lippe_)/.test(n) ? 22 : tempo; ist[n] += (z - ist[n]) * (1 - Math.exp(-dt * v)); if (ist[n] < 1e-3 && !z) ist[n] = 0; }
+    return ist;
+  }
+}
