@@ -3,9 +3,10 @@
 import { WOHNUNGEN, stufe } from './wohnung.js';
 import { zahle } from './geld.js';
 import { ARBEITEN, fertig } from './renovieren.js';
-import { KATALOG, DREH, HOECHSTENS, Verlauf, kasten, etage, deckeDer, traeger, stellPlatz } from './moebel.js';
+import { KATALOG, DREH, HOECHSTENS, Verlauf, kasten, etage, deckeDer, traeger, stellPlatz, lichter } from './moebel.js';
 import { bauMoebel, bauGeist } from './moebelbild.js';
 import { lokalGA } from './stadt_grandavenue.js';
+import { LAMPEN_EIGEN, EIGENE_LAMPEN } from './raumlicht.js';
 
 const WEIT = 3.5;   // metres: as far as one can place
 const LEISTE = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:96vw;font:600 13px system-ui,sans-serif;color:#fff0d2;pointer-events:auto;user-select:none';
@@ -31,11 +32,13 @@ export class Einrichten {
   zeichne() {
     const d = this.o.d, K = (this.o.moebelKaesten ||= []), N = (this.o.moebelNetze ||= {});
     for (const b of K.splice(0)) d.raum.raus(b);
+    this.lampen = [];
     for (const h of this.W.heime) {
       const w = h.w, L = stufe(this.s, h.id) ? this.liste(h.id).filter((p) => p !== this.hand?.alt) : [];
       if (N[h.id]) { N[h.id].removeFromParent(); N[h.id].geometry.dispose(); delete N[h.id]; }
       if (!L.length) continue;
       this.o.bild.g.add(N[h.id] = bauMoebel(w, L));
+      for (const l of lichter(L)) { const [x, z] = lokalGA(w.s, l.x, l.z); this.lampen.push({ x, y: w.boden + l.y, z, farbe: l.farbe }); }
       for (const p of L) {
         const q = KATALOG[p.id]; if (q.flach || q.klein || q.wand) continue;
         const [a, b, c, e] = kasten(p), [x0, z0] = lokalGA(w.s, a, c), [x1, z1] = lokalGA(w.s, b, e);
@@ -43,6 +46,13 @@ export class Einrichten {
         K.push(box); d.raum.dazu(box);
       }
     }
+  }
+  // the nearest placed lamps light their room (raumlicht.js); the weak levels take half as many
+  _leuchte() {
+    const k = this.o.d.spieler.k, weit = (l) => (l.x - k.x) ** 2 + (l.y - k.y) ** 2 + (l.z - k.z) ** 2, st = this.o.d.spiel.stufe;
+    const L = this.lampen.slice().sort((a, b) => weit(a) - weit(b)).slice(0, st === 'niedrig' || st === 'kartoffel' ? EIGENE_LAMPEN / 2 : EIGENE_LAMPEN);
+    L.forEach((l, i) => { LAMPEN_EIGEN.ort.value.set([l.x, l.y, l.z], i * 3); LAMPEN_EIGEN.farbe.value.set(l.farbe, i * 3); });
+    LAMPEN_EIGEN.n.value = L.length;
   }
   _neu() { this.o.handel.sichere(); this.zeichne(); this.stand = ''; }
 
@@ -69,7 +79,7 @@ export class Einrichten {
     const funde = R.map(([i, q]) => (q.fund && fertig(s, this.id, i) ? `<p><b>${q.fund[0]}</b><br><small>${q.fund[1]}</small></p>` : '')).join('');
     const renovieren = R.length ? `<section><h3>Renovate</h3>${arbeit || '<p>Everything is done. It looks like a home.</p>'}${funde ? `<h3>Found here</h3>${funde}` : ''}</section>` : '';
     this.o.karte._seite('handel', 'Decorate', `Cash ${s.bar} ₵ · Account ${s.konto} ₵ · ${this.liste(this.id).length} of ${HOECHSTENS} placed`,
-      `<div class="spalten">${lager ? `<section><h3>In storage</h3>${lager}</section>` : ''}${renovieren}<section><h3>Furniture</h3><p>Used pieces: RESTWERT. Designer pieces: FORMA. Both on Station Street. Plants and garden: GREENHOUSE on Orange Street.</p>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section>${lager ? '' : '<section><h3>In storage</h3><p>Nothing. What you put away waits here, for any of your homes.</p></section>'}</div>`);
+      `<div class="spalten">${lager ? `<section><h3>In storage</h3>${lager}</section>` : ''}${renovieren}<section><h3>Furniture</h3><p>Used pieces: RESTWERT. Designer pieces: FORMA. Both on Station Street. Plants and garden: GREENHOUSE on Orange Street. Electronics and light: VOLT on Grand Avenue.</p>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section>${lager ? '' : '<section><h3>In storage</h3><p>Nothing. What you put away waits here, for any of your homes.</p></section>'}</div>`);
   }
   wahl(a, v) {
     if (!this.id) return;
@@ -137,6 +147,7 @@ export class Einrichten {
   }
 
   schritt() {
+    this._leuchte();
     const d = this.o.d, e = d.eingabe, hier = this.hier();
     if (!this.id) {
       if (hier && this.gesagt !== hier) d.anzeige.hinweis(e.touch ? 'Tap DECORATE to set up and renovate your place' : 'Press X to decorate and renovate', 3);

@@ -14,19 +14,19 @@ export const HILFEN = {
 
 // the guests one has to get past: [dx, dz] from the middle of the ballroom. verdacht: how much harder they look at you
 export const GAESTE = [
-  { id: 'holm', figur: 1, name: 'Councillor Holm', ort: [-5.5, 4], farbe: 0x5a1f4a, tipp: 'Holm never admits that she does not know a foundation.',
+  { id: 'holm', name: 'Councillor Holm', ort: [-5.5, 4], farbe: 0x5a1f4a, tipp: 'Holm never admits that she does not know a foundation.',
     frage: 'I do not think we have met. Which foundation did you say you are with?', antworten: [
       { id: 'still', satz: '“The Ashby Fund. We prefer to stay quiet.”', verdacht: 0, ruf: {}, dann: 'Ashby, of course. Do give them my best.' },
       { id: 'echt', satz: '“The one that fixes what HELIOS breaks.”', verdacht: 2, ruf: { volk: 4, helios: -3 }, dann: 'How very… direct. Excuse me.' },
       { id: 'buffet', satz: '“Honestly? I came for the food.”', verdacht: 1, ruf: {}, dann: 'Charming. Somebody should check the list.' },
     ] },
-  { id: 'teo', figur: 4, name: 'Teo, a waiter', ort: [5.5, 0.5], farbe: 0xd8d2c4, tipp: 'The waiter knows every door in the house. He remembers who was on his side.',
+  { id: 'teo', name: 'Teo, a waiter', ort: [5.5, 0.5], farbe: 0xd8d2c4, tipp: 'The waiter knows every door in the house. He remembers who was on his side.',
     frage: 'A guest is shouting at him over a spilled glass. “Tell this boy what he is worth,” the man says to you.', antworten: [
       { id: 'helfen', satz: '“Enough. It is a glass. He is a person.”', verdacht: 1, ruf: { volk: 6, helios: -4 }, hilft: true, dann: 'Nobody has done that all night. The side door to the security room? It is stuck now. Very stuck.' },
       { id: 'schweigen', satz: 'Look away and say nothing.', verdacht: 0, ruf: {}, dann: 'Teo picks up the pieces alone.' },
       { id: 'lachen', satz: 'Laugh along with the guest.', verdacht: -1, ruf: { volk: -6, helios: 3 }, dann: 'The guest claps your shoulder. Teo does not look at you again.' },
     ] },
-  { id: 'vale', figur: 3, name: 'Director Vale', ort: [-1.5, -5], farbe: 0x1c2a44, tipp: 'Vale only trusts people who drink to his programme.',
+  { id: 'vale', name: 'Director Vale', ort: [-1.5, -5], farbe: 0x1c2a44, tipp: 'Vale only trusts people who drink to his programme.',
     frage: 'Raise your glass with me. To order, and to the people who pay for it!', antworten: [
       { id: 'trinken', satz: 'Raise the glass and drink.', verdacht: -1, ruf: { helios: 4, unterwelt: -2 }, dann: 'Good. One of us. Enjoy the evening.' },
       { id: 'nippen', satz: 'Raise it, and only pretend to drink.', verdacht: 0, ruf: {}, dann: 'Vale is already looking past you.' },

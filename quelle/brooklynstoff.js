@@ -53,8 +53,12 @@ export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
     bodenfeldAn(sh); raumUniforms(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
-    // cloth of the awnings breathes in the wind
-    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
+    // cloth of the awnings in the wind: it breathes, and with every gust it bellies harder; the free hem (S.saum) swings with it.
+    // The gust is the one of brooklynriss.js: it runs along the wind, so shops answer one after another
+    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', `vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 || aStoff > 30.5 && aStoff < 31.5 ) {
+      float boe = pow( 0.5 + 0.5 * sin( uWind * 0.7 - dot( position.xz, vec2( 0.94, 0.34 ) ) * 0.08 ), 3.0 ), w = sin( uWind * 2.3 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 5.1 + position.z * 4.0 );
+      transformed.y += w * ( 0.026 + 0.045 * boe );
+      if ( aStoff > 30.5 ) transformed.xz += vec2( 0.94, 0.34 ) * ( 0.05 * sin( uWind * 3.1 + position.x * 2.3 + position.z * 2.9 ) + 0.09 * boe ); }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; flat varying vec3 vEck; varying float vBrand; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON; uniform float uFenster, uAnteil;
       const float RAUH[ 16 ] = float[ 16 ]( 0.86, 0.78, 0.68, 0.42, 0.28, 0.1, 1.0, 0.92, 0.85, 0.82, 1.0, 0.92, 0.9, 0.82, 0.46, 0.3 ); const float METALL[ 16 ] = float[ 16 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.45 );
@@ -139,7 +143,7 @@ export function bauStoff() {
       float lauf( float y, float oben, float l ) { return step( y, oben ) * smoothstep( oben - l, oben, y ); }
       float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + ZIMMER)   // after the lights: the rooms ask for the sun
       .replace('#include <color_fragment>', `#include <color_fragment>
-      int stoff = vStoff > 31.5 ? 0 : int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 2 ) { stoff -= 2; raum = 0; } if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
+      int stoff = vStoff > 31.5 ? 0 : vStoff > 30.5 ? 12 : int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 2 ) { stoff -= 2; raum = 0; } if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
       { vec3 nn = normalize( vWN ), an = abs( nn ); float u = an.y > 0.6 ? vWP.x : an.x > an.z ? vWP.z : vWP.x, v = an.y > 0.6 ? vWP.z : vWP.y; vec2 q = vec2( u, v );
         vec3 c = eigen;
         if ( stoff == 5 ) {

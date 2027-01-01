@@ -2,9 +2,8 @@
 // brick house with banded stone, two arched gates to the plaza, stepped gable with the nine, hose tower with bell, lived-in roof.
 import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
-import { BORD, DEPOT, WACHE_AUTO } from './brooklynplan.js';
+import { BORD, DEPOT } from './brooklynplan.js';
 import { SUEDTOR } from './brooklynarena.js';
-import { loeschzug } from './brooklynloeschzug.js';
 import { wacheInnen } from './brooklynwacheinnen.js';
 
 const ZIEGEL = '#c95742', STEIN = '#ead6b6', ROT = '#b8322a', CREME = '#f4e6c8', GOLD = '#e2ac3c', NAVY = '#283d54', PETROL = '#176064', WARM = '#ffd08a', INNEN = '#d3a468', RISS = '#a344ff';
@@ -164,5 +163,4 @@ export function baueWache(zelle, schilder, bilder, tafeln) {
   f.in(33.4, 0, D.z0 - 0.2, Math.PI, () => { rissfleck(f, 1.9, 3.32, 0.62, 5, S.ziegel, ZIEGEL); f.k(1.62, 2.14, 3.24, 3.43, 0.02, 0.03, F(RISS, 0.9), S.leucht); f.mit(M4().makeRotationFromEuler(new THREE.Euler(0.35, 0.5, 0.3)).setPosition(2.0, 3.2, 0.75), () => { f.k(-0.26, 0.26, -0.095, 0.095, -0.13, 0.13, F('#d8694e'), S.putz, '', 0.02); f.k(-0.27, -0.255, -0.07, 0.07, -0.1, 0.1, F(RISS), S.leucht); }); for (const [x, y, z] of [[1.7, 3.55, 0.4], [2.3, 3.0, 0.45], [1.85, 2.95, 0.6]]) f.kugel(x, y, z, 0.035, 5, F('#c98aff'), S.leucht); });
   f.in(31.5, BORD, D.z0 - 1.1, 0, () => rissfleck(f, 0, 0, 0.9, 8, S.putz, '#c9ad98', true));
   wacheInnen(f, schilder, bilder, tafeln);
-  f.in(WACHE_AUTO[0], BORD, WACHE_AUTO[1], Math.PI / 2, () => loeschzug(f, schilder, bilder));
 }

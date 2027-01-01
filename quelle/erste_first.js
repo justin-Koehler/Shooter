@@ -27,11 +27,22 @@ export const FIRST = {
   ],
 };
 
+// Engine 9 is at the fire in First Response and until the sky has torn; in every other part of the city it is at home
+function engineTakt(S, dt) {
+  const E = S.d.spiel.W?.engine9, a = S.w.s.aktiv;
+  if (!E) return;
+  if (a === 'sekunden') E.los(true, S.d.raum);
+  else if (a !== 'first') E.heim();
+  E.schritt(dt, S.d.spieler.k, S.d.klang);
+}
+
 export const ERSTE_FIRST = {
-  takt(S, dt) { wacheTakt(S, dt); strasseTakt(S); },
+  takt(S, dt) { wacheTakt(S, dt); strasseTakt(S); engineTakt(S, dt); },
   ereignisse: {
     ...WACHE_EREIGNISSE,
     ...STRASSE_EREIGNISSE,
+    wache(S, e, still) { S.d.spiel.W?.engine9?.heim(); WACHE_EREIGNISSE.wache(S, e, still); },
+    leben(S, e, still) { STRASSE_EREIGNISSE.leben(S, e, still); S.d.spiel.W?.engine9?.los(still, S.d.raum); },   // Engine 9 rolls as Jonas sets off
     autobrand(S, e) { const d = S.d, B = S.bild; const [x, z] = e.ort; const g = (e.dreh || 0) - Math.PI / 2; B.unfall(x, z, g, 'dauer', 3); const k = { x0: x - 1.3, x1: x + 1.3, z0: z - 1.9, z1: z + 1.9, y0: 0, y1: 1.4 }; d.raum.dazu(k); S.kasten = k; },
     autoaus(S, e, still) { const B = S.bild; const w = B.wagen; if (w) { w.zustand(5); if (still) w.feuer.s = 0; } },
   },

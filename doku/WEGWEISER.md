@@ -54,6 +54,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
 | Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
 | Wind, Tiere, bewegte Kleinigkeiten | `quelle/stadt_regung.js`, Bewegungsarten in `brooklynriss.js` | |
+| Markisen im Wind (`S.tuch`, Borte `S.saum`); Zug erschüttert Straße, Staub, Tauben am Träger | `bauStoff` in `quelle/brooklynstoff.js`; `quelle/zugbeben.js`, `SITZE` in `stadttauben.js` | |
 | Hunde an der Leine, Ratten; Tauben und Raben | `quelle/stadt_vierbeiner.js`, `stadttauben.js` (Nervensystem `fliegenhirn.js`), Anschluss in `unterwegs.js` | |
 | Häuser je Viertel A1 bis C3 (Backstein, Fenster, Gesims, Sockel) | `quelle/stadt_viertel.js`, Bauteile `brooklynhaus.js` (`fenster`, `kranz`), `stadthaus.js` | `art/ART_BIBLE.md` |
 | Straßenschilder und Straßenmöbel je Viertel (Farbe, Zeichen, Dinge: `VIERTEL`, `MOEBEL`) | `quelle/stadt_viertelzeichen.js` | `art/ART_BIBLE.md` |
@@ -78,7 +79,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Raubzug „Dead Freight“ (Güterzug auf Line A; hängt in `raubzugspiel.js`, Angebot nach Heavy Metal; `?raub=fracht`) | `quelle/gueterzug.js`, `gueterzugspiel.js`, Wagen `gueterbild.js`, Ton `gueterklang.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „The Collector“ (Privatmuseum Ashby; Angebot bei Moth nach Dead Freight, hängt in `raubzugspiel.js`; `?raub=museum`) | `quelle/sammler.js`, `sammlerspiel.js`, Halle und Tür `sammlerbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „Blackout“ (Kraftwerk; Angebot bei Moth nach The Collector, hängt in `raubzugspiel.js`; `?raub=strom`) | `quelle/blackout.js`, `blackoutspiel.js`, Halle und Tor `blackoutbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
-| Raubzug „High Society“ (Gala; Angebot bei Moth nach Blackout, hängt in `raubzugspiel.js`; `?raub=gala`) | `quelle/gala.js`, `galaspiel.js`, Saal und Portal `galabild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „High Society“ (Gala; Angebot bei Moth nach Blackout, hängt in `raubzugspiel.js`; `?raub=gala`) | `quelle/gala.js`, `galaspiel.js`, Saal und Portal `galabild.js`; Gäste `werkzeuge/blender/leute_gala.py` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „God Complex“ (HELIOS-Forschungszentrum; Angebot bei Moth nach High Society, hängt in `raubzugspiel.js`; `?raub=god`) | `quelle/godcomplex.js`, `godspiel.js`, Halle und Tür `godbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
@@ -88,7 +89,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, The Canvas = `loft`, Meridian Heights = `penthouse`) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js`; Engine House 09: `stadt_enginehouse.js` | `gameplay/GAMEPLAY.md` |
-| Wohnungen selbst einrichten (X; Katalog, Stellregeln, Rückgängig) | `quelle/moebel.js` (Daten, Regeln), `einrichten.js` (Steuerung), `moebelbild.js`; Tasten `BAU` in `eingabe.js` | `gameplay/GAMEPLAY.md` |
+| Wohnungen selbst einrichten (X; Katalog, Stellregeln, Rückgängig) | `quelle/moebel.js` (Daten, Regeln), `einrichten.js` (Steuerung), `moebelbild.js`; Tasten `BAU` in `eingabe.js`; Lampenlicht: `licht` in `moebel.js`, Schleife in `raumlicht.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen renovieren (Arbeiten, Preise, Funde; Wände und Böden malt `raumlicht.js` über `RENO`) | `quelle/renovieren.js`, `renovierbild.js`, Seite in `einrichten.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
@@ -96,7 +97,11 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Café Brick & Bean und Bodega innen (Möbelmaße, Lampen; Licht in `raumlicht.js`) | `quelle/stadt_brooklyn_innen.js`, `stadt_brooklyn_raeume.js` | `tasks/TASKS.md` |
 | FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
 | GREENHOUSE innen und Fassade (Licht in `raumlicht.js`), Pflanzen in `moebel.js`, `moebelbild.js` | `quelle/stadt_greenhouse_innen.js` | `tasks/TASKS.md` |
+| VOLT innen und Fassade (Licht in `raumlicht.js`), Elektronik in `moebel.js`, `moebelbild.js` | `quelle/stadt_volt_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
+| Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
+| U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
+| Leben im Lager unter Station 9 und im Plattenstudio (Bewohner, Ton; Dampf innen `Dunst.brodem`) | `quelle/stadt_unten_leben.js`, `stadt_unten_klang.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
 | Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
@@ -116,7 +121,9 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen), `erste_sammelpunkt.js` (zwei Verletzte zur Wache); Dauer: `node werkzeuge/dauer.mjs` | `vorgaben/erste-20-minuten.md` |
+| Feuerwache 9 nach Seven Seconds (Abschnitt 18) | `quelle/wache_danach.js`, `wache_danachbild.js` | `vorgaben/erste-20-minuten.md` (Abschnitt 18) |
+| Engine 9 (steht in der Wache, fährt in First Response zum Brand) | `quelle/engine9.js`, Weg `engine9weg.js`, Modell `brooklynloeschzug.js` | |
 | Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |

@@ -99,12 +99,14 @@ export class Bewegt extends Form {
   }
 }
 
-// soft things: 0 steam puff, 1 glow, 2 glow that blinks like the lamps of kind 4, 3 shadow flat on the ground
+// soft things: 0 steam puff, 5 steam indoors, 1 glow, 2 glow that blinks like the lamps of kind 4, 3 shadow flat on the ground
 export class Dunst {
   constructor() { this.p = []; this.e = []; this.b = []; this.c = []; this.i = []; this.st = 0; }
   ab(st, fn) { const v = this.st; this.st = st; fn(this); this.st = v; }
   _q(p, art, phase, gross, wert, farbe, hoch = 1) { const n = this.p.length / 3, c = F(farbe); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { this.p.push(...p); this.e.push(x, y, hoch); this.b.push(art + 32 * this.st, phase, gross, wert); this.c.push(...c); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   dampf(x, y, z, gross = 0.5, hoch = 2.6, n = 7, farbe = '#f3e6ee') { for (let i = 0; i < n; i++) this._q([x, y, z], 0, i / n + (x * 0.37 + 9) % 1, gross, 0.2, farbe, hoch); }
+  // steam indoors: small, and seen from close up too (dampf fades near the camera)
+  brodem(x, y, z, gross = 0.05, hoch = 0.5, n = 5, farbe = '#f3e6ee') { for (let i = 0; i < n; i++) this._q([x, y, z], 5, i / n + (x * 0.37 + 9) % 1, gross, 0.22, farbe, hoch); }
   schein(x, y, z, gross, farbe, blink = 0, phase = 0) { this._q([x, y, z], blink ? 2 : 1, phase, gross, blink, farbe); }
   schatten(x, y, z, r) { this._q([x, y, z], 3, 0, r, 0, '#0a0718'); }
   zeiger(x, y, z, lang) { this._q([x, y, z], 4, 0, lang, 0, '#0a0718'); }   // shadow of a sign that walks round its foot like the hand of a clock
@@ -114,7 +116,7 @@ export class Dunst {
       vertexShader: `attribute vec3 aEck, color; attribute vec4 aBew; uniform float uWind, uStufe; varying vec2 vE; varying vec4 vF; varying float vU; flat varying int vN;
         ${STUFEN_G}
         void main() { vE = aEck.xy; int bK = int( aBew.x + 0.5 ); vN = bK - bK / 32 * 32; vU = 0.0; float g = aBew.z * stufenG( bK / 32 ), a = 1.0; vec3 p = position;
-          if ( vN == 0 ) { float u = fract( aBew.y + uWind * aBew.w ); vU = u + aBew.y * 7.0; p += vec3( sin( u * 5.0 + aBew.y * 9.0 ) * 0.16 * aEck.z * u, u * aEck.z, -0.35 * u * u * aEck.z ); g *= 0.35 + 1.1 * u; a = smoothstep( 0.0, 0.12, u ) * smoothstep( 0.95, 0.2, u ) * 0.6; }
+          if ( vN == 0 || vN == 5 ) { float u = fract( aBew.y + uWind * aBew.w ); vU = u + aBew.y * 7.0; p += vec3( sin( u * 5.0 + aBew.y * 9.0 ) * 0.16 * aEck.z * u, u * aEck.z, -0.35 * u * u * aEck.z ); g *= 0.35 + 1.1 * u; a = smoothstep( 0.0, 0.12, u ) * smoothstep( 0.95, 0.2, u ) * 0.6; }
           else if ( vN == 1 ) a = 0.88 + 0.12 * sin( uWind * 2.0 + aBew.y );
           else if ( vN == 2 ) a = step( fract( uWind * aBew.w + aBew.y ), 0.5 );
           vF = vec4( color, a ); vec4 v;
@@ -122,7 +124,7 @@ export class Dunst {
           gl_Position = projectionMatrix * v; }`,
       fragmentShader: `varying vec2 vE; varying vec4 vF; varying float vU; flat varying int vN;
         void main() { float d = length( vE ), a; vec3 c = vF.rgb;
-          if ( vN == 0 ) { float w = atan( vE.y, vE.x ), r = d + 0.09 * sin( w * 5.0 + vU * 3.0 ) + 0.05 * sin( w * 3.0 - vU * 5.0 ); a = smoothstep( 0.9, 0.62, r ) * vF.a; c *= mix( 0.72, 1.0, smoothstep( -0.25, 0.15, vE.y - vE.x * 0.4 ) ); a *= smoothstep( 2.0, 6.0, 1.0 / gl_FragCoord.w ); gl_FragColor = vec4( c * a, a ); }
+          if ( vN == 0 || vN == 5 ) { float w = atan( vE.y, vE.x ), r = d + 0.09 * sin( w * 5.0 + vU * 3.0 ) + 0.05 * sin( w * 3.0 - vU * 5.0 ); a = smoothstep( 0.9, 0.62, r ) * vF.a; c *= mix( 0.72, 1.0, smoothstep( -0.25, 0.15, vE.y - vE.x * 0.4 ) ); a *= vN == 5 ? smoothstep( 0.25, 0.9, 1.0 / gl_FragCoord.w ) : smoothstep( 2.0, 6.0, 1.0 / gl_FragCoord.w ); gl_FragColor = vec4( c * a, a ); }
           else if ( vN == 4 ) { vec2 q = vec2( vE.x * 0.42, 0.5 + 0.5 * vE.y ), k = abs( q - vec2( 0.0, 0.72 ) ); a = 0.62 * max( smoothstep( 0.028, 0.018, abs( q.x ) ) * step( q.y, 0.72 ), smoothstep( 0.262, 0.25, k.x + k.y ) ); gl_FragColor = vec4( c * a, a ); }
           else if ( vN == 3 ) { a = 0.55 * smoothstep( 1.0, 0.2, d ); gl_FragColor = vec4( c * a, a ); }
           else { a = pow( max( 0.0, 1.0 - d ), 2.0 ) * vF.a; gl_FragColor = vec4( c * a, 0.0 ); }

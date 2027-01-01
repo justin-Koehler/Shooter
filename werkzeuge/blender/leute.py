@@ -287,7 +287,8 @@ def kommissar():
 def modelle():
     import leute_buerger as B
     from leute_story import PERSONEN
-    return [techniker, polizist, kommissar] + B.BUERGER + PERSONEN
+    from leute_gala import GALA
+    return [techniker, polizist, kommissar] + B.BUERGER + PERSONEN + GALA
 
 
 def main():
@@ -303,8 +304,10 @@ def main():
         L.ausgabe(wurzeln, os.path.join(os.environ.get('SCHMIER', '/tmp'), 'leute_probe.glb'))
     else:                                          # die Menge in leute.glb (klein gehalten), die eigens gekleideten in story.glb
         from leute_story import PERSONEN
-        eigene = {f.__name__ for f in PERSONEN}
-        L.ausgabe([w for w in wurzeln if w.name not in eigene], ZIEL)
+        from leute_gala import GALA
+        eigene, abend = {f.__name__ for f in PERSONEN}, {f.__name__ for f in GALA}
+        L.ausgabe([w for w in wurzeln if w.name not in eigene | abend], ZIEL)
+        L.ausgabe([w for w in wurzeln if w.name in abend], os.path.join(os.path.dirname(ZIEL), 'gala.glb'))
         L.ausgabe([w for w in wurzeln if w.name in eigene], os.path.join(os.path.dirname(ZIEL), 'story.glb'))
     if '+bild' in sys.argv or nur:
         import leute_bild
