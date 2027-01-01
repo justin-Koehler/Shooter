@@ -125,7 +125,7 @@ export class Handel {
     this.o.toene.kaffee();
   }
   // money for legal work; the amount shows after whatever the game says first
-  lohn(n, spaeter = 3) { if (!belohne(this.s, n)) return; this.sichere(); this.o._spaeter(spaeter, () => { this.o.d.anzeige.hinweis(this.o.d.handy ? `+${c(n)}` : `+${c(n)} · J: phone · I: bag`, 2.6); this.o.d.klang.sammeln(); }); }
+  lohn(n, spaeter = 3) { if (!belohne(this.s, n)) return; this.sichere(); if (spaeter !== null) this.o._spaeter(spaeter, () => { this.o.d.anzeige.hinweis(this.o.d.handy ? `+${c(n)}` : `+${c(n)} · J: phone · I: bag`, 2.6); this.o.d.klang.sammeln(); }); }
   abschuss(g) {
     const id = fundBeiRoboter(Math.random(), !!g.boss); if (!id) return;
     finde(this.s, id); this.sichere(); this.o.d.anzeige.hinweis(`Loot: ${BEUTE[id].name}`, 1.6);
