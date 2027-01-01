@@ -21,6 +21,7 @@ import * as GALA from '../quelle/gala.js';
 import * as GOD from '../quelle/godcomplex.js';
 import { stimmKey } from '../quelle/stimme.js';
 import { WACHE_ZEILEN } from '../quelle/erste_wache.js';
+import { STRASSE_ZEILEN } from '../quelle/erste_strasse.js';
 import { GESPRAECH, SCAN } from '../quelle/offenzug.js';
 import { WARNUNGEN } from '../quelle/erste_grenze.js';
 import { SAETZE as SCHLUSS } from '../quelle/neues_brooklyn.js';
@@ -79,7 +80,7 @@ export function figurenZeilen() {
     for (const v of Object.values(o)) geh(v);
   };
   geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN]);
-  for (const [wer, text] of [...raubZeilen(), ...FEST, ...RETTUNG, ...WACHE_ZEILEN, ...RISS, ...Object.values(NACHRISS), ...Object.values(HOLLOW)]) dazu(wer, text);
+  for (const [wer, text] of [...raubZeilen(), ...FEST, ...RETTUNG, ...WACHE_ZEILEN, ...STRASSE_ZEILEN, ...RISS, ...Object.values(NACHRISS), ...Object.values(HOLLOW)]) dazu(wer, text);
   for (const [, wer, text] of SAETZE) dazu(STIMME[wer], text);
   for (const [held, liste] of Object.entries(TAETIG)) for (const [, text] of liste) dazu(held, text);
   for (const h of Object.values(HILFEN)) dazu('echo', h.satz);

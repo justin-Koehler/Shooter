@@ -145,6 +145,9 @@
   #t-kraft { display: none; width: 56px; height: 56px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(122px, calc(env(safe-area-inset-bottom) + 108px)); border-color: #ff8a2a; font-size: 12px; }
   /* Heldenwahl */
   #m-helden { width: min(1180px, 96vw); }
+  #z-vorschau { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; background: rgba(12, 14, 20, 0.72); border: 2px solid var(--gelb); }
+  #z-vorschau[hidden], #z-beitritt[hidden] { display: none; } #z-beitritt { display: flex; flex-direction: column; gap: inherit; }
+  #z-vname { font: italic 900 22px/1.1 var(--schrift); text-transform: uppercase; }
   #z-codebox { display: none; margin: 6px 0 10px; } #m-zusammen.verbunden #z-codebox:has(#z-code:not(:empty)) { display: block; }
   #z-codebox span { display: block; font-size: 12px; letter-spacing: .2em; opacity: .7; text-transform: uppercase; }
   #z-code { display: block; font-size: 46px; letter-spacing: .18em; color: var(--gelb); user-select: all; }
@@ -502,6 +505,7 @@ body.handy #k-fps { display: none; }
     <button data-a="helden"><b>Heroes</b></button>
     <button data-a="sammlung"><b>Collection</b></button>
     <button data-a="training"><b>Training</b></button>
+    <button data-a="zusammen"><b>Play together</b></button>
     <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="spielen">Arcade</button><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button class="leise" data-a="neues">Patch Notes</button></div>
   </nav>
   <nav class="tafel" id="m-spielen">
@@ -510,7 +514,7 @@ body.handy #k-fps { display: none; }
       <button class="modus story" data-a="mission01"><span><b>Day One</b><em>The Refused Order</em><small id="i-lockdown">Break the door, drink the fire, get everyone out</small></span></button>
       <button class="modus frei" data-a="frei"><span><b>Sightseeing</b><em>All of Brooklyn</em><small>No missions, no enemies. U: fly over the city</small></span></button>
       <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
-      <button class="modus koop" data-a="zusammen"><span><b>Infinity Online</b><em>Two heroes, one fracture</em><small>Invite a friend with a link. No account needed</small></span></button>
+      <button class="modus koop" data-a="zusammen"><span><b>Together</b><em>Play together</em><small>Your city or Infinity with friends. No account needed</small></span></button>
     </div>
     <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="arcade"><b>More fights</b><small>Lockdown, AEGIS Trial, AEGIS Patrol</small></button><button id="b-lockdown-neu" data-a="mission01-neu"><b>Restart Day One</b><small>Erases the checkpoint</small></button></div>
   </nav>
@@ -531,15 +535,18 @@ body.handy #k-fps { display: none; }
   <nav class="tafel seite" id="m-neues"><h2>Patch Notes</h2><div id="n-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="mensch"></span><span class="titel"></span><span class="kraefte"></span><span class="wechsel"></span></div></aside>
   <nav class="tafel" id="m-zusammen">
-    <h2>Infinity Online</h2>
+    <h2>Play together</h2>
     <p id="z-held"></p>
+    <div id="z-vorschau" hidden><b id="z-vname"></b><small id="z-vinfo"></small><div class="wahl" id="z-helden"></div></div>
+    <button class="haupt" id="z-rein" data-a="komm" style="display:none"><b>Join</b><small>Step through the rift</small></button>
     <button class="haupt" id="z-start" data-a="infinity" style="display:none"><b>Start Infinity</b><small>For both of you</small></button>
-    <button class="haupt" id="z-wirt" data-a="wirt"><b>Host a game</b><small>Get a link for a friend</small></button>
+    <button class="haupt" id="z-wirt" data-a="wirt"><b>Host a private game</b><small>Get a code and a link for up to three friends</small></button>
+    <button class="haupt" id="z-stadt" data-a="frei" style="display:none"><b>Explore the city</b><small>Friends can drop in any time</small></button>
     <div id="z-codebox" title="Click to copy the link"><span>Your code – click to copy the link</span><b id="z-code"></b><small id="z-link"></small></div>
-    <div class="reihe"><label for="z-eingabe">Code</label><input id="z-eingabe" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABCDE"></div>
-    <button data-a="beitreten"><b>Join with code</b><small>Play in a friend’s run</small></button>
+    <button class="klein" id="z-kopiere" data-a="kopiere"><b>Copy code</b></button>
+    <div id="z-beitritt"><div class="reihe"><label for="z-eingabe">Code</label><input id="z-eingabe" maxlength="200" autocomplete="off" spellcheck="false" placeholder="ABC-DEF"></div><button data-a="beitreten"><b>Join with code</b><small>Play in a friend’s world</small></button></div>
     <div id="z-status"></div>
-    <button class="klein" data-a="trennen"><b>Leave</b></button>
+    <button class="klein" id="z-trennen" data-a="trennen"><b>Leave session</b></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
   <nav class="tafel" id="m-helden"><div id="h-tafeln"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
@@ -572,6 +579,8 @@ body.handy #k-fps { display: none; }
     <h2>Pause</h2>
     <p id="p-lauf"></p>
     <button class="haupt" data-a="weiter"><b>Resume</b></button>
+    <button id="p-einladen" data-a="einladen"><b>Invite friends</b><small>Open this world, without leaving it</small></button>
+    <button id="p-verlassen" data-a="verlassen" style="display:none"><b>Leave session</b></button>
     <button id="b-abbrechen" data-a="abbrechen"><b>Abort mission</b><small>Back to the free city</small></button>
     <button data-a="schwierig"><b>Difficulty</b><small id="p-schwer"></small></button>
     <button data-a="einstellungen"><b>Settings</b></button>

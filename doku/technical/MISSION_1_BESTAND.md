@@ -21,25 +21,27 @@ Das deckt sich mit den 4:07 in Abschnitt 18: PR 322, 328 und 332 waren darin sch
 
 **Lesart:** Die Pakete unten machen die Welt dichter, aber wer geradeaus läuft, erreicht 8:15 damit nicht. Pflicht und länger werden vor allem der Spind (3,6 s) und neue Sätze. Mehr geht nur über längere Wege oder Pflichtschritte, die Justin nicht verlangt. Nach Paket I neu messen.
 
+Nach Paket I (Stimmen) gerechnet: 4:08 mit Intro. Die neuen Stimmen verlängern kaum, die Zeilen laufen nebenher. Abnahme: [reports/qa/mission-1-abnahme.md](../../reports/qa/mission-1-abnahme.md).
+
 ## Szene für Szene
 
 | Abschnitt | Stand | Vorhanden | Fehlt |
 |---|---|---|---|
-| 5 Intro | teilweise | fünf Einstellungen, Tropfen, Tasse, Dose, Zeilen mit Stimme, Delle am Tor, Alarm, Übergang ohne Schnitt, überspringbar | Ruiz in Shot 4 (heute sagt Diaz „Jonas.“ und steht dort); versetzte Reaktionen der Mannschaft, Warnleuchten; Jonas im dunkelblauen Shirt statt Jacke; echte Finger; Einblendung prüfen |
-| 6 Spind und Ausrüstung | teilweise | Ziel am Spind, Funk Ruiz und Jonas | 3,6-s-Ablauf mit Spindtür, Jacke, Handschuhen, Axt mit Gewicht; Variante „Kaffee war sowieso kalt“; Lichtreflex |
-| 6.1 Optionales | teilweise | Kaffee, Dose, Foto, Karte, Diaz als Zeilen an den richtigen Orten | Schluck und Schütteln; Foto heranholen, höher aufgelöst, Chen mit geschlossenen Augen; Karte mit Straßennamen; Diaz’ dritter Satz |
-| 6.2 Zurufe und Gruß | vorhanden | 12 s, 35 s, Handgruß | Nicken des Kollegen |
+| 5 Intro | weitgehend (Paket A) | fünf Einstellungen, Zeilen mit Stimme, Ruiz am Tor, versetzte Reaktionen beim Alarm, Warnlicht am Boden | Jonas im dunkelblauen Shirt statt Jacke (Paket G); echte Finger an der Dose; Griff zur Fahrzeugtür |
+| 6 Spind und Ausrüstung | gebaut (Paket A) | 3,6-s-Ablauf mit Spindtür, Jacke, Handschuhen, Axt; Variante „Kaffee war sowieso kalt“; Lichtreflex | Urteil von Justin |
+| 6.1 Optionales | gebaut (Paket A) | Tasse und Dose in der Hand, Foto nah und schärfer mit blinzelndem Chen, Karte mit Straßennamen, Diaz’ dritter Satz | Urteil von Justin |
+| 6.2 Zurufe und Gruß | vorhanden | 12 s, 35 s, Handgruß, Nicken | |
 | 3 Wache außen | gebaut (Paket H) | Backstein, zwei Tore, Neun (auch auf Kartoffel), Schlauchturm, Flagge, Blumen, Bank, Kinderbild, Glocke, Stahlschutz an den Toren, Feuerleiter, Fahrräder, Klimaanlagen, Regenrinnen, Leitungen, Kamera, alte Beschriftung; violetter Fleck erst nach dem Riss | Feinere Fassadentiefe nach Urteil |
-| 3 Wache innen | gebaut (Paket H) | dazu an Jonas’ Spind Aufkleber, Lampen-Zettel, Handschuh, Axt mit Griffband; Kartenspiel, vertrocknete Pflanze, Zettel am Tor, Büro Ruiz, kühles Licht an den Spinden | Die Tafel mit den Vermissten und Kerzen an der Ostwand steht schon **vor** dem Riss da (nicht angefasst) |
-| 7 Weg | teilweise | Engine 9 fährt mit Blaulicht und Sirene, Radlerin mit Lieferwagen, Hund am Imbiss, Schulkinder, Musiker, Arbeiter mit Funken, Zug, Rauchsäule, Alvarez mit zwei Sätzen | Belichtungsübergang; Kollege im Fenster, Federn; Ruf der Radlerin; dritter Satz Alvarez; Sätze der Arbeiter und HELIOS-Bildschirm darüber; Zugschatten auf Händen und Weg |
-| 8 Unfall | teilweise | Wagen mit Airbag, Tür, Scheiben, Spuren, Kisten, Daniel, Kollege | Lieferfahrzeug mit Fahrer am Bordstein, filmende und zurückhaltende Passanten, Polizist, Ruiz vor Ort, verlorener Schuh, Daniels Handabdruck und erste Sätze |
-| 9, 10 Feuer | teilweise | Hydrant, Wasserstrahl, Sand, Kisten an den genannten Orten; gemaltes Feuer | Dampf, nasser Lack und Ruß im Verlauf, fünf Stufen beim Löschen, Glut, Spritzer, Sack mit Verformung und Staub, Brandgeräusch nimmt je Stelle ab, Atmung |
-| 11 Axt | teilweise | vier Treffer, Beulen, Scherben, Funken, Wackeln, Rahmen | fünf Schlagphasen mit Halt beim Treffer, Daniel zieht den Kopf zurück, Kollege wechselt die Stellung, Ton je Stufe |
-| 12 Zweimal klopfen | weitgehend | Ablauf, 3-s-Fenster, Erinnerung, Hände, Dialog | eigenes Klopfgeräusch zum Wiederverwenden (zwei Stärken, 3 bis 5 dB Absenken), Kamera sinkt, Daniel schaut herüber |
-| 13 Daniel | weitgehend | 1,6 s Ziehen, Stützen mit 40 bis 58 %, Gespräch, Sanitäterin, Speicherstand | paarweise Bewegung mit festen Kontaktpunkten, Übergabe mit Hand am Arm, „Danke, Jonas“ und die Antwort; spätere Wiederbegegnungen (eigene Missionen) |
-| 14 Ruhe | teilweise | Dose von Diaz, Sanitäterin, Junge mit Kranich, atmendes Wandbild | Aufräumen, Polizei gibt Spur frei, Hund an Pfütze, Tropfen, Taube, Engine im Leerlauf; Kranich fliegen und fangen; Graffiti in Marisols Handschrift (Augen, Stern, Krone) an Backstein |
-| 15 Letzter Moment | teilweise | Reyes, Ruiz und Jonas als Funk | Stadtbildschirm mit Live-Bild und Uhr 08:41/08:42, Ruiz neben Jonas, Zug, Frau Alvarez, Radiorauschen, tiefer Ton, Dose senken |
-| 16 Ton und Musik | weitgehend (Paket F, ungehört) | Stadtklang, Schleifen für Wache (Jonas-Motiv), Weg, Unfall, Daniel; Rücknahme beim Klopfen; Lagen verstummen nacheinander; Geräusche für Spind, Tasse, Dose, Foto, Kranich | Klopfgeräusch mit Absenken (Paket D) |
+| 3 Wache innen | gebaut (Paket H, A) | dazu an Jonas’ Spind Aufkleber, Lampen-Zettel, Handschuh, Axt mit Griffband; Kartenspiel, vertrocknete Pflanze, Zettel am Tor, Büro Ruiz, kühles Licht an den Spinden |  |
+| 7 Weg | weitgehend (Paket B, von Hand ungeprüft) | Belichtung am Tor, Staub, Zeitung; Engine 9 mit Lenkung, Federn, Kollege im Fenster, Blaulicht am Boden; Radlerin mit Fahrertür, Klingel, Ruf, Schulterblick; Alvarez richtet sich auf, dritter Satz; Arbeiter mit Sätzen unter HELIOS-Schild; Zugschatten | kühles Licht und Dunst unter der Hochbahn, Lichtkante an den Handschuhen, Pfützen |
+| 8 Unfall | weitgehend (Paket C, 1.1.) | Wagen, Lieferwagen mit Ladung, Fahrer am Bordstein, filmende und zurückhaltende Passanten, Polizist, Ruiz, Schuh, Daniel hinter der Scheibe mit Handabdruck und ersten Worten | Daniels erhobene Hand als Bewegung; Passanten weichen vor dem Feuer |
+| 9, 10 Feuer | weitgehend (Paket C, 1.1.) | Dampf, nasser Lack und Ruß im Verlauf, Glut, Spritzer, Sack mit Bewegung und Staub, Knistern je Brandstelle leiser, Atmung, Kiste hebt sich vom Boden | Stofffalten am Sack, Pfützen auf dem Wagen, Handschuhe im Feuerschein eigens abgestimmt |
+| 11 Axt | weitgehend (Paket D, 1.1.) | vier Treffer, fünf Schlagphasen mit Halt, Lack, Beulen, Glas, Knarzen, Knacken, Rahmen senkt sich, Daniel zieht den Kopf zurück, Kollege rückt nach | schwerer Hieb hat dieselbe Bewegung wie der leichte |
+| 12 Zweimal klopfen | gebaut (Paket D, ungehört) | eigenes Geräusch `klopfklang.js` (zwei Stärken, Welt 4 dB leiser), Blick sinkt, Daniel schaut herüber | Urteil über den Klang |
+| 13 Daniel | weitgehend (Paket D) | Ziehen in Schritten, Blick zurück zum Wagen, Sanitäterin kommt entgegen, Hand am Arm, „Thanks, Jonas“ | feste Kontaktpunkte zweier Körper; Wiederbegegnungen |
+| 14 Ruhe | gebaut (Paket E, von Hand ungeprüft) | Aufräumen, freie Spur, Hund an Pfütze, Tropfen, Taube, Radlerin fährt weiter, Musiker setzt wieder ein, Engine im Leerlauf, Kranich fliegt, Kreidezeichnung mit Augen | Urteil von Justin |
+| 15 Letzter Moment | gebaut (Paket E, von Hand ungeprüft) | Stadtbildschirm live mit 08:41/08:42, Ruiz mit Kaffee neben Jonas, Diaz verstaut, Frau Alvarez geht, Rauschen und tiefer Ton, Jonas senkt die Dose | Züge fahren nach Fahrplan, keiner wird eigens ins Bild geholt |
+| 16 Ton und Musik | weitgehend (Paket F, ungehört) | Stadtklang, Schleifen für Wache (Jonas-Motiv), Weg, Unfall, Daniel; Rücknahme beim Klopfen; Lagen verstummen nacheinander; Geräusche für Spind, Tasse, Dose, Foto, Kranich | – |
 | 4 Figuren | teilweise | Diaz, Ruiz mit eigenem Kopf, Chen nur im Intro, Alvarez | Chen im Spiel auf der Bank, Körpersprache Ruiz und Diaz, Daniel und Sanitäterin als eigene Gesichter |
 
 ## Arbeitspakete

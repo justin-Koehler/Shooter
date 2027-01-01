@@ -83,11 +83,11 @@ function gelaender(f, a, b, y, r) {   // green iron railing with balusters
   });
 }
 
-export function baueRest(zelle, schilder, glas, bilder, tafeln, nachRiss) {
+export function baueRest(zelle, schilder, glas, bilder, tafeln, nachRiss, nachBilder) {
   const r = lcg(12);
   // street lamps, hydrants and fruit stands can break: bruchbild.js draws them
   baueStation(zelle, schilder, bilder, glas, gelaender, r);
-  baueWache(zelle, schilder, bilder, tafeln, nachRiss);
+  baueWache(zelle, schilder, bilder, tafeln, nachRiss, nachBilder);
   // --- cover: concrete barriers, containers, scaffold
   for (const [x, z, a] of SPERREN) zelle(x, z).in(x, 0, z, -a, (f) => { const c = F('#c8c1b2'), b = 1.6; for (const s of [1, -1]) { f.quad([-b, 0, s * 0.35], [b, 0, s * 0.35], [b, 0.32, s * 0.33], [-b, 0.32, s * 0.33], c, S.putz, [0, 0, s]); f.quad([-b, 0.32, s * 0.33], [b, 0.32, s * 0.33], [b, 0.55, s * 0.16], [-b, 0.55, s * 0.16], F('#c8c1b2', 1.15), S.putz, [0, 1, s]); f.quad([-b, 0.55, s * 0.16], [b, 0.55, s * 0.16], [b, 1.15, s * 0.12], [-b, 1.15, s * 0.12], c, S.putz, [0, 0, s]); for (let i = 0; i < 5; i++) { const u = -b + 0.35 + i * 0.55; f.quad([u, 0.66, s * 0.152], [u + 0.26, 0.66, s * 0.152], [u + 0.44, 0.98, s * 0.136], [u + 0.18, 0.98, s * 0.136], F('#d8542c'), S.putz, [0, 0, s]); } } f.k(-b, b, 1.12, 1.17, -0.12, 0.12, F('#c8c1b2', 1.25), S.putz); for (const s of [1, -1]) { f.k(s > 0 ? b - 0.01 : -b, s > 0 ? b : -b + 0.01, 0, 1.15, -0.13, 0.13, c, S.putz); f.k(s > 0 ? b - 0.01 : -b, s > 0 ? b : -b + 0.01, 0, 0.35, -0.34, 0.34, c, S.putz); } });
   CONTAINER_B.slice(0, 1).forEach(([x, z, a], i) => zelle(x, z).in(x, BORD, z, a, (f) => { const h = ['#c9582f', '#2f6f9a'][i], c = F(h); f.k(-3, 3, 0, 2.6, -1.25, 1.25, c, S.lack, 'u'); for (let u = -2.8; u < 2.8; u += 0.4) for (const s of [1, -1]) f.k(u, u + 0.2, 0.2, 2.4, s > 0 ? 1.25 : -1.31, s > 0 ? 1.31 : -1.25, F(h, 1.12), S.lack, s > 0 ? 'h' : 'v', 0.02); for (const [p, q] of [[-3.04, -2.86], [2.86, 3.04]]) for (const s of [-1.3, 1.12]) f.k(p, q, 0, 2.64, s, s + 0.18, F(h, 0.8), S.lack, 'u', 0.02); f.k(-3, 3, 2.5, 2.66, -1.3, -1.12, F(h, 0.9), S.lack); f.k(-3, 3, 2.5, 2.66, 1.12, 1.3, F(h, 0.9), S.lack); for (const z2 of [-0.7, -0.25, 0.25, 0.7]) f.k(3, 3.06, 0.1, 2.5, z2 - 0.03, z2 + 0.03, F('#d8d4c8'), S.metall); }));

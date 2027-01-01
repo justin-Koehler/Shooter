@@ -28,6 +28,9 @@ export class Klang {
   // Grafikstufe: Budget, und auf den schwächsten Geräten kein Hall
   stufe(s) { this.mix.stufe(s); if (this.hallIn) this.hallIn.gain.value = s === 'kartoffel' ? 0 : 1; }
 
+  // the world steps back 4 dB for a knock (klopfklang.js); its own node, so the ducking under voices stays as it is
+  absenken(dauer) { if (!this.ctx) return; const t = this.ctx.currentTime, p = this.klopfBus.gain; p.cancelScheduledValues(t); p.setTargetAtTime(0.63, t, 0.01); p.setTargetAtTime(1, t + dauer, 0.12); }
+
   // Lautstärke 0..1
   laut(v) { this.pegel = v; if (this.ctx) this.master.gain.value = v * 0.8; }
 
@@ -46,7 +49,7 @@ export class Klang {
       this.musikBus = neu(this.aus, this.mix.pegel.musik); this.stimmenBus = neu(this.aus, this.mix.pegel.stimmen);
       this.bgm = neu(this.musikBus);   // the boss music below: ducked like the effects
       const [glue, glueTrim] = this._komp(-4, 8, 2.5, 0.008, 0.25);  // slow attack: the transients keep their punch
-      this._fxPegel = glueTrim; this.duckFx = neu(this.aus, glueTrim); this.dumpf = c.createBiquadFilter(); this.dumpf.type = 'lowpass'; this.dumpf.Q.value = 0; this.dumpf.frequency.value = 22000; glue.connect(this.dumpf); this.dumpf.connect(this.duckFx);
+      this.klopfBus = neu(this.aus); this._fxPegel = glueTrim; this.duckFx = neu(this.klopfBus, glueTrim); this.dumpf = c.createBiquadFilter(); this.dumpf.type = 'lowpass'; this.dumpf.Q.value = 0; this.dumpf.frequency.value = 22000; glue.connect(this.dumpf); this.dumpf.connect(this.duckFx);
       this.fx = neu(glue);
       const hall = c.createConvolver(); hall.normalize = false; hall.buffer = this._hallImpuls(c); hall.connect(this.fx);
       this.hallIn = neu(hall, this.mix.budget === BUDGET.kartoffel ? 0 : 1);

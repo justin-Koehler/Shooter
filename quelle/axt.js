@@ -10,6 +10,8 @@ export const AXT = {
   ziehen: 0.3,
   leicht: { dauer: 0.38, treffer: 0.14, schaden: 115, reichweite: 3.4, kegel: 0.95, stoss: 7 },
   schwer: { dauer: 0.9, treffer: 0.55, schaden: 320, radius: 4.6, stoss: 16 },
+  // the light blow on the car door (rettung.js), slow enough to see: wind up, accelerate, hit at 430 ms, hold, recoil
+  tuerhieb: { dauer: 0.9, treffer: 0.43, tuer: true },
   wechselSchwelle: 0.045,   // mouse flick (radians of look) that changes the stance
   parade: 0.3,              // switching into the right direction this short before the hit parries
   konter: 1.8,              // stagger after a parry; the next strike hits double
@@ -51,7 +53,7 @@ export class Axt {
     this.summeX = this.summeX * 0.8 + (e.bx || 0); this.summeY = this.summeY * 0.8 + (e.by || 0);
     if (!this.schlag) { const r = richtungAus(this.richtung, this.summeX, this.summeY); if (r !== this.richtung) { this.richtung = r; this.wechselUhr = 0; this.summeX = 0; this.summeY = 0; } }
     if (this.schlag) {
-      const s = this.schlag, A = AXT[s.art];
+      const s = this.schlag, A = s.A;
       s.t += dt;
       if (!s.getroffen && s.t >= A.treffer) { s.getroffen = true; aus.push({ typ: 'schlag', art: s.art, richtung: s.richtung, doppelt: this.konter > 0, kette: s.kette, mal: s.art === 'leicht' ? AXT.kette.mal[s.kette] : 1 }); if (this.konter > 0) this.konter = 0; }
       if (s.t >= A.dauer) { this.schlag = null; this.seitEnde = 0; }
@@ -59,7 +61,8 @@ export class Axt {
       const art = e.schwer ? 'schwer' : 'leicht';
       // a chain: light strikes that follow each other within the window count up (1, 2, 3 – the third hits hardest), any pause or a heavy resets it
       this.kette = art === 'leicht' && this.seitEnde <= AXT.kette.fenster ? Math.min(this.kette + 1, AXT.kette.mal.length - 1) : 0;
-      this.schlag = { art, richtung: this.richtung, t: 0, getroffen: false, kette: art === 'leicht' ? this.kette : 0 };
+      const A = e.tuer && art === 'leicht' ? AXT.tuerhieb : { ...AXT[art], tuer: !!e.tuer };
+      this.schlag = { art, A, richtung: this.richtung, t: 0, getroffen: false, kette: art === 'leicht' ? this.kette : 0 };
     }
     return aus;
   }

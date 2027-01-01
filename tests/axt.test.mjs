@@ -35,3 +35,10 @@ test('For Honor (29 Dec): light chain, dodge beats an unblockable, turtling coun
   assert.equal(a.abwehr('oben', true), 'ausgewichen');
   lauf(a, 1); a.blocks = 0; a.abwehr('oben'); a.abwehr('oben'); assert.equal(a.blocks, 2);
 });
+
+test('on the car door the light blow is slow: it lands after 430 ms', () => {
+  const a = new Axt();
+  a.schritt(0.01, { leicht: true, tuer: true });
+  assert.equal(a.schritt(0.4, {}).length, 0);
+  assert.equal(a.schritt(0.05, {})[0].typ, 'schlag');
+});

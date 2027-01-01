@@ -31,7 +31,7 @@ test('loading a checkpoint goes on with the next step and the weapons of that mo
 
 test('what stands there after the rescue is rebuilt from the events before CP03', () => {
   const { nr } = punkte[2], was = FIRST.schritte.slice(0, nr + 1).flatMap((s) => s.ereignis || []).map((e) => e.was);
-  assert.deepEqual(was, ['wache', 'autobrand', 'strasse', 'vorher', 'leben', 'autoaus', 'tueroffen', 'daniel']);
+  assert.deepEqual(was, ['wache', 'autobrand', 'strasse', 'vorher', 'leben', 'kaffee', 'autoaus', 'tueroffen', 'daniel']);
 });
 
 test('a save whose step is no safe point any more falls back to the one before', () => {
