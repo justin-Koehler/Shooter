@@ -3,6 +3,7 @@
 // and takt(S, dt) every step of the open world if it needs one.
 import { RETTUNG } from './rettung.js';
 import { WACHE_EREIGNISSE, wacheTakt } from './erste_wache.js';
+import { STRASSE_EREIGNISSE, strasseTakt } from './erste_strasse.js';
 
 export const FIRST = {
   id: 'first', nummer: 1, titel: 'First Response', unter: 'Brooklyn · 17 October 2034 · 08:34', kapitel: 1, stadt: 'brooklyn', start: [40.5, 34], zeit: 'gold', himmel: 'prolog', tipper: 'ruiz',
@@ -10,7 +11,7 @@ export const FIRST = {
   schritte: [
     { typ: 'sicher', cp: 'CP01' },   // control in the station (vorgaben/erste-20-minuten.md, section 25)
     { typ: 'tue', zuruf: true, waffen: 'keine', orte: [['nimm', 32.9, 49, 'Take your gear']], text: 'Get ready: your gear is in your locker', ereignis: [{ was: 'wache' }] },
-    { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }, { was: 'vorher' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
+    { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }, { was: 'vorher' }, { was: 'leben' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
     { typ: 'sicher', cp: 'CP02' },   // at the crash site
     ...RETTUNG,   // flames, door, driver (rettung.js)
     { typ: 'sicher', cp: 'CP03', ereignis: [{ was: 'daniel' }] },   // the driver is free
@@ -27,9 +28,10 @@ export const FIRST = {
 };
 
 export const ERSTE_FIRST = {
-  takt: wacheTakt,
+  takt(S, dt) { wacheTakt(S, dt); strasseTakt(S); },
   ereignisse: {
     ...WACHE_EREIGNISSE,
+    ...STRASSE_EREIGNISSE,
     autobrand(S, e) { const d = S.d, B = S.bild; const [x, z] = e.ort; const g = (e.dreh || 0) - Math.PI / 2; B.unfall(x, z, g, 'dauer', 3); const k = { x0: x - 1.3, x1: x + 1.3, z0: z - 1.9, z1: z + 1.9, y0: 0, y1: 1.4 }; d.raum.dazu(k); S.kasten = k; },
     autoaus(S, e, still) { const B = S.bild; const w = B.wagen; if (w) { w.zustand(5); if (still) w.feuer.s = 0; } },
   },
