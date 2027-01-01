@@ -41,8 +41,9 @@ function zucken(fig, t) {
 }
 
 // the same figure as an enemy (kampfbild.js: front +x, joints in teil, moves in userData.pose)
-function alsGegner(fig) {
-  const o = new THREE.Group(), T = teile(fig); fig.position.set(0, 0, 0); fig.rotation.set(0, Math.PI / 2, 0); o.add(fig); o.teil = T;
+export function alsGegner(fig) {
+  const o = new THREE.Group(), T = teile(fig); fig.isLOD = false; fig.isGroup = true;   // no far version (fernfigur.js): the battle picture swaps materials and would leave the late mesh without one
+  fig.position.set(0, 0, 0); fig.rotation.set(0, Math.PI / 2, 0); o.add(fig); o.teil = T;
   o.userData.eigen = true;
   let t = 0;
   o.userData.pose = (g, b, dt) => {

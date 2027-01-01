@@ -70,6 +70,14 @@ export function jagdFigur() {
   const o = new THREE.Group(), d = baueDrohne(); o.teil = {}; o.userData.eigen = true;
   if (!d) return o;   // tests in Node: no model
   d.rotation.y = Math.PI / 2; d.position.y = 0.35; d.scale.setScalar(1.5); o.add(d);   // larger than life, to be seen and hit
-  o.userData.tick = (dt, g) => { d.angriff(!!(g.angelegt || g.salve > 0)); if (!(g.starr > 0)) d.drehe(dt); };
+  d.rotation.order = 'YXZ';
+  o.userData.tick = (dt, g) => {
+    d.angriff(!!(g.angelegt || g.salve > 0)); if (g.starr > 0) return;
+    d.drehe(dt);
+    // it leans into its flight: nose down when it comes at you, banked when it circles or darts
+    const s = Math.sin(g.gier), c = Math.cos(g.gier), vor = -(g.vx || 0) * s - (g.vz || 0) * c, rechts = (g.vx || 0) * c - (g.vz || 0) * s, f = Math.min(1, 8 * dt);
+    d.rotation.x += (Math.max(-0.45, Math.min(0.45, vor * 0.06)) - d.rotation.x) * f;
+    d.rotation.z += (Math.max(-0.7, Math.min(0.7, rechts * 0.08)) - d.rotation.z) * f;
+  };
   return o;
 }
