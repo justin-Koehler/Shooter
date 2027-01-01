@@ -351,6 +351,7 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
         for t in L: [z[k].append(t[k]) for k in ('V', 'N', 'uv')]; z['T'].append(t['T'] + o); o += len(t['V'])
         z = {k: np.concatenate(v) for k, v in z.items()}; z['ao'] = np.ones(len(z['V'])) if art == 'auge' else stufe(-.1, .62, verdeckt(z['V'], z['N'], alles))
         if art == 'haut': z['ao'][len(nr):] = np.concatenate([t.get('ao', np.ones(len(t['V']))) for t in L[1:]]); i = z['ao'][:len(nr)]; m = np.bincount(nr, i, len(V0)) / np.maximum(np.bincount(nr, minlength=len(V0)), 1); m = .5 * m + .5 * (netz(V0, F)._nachbar() @ m); z['ao'][:len(nr)] = m[nr]
+        if art == 'haut_fern': z['ao'] = aus['haut']['ao'][cKDTree(aus['haut']['V']).query(z['V'])[1]]          # selbst gerechnet träfe ein einzelner verdeckter Punkt ein ganzes Dreieck (dunkler Fleck auf Oris Stirn)
         z['formen'] = {n: tuple(np.concatenate([t['formen'][n][a] for t in L]) for a in (0, 1)) for n in formen} if art == 'haut' else {}; aus[art] = z
         if 'haar' in art: z['teil'] = np.concatenate([np.full(len(t['V']), t['name']) for t in L])
         print(art, len(z['T']), 'Dreiecke')

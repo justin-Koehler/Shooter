@@ -1,5 +1,5 @@
 // Gesichtsausdrücke eines Heldenkopfs nebeneinander: node werkzeuge/mimikschau.mjs bild.jpg [glb] [held] [winkel] [ausdrücke] [nah]
-// ausdrücke: Gefühle aus quelle/mimik.js oder Bewegungen wie kiefer:0.5+laecheln_l:1, mit Komma getrennt; leer = alle Gefühle. zu:1 schließt die Lider. nah = Bildausschnitt in m (0.34)
+// ausdrücke: Gefühle aus quelle/mimik.js oder Bewegungen wie kiefer:0.5+laecheln_l:1, mit Komma getrennt; leer = alle Gefühle. zu:1 schließt die Lider. fern = Fernstufe, leicht = naher Kopf auf dem leichten Körper (Kartoffel). nah = Bildausschnitt in m (0.34)
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';

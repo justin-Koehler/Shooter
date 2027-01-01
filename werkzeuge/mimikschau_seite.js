@@ -15,6 +15,9 @@ try {
   for (const n of p.get('namen').split(',')) {
     L.mimik.ruhe(); L.mimik.ist = {}; for (const i in K.formen) L.haut.morphTargetInfluences[i] = 0; L.halt = 0;
     if (L.mimik.gefuehle[n]) L.mimik.zeige(n); else if (n.includes(':')) { const E = Object.fromEntries(n.split('+').map((x) => x.split(':')).map(([a, b]) => [a, +b])); L.halt = E.zu || 0; L.mimik.gefuehle = { ...L.mimik.gefuehle, _: E }; L.mimik.zeige('_'); }
+    { const B = [L.haut, L.auge, L.fernhaut, ...(f.nah || []), ...(f.fern || [])].filter(Boolean), leib = n === 'leicht' || n === 'fern'; for (const x of B) x.onBeforeRender = () => {};   // fern: far stage; leicht: near head on the light body (weak PCs, close up)
+      for (const x of f.nah || []) x.visible = x.userData.art === 'bild' ? !leib : n !== 'fern'; for (const x of f.fern || []) x.visible = x.userData.art === 'bild' ? leib : n === 'fern';
+      if (L.fernhaut) { const w = n === 'fern', S = f.teil.schopf; L.haut.visible = !w; L.fernhaut.visible = w; for (const x of S.children) if (x.isMesh) x.visible = !w; for (const x of f.teil.schopffern.children) x.visible = w; } }
     for (let i = 0; i < 40; i++) L.schritt(0.05, auf);
     r.render(S, k); const c = document.createElement('canvas'); c.width = B; c.height = H; const x = c.getContext('2d'); x.drawImage(r.domElement, 0, 0); x.font = '600 20px sans-serif'; x.fillStyle = '#f3e6d2'; x.fillText(n, 14, 28); c.style.cssText = 'display:inline-block;vertical-align:top'; document.body.append(c);
   }
