@@ -11,7 +11,8 @@ function kabine(f, P, hw, farbe) {
   f.haut(P.map(([x, y]) => Z.map(([z, k]) => [mx + (x - mx) * k, my + (y - my) * k, z * hw])), (i, j) => farbe(P[i][1]), S.lack, -1);
   for (const [j, s] of [[0, -1], [8, 1]]) { const k = Z[j][1], q = P.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k, s * hw]); for (let i = 0; i + 1 < q.length; i++) f.dreieck([mx, my, s * hw], q[i], q[i + 1], farbe((P[i][1] + P[i + 1][1]) / 2 < 1.75 ? 1 : 2), S.lack, [0, 0, s]); }
 }
-export function loeschzug(f, schilder, bilder) {
+// radVon(x, y, z): a form of its own for a wheel, centred on its hub, so that it can turn (engine9.js)
+export function loeschzug(f, schilder, bilder, radVon = null) {
   const fein = !Form.grob;   // Niedrig and Kartoffel: no gauges, wheel nuts, hose coils or ladder braces
   const rot = F(ROT), hell = F(ROT, 1.18), creme = F(CREME), chrom = F(CHROM), dunkel = F(DUNKEL), glas = F('#1d2f3a');
   f.k(-3.55, 3.5, 0.42, 0.72, -0.95, 0.95, dunkel, S.metall, '', 0.05);
@@ -32,7 +33,7 @@ export function loeschzug(f, schilder, bilder) {
     if (fein) f.k(0.52, 1.14, 0.68, 1.32, ...(s > 0 ? [1.225, 1.25] : [-1.25, -1.225]), F('#8f9aa2'), S.metall, '', 0.01); if (fein) f.mit(quer(0, 0, s * 1.25, s), () => { for (const [x, y, r, c] of [[0.66, 1.18, 0.075, CREME], [0.84, 1.18, 0.075, CREME], [1.02, 1.18, 0.075, CREME]]) { f.zyl(x, -s * y, 0, 0.02, r, r, 12, F(GOLD), S.metall); f.zyl(x, -s * y, 0.02, 0.025, r * 0.75, r * 0.75, 12, F(c), S.lack); } for (const x of [0.7, 0.98]) { f.zyl(x, -s * 0.88, 0, 0.1, 0.11, 0.1, 12, F(GOLD), S.metall); f.zyl(x, -s * 0.88, 0.1, 0.12, 0.07, 0.07, 10, dunkel, S.metall); } });
     f.k(-1.3, 1.5, 0.4, 0.5, s > 0 ? 0.95 : -1.3, s > 0 ? 1.3 : -0.95, chrom, S.metall, '', 0.03);
     // wheels: big, cream rims, in round red arches
-    for (const x of [2.42, -2.1]) { const r = 0.53; f.mit(quer(x, r, s * 0.82, s), () => { f.zyl(0, 0, 0, 0.415, r + 0.12, r + 0.12, 24, F('#191a22'), S.stoff, 'o'); f.zyl(0, 0, 0.1, 0.46, r, r - 0.03, 24, dunkel, S.stoff); f.zyl(0, 0, 0.44, 0.475, r * 0.66, r * 0.62, 20, creme, S.lack); f.zyl(0, 0, 0.45, 0.52, r * 0.3, r * 0.24, 12, F(GOLD), S.metall); if (fein) for (let i = 0; i < 8; i++) f.zyl(Math.cos(i * 0.785) * r * 0.46, Math.sin(i * 0.785) * r * 0.46, 0.46, 0.5, 0.035, 0.03, 6, chrom, S.metall); });
+    for (const x of [2.42, -2.1]) { const r = 0.53; f.mit(quer(x, r, s * 0.82, s), () => f.zyl(0, 0, 0, 0.415, r + 0.12, r + 0.12, 24, F('#191a22'), S.stoff, 'o')); const g = radVon ? radVon(x, r, s * 0.82) : f; g.mit(quer(radVon ? 0 : x, radVon ? 0 : r, radVon ? 0 : s * 0.82, s), () => { g.zyl(0, 0, 0.1, 0.46, r, r - 0.03, 24, dunkel, S.stoff); g.zyl(0, 0, 0.44, 0.475, r * 0.66, r * 0.62, 20, creme, S.lack); g.zyl(0, 0, 0.45, 0.52, r * 0.3, r * 0.24, 12, F(GOLD), S.metall); if (fein) for (let i = 0; i < 8; i++) g.zyl(Math.cos(i * 0.785) * r * 0.46, Math.sin(i * 0.785) * r * 0.46, 0.46, 0.5, 0.035, 0.03, 6, chrom, S.metall); });
       for (let i = 0, n = fein ? 12 : 6; i < n; i++) { const p = (k, R) => [x + Math.cos(k / n * Math.PI) * R, r + Math.sin(k / n * Math.PI) * R]; f.stab([...p(i, r + 0.15), s * 1.24], [...p(i + 1, r + 0.15), s * 1.24], 0.09, F(ROT, 1.3), S.lack, 0.16); } }
   }
   // body behind the cab, cream rail, tail

@@ -51,7 +51,7 @@ function markise(f, x0, x1, y, seed) {
     for (let k = 0; k <= K; k++) { G.push([0, 1, 2, 3, 4].map((q) => p(i, q, k))); D.push([0, 1, 2, 3, 4].map((q) => p(i, q, k, 0.035))); }
     f.haut(G, (k, q) => F(c, q === 0 || q === Q - 1 ? 0.9 : 1.02), S.tuch, 1); f.haut(D, () => F(c, 0.55), S.tuch, -1);
     const Z = [[], []]; for (let q = 0; q <= 6; q++) { const v = q / 6, a = p(i, v * Q, K), tief = 0.09 + 0.14 * Math.sqrt(Math.max(0, 1 - (v * 2 - 1) ** 2)); Z[0].push(a); Z[1].push([a[0], a[1] - tief, t + 0.02 + 0.035 * Math.sin(v * PI)]); }
-    f.haut(Z, () => F(c, 0.93), S.tuch, -1); f.haut(Z, () => F(c, 0.6), S.tuch, 1);
+    f.haut(Z, () => F(c, 0.93), S.tuch, -1); f.saum(Z[1].length); f.haut(Z, () => F(c, 0.6), S.tuch, 1); f.saum(Z[1].length);
     for (let q = 0; q < 6; q++) f.stab([Z[0][q][0], Z[0][q][1] - 0.012, t + 0.012], [Z[0][q + 1][0], Z[0][q + 1][1] - 0.012, t + 0.012], 0.028, F(c, 0.72), S.stoff);
   }
   for (const [x, s] of [[x0, -1], [x1, 1]]) { for (let k = 0; k < K; k++) { const a = p(s < 0 ? 0 : n - 1, s < 0 ? 0 : Q, k), e = p(s < 0 ? 0 : n - 1, s < 0 ? 0 : Q, k + 1); for (const o of [s, -s]) f.quad([x, y - h, a[2]], [x, y - h, e[2]], e, a, F(STREIFEN[0], o === s ? 0.85 : 0.55), S.tuch, [o, 0, 0]); } f.stab([x, y - h - 0.06, 0], [x, y - h - 0.02, t], 0.035, F(EISEN), S.metall); }

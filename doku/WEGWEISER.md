@@ -54,6 +54,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
 | Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
 | Wind, Tiere, bewegte Kleinigkeiten | `quelle/stadt_regung.js`, Bewegungsarten in `brooklynriss.js` | |
+| Markisen im Wind (`S.tuch`, Borte `S.saum`); Zug erschüttert Straße, Staub, Tauben am Träger | `bauStoff` in `quelle/brooklynstoff.js`; `quelle/zugbeben.js`, `SITZE` in `stadttauben.js` | |
 | Hunde an der Leine, Ratten; Tauben und Raben | `quelle/stadt_vierbeiner.js`, `stadttauben.js` (Nervensystem `fliegenhirn.js`), Anschluss in `unterwegs.js` | |
 | Häuser je Viertel A1 bis C3 (Backstein, Fenster, Gesims, Sockel) | `quelle/stadt_viertel.js`, Bauteile `brooklynhaus.js` (`fenster`, `kranz`), `stadthaus.js` | `art/ART_BIBLE.md` |
 | Straßenschilder und Straßenmöbel je Viertel (Farbe, Zeichen, Dinge: `VIERTEL`, `MOEBEL`) | `quelle/stadt_viertelzeichen.js` | `art/ART_BIBLE.md` |
@@ -120,7 +121,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen), `erste_sammelpunkt.js` (zwei Verletzte zur Wache); Dauer: `node werkzeuge/dauer.mjs` | `vorgaben/erste-20-minuten.md` |
 | Engine 9 (steht in der Wache, fährt in First Response zum Brand) | `quelle/engine9.js`, Weg `engine9weg.js`, Modell `brooklynloeschzug.js` | |
 | Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |

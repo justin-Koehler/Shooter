@@ -1,6 +1,7 @@
 // Mission 2, Seven Seconds. Data for the machine in kampagne.js and what its events do in the world.
 // A part of the story (offenspiel.js TEILE): ereignisse by name (S: the Offenspiel; still: restoring after a checkpoint),
 // and takt(S, dt) every step of the open world if it needs one.
+import { SAMMEL } from './erste_sammelpunkt.js';
 import { GRENZE } from './erste_grenze.js';
 import { ZUG } from './erster_zug.js';
 import { SCHLUSS } from './neues_brooklyn.js';
@@ -14,8 +15,9 @@ export const SEKUNDEN = {
   schritte: [
     { typ: 'sicher', cp: 'CP05' },   // right after the seven seconds
     { typ: 'szene', szene: 'aufstehen', waffen: 'keine', text: 'Get up', ereignis: [{ was: 'nachriss' }] },   // nach_dem_riss.js
-    { typ: 'tue', waffen: 'axt', orte: [['truemmer', 26, 35.5], ['mensch', 25, 36.6], ['mensch', 34.5, 27.6], ['mensch', 14, 20.4], ['kasten', 10, 27, 'Cut the live wire']], nach: 'wache', text: 'Help the people', ereignis: [{ was: 'truemmerfeld' }],
+    { typ: 'tue', waffen: 'axt', orte: [['truemmer', 26, 35.5], ['mensch', 25, 36.6], ['mensch', 14, 20.4], ['kasten', 10, 27, 'Cut the live wire']], nach: 'wache', text: 'Help the people', ereignis: [{ was: 'truemmerfeld' }, { was: 'verletzte' }],
       dabei: [{ wer: 'ruiz', text: 'Keller! Talk to me! Everybody who can walk, to the station. Everybody else, we carry.' }, { wer: 'funke', text: 'You are all right. Look at me. The station is right there, red doors, go.' }] },
+    { typ: 'szene', szene: 'sammel', waffen: 'keine', ort: SAMMEL, text: 'Two cannot walk. Get them to the station', ereignis: [{ was: 'versammelt' }] },
     { typ: 'sicher' },
     { typ: 'tue', waffen: 'axt', orte: [['feuer', 7.6, 27.6], ['hitze', 5.2, 25]], text: 'The bus shelter is burning, someone is behind it', ereignis: [{ was: 'erwacht' }],
       dabei: [{ wer: 'funke', text: 'No water. No hose. Fine. Then with my hands.' }], tipp: 'Stand in front of the big flame and hold the key. It will not hurt you.' },

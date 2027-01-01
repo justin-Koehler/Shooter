@@ -3,7 +3,7 @@ import { lcg } from './zufallsfolge.js';
 import * as THREE from 'three';
 
 // material numbers (brooklynstoff.js draws them)
-export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13, lackholz: 16, messing: 17, brand: 32 };   // brand: a blind brick wall, painted by brooklynstoff.js (values 32..255 carry width and place along it)
+export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13, lackholz: 16, messing: 17, brand: 32, saum: 31 };   // brand: a blind brick wall, painted by brooklynstoff.js (values 32..255 carry width and place along it); saum: the free hem of cloth, swings in the wind
 const _farben = new Map(), _v = new THREE.Vector3();
 export function F(hex, k = 1) {
   const key = hex + k; let c = _farben.get(key);
@@ -46,6 +46,7 @@ export class Form {
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u = d(G[Math.max(0, i - 1)][j], G[Math.min(n - 1, i + 1)][j]), v = d(G[i][rund && !j ? m - 2 : Math.max(0, j - 1)], G[i][rund && j === m - 1 ? 1 : Math.min(m - 1, j + 1)]), k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = (Math.hypot(...k) || 1) * aus; this._ecke(G[i][j], k.map((q) => q / l), farbe(i, j), st); }
     for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < m; j++) { const a = i0 + i * m + j, b = a + m; if (aus > 0) this.i.push(a, b, b + 1, a, b + 1, a + 1); else this.i.push(a, b + 1, b, a, a + 1, b + 1); }
   }
+  saum(n) { for (let i = this.s.length - n; i < this.s.length; i++) this.s[i] = S.saum; }   // the last n corners hang free
   dreieck(a, b, c, col, st, aus) {   // the quad's empty second half is dropped again
     this.quad(a, b, c, c, col, st, aus); const i = this.i.splice(-6), p = (q) => [0, 1, 2].map((k) => this.p[q * 3 + k]).join(), voll = (t) => new Set(t.map(p)).size === 3; this.i.push(...[i.slice(0, 3), i.slice(3)].filter(voll).flat());
   }

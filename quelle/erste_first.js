@@ -33,7 +33,7 @@ function engineTakt(S, dt) {
   if (!E) return;
   if (a === 'sekunden') E.los(true, S.d.raum);
   else if (a !== 'first') E.heim();
-  E.schritt(dt, S.d.spieler.k);
+  E.schritt(dt, S.d.spieler.k, S.d.klang);
 }
 
 export const ERSTE_FIRST = {

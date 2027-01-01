@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Schwarm, RabenSchwarm, TAUBE } from '../quelle/stadttauben.js';
+import { Schwarm, RabenSchwarm, TAUBE, PLAETZE, SITZE } from '../quelle/stadttauben.js';
+import { zufall } from '../quelle/zufall.js';
 
 const lauf = (s, sek, held = null, je = null) => { for (let t = 0; t < sek; t += 1 / 30) { s.schritt(1 / 30, held); if (je) je(t); } };
 const fliegen = (s) => s.v.filter((v) => v.az === 'fliegt').length;
@@ -46,4 +47,12 @@ test('ravens go up together, circle as a swarm and land at another spot', () => 
 test('a bang sends the ravens up and they circle over whoever made it', () => {
   const s = new RabenSchwarm(5, [[0, 0]]); s.schreck(12, 0); lauf(s, 6, { x: 12, z: 0 });
   assert.equal(fliegen(s), 5); assert.deepEqual([s.ziel.x, s.ziel.z], [12, 0]);
+});
+
+test('pigeons on the steel sit still, flutter up when a train passes and come back to their ledge', () => {
+  const s = new Schwarm(6, PLAETZE, zufall(17), SITZE), sitzer = s.v.filter((v) => v.sitz !== undefined);
+  assert.equal(sitzer.length, 2);
+  lauf(s, 20, { x: sitzer[0].x, z: sitzer[0].z }); for (const v of sitzer) assert.deepEqual([v.az, v.h, v.x, v.z], ['sitzt', 0, ...v.heim]);
+  s.ruckeln(sitzer[0].x + 3, sitzer[0].z); lauf(s, 1); for (const v of sitzer) { assert.equal(v.az, 'fliegt'); assert.ok(v.x < v.heim[0], 'away from the track'); }
+  lauf(s, 40); for (const v of sitzer) assert.deepEqual([v.az, v.h, v.x, v.z], ['sitzt', 0, ...v.heim]);
 });
