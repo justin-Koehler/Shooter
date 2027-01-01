@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Straßenkunst als Einnahme (Justin; `claude/project-thread-oxea5m`; `quelle/wandkunst.js`, `wandkunstspiel.js`, Anschlüsse in `offenspiel.js`, `ansehen.js`, `offen.css`): fertig. **Justin prüft von Hand.** Offen: Gamepad, Fotos (eigener Thread).
 31.12.: Tierlaute, Miso und Spark in Feuerwache 9 (Justin; `claude/project-thread-c99amv`; neu `quelle/tierklang.js`, `quelle/stadt_wachtiere.js`, dazu `stadt_vierbeiner.js`, wenige Zeilen in `unterwegs.js`): fertig. **Justin prüft von Hand** (vor allem den Klang). Offen: Knurren vor dem ersten Riss, Streicheln, Spark beim Einsatzalarm.
 31.12.: Grafik-Umbau Phase 7, Riss: Risswände im Bankraub (Justin; `claude/project-thread-encddi`; `quelle/risswand.js`, `_riss` in `raubzugspiel.js`): fertig. **Justin prüft von Hand** (Bewegung nur als Standbild gesehen). Offen: Riss-Ton, Hollow-Riss in Missionen (`offenbild.js`), Kampfeffekte.
 
