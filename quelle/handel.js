@@ -15,6 +15,7 @@ export const STELLEN = {
   restwert: { ort: [-108, 1.6, 2], text: 'Trade at RESTWERT' },
   automat: { ort: [-110, 4, 1.4], text: 'Cash machine' },
   forma: { ort: [-108.4, -8.65, 1.8], text: 'Shop at FORMA' },
+  greenhouse: { ort: [-137.1, 20.3, 1.8], y: 2.8, text: 'Shop at GREENHOUSE' },
   pixel: { ort: [-115.4, -20.8, 2], text: 'Shop at Pixel & Pappe' },
   // the Meridian Bank (stadt_bank.js): its three counter windows and the two cash machines on the front
   schalter1: { ort: [-21.5, -66.4, 1.3], text: 'Bank counter' },
@@ -23,7 +24,7 @@ export const STELLEN = {
   bankautomat1: { ort: [-23.3, -55.9, 1.1], text: 'Cash machine' },
   bankautomat2: { ort: [-14.4, -55.9, 1.1], text: 'Cash machine' },
 };
-export const stelleBei = (x, z, y = 0) => y < 2.5 && Object.keys(STELLEN).find((id) => { const [a, b, r] = STELLEN[id].ort; return Math.hypot(x - a, z - b) < r; }) || null;
+export const stelleBei = (x, z, y = 0) => Object.keys(STELLEN).find((id) => { const { ort: [a, b, r], y: boden = 0 } = STELLEN[id]; return y < boden + 2.5 && Math.hypot(x - a, z - b) < r; }) || null;
 
 const c = (n) => `${n} ₵`;
 const knopf = (o, w, titel, unter, aus = false) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${unter}</small></span></button>`;
@@ -90,6 +91,7 @@ export class Handel {
         const n = (s.moebel || []).filter((p) => p.id === i).length;
         return knopf('g-moebel', i, `${q.name} · ${c(this.moebelPreis(i))}`, `Delivered to your storage${n ? ` · you have ${n}` : ''}`, s.bar + s.konto < this.moebelPreis(i) || (s.moebel?.length || 0) >= LAGER);
       });
+      if (id === 'greenhouse') innen += spalte('Plants and garden', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'forma') innen += spalte('Designer furniture', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'restwert') {
         innen = spalte('Used furniture', '<p>At home, press X to place it.</p>' + M.join('')) + innen;
