@@ -34,6 +34,9 @@ export function handPose(szene, s, t, nah) {
     const schritt = -Math.abs(Math.sin(t * 3.7)) * 0.025;                                         // his uneven steps pull at both
     return { l: plus(STUETZEN.l, [0, schritt]), r: plus(STUETZEN.r, [0, schritt * 0.6]) };
   }
+  // the hose nozzle (left in front, right at the valve) and what is carried in both arms (unfallbrand.js)
+  if (szene === 'loeschen') return s.hat ? { l: [-0.05, -0.24, -0.62, 0.3, -0.3, 0.4], r: [0.22, -0.26, -0.45, 0.3, -0.1, -0.5] } : null;
+  if (szene === 'bringen') return s.traegt === null || s.traegt === undefined ? null : { l: plus(GRIFFE.l, [-0.03, 0.04]), r: plus(GRIFFE.r, [0.03, 0.04]) };
   // the two handles of the stretcher (helios_kommt.js), low in front of him
   if (szene === 'bahre') {
     if (!s.traegt) return null;

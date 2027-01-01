@@ -23,6 +23,16 @@ const RESTWERT = {
   roehre: m('Tube television', 70, 0.55, 0.42, 0.44, HOLZ, 'klein'), emaille: m('Enamel sign', 35, 0.7, 0.04, 0.5, LACK, 'wand'),
 };
 for (const [id, q] of Object.entries(RESTWERT)) KATALOG[id] = { ...q, laden: 'restwert' };
+// Modern designer pieces: only at FORMA (handel.js), delivered to storage
+const BOUCLE = ['#e8dfcb', '#b8603f', '#7d8f6a', '#26364a'], NUSS = ['#6a4026', '#c99a62', '#2a2422', '#e6ddcc'], MARMOR = ['#ece8e0', '#3a4a44', '#b8806a', '#2a2a30'], GLAS = ['#f4e4c0', '#e8a06a', '#b8d0c0', '#d8b0c8'];
+const FORMA = {
+  bogensofa: m('Curved bouclé sofa', 620, 2.0, 0.9, 0.8, BOUCLE), loungesessel: m('Lounge chair and stool', 390, 0.85, 1.15, 0.95, ['#2a2422', '#a8643a', '#e8dfcb', '#3a5a4a']),
+  marmortisch: m('Marble coffee table', 280, 1.0, 0.6, 0.4, MARMOR), bogenlampe: m('Arc lamp', 240, 1.25, 0.4, 1.95, ['#c9a45a', '#c9d0da', '#23262b', '#b8603f']),
+  sideboard: m('Slatted sideboard', 340, 1.6, 0.45, 0.75, NUSS), rundtisch: m('Pedestal dining table', 220, 1.0, 1.0, 0.75, MARMOR), schalenstuhl: m('Shell chair', 110, 0.5, 0.52, 0.82, BOUCLE),
+  kugellampe: m('Globe lamp', 90, 0.3, 0.3, 0.38, GLAS, 'klein'), vase: m('Sculpture vase', 55, 0.24, 0.24, 0.42, ['#b8603f', '#ece8e0', '#26364a', '#7d8f6a'], 'klein'),
+  spiegel: m('Round mirror', 120, 0.8, 0.05, 0.8, ['#c9a45a', '#23262b', '#6a4026', '#ece8e0'], 'wand'), kunstdruck: m('Large art print', 75, 0.7, 0.04, 0.95, ['#c8502f', '#26364a', '#7d8f6a', '#d8a03a'], 'wand'),
+};
+for (const [id, q] of Object.entries(FORMA)) KATALOG[id] = { ...q, laden: 'forma' };
 export const LAGER = 200;   // pieces one can own, placed and stored
 export const HOECHSTENS = 30;   // pieces per flat
 export const DREH = Math.PI / 12, RASTER = 0.25;

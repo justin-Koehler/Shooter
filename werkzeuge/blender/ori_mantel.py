@@ -57,36 +57,36 @@ def rumpf(p):
             for dy in (-.02, 0, .02):
                 for b_ in (p.hemd, p.leib): h = b_.ray_cast(Vector((q[0] + dx, q[1] + dy, 1.80)), Vector((0, 0, -1))); m = max(m, h[0][2] + ab) if h[0] is not None and h[0][2] < 1.69 else m
         return A(q[0], q[1], m)
-    hals = [oben(q, .010) for q in hals]; sch = [oben(q, .022) for q in sch]; mitte = [oben((a * .5 + b * .5) + A(0, 0, .010 + .008 * (j % 2)), .020) for j, (a, b) in enumerate(zip(hals, sch))]
+    hals = [oben(q, .010) for q in hals]; sch = [oben(q, .022) for q in sch]; mitte = [oben((a * .5 + b * .5) + A(0, 0, .012), .020) for j, (a, b) in enumerate(zip(hals, sch))]
     R = {1.43: (.196, .216, .224, .206, .166, .138), 1.255: (.184, .190, .196, .170, .142, .128), 1.08: (.184, .194, .186, .160, .140, .122)}; g = [hals, mitte, sch]
     for i, (z, r) in enumerate(R.items()):
         r = list(r) + list(r[:5][::-1]); reihe = []
-        for j, w in enumerate(W): k = .014 * (1 if (i + j) % 2 else -1) * (j not in (0, 10)); dz = [0, .02, -.02, .03, -.025, .02, .03, -.03, .02, -.01, 0][j] * (i < 2) + (i == 2) * [0, -.035, .03, -.05, .02, -.075, .02, -.05, .03, -.035, 0][j]; reihe.append(p.pol(w, r[j] + k, z + dz))
+        for j, w in enumerate(W): k = .003 * (1 if (i + j) % 2 else -1) * (j not in (0, 10)); dz = (i == 2) * [0, -.035, .03, -.05, .02, -.075, .02, -.05, .03, -.035, 0][j]; reihe.append(p.pol(w, r[j] + k, z + dz))
         g.append(reihe)
     p.gitter('jacke', g, budget=900, dk=.007, innen='papier', fein=4, gold='u')
 
 
 def aermel(p, s, v):
     """Ärmel aus versetzten Sechseckringen: große Rautenfelder wie gefaltetes Papier, am Ellbogen gestaucht."""
-    J = p.J; a, b, h = J['upperarm_' + s], J['lowerarm_' + s], J['hand_' + s]; d1, d2 = norm(b - a), norm(h - b); L1, L2 = np.linalg.norm(b - a), np.linalg.norm(h - b); m = 7
-    aussen = norm(A(v, 0, .25)); T = [(a + A(-v * .035, .0, .010), norm(d1 + A(v * .8, 0, 0)), .078, 0), (a + d1 * .040 + A(v * .012, 0, .008), norm(d1 + A(v * .25, 0, 0)), .101, .5), (a + d1 * L1 * .44, d1, .079, 0), (a + d1 * L1 * .68, d1, .094, .5), (b + d1 * -.030, norm(d1 + d2 * .3), .078, 0), (b + d2 * .030 + A(0, .012, 0), norm(d1 + d2), .098, .5), (b + d2 * L2 * .24, d2, .082, 0), (b + d2 * L2 * .38, d2, .090, .5)]
+    J = p.J; a, b, h = J['upperarm_' + s], J['lowerarm_' + s], J['hand_' + s]; d1, d2 = norm(b - a), norm(h - b); L1, L2 = np.linalg.norm(b - a), np.linalg.norm(h - b); m = 10
+    aussen = norm(A(v, 0, .25)); T = [(a + A(-v * .030, .0, .010), norm(d1 + A(v * .8, 0, 0)), .074, 0), (a + d1 * .040 + A(v * .010, 0, .008), norm(d1 + A(v * .25, 0, 0)), .084, 0), (a + d1 * L1 * .44, d1, .081, 0), (a + d1 * L1 * .68, d1, .080, 0), (b + d1 * -.030, norm(d1 + d2 * .3), .078, 0), (b + d2 * .030 + A(0, .008, 0), norm(d1 + d2), .089, 0), (b + d2 * L2 * .24, d2, .081, 0), (b + d2 * L2 * .38, d2, .086, 0)]
     P = []
     for i, (o, d, r, ph) in enumerate(T):
         u = norm(aussen - d * (aussen @ d)); w = np.cross(d, u)
-        for j in range(m): x = 2 * np.pi * (j + ph) / m; P.append(o + (u * np.cos(x) + w * np.sin(x)) * r * (1 + .05 * (p.z.random() - .5)) + d * .016 * (p.z.random() - .5) * (0 < i < 7) + d * .022 * (i == 7) * (1 if j % 2 else -.6))
+        for j in range(m): x = 2 * np.pi * (j + ph) / m; P.append(o + (u * np.cos(x) + w * np.sin(x)) * r  + d * .022 * (i == 7) * (1 if j % 2 else -.6))
     F = []
     for i in range(len(T) - 1):
         for j in range(m):
             k = (j + 1) % m; a_, b_, c_, d_ = i * m + j, i * m + k, i * m + m + j, i * m + m + k; F += [(a_, b_, c_), (b_, d_, c_)] if T[i][3] == 0 else [(a_, b_, d_), (a_, d_, c_)]
     F = np.array(F); P = np.array(P); ax = np.repeat([t[0] for t in T], m, 0); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); q = P[F].mean(1) - ax[F].mean(1); F = np.where((n * q).sum(1)[:, None] < 0, F[:, ::-1], F)
-    L_ = duenn(P, F, .007); X, Y = teile_linear(P, F, 3); X = glaette(X, Y, 1, .12); X, Y, mm = dick(X, Y, .007, 'papier', 'futter', rund=.25); r = [7 * m + j for j in range(m)] + [7 * m]; p.teile.append(Teil('jacke', X, Y, mm, 'koerper', 760, gold=[np.concatenate([P[i] + (P[j] - P[i]) * np.linspace(0, 1, 20)[:, None] for i, j in zip(r, r[1:])])])); p.teile[-1].leicht = L_; p.teile[-1].felder = (P, F)
+    L_ = duenn(P, F, .007); X, Y = teile_linear(P, F, 3); X = glaette(X, Y, 1, .12); X, Y, mm = dick(X, Y, .007, 'papier', 'futter', rund=.25); r = [7 * m + j for j in range(m)] + [7 * m]; p.teile.append(Teil('jacke', X, Y, mm, 'koerper', 900, gold=[np.concatenate([P[i] + (P[j] - P[i]) * np.linspace(0, 1, 20)[:, None] for i, j in zip(r, r[1:])])])); p.teile[-1].leicht = L_; p.teile[-1].felder = (P, F)
     # dunkles Bündchen des Hemds darunter
     u = norm(np.cross(d2, A(0, 0, 1))); w = np.cross(d2, u); M = 40; ringe = [(.24, .056), (.40, .060), (.45, .061), (.50, .058), (.535, .050)]; P = np.array([b + d2 * L2 * t + (u * np.cos(2 * np.pi * j / M) + w * np.sin(2 * np.pi * j / M)) * r_ * (1 + .02 * np.cos(j * 2 * np.pi / M * 5 + i)) for i, (t, r_) in enumerate(ringe) for j in range(M)]); F = np.array([x for i in range(4) for j in range(M) for x in ((i * M + j, i * M + (j + 1) % M, i * M + M + (j + 1) % M), (i * M + j, i * M + M + (j + 1) % M, i * M + M + j))]); c = P[F].mean(1)
     if (np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]) * (c - b - np.outer((c - b) @ d2, d2))).sum() < 0: F = F[:, ::-1]
     X, F, mm = dick(P, F, .006, 'hemd', 'hemd'); p.teile.append(Teil('buendchen', X, F, mm, 'unterarm_' + s, 360))
 
 
-def bahn(p, kn, cols, lage=0., oben=None, t=(0, .30, .64, 1), diag='w', gold='', aussen='papier', innen='futter', dk=.008, budget=420, falte=.022, form=1.15):
+def bahn(p, kn, cols, lage=0., oben=None, t=(0, .30, .64, 1), diag='w', gold='', aussen='papier', innen='futter', dk=.008, budget=420, falte=.009, form=1.15):
     """Mantelsegment. cols: (Winkel oben, Winkel unten, Höhe oben, Höhe unten, Weite unten); Knicke laufen schräg, weil sich die Winkel nach unten ändern."""
     g = []
     for i, u in enumerate(t):
@@ -103,7 +103,9 @@ def schoesse(p):
     """Sieben verschieden lange Segmente, dazu rote Futterspitzen, die zwischen ihnen hervortreten."""
     B = lambda *a, **k: bahn(p, *a, **k)
     # rote Lage zuinnerst
-    for kn, c in (('schoss_vr', [(-50, -46, 1.04, .62, .30), (-70, -64, 1.04, .20, .37), (-92, -88, 1.04, .56, .36)]), ('schoss_vl', [(58, 58, 1.04, .60, .32), (78, 84, 1.04, .13, .44), (100, 104, 1.04, .52, .40)]), ('schoss_hl', [(122, 120, 1.04, .46, .40), (146, 148, 1.04, .24, .345), (176, 178, 1.04, .60, .31)]), ('schoss_hr', [(-184, -178, 1.04, .60, .31), (-150, -146, 1.04, .17, .325), (-118, -112, 1.04, .50, .40)])): B(kn, c, -.022, aussen='rot', innen='rot', dk=.005, budget=150, falte=.006)
+    for kn, c in (('schoss_vr', [(-50, -46, 1.04, .62, .30), (-70, -64, 1.04, .20, .37), (-106, -102, 1.04, .56, .36)]), ('schoss_vl', [(58, 58, 1.04, .60, .32), (78, 84, 1.04, .13, .44), (114, 116, 1.04, .52, .40)]), ('schoss_hl', [(108, 108, 1.04, .46, .40), (146, 148, 1.04, .24, .345), (176, 178, 1.04, .60, .31)]), ('schoss_hr', [(-184, -178, 1.04, .60, .31), (-150, -146, 1.04, .17, .325), (-100, -96, 1.04, .50, .40)])): B(kn, c, -.022, aussen='rot', innen='rot', dk=.005, budget=150, falte=.006)
+    # Seiten: ein Papierstreifen unter den Nähten, damit an der Hüfte nichts durchscheint
+    for kn, w in (('schoss_vr', -100), ('schoss_vl', 98), ('schoss_hr', -112), ('schoss_hl', 112)): B(kn, [(w - 22, w - 22, 1.12, .46, .36), (w, w, 1.12, .34, .37), (w + 22, w + 22, 1.12, .48, .36)], -.012, budget=120, falte=.004)
     # Seiten und Rücken: die hinteren stehen weiter ab
     B('schoss_vr', [(-66, -70, 1.12, .52, .35), (-82, -92, 1.14, .10, .43), (-108, -112, 1.12, .46, .41)], .006, gold='u', diag='/')
     B('schoss_hr', [(-96, -104, 1.12, .50, .42), (-116, -132, 1.13, .19, .47), (-140, -150, 1.12, .40, .41), (-164, -166, 1.10, .58, .33)], .020, gold='u')
@@ -120,7 +122,7 @@ def fronten(p):
         for i, z in enumerate(Z):
             reihe = []
             for j in range(4):
-                w = s * wi[j][i]; zz = (hem[j] if z is None else z + [.02, -.03, .02, -.02][j] * (0 < i < 5)); f_ = .017 * (1 if (i + j) % 2 else -1) * (j not in (0,) or i > 2)
+                w = s * wi[j][i]; zz = (hem[j] if z is None else z + [.02, -.03, .02, -.02][j] * (0 < i < 5)); f_ = .006 * (1 if (i + j) % 2 else -1) * (j not in (0,) or i > 2)
                 if i < 3: r = R0[i][j] + .010 + f_
                 else: u = (Z[2] - (zz)) / (Z[2] - hem[j]); r = R0[2][j] + .010 + (weit[j] - R0[2][j]) * u ** 1.1 + f_ * 1.4
                 if zz < 1.2 and zz > .45: r = max(r, p.weite(w, zz) + .030)
@@ -156,11 +158,12 @@ def schwinge(p):
          ([(-112, .150, 1.490), (-74, .200, 1.425), (-40, .185, 1.510), (-4, .262, 1.425), (36, .200, 1.505), (84, .190, 1.455)], .034, 'futter'),
          ([(-118, .118, 1.575), (-66, .176, 1.550), (-24, .150, 1.595), (14, .236, 1.550), (66, .150, 1.565)], .056, 'papier')]
     for i, (st, ab, inn) in enumerate(L):
+        mr, mz = np.mean([q[1] for q in st]), np.mean([q[2] for q in st]); st = [(w, mr + (r - mr) * .45, mz + (z - mz) * .35) for w, r, z in st]      # ruhiger Saum
         g = [[], [], [], []]; n = len(st)
         for j, (w, r, z) in enumerate(st):
             d = A(np.cos(G(w)), np.sin(G(w)), 0); k = w * .46; q0 = A(nk[0] + .070 * np.cos(G(k)), -.004 + .062 * np.sin(G(k)), 1.652 + ab * .4); hq = jb.ray_cast(Vector((q0[0], q0[1], 2.)), Vector((0, 0, -1))); q0[2] = (hq[0][2] if hq[0] is not None else 1.60) + .010      # liegt am Hals auf der Jacke auf
             # über die Schulter: höchster Punkt nah am Gelenk, dann fällt die Lage nach außen ab
-            o = m + d * .070 + A(0, 0, 1.640 + ab - .022 * abs(np.sin(G(w)))); h = jb.ray_cast(Vector((o[0], o[1], 2.)), Vector((0, 0, -1))); o[2] = max(o[2], (h[0][2] if h[0] is not None else 0) + ab * .9); f_ = .012 * (1 if j % 2 else -1)
+            o = m + d * .070 + A(0, 0, 1.640 + ab - .022 * abs(np.sin(G(w)))); h = jb.ray_cast(Vector((o[0], o[1], 2.)), Vector((0, 0, -1))); o[2] = max(o[2], (h[0][2] if h[0] is not None else 0) + ab * .9); f_ = .004 * (1 if j % 2 else -1)
             e = m + d * r + A(0, 0, z); mi = o + (e - o) * .52 + d * (.030 + f_) + A(0, 0, .024 + f_ * .5); g[0].append(q0); g[1].append(o); g[2].append(mi); g[3].append(e)
         if i < 2: g = g[1:]                                            # nur die oberste Lage reicht bis unter den Kragen
         p.gitter('tuch%d' % i, g, 'w', 'u', kn='tuch', dk=.010, innen=inn, budget=420, fein=4, aussenwaerts=m + A(0, 0, 1.50))
@@ -187,8 +190,8 @@ def ruecken(p):
     q = [P(-.185, 1.580, .014), P(-.060, 1.615, .016), (P(.075, 1.603, .016)), P(.178, 1.545, .016), P(.196, 1.393, .020), P(.150, 1.217, .020), P(.060, 1.018, .030), P(-.030, 1.118, .034), P(-.128, 1.246, .024), P(-.196, 1.404, .020), P(-.010, 1.463, .040), P(-.030, 1.276, .046)]
     X, F = p.blatt('ruecken', q, [(0, 1, 10), (1, 2, 10), (2, 3, 10), (3, 4, 10), (4, 5, 11), (4, 11, 10), (5, 6, 11), (6, 7, 11), (7, 8, 11), (8, 9, 10), (8, 10, 11), (9, 0, 10)], gold=[(5, 6, 7, 8, 9)], innen='rot', budget=300, aussenwaerts=A(x0, -.1, 1.3)); rb = baum(X, F)
     # Kranich: jedes Feld steht auf einer Kante hoch, wie herausgeklappt. Vom Betrachter hinten gesehen fliegt er nach rechts oben
-    def K(u, v, a): x, z = x0 - u * 1.25, 1.430 + v * 1.25; h = rb.ray_cast(Vector((x, .7, z)), Vector((0, -1, 0))); return A(x, (.7 - h[3] if h[0] is not None else .17) + a, z)
-    E = .006; H = .024
+    def K(u, v, a): x, z = x0 - u * .85, 1.400 + v * .85; h = rb.ray_cast(Vector((x, .7, z)), Vector((0, -1, 0))); return A(x, (.7 - h[3] if h[0] is not None else .17) + a, z)
+    E = .005; H = .011                                                     # der Kranich bleibt ganz auf dem Blatt (.85)
     for i, (q, T, go) in enumerate((([(-.140, .118, H), (-.030, .058, E), (-.012, -.018, E), (-.074, .028, H * .8)], [(0, 1, 3), (1, 2, 3)], (0, 3, 2)), ([(-.128, .080, E), (-.066, .016, H * .7), (-.018, -.030, E), (-.092, .022, E)], [(0, 1, 3), (1, 2, 3)], (0, 1, 2)), ([(-.008, .000, E), (.030, -.056, H), (-.014, -.108, E), (-.044, -.050, E)], [(0, 1, 3), (1, 2, 3)], (0, 1, 2)), ([(.002, .000, E), (.072, -.026, E), (.036, -.058, H * 1.1)], [(0, 1, 2)], (0, 2)),
                                      ([(.078, -.024, E), (.040, -.066, H * .7), (.058, -.070, E), (.112, .052, H)], [(0, 1, 2), (0, 2, 3)], (0, 3)), ([(.112, .060, H), (.106, .030, E), (.156, .046, E)], [(0, 1, 2)], (0, 2)), ([(-.018, -.114, E), (.012, -.080, H * .6), (.000, -.132, E)], [(0, 1, 2)], ()), ([(-.024, -.120, E), (-.006, -.138, H * .6), (-.088, -.215, E)], [(0, 1, 2)], (0, 2)))):
         X, F = p.blatt('kranichfeld', [K(*x) for x in q], T, aussen='rot', innen='rot', dk=.005, budget=60, fein=2, gold=[go] if len(go) else [], aussenwaerts=A(x0, -.1, 1.3))

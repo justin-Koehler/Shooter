@@ -61,7 +61,7 @@ export class OriFigur {
     // ---- Haltung in Ruhe: Gewicht auf dem hinteren (rechten) Bein, linker Fuß vor, Oberkörper gedreht, Kopf leicht gesenkt
     const kampf = this.kampf = klemm(o.kampf || 0), h = (menue ? 1 : 0) * (1 - kampf); if (h) {
       T.rumpf.position.x -= 0.035 * h; T.rumpf.position.y -= 0.012 * h; this._dreh('rumpf', -0.02 * h, -0.16 * h, -0.045 * h); this._dreh('bauch', 0.02 * h, 0.05 * h, 0.03 * h); this._dreh('brust', -0.03 * h, 0.17 * h, 0.075 * h); this._dreh('schulter_r', 0, 0, -0.04 * h);
-      this._dreh('bein_l', -0.27 * h, 0.3 * h, 0.1 * h); this._dreh('schenkel_l', 0.2 * h); this._dreh('fuss_l', 0.08 * h); this._dreh('bein_r', 0.07 * h, -0.22 * h, 0); this._dreh('schenkel_r', 0.05 * h); this._dreh('fuss_r', -0.1 * h);
+      this._dreh('bein_l', -0.17 * h, 0.22 * h, 0.035 * h); this._dreh('schenkel_l', 0.14 * h); this._dreh('fuss_l', 0.03 * h); this._dreh('bein_r', 0.07 * h, -0.22 * h, 0); this._dreh('schenkel_r', 0.05 * h); this._dreh('fuss_r', -0.1 * h);
     }
     // Kampfpose des Konzeptbilds: tiefer weiter Ausfallschritt, Oberkörper gedreht, rechte Hand wirft über die Brust, linke hält offen dagegen
     if (kampf) { const k = kampf;
@@ -69,7 +69,7 @@ export class OriFigur {
       this._dreh('bein_r', -0.5 * k, -0.3 * k, -0.5 * k); this._dreh('schenkel_r', 0.5 * k); this._dreh('fuss_r', -0.05 * k, 0, 0.38 * k); this._dreh('bein_l', -0.3 * k, 0.5 * k, 0.52 * k); this._dreh('schenkel_l', 0.62 * k); this._dreh('fuss_l', -0.32 * k, 0, -0.42 * k);
     }
     if (h > 0 || kampf > 0) this._boden();
-    let ky = -0.04 * h + 0.13 * Math.sin(t * 0.37) * Math.sin(t * 0.13), kx = -0.03 + 0.012 * atem + 0.1 * h, kz = 0.02 * last;
+    let ky = -0.04 * h + 0.13 * Math.sin(t * 0.37) * Math.sin(t * 0.13), kx = -0.03 + 0.012 * atem + 0.04 * h, kz = 0.02 * last;
     // ---- Schritte: Hüfte, Knie, Fuß, Gegenarme
     this.gang += dt * tempo * 1.55; const g = klemm(tempo / 5) * (1 - this.schwebe), sw = this.schwebe;
     if (g > 0.01 || sw > 0.01) {

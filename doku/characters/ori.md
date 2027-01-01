@@ -1,6 +1,6 @@
 # Heldenakte · Ori
 
-Stand: zweiter Art-Pass in main (PR 68), Justins Urteil steht aus. Bauweg und offene Liste: [umsetzung.md](../umsetzung.md), Abschnitt Ori. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
+Stand 01.01.: Kopf im gemalten Stil wie Funke, ruhiger Papiermantel, engerer Stand (Bauweg des Kopfs: `werkzeuge/blender/ori_stil.py` und `ori_neukopf.py`). Justins Urteil steht aus. Bauweg und offene Liste: [umsetzung.md](../umsetzung.md), Abschnitt Ori. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -31,7 +31,7 @@ Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, ein
 Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.
 
 ## Kleidung
-**Der Mantel ist gefaltetes Papier, kein Stoff** (feste Regel oben, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Bekannte Schwächen: mehr kleine Falten als im Konzept, am Rücken sticht ein roter Zacken durch, der Übergang an der Taille steht ab.
+**Der Mantel ist gefaltetes Papier, kein Stoff** (feste Regel oben, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Seit 01.01. wenige große Falten und ruhige Flächen (Justins Figurentext, 31.12.). Bekannte Schwächen: schmale dunkle Schlitze seitlich am Mantel, Schulterlagen bewusst kantig (Papier), Kranich am Rücken spitz.
 
 ## Materialien
 Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder. **Farbtexturen nicht ändern**, bis der [Charaktershader](../art/charaktershader.md) steht.

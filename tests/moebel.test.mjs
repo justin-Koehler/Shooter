@@ -49,3 +49,10 @@ test('used furniture is bought at the counter into storage, and survives the sav
   assert.equal(s.bar, 100 - KATALOG.trommel.preis);
   assert.deepEqual(lies(JSON.stringify(s)).moebel.map((p) => [p.id, p.o]), [['trommel', null]]);
 });
+
+test('FORMA furniture is bought into storage too', () => {
+  const s = leer(); s.bar = 100;
+  assert.ok(kaufeMoebel(s, 'vase'));
+  assert.equal(s.bar, 100 - KATALOG.vase.preis);
+  assert.deepEqual(s.moebel.map((p) => [p.id, p.o]), [['vase', null]]);
+});
