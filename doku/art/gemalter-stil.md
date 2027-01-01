@@ -51,16 +51,18 @@ Gilt für Funke, Chalk und Ori. `python3 kopf_funke_spiel.py ordner` nimmt `kopf
 - **Fallen:** Anhebung nicht steiler als 0,55, sonst entstehen Zacken am Mundwinkel. 
 - **Figuren mit Knochen** (Chalk, Ori): `python3 kopf_chalk_spiel.py ordner` ersetzt den Kopf in `modelle/chalk.glb`, beliebig oft, auch nach `chalk_frau_spiel.py`; die Kopfhörer bleiben als Knoten `hoerer` stehen. Eigene Netze am Skelett: `kopfnah` (Haut mit Formen, trägt `extras.kopf`), `haarnah`, `augen`, dazu `kopffern` und `haarfern` mit denselben Bildern. `mitSkelett` in `quelle/modelle.js` erkennt sie an den Stoffnamen `haut_`, `haar_`, `auge_`. `extras.kopf.lage` sagt, wo der Kopfraum in der ruhenden Figur liegt, `auge` und `r` gelten in diesem Raum. Die Augen hängen am Knochen `kopf`, den Blick dreht der Shader.
 - **Ori:** `python3 kopf_ori_spiel.py ordner` ersetzt den Kopf in `modelle/ori.glb`, auch nach `held_ori.py bauen`. `alter_kopf_weg()` entfernt alles, was fest am Knochen `kopf` hängt. Hals und Brust sind eine Haut: `Brust.leg()` legt das Netz unten auf die Haut im offenen Kragen und übernimmt deren Gewichte. Zopf und weiße Strähne hängen an `knoten` und `locke`. Mehrere Strähnenteile, zusätzliche Mimik und die Fernstufe gehen über `straehnen_`, `mimik` und `ferne` in `kopf()`.
-- **Lidstrich und Mundspalt:** `wimpernlage()` hält die Wimpern vor der Lidhaut, `mundgrund()` schließt den Spalt zwischen den Lippen dunkel ab. Beides wirkt bei Funke und Chalk erst nach erneutem Lauf ihres Rezepts.
+- **Lidstrich und Mundspalt:** `wimpernlage()` hält die Wimpern vor der Lidhaut, `mundgrund()` schließt den Spalt zwischen den Lippen dunkel ab. Beides wirkt bei Funke erst nach erneutem Lauf seines Rezepts.
 - **Blick vorgeben:** `kopfleben.hin = [Grad zur linken Seite, Grad nach oben]`, `null` gibt ihn wieder frei.
 - **Verschieden dichte Strähnen:** `gitter()` in `kopf_spiel.py` nimmt je Strähne Ringe, Seiten und Platz im Blatt und liefert mit derselben Texturlage auch die Fernstufe. Scharfe Linien in der Farbe (Chalks rasierte Seite) je Bildpunkt ziehen (`nach=` in `kopf()`), nicht über die Punktfarben.
 
-### Mimik (Funke seit 1.1., Chalk und Ori noch offen)
+### Mimik (Funke und Chalk seit 1.1., Ori noch offen)
 - **Bewegungen:** `EINHEITEN` in `kopf_mimik.py` ordnet jedem Namen im Spiel MakeHuman-Ziele zu, `EIGENE` sind von Hand geformt (Lidrand, Zornfalte, Wange). `gesicht=ZIELE` in `kopf()` schaltet alles ein, samt Mundhöhle, Zähnen und Zunge. `ZIELE` sind die Verformungen aus dem grauen Rezept des Helden.
 - **Ausdrücke:** `MIMIK[held]` in `quelle/mimik.js` mischt Bewegungen zu Gefühlen. Den Helden nennt `'wer'` in `extras.kopf` des Rezepts.
 - **Auslösen:** `mimikVon(figur)?.zeige('freude', stärke, dauer, tempo)`, `.rede(dauer)`, `.ruhe()`. Gefühle blenden ineinander über und dürfen sich mit dem Sprechen überlagern. Unter der Maske bleiben nur Augen und Brauen.
 - **Ansehen:** `node werkzeuge/mimikschau.mjs bild.jpg modelle/helden.glb funke -8 "freude,wut" 0.27`, etwa fünf Sekunden. Statt eines Gefühls geht auch `kiefer:0.3+mund_rund:0.6`.
-- **Chalk:** ihre alten Ausdrücke rufen die Namen in `FORMEN` von `quelle/chalkleben.js`. **Ori:** `laecheln` und `staunen` gibt es schon und müssen erhalten bleiben.
+- **Chalk:** zwei eigene Gefühle mehr, `grinsen` und `kampfgrinsen`. `quelle/chalkleben.js` zeigt aus dem, was sie tut, jedes Bild das passende Gefühl (kurze Dauer, klingt von selbst ab). Auf der Stufe `kartoffel` steht immer das leichte Netz, dort ohne Mimik. **Ori:** `laecheln` und `staunen` gibt es schon und müssen erhalten bleiben.
+- **Lider im Gefühl:** `lid` in `MIMIK` senkt sie (Schmerz, Trauer), ist aber keine eigene Form.
+- **Je Kopf einstellbar:** `ruhige` in `kopf()` glättet Bewegungen, die Kanten werfen (bei Chalk Brauen und Wangen), `lidglatt` nimmt großen Augen die Zacke am äußeren Lidwinkel, `kopf_mimik.BOGEN` im Rezept macht das Gebiss schmaler.
 - **Fallen:** Wangen und Lidrand nah am Auge ausblenden, sonst entsteht beim Blinzeln eine Lücke oder eine graue Tasche. Lächeln am Bartrand glätten (`ruhig()`). Die Eckfarbe dunkelt den Mund innen ab, auch gegen das Randlicht.
 
 ## Ins Spiel bringen
