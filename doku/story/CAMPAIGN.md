@@ -320,13 +320,22 @@ Ein Jahr später, Paper Moon. Marisol zeichnet Ren. Die Linie beginnt sich zu be
 ---
 
 # Änderungen an M1 bis M3 [N]
-Nur geplant, nichts am Code geändert. Neue Zeilen brauchen Aufnahmen.
+M3 ist angeglichen und vertont, M1 und M2 sind nur geplant. Neue Zeilen brauchen Aufnahmen.
 
 | Wo | Heute im Spiel | Problem | Vorschlag |
 |---|---|---|---|
-| M3, `lockdown.js` | „Drei Monate, und ich entschuldige mich noch immer … Sie waren Menschen. Einige.“ | M3 ist Tag 0; dass Hollow Menschen waren, kommt erst M15 | „Ich entschuldige mich, bevor ich schieße. Keine Ahnung, warum.“ |
-| M3, `lockdown.js` | „Meine Schwester steht auf einer ihrer Vermisstenlisten.“ | Jonas hat keine Schwester, Ren sucht eine | „Sieben Prozent reichen mir. Mach das Tor auf.“ |
-| M3, `lockdown.js` | Patch ist schon da | Patch wird erst in M4 gefunden | Patchs Zeile übernimmt Ruiz oder das Funkgerät |
+| M3, `lockdown.js` | [G] umgesetzt 1.1.: „I keep saying sorry before I shoot. I have no idea why.“; Untertitel „the day of the Fracture“ | erledigt | Dass Hollow Menschen waren, kommt erst M15 |
+| M3, `lockdown.js` | [G] umgesetzt 1.1.: „Seven percent is enough for me. Open the gate.“ | erledigt | Jonas hat keine Schwester |
+| M3, `lockdown.js` | [G] umgesetzt 1.1.: Patchs drei Zeilen spricht Captain Ruiz am Funk (Wortlaut neu, Vorschlag) | erledigt | Patch wird erst in M4 gefunden |
 | M1, M2 | Graffiti, Kranich, Fahrplan (nur geplant im Masterprompt) | Saat prüfen und fehlende setzen | eigener Thread, [Liste](FORESHADOWING.md) |
 | M1 | Lampe, Becher, Klopfen | passt | Nachbarin und Becher merken, damit M13/M14 sie aufgreifen |
 | M3, `erste_grenze.js` | Jonas klopft am Zaun für eine Sauerstoffflasche | passt | behalten |
+
+## M3: was bis zum Niveau des Spielanfangs fehlt [N]
+Für einen eigenen Thread. Stand: `quelle/lockdown.js` (allein) und `AUSNAHME` in `quelle/offenmissionen.js` (offene Welt).
+
+1. **Elias ist nur eine Stimme** („Voice below the station“). Keine Begegnung, kein Gesicht, kein Name, er und Jonas lernen sich nicht kennen.
+2. **Kein Übergang zu M4:** Niemand klopft unter dem Bahnhof gegen ein Rohr. Auch das zweimalige Klopfen kommt in der Mission nicht vor.
+3. **Offene Welt ohne Vorbereitung:** „Funke, raus da, huh?“ wird nur in der Einzelfassung eingeführt; `AUSNAHME` schneidet die Szene weg.
+4. **Keine Inszenierung:** Wendepunkte (verweigerter Rückzug, Feuer in der Axt, Mias Stimme) laufen als Funktext ohne Szene, Blick oder ruhigen Moment.
+5. **Bahnhof sieht nach Monaten aus:** Die Einrichtung unter Station 9 (`brooklynstation.js`, `stadt_ubahn.js`) ist auf drei Monate ohne Züge gebaut, M3 spielt am Tag 0.

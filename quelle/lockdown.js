@@ -1,13 +1,14 @@
 // Lockdown (Report.md, section 4; doku/story/genesis-missionen.md 03; doku/story/genesis-kampagne-funke.md 02–03): the first
 // story mission of the new version, played by Funke alone in Brooklyn. Pure data for the machine in kampagne.js, in Brooklyn metres.
 // Seven scenes: end of shift, safe passage, refusal, three ways, under the city, Goliath, the message.
-// Ballast and Patch are only voices here (Patch as a hero is archived, his three story lines stay). Lines marked (C) in the story documents are proposals.
+// Story canon (doku/story/CAMPAIGN.md 03): the same day as Seven Seconds. Ballast is only a voice here; Patch is not found before
+// mission 4, Captain Ruiz has his former lines on the radio. Lines marked (C) in the story documents are proposals.
 export const LOCKDOWN_SPRECHER = {
   voss: { name: 'Commander Voss', farbe: '#ff5a4a' },
   funke: { name: 'Funke', farbe: '#ffb02e' },
   frau: { name: 'Voice behind the door', farbe: '#e8dcc0' },
   ballast: { name: 'Voice below the station', farbe: '#ffd23a' },
-  patch: { name: 'Small robot voice', farbe: '#7fe0c0' },
+  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' },
   mia: { name: 'Unknown signal', farbe: '#c9a0ff' },
 };
 const OST = -Math.PI / 2;   // looking east, toward the street
@@ -16,7 +17,7 @@ export const TUER = [-11, 54.9], HINTERTUER = [-23.8, 51.6];
 const LEUTE = { was: 'leute', ort: [-18, 54.6], n: 6, r: 1.7 };   // the families in the bodega; set again after a safe point
 
 export const LOCKDOWN = {
-  id: 'lockdown', titel: 'Lockdown', unter: 'Brooklyn · three months after the Fracture', kapitel: 2, stadt: 'brooklyn',
+  id: 'lockdown', titel: 'Lockdown', unter: 'Brooklyn · the day of the Fracture', kapitel: 2, stadt: 'brooklyn',
   start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke',
   sieg: { titel: 'Lockdown complete', text: 'The families are safe, and a voice came out of a tunnel that is no longer there.' },
   schritte: [
@@ -30,7 +31,7 @@ export const LOCKDOWN = {
     // 2 · Safe passage: two small fights, cover and reload
     { typ: 'kampf', ort: [6.5, 4], text: 'Hollow on the avenue – use the cars as cover', taste: { k: ['R'], t: 'Reload, or vent the heat' }, zugleich: 4,
       aufstellung: [['crawler', 4.5, 2], ['crawler', 9, 4]], gegner: { crawler: 1 }, zuFuss: [14, 26],
-      dabei: [{ wer: 'funke', text: 'Three months, and I still say sorry before I shoot. They were people. Some of them.' }] },
+      dabei: [{ wer: 'funke', text: 'I keep saying sorry before I shoot. I have no idea why.' }] },
     { typ: 'geh', ort: [7, 20], radius: 7, text: 'On to the bodega' },
     { typ: 'kampf', ort: [5, 32], text: 'A Drifter – watch the far end of its rift', zugleich: 4, aufstellung: [['drifter', 4, 36], ['crawler', 1.5, 33]], gegner: { crawler: 1 }, zuFuss: [14, 26] },
     { typ: 'geh', ort: [-5.4, 55], radius: 3.6, text: 'Report to your squad at the bodega', dabei: [{ wer: 'voss', text: 'Good. Now the bodega. The scanner has a reading behind the steel door.' }] },
@@ -62,7 +63,7 @@ export const LOCKDOWN = {
     { typ: 'sicher' },
     { typ: 'halte', ort: [36, 21], radius: 16, sekunden: 60, takt: 14, zugleich: 6, gruppe: 3, text: 'Hold the station entrance', gegner: { trooper: 6, hound: 3, engineer: 1, marksman: 1 }, zuFuss: [18, 32],
       tipp: 'The Engineer repairs the others. Take it out first, and stay behind the planters when the red line finds you.',
-      dabei: [{ wer: 'patch', bei: 42, text: 'Wound cleaned. Wound closed. You are doing well. You are also bleeding on my wheel.' }, { wer: 'ballast', bei: 20, text: 'Almost! This gate weighs more than my car did!' }] },
+      dabei: [{ wer: 'ruiz', bei: 42, text: 'Ruiz here. You sound like a man who is bleeding. Sit down later, hold that entrance now.' }, { wer: 'ballast', bei: 20, text: 'Almost! This gate weighs more than my car did!' }] },
     { typ: 'kampf', ort: [36, 21], text: 'Clear the last of them', vorhanden: true, gegner: { trooper: 1 }, zuFuss: [14, 26] },
     { typ: 'funk', wer: 'ballast', text: 'Gate is shut, they are safe. There is a way down for you too: the bus depot. South side of the plaza.', ziel: 'Get ready' },
     { typ: 'sicher' },
@@ -75,8 +76,8 @@ export const LOCKDOWN = {
     // 7 · The message
     { typ: 'funk', wer: 'mia', text: 'Papa? Are we there yet?', ziel: 'Listen to the radio' },
     { typ: 'funk', wer: 'ballast', text: 'That is my daughter. She was on my train when the city vanished.', ziel: 'Listen to the radio' },
-    { typ: 'funk', wer: 'patch', text: 'Signal source located. That section of track is on no map. It does not exist any more.', ziel: 'Listen to the radio' },
-    { typ: 'funk', wer: 'patch', text: 'Chance of finding her: seven point three percent. I calculated optimistically.', ziel: 'Listen to the radio' },
-    { typ: 'funk', wer: 'funke', text: 'My sister is on one of their missing lists. Seven percent sounds good to me. Open the gate.' },
+    { typ: 'funk', wer: 'ruiz', text: 'I have the transit maps open, Jonas. The track that signal comes from is not on any of them.', ziel: 'Listen to the radio' },
+    { typ: 'funk', wer: 'ruiz', text: 'Dispatch puts the odds of finding her at seven percent. I would not tell him that.', ziel: 'Listen to the radio' },
+    { typ: 'funk', wer: 'funke', text: 'Seven percent is enough for me. Open the gate.' },
   ],
 };
