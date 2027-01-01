@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch. Farben und Auswahl sind ein Vorschlag.
 - **Gröbere Grand Avenue und Menschen auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel sind Kästen ohne Fasen, runde Dinge haben weniger Ecken, Körper der Bewohner sind gröber (Gesichter bleiben). Mittel und Hoch wie bisher.
 - **Wohnungen selbst einrichten** (Justin, 31.12.): in Basement, Myrtle Apartment und Engine House 09 öffnet X den Einrichtungsmodus; 16 Möbel kaufen, drehen, Farbe wählen, auf Tische stellen, an Wände hängen, ins Lager legen, rückgängig machen.
 - **Raubzug „Dead Freight“** (Justin, 31.12.): Güterzug auf der Hochbahn; bei Station 9 aufspringen, sich Wagen für Wagen nach vorn kämpfen, Tresorkiste öffnen, am Bremsrad anhalten, fliehen. Bis 3.500 ₵. Bei Moth, nach Heavy Metal.
