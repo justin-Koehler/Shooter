@@ -88,7 +88,7 @@ export class Hochbahn {
 
   // seconds until the next train stands at the platform (0: it stands there with open doors, Infinity: none). richtung: 1 | -1 | 0 for both
   wartet(name, richtung = 0) {
-    if (!this.dienst) return Infinity; let best = Infinity; for (const g of this.gleise) if (!richtung || g.seite === richtung) for (const h of g.halte) if (h.name === name) for (const z of g.zuege) {
+    if (!this.dienst || this.durch) return Infinity; let best = Infinity; for (const g of this.gleise) if (!richtung || g.seite === richtung) for (const h of g.halte) if (h.name === name) for (const z of g.zuege) {
       if (z.halt === h && z.zustand === 'offen') return 0; const s = h.s + KOPF; let t = g.zeit(s) - g.zeit(z.s); if (t < 0 || (z.zustand !== 'fahrt' && z.halt === h)) t += g.runde; let haelt = 0; for (const o of g.halte) if (o !== h && g._mod(o.s + KOPF - z.s) > 0.5 && g._mod(o.s + KOPF - z.s) < g._mod(s - z.s)) haelt++; t += haelt * (HALTEN + 2.4); if (z.zustand === 'fahrt') t += Math.max(0, (g.V[Math.floor(z.s / g.h) % g.n] - z.v) / AN * 0.5); else t += Math.max(0, HALTEN - z.uhr) + 2; if (t < best) best = t;
     } return best;
   }
@@ -121,7 +121,11 @@ export class Hochbahn {
       return;
     }
     // free way: the next stop, the train ahead, a tight curve with somebody coming the other way, a person on the track
-    const zuHalt = z.halt ? g._mod(z.halt.s + KOPF - z.s) : Infinity; let soll = g.tempo(z.s), ende = zuHalt, brems = AB;
+    // wanted level (stadtalarm.js): trains run through; the one the player rides still stops. One already too close to brake stays through
+    let zuHalt = z.halt ? g._mod(z.halt.s + KOPF - z.s) : Infinity;
+    if (this.durch && z !== this.fahrt()) z.vorbei = true; else if (zuHalt > z.v * z.v / (2 * AB) + 10) z.vorbei = false;
+    if (z.vorbei) zuHalt = Infinity;
+    let soll = g.tempo(z.s), ende = zuHalt, brems = AB;
     if (g.zuege.length > 1) for (const q of g.zuege) if (q !== z) { const d = g._mod(q.s - 2 * KOPF - z.s) - 12; if (d < ende) ende = Math.max(0, d); }
     // one curve at a time and always the next one first: nobody holds a curve while waiting for another
     let vorn = null, dv = z.v * z.v / (1.88 * AB) + 9; for (const q of this.engen) {
