@@ -46,6 +46,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Umland hinter dem Kartenrand (Häuserreihen, Kirchen, Werke, Parks); Manhattan und Brücke | `quelle/umland.js`, `umland()` in `stadtbild.js`, `brooklynkulisse.js` | `art/ART_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
+| Zweiter Weg auf den Bahnsteig (Mauer, Wartungssteg, Treppe; Wrack in der Mission) | `KLETTER` in `quelle/brooklynoben.js`, `wrack` in `erster_zug.js` | `vorgaben/erste-20-minuten.md` (Abschnitt 12) |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
 | Feuerwache 9 innen (Einrichtung, Licht, Möbelmaße) | `quelle/brooklynwacheinnen.js`, `raumlicht_wache.js`, `brooklynwacheplan.js` | `world/station-9.md` |
 | Chalks Hinterhof hinter Noras Kiosk (drei Wege, Mission 2, lose Dinge `HOF_DINGE`) | `quelle/stadt_hof.js`, `stadt_hof_bild.js`, Fluchtweg in `station9spiel.js` `_jagdWeg` | `missions/station9.md` |
@@ -61,7 +62,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |
 | Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js` (auch die Runden `GAENGE`), `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_leben.js` (Figuren), `stadt_revier_tisch.js` (Einsatztisch; Stand der Stadt über `stadt_revier_lage.js`), `stadt_revier_innen.js` (Einrichtung), `raumlicht_revier.js` (Licht und bemalte Flächen je Raum), `stadt_revier_erzaehlt.js` (was die Räume erzählen), `stadt_revier_fassade.js` (außen und Dach, nur Mittel und Hoch) | `world/ikonische-stadt-bestand.md` |
 | Meridian Bank (Halle, Tresor, Konto) | `quelle/stadt_bank.js`, `stadt_bank_bild.js`, `stadt_bank_innen.js` (Einrichtung), `raumlicht_bank.js` (Licht und gemalte Flächen), `stadt_bank_leute.js`; Konto in `handel.js` | `world/ikonische-stadt-bestand.md` |
-| Geräusche der kleinen Stadt je Ecke | `quelle/stadt_klang.js`, `brooklynklang.js` | |
+| Geräusche der kleinen Stadt je Ecke; zwei eigene Klänge je Viertel A1 bis C3 | `quelle/stadt_klang.js`, `stadt_viertelklang.js`, `brooklynklang.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |

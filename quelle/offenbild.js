@@ -1,5 +1,6 @@
 // What the open world puts into the city: flames, people to help, rubble, signs over heads, firefighters, posters, the props of the
 // heroes' small scenes. Everything hangs in one group and is thrown away again; heights come from boden(x, z).
+import { FIGUR } from './erste_grenze.js';
 import { SZENEN } from './heldenszenen.js';
 import * as THREE from 'three';
 import { ZUNGE_F } from './feuerbild.js';
@@ -127,7 +128,7 @@ export class Offenbild {
   }
   // on the front car (offenzug.js): the girl crouched between two torn seats with a paper star, later the beam and the drone
   versteck(gruppe = 'relief') {
-    const o = new THREE.Group(), sitz = stoff('#3f6f86', 0.8), stahl = stoff('#aab2bc', 0.4, 0.6), kind = figurNetz(0xd9a32b, this.leute, null, 3);
+    const o = new THREE.Group(), sitz = stoff('#3f6f86', 0.8), stahl = stoff('#aab2bc', 0.4, 0.6), kind = figurNetz(0xd9a32b, this.leute, null, FIGUR.kind);   // the same girl as at the fence
     kind.scale.setScalar(0.62); kind.rotation.y = -Math.PI / 2; kind.userData.hocke && kind.userData.hocke(true); o.add(kind);
     for (const s of [-1, 1]) { const b = kiste(0.7, 0.45, 0.35, sitz), l = kiste(0.7, 0.6, 0.12, sitz); b.position.set(0, 0.22, s * 0.55); l.position.set(0, 0.7, s * 0.72); l.rotation.x = s * 0.2; o.add(b, l); }
     const stern = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.1) })); stern.scale.set(1, 1, 0.3); stern.position.set(-0.28, 0.5, 0); o.add(stern);
