@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Plattenstudio und U-Bahn leben** (Justin, 1.1.): Dampf am Lagerkocher, an Tassen und an der Pumpe; im Lager kocht jemand, ein Kind spielt, jemand steht bei den Vermissten, im Studio liest jemand die Zettelwand (nur Hoch und Mittel; wer sie sind, ist ein Vorschlag). Leise Einzelklänge, die nur unten beziehungsweise im Studio zu hören sind.
 - **Die Stadt regt sich** (Grafik-Umbau Abschnitt 13, 1.1.): Markisen bauschen sich in Böen und die Zackenborte schwingt mit; je nach Grafikstufe sitzen ein oder zwei der Tauben auf dem Stahl der Hochbahn an der Fulton Avenue und flattern auf, wenn ein Zug kommt; unter einem fahrenden Zug zittert das Bild leicht (abschaltbar mit dem Bildwackeln) und Staub rieselt vom Träger (nicht auf Kartoffel).
 - **Engine 9 rückt aus** (1.1.): in First Response fährt das Löschfahrzeug mit Blaulicht aus der Wache, sobald Jonas seine Ausrüstung hat, und steht dann quer vor dem Unfall. Es bleibt dort, bis der Himmel gerissen ist, sonst steht es in seiner Halle. Auf Niedrig und Kartoffel hat es weniger Kleinteile.
 - **Technikladen VOLT** (Justin, Living Spaces, 1.1.): auf der Grand Avenue, wo Sal’s Barber war, gibt es einen begehbaren Laden für Elektronik und Licht mit zwölf Stücken, die ins Lager geliefert und daheim mit X aufgestellt werden. Das Zimmer darüber heißt jetzt Room over VOLT.

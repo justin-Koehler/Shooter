@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Klang } from '../quelle/klang.js';
-import { Kulisse, QUELLEN, ZEITEN } from '../quelle/brooklynklang.js';
+import { Kulisse, QUELLEN, ZEITEN, BEREICH } from '../quelle/brooklynklang.js';
 import '../quelle/stadt_klang.js';   // the sounds of the corners of the small city
 
 const ok = (t) => assert.ok(Number.isFinite(t) && t >= 0, 'time ' + t);
@@ -51,7 +51,8 @@ test('every event runs, stops its sources and reaches the speakers; out of earsh
   const [k, s] = neu(() => 0.1), c = k.ctx;
   for (const name in ZEITEN) {
     const [x, z] = QUELLEN[name][0], vor = c.knoten.length;
-    assert.ok(s.spiel(name, { x, z }), name);
+    const y = [-4.5, 0.14].find((y) => !BEREICH[name] || BEREICH[name]({ x, y, z }));   // some are only heard below ground or in the studio
+    assert.ok(s.spiel(name, { x, y, z }), name);
     const q = quellen(c, vor);
     assert.ok(q.length, name + ' made no sound');
     for (const n of q) { assert.ok(n.an !== undefined && n.aus_t > n.an, name + ' without stop'); assert.ok(erreicht(n, c.destination), name + ' silent'); }
@@ -59,6 +60,11 @@ test('every event runs, stops its sources and reaches the speakers; out of earsh
     assert.equal(s.spiel(name, { x: 2000, z: 2000 }), false); assert.equal(c.knoten.length, leer);
     c.currentTime += 10;
   }
+});
+
+test('the camp below Station 9 is not heard on the street above it', () => {
+  const [, s] = neu(() => 0.1), oben = { x: 31.9, y: 0.14, z: 2.4 };
+  for (const name of ['topf', 'lagerfunk', 'summen', 'sickern', 'grollen']) assert.equal(s.spiel(name, oben), false, name);
 });
 
 test('beds: built once, audible, few oscillators; aus() silences them and is idempotent', () => {
