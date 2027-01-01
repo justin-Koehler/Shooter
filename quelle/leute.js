@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { GEMALT, setzeKopf, statur } from './koepfe.js';
 import { FIGUREN, BREITE, ZEILE, TEILE, male, feld } from './kleidmalerei.js';
-import { fernAllein } from './fernfigur.js';
+import { fernAllein, vergroebere } from './fernfigur.js';
+import { Form } from './brooklynform.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
@@ -97,7 +98,7 @@ export function malton(knoten, x, y, z, ny, leder = false) {
 // all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe, or with menge the instance colour
 const _c = new THREE.Color(), LAGER = new Map();
 function verschmelze(teile, farbe, menge, knoten, name) {
-  const liste = teile.map(({ art, geo }) => {
+  const liste = teile.map(({ art, geo, kopf }) => {
     const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
     g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
     let col = geo.attributes.color;
@@ -123,13 +124,19 @@ function verschmelze(teile, farbe, menge, knoten, name) {
     for (let i = 0; i < n; i++) { st[i * 2] = rau; st[i * 2 + 1] = met; }
     g.setAttribute('stoff', new THREE.BufferAttribute(st, 2));
     if (_bemalt) { const [mal, wo] = malLage(g, STOFFE.test(art) ? name : null, knoten); g.setAttribute('mal', mal); g.setAttribute('malfeld', wo); }
-    return g;
+    if (!Form.grob) return g;
+    return vergroebere(g, kopf || knoten === 'kopf' ? KOPFRASTER : NAHRASTER);
   });
   const g = liste.length > 1 ? mergeGeometries(liste) : liste[0];
   g.computeBoundingSphere();
   return g;
 }
-function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge, k.split(':')[1], k.split(':')[0]))); return g; }
+const NAHRASTER = 0.022, KOPFRASTER = 0.004;   // weak levels (Form.grob): closer vertices of near figures become one; faces stay
+function geoVon(k, teile, farbe, menge) {
+  let g = LAGER.get(k); if (g) return g;
+  g = verschmelze(teile, farbe, menge, k.split(':')[1], k.split(':')[0]);
+  LAGER.set(k, g); return g;
+}
 
 // Elbows: the model's arm is one piece hanging from the shoulder; it is cut at the elbow so that it can bend
 // (crossed arms, hands in pockets, a phone at the ear). A ball in the joint closes the gap. -> { oben, unten, e, hand }
@@ -180,7 +187,7 @@ function ellbogen(k, geo) {
 const GANZ = new WeakMap();
 function mitKopf(m) {
   let l = GANZ.get(m);
-  if (!l) { const k = m.kinder.kopf, p = k.pos; GANZ.set(m, (l = [...m.teile, ...k.teile.map((t) => ({ art: t.art, geo: t.geo.clone().translate(p.x, p.y, p.z) }))])); }
+  if (!l) { const k = m.kinder.kopf, p = k.pos; GANZ.set(m, (l = [...m.teile, ...k.teile.map((t) => ({ art: t.art, kopf: true, geo: t.geo.clone().translate(p.x, p.y, p.z) }))])); }
   return l;
 }
 

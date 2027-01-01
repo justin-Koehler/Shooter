@@ -51,18 +51,18 @@ async function seite(stufe, adresse) {
     r.renderBufferDirect = function (k, sz, g, m, o, gr) {
       const T = window.__teile; if (!T) return echt.apply(this, arguments);
       const vorher = r.info.render.triangles; echt.apply(this, arguments);
-      let n = o.name, x = o; while (!n && x.parent) { x = x.parent; n = x.name; } n = n || o.type; T[n] = (T[n] || 0) + r.info.render.triangles - vorher; const R = window.__rufe; R[n] = (R[n] || 0) + 1;
+      let n = o.name, x = o; while (!n && x.parent) { x = x.parent; n = x.name; } n = n || [o.type, g.type, g.attributes.position.count, Object.keys(g.attributes).join('+')].join(':'); T[n] = (T[n] || 0) + r.info.render.triangles - vorher; const R = window.__rufe; R[n] = (R[n] || 0) + 1;
     };
   });
   await s.waitForFunction('window.__da()', null, { timeout: 120000, polling: 200 });   // the game's own last frame has asked for the next
   return s;
 }
 // draw one frame twice (all passes), count the second
-const zaehle = (teile) => {
+const zaehle = ([teile, top = 15]) => {
   const S = window.__spiel, I = S.bild.r.info;
   S.bild.zeichne(0.016); I.autoReset = false; I.reset(); window.__teile = teile ? {} : null; window.__rufe = {}; S.bild.zeichne(0.016); I.autoReset = true;
   const info = { aufrufe: I.render.calls, dreiecke: I.render.triangles, geometrien: I.memory.geometries, texturen: I.memory.textures, shader: I.programs.length };
-  if (teile) info.teile = Object.fromEntries(Object.entries(window.__teile).map(([n, d]) => [n, Math.round(d)]).sort((a, b) => b[1] - a[1]).slice(0, 15));
+  if (teile) info.teile = Object.fromEntries(Object.entries(window.__teile).map(([n, d]) => [n, Math.round(d)]).sort((a, b) => b[1] - a[1]).slice(0, top));
   if (teile) info.rufe = window.__rufe;
   window.__teile = null; return info;
 };
@@ -99,7 +99,7 @@ for (const stufe of stufen) {
         return true;
       }, v);
       if (!da) { console.log(stufe, name, 'niemand da, ausgelassen'); continue; }
-      const info = await s.evaluate(zaehle, !!process.env.TEILE);
+      const info = await s.evaluate(zaehle, [!!process.env.TEILE, +(process.env.TOP || 15)]);
       speichere(`${ordner}/${name}.jpg`, await bild(s));
       merke(stufe, name, info);
     }
@@ -110,7 +110,7 @@ for (const stufe of stufen) {
     const s = await seite(stufe, `modus=referenz&stadt=brooklyn&zeit=gold&intro=0&warm=0${process.env.ZUSATZ || ''}`);
     for (const n of helden) {
       await s.evaluate((n) => { const R = window.__spiel.referenz; R.zeige(n); R.t = 0; window.__bilder(8); }, n);
-      const info = await s.evaluate(zaehle, !!process.env.TEILE);
+      const info = await s.evaluate(zaehle, [!!process.env.TEILE, +(process.env.TOP || 15)]);
       speichere(`${ordner}/hero_${n}.jpg`, await bild(s));
       merke(stufe, 'hero_' + n, info);
     }

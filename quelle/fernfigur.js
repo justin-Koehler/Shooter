@@ -6,15 +6,16 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // from this many metres on; vertices closer together than raster metres become one
-export const FERNFIGUR = { niedrig: { ab: 14, raster: 0.045 }, kartoffel: { ab: 10, raster: 0.06 } };
+export const FERNFIGUR = { niedrig: { ab: 14, raster: 0.065 }, kartoffel: { ab: 10, raster: 0.09 } };
 const GLIEDER = ['arm_l', 'arm_r', 'bein_l', 'bein_r'];   // = the order of the angles in 'schwung'
 
 // vertex clustering: one vertex per cell and colour, triangles that shrink to a line go
-export function vergroebere(geo, raster) {
+// fein: above this height (the head) next to nothing is merged
+export function vergroebere(geo, raster, fein = Infinity) {
   const p = geo.attributes.position, c = geo.attributes.color, t = geo.attributes.toene, I = geo.index;
   const zelle = new Map(), neu = new Int32Array(p.count), wahl = [], summe = [];
   for (let i = 0; i < p.count; i++) {
-    const k = `${Math.round(p.getX(i) / raster)},${Math.round(p.getY(i) / raster)},${Math.round(p.getZ(i) / raster)},${c ? `${Math.round(c.getX(i) * 4)},${Math.round(c.getY(i) * 4)},${Math.round(c.getZ(i) * 4)}` : ''},${t && t.getX(i) > 0 ? 1 : 0}`;
+    const r = p.getY(i) > fein ? 0.004 : raster, k = `${r},${Math.round(p.getX(i) / r)},${Math.round(p.getY(i) / r)},${Math.round(p.getZ(i) / r)},${c ? `${Math.round(c.getX(i) * 4)},${Math.round(c.getY(i) * 4)},${Math.round(c.getZ(i) * 4)}` : ''},${t && t.getX(i) > 0 ? 1 : 0}`;
     let j = zelle.get(k); if (j === undefined) { zelle.set(k, (j = wahl.length)); wahl.push(i); summe.push([0, 0, 0, 0]); }
     const s = summe[j]; s[0] += p.getX(i); s[1] += p.getY(i); s[2] += p.getZ(i); s[3]++; neu[i] = j;
   }

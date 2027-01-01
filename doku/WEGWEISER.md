@@ -66,16 +66,16 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
 | Spontane Straßenereignisse (alle 14 aus Abschnitt 9; `?ereignis=hund` zum Ausprobieren) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
-| Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js`, Ton `secondalarmklang.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Straßenkunst für Geld (Wandbilder, Plakate übermalen) | `quelle/wandkunst.js`, `wandkunstspiel.js` | `gameplay/GAMEPLAY.md` |
 | Fotos für die Zeitung (Kamera im Handy) | `quelle/fotos.js`, `fotospiel.js` | `gameplay/GAMEPLAY.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „The Last Withdrawal“ (bei Moth; `?raub=besuche\|team\|bank\|wahl`) | `quelle/raubzug.js`, `raubzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „Heavy Metal“ (AEGIS-Transporter; hängt in `raubzugspiel.js`; `?raub=metall`) | `quelle/schwermetall.js`, `schwermetallspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
-| Raubzug „Dead Freight“ (Güterzug auf Line A; hängt in `raubzugspiel.js`, Angebot nach Heavy Metal; `?raub=fracht`) | `quelle/gueterzug.js`, `gueterzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „Dead Freight“ (Güterzug auf Line A; hängt in `raubzugspiel.js`, Angebot nach Heavy Metal; `?raub=fracht`) | `quelle/gueterzug.js`, `gueterzugspiel.js`, Wagen `gueterbild.js`, Ton `gueterklang.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
-| THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
+| THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen, 2 gegen 2, Turniere) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
 | Ruf bei den Gruppen der Stadt (Taten, Folgen) | `quelle/ansehen.js`, `ansehenspiel.js` | `gameplay/GAMEPLAY.md` |
 | Schrott zum Aufsammeln (Orte, Häufigkeit); Preise `ANKAUF` in `waren.js` | `quelle/schrott.js`, `schrottspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |

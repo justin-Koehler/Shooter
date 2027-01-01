@@ -2,7 +2,8 @@
 // contacts under the tracks and in the yards, each with a story, an interest of their own and a level of trust, and the jobs
 // they give. Pure rules, no picture; unterweltspiel.js puts them into the game, tests/unterwelt.test.mjs checks them.
 // Everything said here and every number is a first proposal. Not here yet: Rook's cars, June's vehicle races.
-// Bishop's pit is in pit.js; nr.pit: titles won, nr.wellen: best survival run, nr.fahrt: pots carried out.
+// Bishop's pit is in pit.js; nr.pit: titles won, nr.duo: pairs beaten, nr.turnier: cups won, nr.wellen: best survival run,
+// nr.fahrt: pots carried out.
 
 export const STUFEN = [0, 3, 8];                              // points of trust from which the next level counts
 export const STUFENNAME = ['Stranger', 'Known', 'Trusted'];
@@ -47,7 +48,7 @@ export const briefFrist = (von, nach) => Math.round(40 + weg(von, nach) / 3);
 export class Unterwelt {
   constructor(json) {
     let s = {}; try { s = JSON.parse(json) || {}; } catch { /* nothing kept yet */ }
-    this.v = {}; this.kennt = []; this.nr = { brief: 0, teil: 0, tipp: 0, pit: 0, wellen: 0, fahrt: 0 }; this.lauf = null; this.pause = { brief: 0, tipp: 0, spende: 0 };
+    this.v = {}; this.kennt = []; this.nr = { brief: 0, teil: 0, tipp: 0, pit: 0, duo: 0, turnier: 0, wellen: 0, fahrt: 0 }; this.lauf = null; this.pause = { brief: 0, tipp: 0, spende: 0 };
     for (const { id } of KONTAKTE) { if (s.v?.[id] > 0) this.v[id] = Math.floor(s.v[id]); if (s.kennt?.includes(id)) this.kennt.push(id); }
     for (const a in this.nr) if (s.nr?.[a] > 0) this.nr[a] = Math.floor(s.nr[a]);
   }
