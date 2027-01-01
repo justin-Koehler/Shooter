@@ -111,6 +111,7 @@ export const ZIMMER = `
     }
     c *= 0.62 + 0.38 * smoothstep( 0.0, 0.45, min( hin ? min( e.x, e.y ) : seite ? min( e.y, e.z ) : min( e.x, e.z ), 0.45 ) );   // soft dark corners
     float an = laden ? ( zu < 0.5 ? 1.0 : zu < 1.5 ? 0.0 : zu < 2.5 ? 0.12 : 0.2 ) : step( 1.0 - max( 0.3, uAnteil * 1.3 ), h.w ), tv = !laden && hz( vec2( nr, 21.0 ) ) > 0.95 ? 1.0 : 0.0; vec3 li = laden ? vec3( 1.0, 0.68, 0.36 ) : lampe( h.y > 0.95 ? 0.97 : h.y * 0.85 );
+    an *= step( 0.001, uAnteil ); tv *= an;   // anteil 0: the power is out
     float hell = laden ? 0.95 : 1.8, flack = 0.62 + 0.38 * rz( vec2( uWind * 1.1, nr ) );
     if ( decke && !laden ) glut += an * ( r1 + 0.3 * exp( -length( q.xz - vec2( lo.x + B * 0.5, T * 0.42 ) ) * 2.2 ) );
     // flat things standing in the room, from back to front

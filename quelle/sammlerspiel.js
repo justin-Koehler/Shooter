@@ -44,7 +44,7 @@ export class Sammlerspiel extends Sammler {
   // ---------- pages ----------
   angebot() {
     if (!this.stufe) return `<p>“Old Ashby lends money and keeps what people leave with him. Lately the things on his shelves move.”</p>${knopf('start', 'Heist: The Collector', 'A private museum, cursed exhibits. 5,000 ₵')}`;
-    if (this.stufe === 'fertig') return '<p>The Collector is done.</p>';
+    if (this.stufe === 'fertig') return `<p>The Collector is done.</p>${this.o.raubzug.strom.angebot()}`;
     return `<p>The Collector is running: ${this.ziele()[0]?.name || 'get out of the museum'}.</p>`;
   }
   oeffne(seite) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.o.raubzug.seite = `h4-${seite}`; this.o.d.klang.tick(); this.o.raubzug.zeige(); }
