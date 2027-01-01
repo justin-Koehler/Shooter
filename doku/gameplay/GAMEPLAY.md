@@ -25,6 +25,8 @@ Bezahlte Aufträge in der offenen Stadt: Paket für Nora (Angebot an ihrer Theke
 
 Schrott: in der freien Stadt liegen Fundstücke, mit F bergen (kein Marker), bei RESTWERT verkaufen; auch geschlagene AEGIS-Maschinen lassen Teile fallen. Jede Kalenderwoche zahlt RESTWERT für eine Sorte mehr (**Lesart**, das Spiel hat noch keine Tage). Orte und Häufigkeit (**Vorschlag**): `quelle/schrott.js`; Preise: `quelle/waren.js`.
 
+Fundstücke (**Vorschlag** für Auswahl und Zahlen): Uhr, Sensor, Servomotor, Prototyp, Radio, Kamera, Batterie und Gewehr lassen sich reparieren, an der Werkbank bei RESTWERT oder an der eigenen. Das braucht ein Stück Schrott oder Elektronik, das repariert mehr bringt. Auf der Theke bei RESTWERT liegen jede Woche drei Stücke zum Kaufen, jedes einmal; zurückverkauft bringen sie die Hälfte. Bis zu vier Fundstücke stehen daheim auf dem Tisch, in jeder eigenen Wohnung dieselben. Teile, Preise und Fundstücke: `quelle/waren.js`; Regeln: `quelle/geld.js`; Bild: `quelle/fundbild.js`.
+
 **Second Alarm** ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): sobald die Stadt frei ist, am Funkposten vor Feuerwache 9 einen Einsatz annehmen, hinfahren, fragen oder suchen, frei räumen (Funke auch mit der Axt), Leute rausholen, löschen. Chalk kann den Rettungsweg markieren (mehr Lohn). Ori hat dort nichts Zusätzliches (Papierdrohnen wären eine neue Fähigkeit). Vier der acht Einsatzarten; Zahlen in `quelle/secondalarm.js`.
 
 Lieferdienst DASH ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): am Posten bei Rosas Wagen bestellen, beim Lokal abholen, zu Fuß oder über die Dächer bringen. Lohn, Trinkgeld nach Zeit und Sterne: `quelle/dash.js`; im Spiel: `quelle/dashspiel.js`. Gespeichert wird nur die Bewertung.
