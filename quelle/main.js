@@ -78,7 +78,7 @@ import { Wetter } from './wetter.js';
 import { Luft } from './luft.js';
 import { Blaster } from './blaster.js';
 import { Schuss, bolzenNetz } from './schuss.js';
-import { Rettungshaende } from './rettunghand.js';
+import { Rettungshaende, tuerHiebPose } from './rettunghand.js';
 import { Klang } from './klang.js';
 import { FunkeKlang, bodenArt } from './funkeklang.js';
 import { GegnerAudio } from './gegneraudio.js';
@@ -938,7 +938,7 @@ async function start() {
       }
     }
     if (weichBahn) { weichBahn.t -= dt; spieler.k.x += weichBahn.x * dt; spieler.k.z += weichBahn.z * dt; if (weichBahn.t <= 0) weichBahn = null; }
-    for (const e of axt.schritt(dt, { leicht, schwer, bx, by, ausweichen: weich })) {
+    for (const e of axt.schritt(dt, { leicht, schwer, bx, by, ausweichen: weich, tuer: !!(offen && offen.an && offen.tuerschlag) })) {
       if (e.typ === 'ausweichen') {
         // a side step away from the strike: to the side the mouse leans, else to the right
         const seite = bx < -0.01 ? -1 : 1, T = AXT.ausweichen.tempo;
@@ -1019,7 +1019,7 @@ async function start() {
     }
     axtGlut = Math.max(0, axtGlut - dt / AXT.glut.dauer); schuss.axtGlut(Math.round(axtGlut * 40) / 40);
     const s = axt.schlag;
-    schuss.axtStellung(true, axt.richtung, s ? { art: s.art, richtung: s.richtung, f: s.t / AXT[s.art].dauer } : null, axt.ziehUhr / AXT.ziehen);
+    schuss.axtStellung(true, axt.richtung, s ? { art: s.art, richtung: s.richtung, f: s.t / s.A.dauer, pose: s.A.tuer ? tuerHiebPose(s.t, s.A) : null } : null, axt.ziehUhr / AXT.ziehen);
   };
   // Hauptschleife
   let zuletzt = performance.now(), pauseBild = 0, zeitlupe = 0, finUhr = 0, finAlt = null, finZahl = 0;
