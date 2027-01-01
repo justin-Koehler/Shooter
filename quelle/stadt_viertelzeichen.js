@@ -1,14 +1,12 @@
 // Street signs and street furniture that tell the nine quarters apart (Justin 31.12., visual overhaul, section 11).
 // Street names are the real ones; colour, motif and the things on the pavement change with the quarter (Vorschlag).
-// Only on the middle and high level: the weak ones are over their triangle budget and stay as they were. Nothing here is
-// solid (an unseen thing must not block the way there), so it stands at the kerb or back by the houses.
+// Only on the middle and high level: the weak ones are over their triangle budget and stay as they were. The things are
+// solid where they are seen and open where they are not (`aus` of their boxes).
 import * as THREE from 'three';
 import { F, S } from './brooklynform.js';
 import { TAFELN, tafelNetz, grund, satz, kreis, eck } from './stadt_ga_tafeln.js';
-import { STRASSEN, DIAGONALEN, hoeheBei, teilHoehe, stadtplan } from './stadtplan.js';
-import { viertelVon } from './stadt_viertel.js';
-// as in brooklynplan.js (the test compares them): importing it here would close a circle of modules
-export const mitte = (z) => (z >= 44 || z <= -29 ? 0 : 3.75 * (1 - Math.cos((44 - z) / 73 * Math.PI * 2)));
+import { hoeheBei, teilHoehe } from './stadtplan.js';
+import { schraegerKasten } from './kollision.js';
 
 const EISEN = '#26333a', HOLZ = '#8a5a36';
 const box = (f, x0, x1, y0, y1, z0, z1, c, st = S.lack) => f.k(x0, x1, y0, y1, z0, z1, F(c), st, y0 ? '' : 'u');
@@ -35,6 +33,12 @@ export const MOEBEL = {
   automat(f) { box(f, -0.3, 0.3, 0, 1.5, -0.22, 0.22, '#287d80'); box(f, -0.2, 0.2, 0.95, 1.3, 0.22, 0.235, '#9fd0dc', S.glas); box(f, -0.2, -0.02, 0.62, 0.8, 0.22, 0.235, EISEN, S.metall); box(f, 0.05, 0.2, 0.62, 0.8, 0.22, 0.235, '#ffb040', S.leucht); box(f, -0.36, 0.36, 1.5, 1.6, -0.28, 0.3, '#1f5a5c'); },
   sackkarre(f) { for (const x of [-0.22, 0.22]) { box(f, x - 0.025, x + 0.025, 0.08, 1.35, -0.12, -0.07, '#c8582f', S.metall); rohr(f, x * 1.4, -0.1, 0, 0.18, 0.09, '#1d1f24', 8, S.stoff); } box(f, -0.28, 0.28, 0.05, 0.09, -0.1, 0.25, '#c8582f', S.metall); for (const [y, c] of [[0.09, '#a8834f'], [0.46, '#b8945f']]) { box(f, -0.25, 0.25, y, y + 0.36, -0.07, 0.25, c, S.stoff); box(f, -0.04, 0.04, y, y + 0.365, -0.075, 0.255, '#d8c8a0', S.stoff); } },
   postsaecke(f) { box(f, -0.7, 0.7, 0, 0.12, -0.4, 0.4, '#8a6a42', S.holz); for (const [x, y, z, r] of [[-0.34, 0.38, 0, 0.3], [0.28, 0.36, 0.05, 0.28], [0, 0.7, -0.02, 0.26]]) { f.kugel(x, y, z, r, 7, F('#5a6a86'), S.stoff, 0.9); rohr(f, x, z, y + r * 0.75, y + r, 0.06, '#c8a860', 6, S.stoff); } },
+};
+// size of each thing [width, depth, height] for its box
+export const MASS = {
+  gaslaterne: [0.34, 0.34, 3.2], gitter: [2.1, 0.12, 0.95], aufsteller: [0.8, 0.5, 1.05], zeitungen: [1.1, 0.42, 1.1], buecher: [0.92, 0.48, 1.75], buntpoller: [2, 0.2, 0.86],
+  paletten: [1.5, 0.62, 0.95], regentonne: [1.25, 0.72, 1.06], feuermelder: [0.42, 0.28, 1.8], kappenpoller: [1.65, 0.24, 0.85], kabeltrommel: [1.24, 0.72, 1.24], gasflaschen: [1.75, 0.3, 1.25],
+  trinkbrunnen: [0.6, 0.6, 0.98], pflanzbank: [2, 0.5, 0.9], stele: [0.7, 0.26, 2.2], automat: [0.72, 0.58, 1.6], sackkarre: [0.7, 0.45, 1.35], postsaecke: [1.4, 0.8, 0.98],
 };
 // per quarter: sign colour, writing, motif on the plate, and its things
 export const VIERTEL = {
@@ -65,39 +69,51 @@ const tafel = (v, name) => {
   return k;
 };
 
-// taken by the columns of the railway and things of the hand-made block, whose boxes are not in this plan (brooklynplan.js)
-const BESETZT = [[-6.7, -16], [10.9, -16], [15.3, 16], [-5.5, -12.0], [-1.5, 4.0], [-3.3, 20.0]];
-// free places: along every street, on the pavement; `ab` metres from the middle of the road
-const strassen = () => [...STRASSEN.map(([ax, p, halb, v, b, name]) => ({ name, halb, a: ax === 'x' ? [p, v] : [v, p], b: ax === 'x' ? [p, b] : [b, p] })), ...DIAGONALEN.map(([name, halb, [a, b]]) => ({ name, halb, a, b }))];
-const strecke = (x, z, { a, b }) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
-export function plaetze(plan = stadtplan()) {
-  const L = strassen(), belegt = [...plan.dinge, ...plan.leben.dinge], out = {}; for (const v in VIERTEL) out[v] = { schilder: [], dinge: [] };
-  const frei = (x, z, r, liste) => !BESETZT.some(([a, b]) => Math.hypot(a - x, b - z) < 1.5)
-    && !L.some((s) => strecke(x - (s.name === 'Fulton Avenue' && Math.abs(z) < 75 ? mitte(z) : 0), z, s) < s.halb + 0.5)
-    && !plan.kaesten.some((q) => !q.rand && !q.tritt && x + r > q.x0 && x - r < q.x1 && z + r > q.z0 && z - r < q.z1 && q.y1 > hoeheBei(x, z) + 0.4)
-    && !belegt.some((d) => Math.hypot(d.x - x, d.z - z) < r + 0.9) && !liste.some((d) => Math.hypot(d.x - x, d.z - z) < (r > 0.5 ? 15 : 7));
-  // signs first, just behind the kerb; then the things, back towards the houses
-  for (const [art, ab, schritt, hoechstens, r] of [['schilder', 0.9, 5, 3, 0.25], ['dinge', 3.1, 4, 6, 0.75]]) for (const s of L) {
-    const l = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), ux = (s.b[0] - s.a[0]) / l, uz = (s.b[1] - s.a[1]) / l;
-    for (let t = 9; t < l - 9; t += schritt) for (const seite of [1, -1]) {
-      // Fulton Avenue bends round the hand-made block, and its houses stand closer: things keep to the kerb there
-      const kern = s.name === 'Fulton Avenue' && Math.abs(s.a[1] + uz * t) < 75, e = (s.halb + (kern ? Math.min(ab, 2.8) : ab)) * seite, z = s.a[1] + uz * t + ux * e, x = s.a[0] + ux * t - uz * e + (kern ? mitte(z) : 0), v = viertelVon(x, z), Q = out[v][art];
-      if (x < -188 || x > 56 || Math.abs(z) > 127 || Q.length >= hoechstens || (art === 'schilder' && Q.some((q) => q.name === s.name)) || !frei(x, z, r, Q)) continue;
-      Q.push({ x, z, y: Math.max(hoeheBei(x, z), 0) + 0.14, a: Math.atan2(uz * seite, -ux * seite), entlang: Math.atan2(-uz, ux), name: s.name });   // a: front towards the road
-    }
-  }
-  return out;
-}
+// where they stand: [x, z, turn]; signs also [turn of the blade, street]; 0: a place left empty (the things take turns). Picked off the pavements so that the ways of the
+// residents, the scenes and the patrols stay as they were (the test checks the ways)
+export const ORTE = {
+  A1: { schilder: [[-95.9, -96, -1.57, 'Station Street'], [-185.9, -116, -1.57, 'Willow Street'], [-171, -46.9, 0, 'Water Street']],
+    dinge: [[-98.1, -92, 1.57], [-98.1, -76, 1.57], [-98.1, -60, 1.57], [-171.9, -116, -1.57], [-171.9, -92, -1.57], [-171.9, -76, -1.57]] },
+  A2: { schilder: [[-95.9, -26, -1.57, 'Station Street'], [-185.9, -36, -1.57, 'Willow Street'], [-171, -33.1, 0, 'Water Street']],
+    dinge: [[-98.1, -28, 1.57], [-98.1, -12, 1.57], [-98.1, 4, 1.57], [-98.1, 20, 1.57], [-171.9, -32, -1.57], [-171.9, -4, -1.57]] },
+  A3: { schilder: [[-95.9, 44, -1.57, 'Station Street'], [-185.9, 44, -1.57, 'Willow Street'], [-171, 41.9, 0, 'Orange Street']],
+    dinge: [[-98.1, 44, 1.57], [-98.1, 60, 1.57], [-98.1, 76, 1.57], [-98.1, 92, 1.57], [-171.9, 44, -1.57], [-171.9, 60, -1.57]] },
+  B1: { schilder: [[-6.9, -116, -1.57, 'Fulton Avenue'], [-84.1, -116, -1.57, 'Station Street'], [-81, -46.9, 0, 'Water Street']],
+    dinge: [[-9.1, -116, 1.57], [-9.1, -100, 1.57], [-9.1, -84, 1.57], 0, [-81.9, -116, -1.57], [-81.9, -100, -1.57]] },
+  B2: { schilder: [[-6.9, -31, -1.57, 'Fulton Avenue'], [-84.1, -31, -1.57, 'Station Street'], [-76, -33.1, 0, 'Water Street']],
+    dinge: [0, [-2.99, -4, 1.57], [-1.58, 12, 1.57], [-81.9, -24, -1.57], [-81.9, -8, -1.57], [-81.9, 8, -1.57]] },
+  B3: { schilder: [[-6.9, 44, -1.57, 'Fulton Avenue'], [-84.1, 39, -1.57, 'Station Street'], [-86, 120.9, 0, 'Depot Road']],
+    dinge: [0, [-8.8, 60, 1.57], [-9.1, 76, 1.57], [-9.1, 92, 1.57], [-81.9, 36, -1.57], [-81.9, 52, -1.57]] },
+  C1: { schilder: [[6.9, -116, -1.57, 'Fulton Avenue'], [14, -46.9, 0, 'Water Street'], [14, -119.1, 0, 'Myrtle Avenue']],
+    dinge: [[9.1, -116, -1.57], [9.1, -100, -1.57], [9.1, -84, -1.57], [17, -49.1, 0], [33, -49.1, 0], [25, -116.9, 3.14]] },
+  C2: { schilder: [[6.9, -31, -1.57, 'Fulton Avenue'], [14, -33.1, 0, 'Water Street']],
+    dinge: [[9.87, -20, -1.57], [21, -30.9, 3.14], [37, -30.9, 3.14]] },
+  C3: { schilder: [[6.9, 44, -1.57, 'Fulton Avenue']],
+    dinge: [[8.8, 68, -1.57], [9.1, 84, -1.57], [9.1, 100, -1.57]] },
+};
 
-let orte = null;
+// where everything stands and its boxes; stadtplan.js calls this once, when everything else is there
+export let orte = null, kaesten = [];
+const hoch = (x, z) => Math.max(hoeheBei(x, z), 0) + 0.14;
+export function festeKaesten() {
+  orte = Object.fromEntries(Object.entries(ORTE).map(([v, P]) => [v, { schilder: P.schilder.map(([x, z, entlang, name]) => ({ x, z, y: hoch(x, z), entlang, name })), dinge: P.dinge.flatMap((d, i) => (d ? [{ x: d[0], z: d[1], y: hoch(d[0], d[1]), a: d[2], art: VIERTEL[v].dinge[i % 2] }] : [])) }]));
+  kaesten = [];
+  const dazu = (d, w, t, h, mehr) => kaesten.push(schraegerKasten(d.x, d.z, w, t, -d.a, d.y - 0.3, d.y + h, { ding: true, deckung: h > 0.9 && w > 0.5, ...mehr }));
+  for (const [v, P] of Object.entries(orte)) {
+    for (const s of P.schilder) dazu({ x: s.x, y: s.y, z: s.z, a: 0 }, 0.12, 0.12, 2.75);
+    for (const d of P.dinge) dazu(d, ...MASS[d.art], d.art === 'gitter' ? { gitter: true } : {});
+  }
+  return kaesten;
+}
 function teil(v) {
   const col = 'ABC'.indexOf(v[0]), row = +v[1] - 1, X = [[-189, -90], [-90, 0], [0, 57]][col], Z = [[-134, -40], [-40, 36], [36, 128]][row];
   return {
     id: 'viertel' + v, x0: X[0], x1: X[1], z0: Z[0], z1: Z[1], h: 3.3, fern() {},
     aus: (stufe) => stufe === 'niedrig' || stufe === 'kartoffel',
+    stufe(s) { const weg = this.aus(s); for (const b of kaesten) b.aus = weg; },
     nah(f) {
-      const P = (orte ||= plaetze())[v], ty = teilHoehe(this), V = VIERTEL[v], tafeln = [], m = new THREE.Matrix4();
-      P.dinge.forEach((d, i) => f.in(d.x, d.y - ty, d.z, d.a, () => MOEBEL[V.dinge[i % V.dinge.length]](f)));
+      const P = orte[v], ty = teilHoehe(this), V = VIERTEL[v], tafeln = [], m = new THREE.Matrix4();
+      for (const d of P.dinge) f.in(d.x, d.y - ty, d.z, d.a, () => MOEBEL[d.art](f));
       for (const s of P.schilder) {
         f.in(s.x, s.y - ty, s.z, 0, () => { rohr(f, 0, 0, 0, 2.75, 0.045, v === 'C2' ? '#287d80' : V.c); f.kugel(0, 2.82, 0, 0.08, 7, F(V.t), S.metall); });
         // one blade along the street it names, read from both sides
