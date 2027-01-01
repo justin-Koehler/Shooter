@@ -5,12 +5,13 @@
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 import { FIRST } from './erste_first.js';
 import { SEKUNDEN, SPRECHER as SEKUNDEN_SPRECHER } from './erste_sekunden.js';
+import { SPRECHER as NACHRISS_SPRECHER } from './nach_dem_riss.js';
 import { SPRECHER as RETTUNG_SPRECHER } from './rettung.js';
 import { SPRECHER as WACHE_SPRECHER } from './erste_wache.js';
 
 export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
-  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, ...RETTUNG_SPRECHER, ...WACHE_SPRECHER, ...SEKUNDEN_SPRECHER,
+  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, ...RETTUNG_SPRECHER, ...WACHE_SPRECHER, ...SEKUNDEN_SPRECHER, ...NACHRISS_SPRECHER,
   zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' },
   reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
 };

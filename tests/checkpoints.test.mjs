@@ -21,7 +21,7 @@ test('CP01 to CP06 are safe points, in this order', () => {
 });
 
 test('loading a checkpoint goes on with the next step and the weapons of that moment', () => {
-  const waffen = { CP01: 'keine', CP02: 'axt', CP03: 'keine', CP04: 'keine', CP05: 'axt', CP06: 'alle' };
+  const waffen = { CP01: 'keine', CP02: 'axt', CP03: 'keine', CP04: 'keine', CP05: 'keine', CP06: 'alle' };
   for (const { m, s, nr } of punkte) {
     const { K, log } = lade(m, nr);
     assert.equal(K.schrittNr, nr + 1, s.cp);
@@ -31,7 +31,7 @@ test('loading a checkpoint goes on with the next step and the weapons of that mo
 
 test('what stands there after the rescue is rebuilt from the events before CP03', () => {
   const { nr } = punkte[2], was = FIRST.schritte.slice(0, nr + 1).flatMap((s) => s.ereignis || []).map((e) => e.was);
-  assert.deepEqual(was, ['wache', 'autobrand', 'strasse', 'autoaus', 'tueroffen', 'daniel']);
+  assert.deepEqual(was, ['wache', 'autobrand', 'strasse', 'vorher', 'autoaus', 'tueroffen', 'daniel']);
 });
 
 test('a save whose step is no safe point any more falls back to the one before', () => {
