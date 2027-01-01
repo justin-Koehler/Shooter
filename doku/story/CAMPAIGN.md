@@ -332,10 +332,8 @@ M3 ist angeglichen und vertont, M1 und M2 sind nur geplant. Neue Zeilen brauchen
 | M3, `erste_grenze.js` | Jonas klopft am Zaun für eine Sauerstoffflasche | passt | behalten |
 
 ## M3: was bis zum Niveau des Spielanfangs fehlt [N]
-Für einen eigenen Thread. Stand: `quelle/lockdown.js` (allein) und `AUSNAHME` in `quelle/offenmissionen.js` (offene Welt).
+Stand: `quelle/lockdown.js` (allein) und `AUSNAHME` in `quelle/offenmissionen.js` (offene Welt). Seit 1.1. gebaut (Wortlaut der neuen Zeilen ist Vorschlag): Jonas klopft zweimal an die Stahltür; Elias Bennett zieht sichtbar das Gitter am Bahnhofsabgang zu, beide stellen sich vor; vor Mias Stimme wird es still; am Ende klopft es einmal, immer einmal, an einem Rohr unter dem Bahnhof (Übergang zu M4); die offene Welt führt „Funke, raus da“ ein.
 
-1. **Elias ist nur eine Stimme** („Voice below the station“). Keine Begegnung, kein Gesicht, kein Name, er und Jonas lernen sich nicht kennen.
-2. **Kein Übergang zu M4:** Niemand klopft unter dem Bahnhof gegen ein Rohr. Auch das zweimalige Klopfen kommt in der Mission nicht vor.
-3. **Offene Welt ohne Vorbereitung:** „Funke, raus da, huh?“ wird nur in der Einzelfassung eingeführt; `AUSNAHME` schneidet die Szene weg.
-4. **Keine Inszenierung:** Wendepunkte (verweigerter Rückzug, Feuer in der Axt, Mias Stimme) laufen als Funktext ohne Szene, Blick oder ruhigen Moment.
-5. **Bahnhof sieht nach Monaten aus:** Die Einrichtung unter Station 9 (`brooklynstation.js`, `stadt_ubahn.js`) ist auf drei Monate ohne Züge gebaut, M3 spielt am Tag 0.
+1. **Elias hat noch kein eigenes Modell:** Er ist eine Bewohnerfigur in dunklem Mantel. Eigener Kopf, Uniform und Gesten fehlen.
+2. **Wenig Inszenierung:** Verweigerter Rückzug und Feuer in der Axt laufen weiter als Funktext im Kampf, ohne Kamera oder ruhigen Moment.
+3. **Bahnhof sieht nach Monaten aus:** Die Einrichtung unter Station 9 (`brooklynstation.js`, `stadt_ubahn.js`) ist auf drei Monate ohne Züge gebaut, M3 spielt am Tag 0.

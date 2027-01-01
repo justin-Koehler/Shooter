@@ -153,3 +153,4 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Filme | `werkzeuge/szenenfilm.mjs`, `szenenton.mjs`, `drachenfilm.mjs` (Aufruf im Dateikopf) | |
 | Aufgaben, Fehler, Verlauf | `tasks/TASKS.md`, `tasks/KNOWN_BUGS.md` | `core/CHANGELOG.md` |
 | Stand der Umsetzung | `umsetzung.md` (lang, nur den Abschnitt lesen) | |
+Mission 3, Ausbau (`claude/project-thread-ikiehr`; `quelle/lockdown.js`, `ereignisse.js`: Elias am Gitter, Klopfen): gebaut; **Justin hört die neuen Zeilen.** Rest: `story/CAMPAIGN.md`, „M3“.
