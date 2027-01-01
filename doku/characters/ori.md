@@ -31,7 +31,7 @@ Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, ein
 Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.
 
 ## Kleidung
-**Der Mantel ist gefaltetes Papier, kein Stoff** (feste Regel oben, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Seit 01.01. wenige große Falten und ruhige Flächen (Justins Figurentext, 31.12.). Bekannte Schwächen: kleine dunkle Lücke seitlich an der Hüfte, Schultern noch kantig, Kranich am Rücken spitz, auf Kartoffel ein kleines Loch an der Schulter (Fernstufe). Die Ich-Sicht-Hand hat noch den alten Hautton.
+**Der Mantel ist gefaltetes Papier, kein Stoff** (feste Regel oben, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Seit 01.01. wenige große Falten und ruhige Flächen (Justins Figurentext, 31.12.). Bekannte Schwächen: schmale dunkle Schlitze seitlich am Mantel, Schulterlagen bewusst kantig (Papier), Kranich am Rücken spitz.
 
 ## Materialien
 Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder. **Farbtexturen nicht ändern**, bis der [Charaktershader](../art/charaktershader.md) steht.
