@@ -41,3 +41,20 @@ test('the drone robot circles you, fires while it sees you, and can be shot down
   assert.ok(d > 5 && d < 16, `ring around you: ${d}`); assert.ok(g.k.y > 3, `above you: ${g.k.y}`); assert.ok(schuesse > 0);
   S.treffe(g, 999); assert.equal(g.zustand, 'tot');
 });
+
+test('a shot going past makes the drone dart aside, but not again at once; it still circles you', async () => {
+  const { Schlacht } = await import('../quelle/gegner.js');
+  const raum = { bewege(k, x, z) { k.x += x; k.z += z; }, sicht: () => true, strahl: () => null, bodenStrahl: () => 1e9 };
+  const held = { x: 0, y: 0, z: 0, h: 1.8, r: 0.5, vx: 0, vz: 0, boden: true };
+  let i = 0; const S = new Schlacht(raum, () => (i = (i + 0.37) % 1)), g = S.setze('jagddrohne', 10, 0);
+  g.zustand = 'jagt';
+  const lauf = (s) => { for (let t = 0; t < s; t += 1 / 30) { S.e.length = 0; S.zeit += 1 / 30; S.schritt(1 / 30, held); } };
+  lauf(3);
+  g.knapp = 1; lauf(0.15);
+  assert.equal(g.zack?.seite, 1, 'it darts');
+  lauf(0.4); assert.ok(!g.zack);
+  g.knapp = 1; lauf(0.2); assert.ok(!g.zack, 'pause between two darts');
+  let dreht = 0, vorher = g.seit;
+  for (let n = 0; n < 40; n++) { lauf(0.5); if (g.seit !== vorher) { dreht++; vorher = g.seit; } const d = Math.hypot(g.k.x, g.k.z); assert.ok(d > 5 && d < 17, `ring around you: ${d}`); }
+  assert.ok(dreht >= 2, `it turns round now and then: ${dreht}`);
+});
