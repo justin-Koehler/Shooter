@@ -15,6 +15,9 @@ export const TAUBENHIRN = hirn(['laerm>gf:1', 'nachbar>gf:0.5', 'objL>dnL:1', 'o
 // bold: they hold their ground, keep facing you and come closer out of curiosity; only right at their feet do they back off
 export const RABENHIRN = hirn(['laerm>gf:1.4', 'nachbar>gf:0.6', 'objL>dnL:1', 'objR>dnR:1', 'vorn>mdn:1', 'objL>komm:1', 'objR>komm:1', 'gross>komm:-3'],
   { gf: 1.4, mdn: 0.72, komm: 0.08 });
+// pursuit drones: a shot going past makes them dart aside, a drone coming close makes them swerve, a blocked way turns them round
+export const DROHNENHIRN = hirn(['laerm>gf:0.3', 'objL>dnL:1', 'objR>dnR:1', 'objL>ausL:1', 'objR>ausR:1', 'ausL>dnR:3', 'ausR>dnL:3', 'vorn>mdn:1'],
+  { gf: 0.5, ausL: 0.3, ausR: 0.3, mdn: 0.5 });
 
 export const neu = () => ({ ...Object.fromEntries([...SINNE, ...ZELLEN].map((z) => [z, 0])), hab: 1 });
 // r: the bird's neuron rates; s: what it senses now. Returns true when the giant fibre fires.

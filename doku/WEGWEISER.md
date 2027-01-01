@@ -28,7 +28,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Goliath | `quelle/goliath.js` | |
 | Verstärkung bei Fahndung: Transporter, Polizeiauto (fahren selbst, nicht auf Verkehrsspuren), Carrier | `quelle/anfahrt.js`, `_trupp` in `offenspiel.js`, Carrier `landung.js` | |
 | Fahndung: Wahrnehmung, letzte bekannte Position, Suche; Stufen `Alarm` in `offenwelt.js`, Werte `ALARM` in `offenplan.js` | `quelle/fahndung.js`, `_alarm` in `offenspiel.js` | `vorgaben/open-world-2.md` |
-| Suchdrohnen der Fahndung (Anzahl je Stufe in `ALARM`, Abschütteln, Flug `_jagddrohne` in `gegner.js`) | `quelle/jagddrohnen.js`, `_drohnen` in `offenspiel.js` | |
+| Suchdrohnen der Fahndung (Anzahl je Stufe in `ALARM`, Abschütteln, Flug `_jagddrohne` in `gegner.js` mit Nervensystem `fliegenhirn.js`, Neigung in `drohne.js`) | `quelle/jagddrohnen.js`, `_drohnen` in `offenspiel.js` | |
 | Fahndung: Kontrollpunkte, Straßensperren, Rollen und Abfangen; Roboter drehen sich bei Verdacht | `quelle/einsatz.js`, `einsatzbild.js`, `_einsatztrupps` in `offenspiel.js` | |
 | AEGIS-Trupps der freien Stadt (Wege, Posten, Besetzung) | `quelle/streifen.js`, Gang in `gegner.js` `_ruhen` | |
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
