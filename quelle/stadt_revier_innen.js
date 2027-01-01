@@ -1,9 +1,11 @@
 // Inside the 9th Precinct (stadt_revier.js has the walls and the big furniture): what makes the rooms lived in.
 // innen: what is always there · innenPolizei: the officers' own things · innenAegis: what AEGIS put over them.
-// Everything here is picture only; the light of each room is in brooklynstoff.js (RAUMLICHT).
+// Everything here is picture only; the light of each room is in raumlicht_revier.js; what the rooms
+// tell (witness, lists, the chief's nights) is in stadt_revier_erzaehlt.js.
 import { S, F } from './brooklynform.js';
 import { schrift } from './schrift.js';
 import { EG, OG } from './stadt_revier.js';
+import { erzaehlt, erzaehltAegis } from './stadt_revier_erzaehlt.js';
 
 const PI = Math.PI, CREME = '#efe0c2', EISEN = '#2a2e36', BLAU = '#27456e', GOLD = '#e8b04a', HOLZ = '#8a5a34', ROT = '#ff2a3a', AEGISD = '#2b2f3b', PAPIER = '#f4ecd8', CYAN = '#6af0e0';
 const DE = OG - 0.34, DO = 7.06;   // the ceilings, where the lamps hang
@@ -265,7 +267,7 @@ export function innen(f) {
   for (const x of [14.2, 18]) { stuhl(f, x, EG, -58, 0); schirm(f, x + 0.6, 1.36, -56.5, 0.55, 0.36, '#123440', x < 16 ? 'akten' : 'post'); }
   f.k(11.4, 11.46, 1.0, 2.6, -57.6, -53.2, F(HOLZ), S.holz, 'l', 0.02);
   schirm(f, 14.3, OG + 0.92, -54.2, 0.55, 0.36, '#123440', 'post'); tastatur(f, 13.6, OG + 0.8, -54.3);
-  lobby(f); zellen(f); verhoer(f); flur(f); buero(f); chef(f); einsatz(f); server(f); gang(f); eigenes(f); drumherum(f);
+  lobby(f); zellen(f); verhoer(f); flur(f); buero(f); chef(f); einsatz(f); server(f); gang(f); eigenes(f); drumherum(f); erzaehlt(f);
 }
 
 // ---- before the fracture: the insignia of the police
@@ -300,4 +302,5 @@ export function innenAegis(f) {
   banner(19.4, 4.55, -66.55, 0);
   f.k(31.0, 31.9, OG, OG + 1.5, -52.3, -51.5, F(AEGISD), S.metall, 'u', 0.06); for (let k = 0; k < 4; k++) f.k(31.1, 31.8, OG + 0.3 + k * 0.3, OG + 0.36 + k * 0.3, -52.31, -52.3, F(ROT), S.leucht, 'v'); f.stab([31.0, OG + 1.2, -52], [29.9, OG + 2.3, -52], 0.07, F('#22252c'), S.lack);
   kiste(12, OG, -66, 0.7); kiste(12.85, OG, -66.1, 0.55);
+  erzaehltAegis(f);
 }

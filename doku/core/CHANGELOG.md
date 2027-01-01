@@ -5,6 +5,10 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Straßenkunst für Geld** (Justin, 31.12.): Chalk malt bestellte Wandbilder für 30 bis 150 ₵, sie bleiben in der Stadt; drei AEGIS-Plakatwände lassen sich übermalen.
+- **Klarere Ferne** (Justin, 31.12.): weniger heller Schleier über weit entfernten Häusern, der Dunst ist kühler und die Stadt behält Farbe, von Dächern und aus der Luft am deutlichsten. Mit `?farben=alt` wie vorher.
+- **Häuser je Viertel** (Grafik-Umbau Phase 4, 31.12.): A1 dunkelroter Backstein mit Rundbogenfenstern und grünem Gesims, A3 Gelb und Rot mit Fensterläden und Giebeln, B1 Sandtöne mit Zahnfries und Ecksteinen, B3 Werksfenster mit Zinnen und gelbem Band, C1 heller Stein mit Balustrade
+- **Zehn neue Straßenereignisse** (Justin, 31.12.): entlaufener Hund, vermisstes Kind, Fuchs fotografieren, Straßenmusiker (neuer Kontakt), eingeklemmter Wagen, Rissfragment, verrückt gewordener Roboter, geheime Auktion, verletzte AEGIS-Kraft, Händler in der Gasse.
+- **9th Precinct erzählt** (Justin, 31.12.): in Zellen, Verhör, Büros, Serverraum und Chefzimmer sieht man, was seit den sieben Sekunden dort geschehen ist; unter AEGIS kommen Gewahrsamsschild, Listen und der gestempelte Befehl dazu.
 - **Tierstimmen, Miso und Spark** (Justin, 31.12.): Hunde bellen und knurren, Ratten quieken. In Feuerwache 9 begrüßt Spark (Dalmatiner, schwarzes Ohr, rotes Halsband) den Helden und läuft mit; Miso (kleine orange Katze, gerissenes Ohr) schläft auf dem Sofa, wacht auf, miaut und schnurrt.
 - **Riss im Bankraub** (Justin, 31.12.): statt der lila Klötze schiebt sich eine zweite, verschobene Version der Hallenwand aus dem Boden: gebrochene Steinstücke, goldene Bruchkanten, petrolfarbene Teile aus der anderen Fassung, ein blasses Echo daneben. Wege und Takt wie bisher; durch die Wand sieht man nicht mehr hindurch.
 - **Ferne Bewohner auf schwachen Rechnern** (31.12.): auf Niedrig und Kartoffel werden Menschen ab etwa 14 und 10 Metern vereinfacht gezeichnet; es sind nicht weniger.
