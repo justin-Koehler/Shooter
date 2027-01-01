@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { figurNetz, koerperStoff } from './leute.js';
+import { vergroebere } from './fernfigur.js';
+import { Form } from './brooklynform.js';
 import { koerperlage } from './volk.js';
 
 // drawn at once at most; drivers first
@@ -16,7 +18,8 @@ export function sitzNetz(M, i) {
   T.arm_l.rotation.x = T.arm_r.rotation.x = 1.05; const hips = T.rumpf.position.y; T.bein_l.visible = T.bein_r.visible = false;
   g.updateMatrixWorld(true); const teile = [];
   g.traverseVisible((o) => { if (o.isMesh) teile.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); });
-  const n = mergeGeometries(teile); n.translate(0, 0.45 - hips, 0); return n;
+  let n = mergeGeometries(teile); if (Form.grob) n = vergroebere(n, 0.05, hips + 0.55);   // behind the windows of a car; the face stays
+  n.translate(0, 0.45 - hips, 0); return n;
 }
 
 export class Insassen {
