@@ -10,7 +10,7 @@ const _c = new THREE.Color();
 const ton = (n, v) => { const T = rampe(n), q = Math.min(3.999, Math.max(0, v * 4)), i = q | 0; return _c.copy(T[i]).lerp(T[i + 1], q - i); };
 
 export class Laub {
-  constructor() { this.P = []; this.N = []; this.C = []; this.U = []; this.I = []; }
+  constructor() { this.P = []; this.N = []; this.C = []; this.U = []; this.I = []; this.G = []; }   // G: the coarse plant of the weak levels, drawn instead of I
   ecke(p, n, c, u, v) { this.P.push(p[0], p[1], p[2]); this.N.push(n[0], n[1], n[2]); this.C.push(c.r, c.g, c.b); this.U.push(u, v); return this.P.length / 3 - 1; }
   // one leaf mass; K: middle of the whole plant (for light and shade), hoch: half its height
   ballen(x, y, z, R, flach, farbe, K, hoch, r, { karten = 60, blatt = 0.42 } = {}) {
@@ -18,6 +18,9 @@ export class Laub {
     const hell = (py, u) => 0.42 + 0.3 * (py - K[1]) / hoch + 0.24 * u;
     for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const th = j / B * Math.PI, a = i / A * 6.2832, s = Math.sin(th), u = Math.cos(th), k = R * (blatt < 0.3 ? 0.66 : 0.76) * (1 + 0.13 * Math.sin(a * 2 + w) * s + 0.08 * Math.sin(th * 4 + a + w)), n = [Math.cos(a) * s, u, Math.sin(a) * s]; this.ecke([x + n[0] * k, y + u * k * flach, z + n[2] * k], n, ton(farbe, hell(y + u * k * flach, u) - 0.34), 0.004, 0.996); }
     for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = i0 + j * (A + 1) + i, e = a + A + 1; this.I.push(a, a + 1, e + 1, a, e + 1, e); }
+    // coarse core: the same shape over every other corner, a third of the triangles
+    const ecken = (j, i) => i0 + j * (A + 1) + i, J = [0, 2, 4, 6], Q = [0, 2, 3, 5, 6, 8, 9];
+    for (let j = 1; j < J.length; j++) for (let i = 1; i < Q.length; i++) { const a = ecken(J[j - 1], Q[i - 1]), b = ecken(J[j - 1], Q[i]), c = ecken(J[j], Q[i]), d = ecken(J[j], Q[i - 1]); this.G.push(a, b, c, a, c, d); }
     const n = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), aus = new THREE.Vector3();
     for (let i = 0; i < karten; i++) {
       const u = 1 - (i + 0.5) / karten * 1.86, a = i * 2.39996 + r() * 0.5, s = Math.sqrt(Math.max(0, 1 - u * u)); aus.set(Math.cos(a) * s, u, Math.sin(a) * s);
@@ -29,10 +32,18 @@ export class Laub {
       const v = hell(o[1], u) + (r() - 0.5) * 0.16, ku = (i % 4 & 1) * 0.5, kv = (i % 4 >> 1) * 0.5, y0 = zweig ? -0.45 : -1, y1 = zweig ? 1.55 : 1, m = r() < 0.5 ? 1 : -1, e = this.P.length / 3;
       for (const [p, k] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const h = k ? y1 : y0; this.ecke([o[0] + (t.x * p + b.x * h) * g, o[1] + (t.y * p + b.y * h) * g, o[2] + (t.z * p + b.z * h) * g], N, ton(farbe, v + (k ? 0.12 : -0.14)), ku + (p * m > 0 ? 0.5 : 0), kv + k * 0.5); }
       this.I.push(e, e + 1, e + 2, e, e + 2, e + 3);
+      if (i % 2) continue;   // coarse plant: every other card, larger round its own middle
+      const m4 = [0, 1, 2].map((k) => (this.P[e * 3 + k] + this.P[(e + 1) * 3 + k] + this.P[(e + 2) * 3 + k] + this.P[(e + 3) * 3 + k]) / 4), f4 = this.P.length / 3;
+      for (let q = e; q < e + 4; q++) { for (let k = 0; k < 3; k++) { this.P.push(m4[k] + (this.P[q * 3 + k] - m4[k]) * GROESSER); this.N.push(this.N[q * 3 + k]); this.C.push(this.C[q * 3 + k]); } this.U.push(this.U[q * 2], this.U[q * 2 + 1]); }
+      this.G.push(f4, f4 + 1, f4 + 2, f4, f4 + 2, f4 + 3);
     }
   }
-  geometrie() { const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', this.P, 3], ['normal', this.N, 3], ['color', this.C, 3], ['uv', this.U, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(this.I); g.computeBoundingSphere(); return g; }
+  geometrie() { const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', this.P, 3], ['normal', this.N, 3], ['color', this.C, 3], ['uv', this.U, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(this.I); g.computeBoundingSphere();
+    const k = g.userData.grob = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(g.attributes)) k.setAttribute(n, a); k.setIndex(this.G); k.boundingSphere = g.boundingSphere; return g; }
 }
+const GROESSER = 1.35;
+// the plant for a graphics level: weak levels draw the coarse one (wood has none and stays)
+export const pflanzeFuer = (g, stufe) => (stufe === 'niedrig' || stufe === 'kartoffel') && g.userData.grob || g;
 
 // grown wood: rings along a curved line, thick where it starts; wurzel: ribs that run out into roots
 function ast(f, P, r0, r1, seg, wurzel = 0, saat = 0) {
