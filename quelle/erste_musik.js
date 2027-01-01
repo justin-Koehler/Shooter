@@ -10,7 +10,6 @@ const mit = (was) => (s) => s.ereignis?.some((e) => e.was === was);
 const LOS = nr(FIRST, (s) => s.unterwegs), FREI = nr(FIRST, (s) => s.cp === 'CP03');           // the run to Fulton Avenue … the driver is free
 const LAST = nr(FIRST, (s) => s.szene === 'last'), TRAGE = nr(FIRST, (s) => s.szene === 'trage');   // two knocks, then Daniel
 const FIZZ = nr(FIRST, mit('ruhe')), MORGEN = nr(FIRST, mit('morgen')), STUMM = nr(FIRST, mit('sekunden'));   // the calm, the city wakes, the sound goes
-const SPIND = nr(FIRST, mit('wache'));
 const KAMPF = nr(SEKUNDEN, (s) => s.typ === 'kampf'), KIND = nr(SEKUNDEN, (s) => s.cp === 'CP10');   // the first fight … the end of the train
 const RUHIG = 14;   // s of the closing scene that still belong to the child
 const GRIFFE = { 'Drink your coffee': 'tasse', 'Look at the can': 'dose', 'Look at the crew photo': 'papier', 'Check the run map': 'papier' };
@@ -33,10 +32,10 @@ export function szene({ intro, film, riss, mission, schritt, gegriffen }) {
 }
 export const STELLEN = { LOS, FREI, LAST, TRAGE, MORGEN, STUMM, KAMPF, KIND };
 
-// the handling sounds: the locker and the can at the end when their step is done, the crane when the boy appears
+// the handling sounds (the locker: spindbild.js): the can at the end when their step is done, the crane when the boy appears
 export function geraeusche(vorher, jetzt) {
   if (vorher == null || jetzt !== vorher + 1) return [];   // loading a save jumps: no sound
-  return [vorher === SPIND && 'spind', vorher === FIZZ && 'dose', jetzt === MORGEN && 'kranich'].filter(Boolean);
+  return [vorher === FIZZ && 'dose', jetzt === MORGEN && 'kranich'].filter(Boolean);
 }
 
 export const MUSIKTEIL = {

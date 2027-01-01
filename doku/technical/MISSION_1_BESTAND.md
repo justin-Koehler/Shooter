@@ -25,12 +25,12 @@ Das deckt sich mit den 4:07 in Abschnitt 18: PR 322, 328 und 332 waren darin sch
 
 | Abschnitt | Stand | Vorhanden | Fehlt |
 |---|---|---|---|
-| 5 Intro | teilweise | fünf Einstellungen, Tropfen, Tasse, Dose, Zeilen mit Stimme, Delle am Tor, Alarm, Übergang ohne Schnitt, überspringbar | Ruiz in Shot 4 (heute sagt Diaz „Jonas.“ und steht dort); versetzte Reaktionen der Mannschaft, Warnleuchten; Jonas im dunkelblauen Shirt statt Jacke; echte Finger; Einblendung prüfen |
-| 6 Spind und Ausrüstung | teilweise | Ziel am Spind, Funk Ruiz und Jonas | 3,6-s-Ablauf mit Spindtür, Jacke, Handschuhen, Axt mit Gewicht; Variante „Kaffee war sowieso kalt“; Lichtreflex |
-| 6.1 Optionales | teilweise | Kaffee, Dose, Foto, Karte, Diaz als Zeilen an den richtigen Orten | Schluck und Schütteln; Foto heranholen, höher aufgelöst, Chen mit geschlossenen Augen; Karte mit Straßennamen; Diaz’ dritter Satz |
-| 6.2 Zurufe und Gruß | vorhanden | 12 s, 35 s, Handgruß | Nicken des Kollegen |
+| 5 Intro | weitgehend (Paket A) | fünf Einstellungen, Zeilen mit Stimme, Ruiz am Tor, versetzte Reaktionen beim Alarm, Warnlicht am Boden | Jonas im dunkelblauen Shirt statt Jacke (Paket G); echte Finger an der Dose; Griff zur Fahrzeugtür |
+| 6 Spind und Ausrüstung | gebaut (Paket A) | 3,6-s-Ablauf mit Spindtür, Jacke, Handschuhen, Axt; Variante „Kaffee war sowieso kalt“; Lichtreflex | Urteil von Justin |
+| 6.1 Optionales | gebaut (Paket A) | Tasse und Dose in der Hand, Foto nah und schärfer mit blinzelndem Chen, Karte mit Straßennamen, Diaz’ dritter Satz | Urteil von Justin |
+| 6.2 Zurufe und Gruß | vorhanden | 12 s, 35 s, Handgruß, Nicken | |
 | 3 Wache außen | gebaut (Paket H) | Backstein, zwei Tore, Neun (auch auf Kartoffel), Schlauchturm, Flagge, Blumen, Bank, Kinderbild, Glocke, Stahlschutz an den Toren, Feuerleiter, Fahrräder, Klimaanlagen, Regenrinnen, Leitungen, Kamera, alte Beschriftung; violetter Fleck erst nach dem Riss | Feinere Fassadentiefe nach Urteil |
-| 3 Wache innen | gebaut (Paket H) | dazu an Jonas’ Spind Aufkleber, Lampen-Zettel, Handschuh, Axt mit Griffband; Kartenspiel, vertrocknete Pflanze, Zettel am Tor, Büro Ruiz, kühles Licht an den Spinden | Die Tafel mit den Vermissten und Kerzen an der Ostwand steht schon **vor** dem Riss da (nicht angefasst) |
+| 3 Wache innen | gebaut (Paket H, A) | dazu an Jonas’ Spind Aufkleber, Lampen-Zettel, Handschuh, Axt mit Griffband; Kartenspiel, vertrocknete Pflanze, Zettel am Tor, Büro Ruiz, kühles Licht an den Spinden |  |
 | 7 Weg | weitgehend (Paket B, von Hand ungeprüft) | Belichtung am Tor, Staub, Zeitung; Engine 9 mit Lenkung, Federn, Kollege im Fenster, Blaulicht am Boden; Radlerin mit Fahrertür, Klingel, Ruf, Schulterblick; Alvarez richtet sich auf, dritter Satz; Arbeiter mit Sätzen unter HELIOS-Schild; Zugschatten | kühles Licht und Dunst unter der Hochbahn, Lichtkante an den Handschuhen, Pfützen; neue Zeilen ohne Stimme |
 | 8 Unfall | weitgehend (Paket C, 1.1.) | Wagen, Lieferwagen mit Ladung, Fahrer am Bordstein, filmende und zurückhaltende Passanten, Polizist, Ruiz, Schuh, Daniel hinter der Scheibe mit Handabdruck und ersten Worten (noch ohne Stimme) | Daniels erhobene Hand als Bewegung; Passanten weichen vor dem Feuer |
 | 9, 10 Feuer | weitgehend (Paket C, 1.1.) | Dampf, nasser Lack und Ruß im Verlauf, Glut, Spritzer, Sack mit Bewegung und Staub, Knistern je Brandstelle leiser, Atmung, Kiste hebt sich vom Boden | Stofffalten am Sack, Pfützen auf dem Wagen, Handschuhe im Feuerschein eigens abgestimmt |

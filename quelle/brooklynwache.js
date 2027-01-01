@@ -189,7 +189,7 @@ function dachterrasse(f) {
 // --- where the rift touches the house: brick turned violet, one brick has come loose and hangs in the air -------------------
 function rissfleck(f, x, y, R, saat, st, farbe, flach = false) { const r = lcg(saat), W = Array.from({ length: 14 }, () => 0.75 + r() * 0.5), z = [farbe, RISS].map((c) => F(c)); [1, 0.78, 0.56, 0.34].forEach((k, j) => { const m = 0.14 + j * 0.13, c = z[0].map((q, i) => q + (z[1][i] * 0.75 - q) * m), p = (i) => { const a = i / 14 * 6.2832, e = R * k * W[i % 14], u = x + Math.cos(a) * e, v = y + Math.sin(a) * e * 0.8; return flach ? [u, 0.004 + j * 0.003, v] : [u, v, 0.006 + j * 0.004]; }, q = flach ? [x, 0.004 + j * 0.003, y] : [x, y, 0.006 + j * 0.004]; for (let i = 0; i < 14; i++) f.dreieck(q, p(i), p(i + 1), c, st, flach ? [0, 1, 0] : [0, 0, 1]); }); }
 
-export function baueWache(zelle, schilder, bilder, tafeln, nachRiss) {
+export function baueWache(zelle, schilder, bilder, tafeln, nachRiss, nachBilder) {
   const D = DEPOT, f = zelle(40, 50), w = D.x1 - D.x0, t = D.z1 - D.z0, o = D.torH, tor = (a, b) => [a, b, 0, o - 1.1, o], N = D.tore.map(([p, q]) => tor(D.x1 - q, D.x1 - p)).reverse();
   const hoch = (x, u = 3.3) => [x - 0.85, x + 0.85, u, 8.0], sock = (tore, b) => { let x = 0; for (const g of [...tore, [b + 0.66, 0]]) { if (g[0] - 0.66 > x) { f.k(x, g[0] - 0.66, 0, 0.9, 0, 0.1, F(STEIN, 0.9), S.stein, 'hu', 0.04); } x = g[1] + 0.66; } }, rest = (b, P, tore) => { sock(tore, b); kranz(f, 0, b, D.h - 0.65); for (const x of P) { f.k(x - 0.4, x + 0.4, 0.9, D.h - 0.65, 0, 0.16, F(ZIEGEL, 1.05), S.ziegel, 'h', 0.03); for (const y of [2.85, 5.1, 7.3]) sims(f, x - 0.4, x + 0.4, y, 0.28, 0.21); } };
   N.sort((a, b) => a[0] - b[0]);
@@ -201,5 +201,5 @@ export function baueWache(zelle, schilder, bilder, tafeln, nachRiss) {
   // loose brick beside the gate, stains on wall and pavement: only after the rift (brooklyn.js shows nachRiss)
   nachRiss.in(33.4, 0, D.z0 - 0.2, Math.PI, () => { const f = nachRiss; rissfleck(f, 1.9, 3.32, 0.62, 5, S.ziegel, ZIEGEL); f.k(1.62, 2.14, 3.24, 3.43, 0.02, 0.03, F(RISS, 0.9), S.leucht); f.mit(M4().makeRotationFromEuler(new THREE.Euler(0.35, 0.5, 0.3)).setPosition(2.0, 3.2, 0.75), () => { f.k(-0.26, 0.26, -0.095, 0.095, -0.13, 0.13, F('#d8694e'), S.putz, '', 0.02); f.k(-0.27, -0.255, -0.07, 0.07, -0.1, 0.1, F(RISS), S.leucht); }); for (const [x, y, z] of [[1.7, 3.55, 0.4], [2.3, 3.0, 0.45], [1.85, 2.95, 0.6]]) f.kugel(x, y, z, 0.035, 5, F('#c98aff'), S.leucht); });
   nachRiss.in(31.5, BORD, D.z0 - 1.1, 0, () => rissfleck(nachRiss, 0, 0, 0.9, 8, S.putz, '#c9ad98', true));
-  wacheInnen(f, schilder, bilder, tafeln);
+  wacheInnen(f, schilder, bilder, tafeln, nachRiss, nachBilder);
 }

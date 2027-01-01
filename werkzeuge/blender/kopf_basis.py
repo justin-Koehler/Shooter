@@ -169,13 +169,13 @@ class Kopf:
         self.V, self.F = V.reshape(-1, 3), F.reshape(-1, 4); bpy.data.objects.remove(o); return self
 
 
-def augapfel(mitte, r, blick=(0, -1, 0), iris=.47, graviert=True):
+def augapfel(mitte, r, blick=(0, -1, 0), iris=.47, graviert=True, pupille=.215, tiefe=.05):
     """Augapfel mit Hornhaut; für das Graubild ist die Iris vertieft und die Pupille gebohrt, wie bei einer Büste."""
     n1, n2 = 120, 96; w = np.linspace(0, np.pi, n1) ** 1.0; b = np.linspace(0, 2 * np.pi, n2, endpoint=False); W, B = np.meshgrid(w, b, indexing='ij')
     z = norm(A(*blick)); x = norm(np.cross(z, A(0, 0, 1))); y = np.cross(x, z)
     R = np.full_like(W, r)
     if graviert:
-        R -= r * .05 * stufe(iris + .03, iris - .13, W); R -= r * .28 * stufe(.215, .17, W)
+        R -= r * tiefe * stufe(iris + .03, iris - .13, W); R -= r * .28 * stufe(pupille, pupille - .045, W)
         gl = np.hypot(W * np.cos(B) + .13, W * np.sin(B) - .15); R = np.where(gl < .075, r * .99, R)            # Lichtpunkt bleibt stehen
     D = np.cos(W)[..., None] * z + np.sin(W)[..., None] * (np.cos(B)[..., None] * x + np.sin(B)[..., None] * y); V = (A(*mitte) + D * R[..., None]).reshape(-1, 3)
     I = np.arange(n1 * n2).reshape(n1, n2); J = np.roll(I, -1, 1); F = np.stack([I[:-1], I[1:], J[1:], J[:-1]], -1).reshape(-1, 4)

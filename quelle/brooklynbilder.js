@@ -66,9 +66,10 @@ export const BILDER = {
 
 Object.assign(BILDER, BILDER_VORPLATZ, BILDER_GEHWEG, BILDER_STAHL, BILDER_LADEN, BILDER_ANOMALIE, BILDER_OBEN, BILDER_ARENA, BILDER_TEASER);
 
-export function bilderNetz(liste) {
-  const c = document.createElement('canvas'); c.width = G; c.height = HOCH; const x = c.getContext('2d');
-  for (const [a, b, w, h, malen] of Object.values(BILDER)) { x.save(); x.translate(a, b); x.beginPath(); x.rect(0, 0, w, h); x.clip(); malen(x, w, h); x.restore(); }
+// stoff: the material of an earlier net, to share its atlas
+export function bilderNetz(liste, stoff) {
+  const c = stoff ? null : document.createElement('canvas'), x = c && (c.width = G, c.height = HOCH, c.getContext('2d'));
+  for (const [a, b, w, h, malen] of c ? Object.values(BILDER) : []) { x.save(); x.translate(a, b); x.beginPath(); x.rect(0, 0, w, h); x.clip(); malen(x, w, h); x.restore(); }
   const p = [], uv = [], nrm = [], ix = [], v = new THREE.Vector3(), q = new THREE.Vector3(), R = new THREE.Matrix4();
   for (const s of liste) {
     const [a, b, w, h] = BILDER[s.name], m = s.m.clone().multiply(R.makeRotationZ(s.schief || 0).setPosition(s.x, s.y, s.z)), i = p.length / 3;
@@ -76,8 +77,8 @@ export function bilderNetz(liste) {
     ix.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, color: '#e6e0da', transparent: true, alphaTest: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); me.name = 'b_bilder'; me.receiveShadow = true; me.renderOrder = 2; return me;
+  const t = c && new THREE.CanvasTexture(c); if (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
+  const me = new THREE.Mesh(g, stoff || new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, color: '#e6e0da', transparent: true, alphaTest: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); me.name = 'b_bilder'; me.receiveShadow = true; me.renderOrder = 2; return me;
 }
 
 // a wall gets a loose row of posters: m local, along x from x0 to x1, height y
