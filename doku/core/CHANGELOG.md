@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Mission 3 „Lockdown“ im neuen Kanon** (1.1.): spielt am Tag des Risses statt drei Monate später, keine Schwester mehr für Jonas, Patchs Zeilen spricht Captain Ruiz. Fünf Zeilen neu vertont, ungehört.
 - **Hauptmenü** (1.1.): nur noch Continue (ohne Spielstand New Game), Play together, Game modes, Heroes und unten Settings. New Game, Station 9, Fracture, Training und Arcade liegen unter Game modes, Collection unter Heroes, Accessibility, Credits und Patch Notes in den Settings.
 - **Absturz behoben** (1.1.): Settings und Accessibility ließen sich seit PR 280 nicht öffnen.
 - **Mission 1, Stimmen** (1.1.): die acht bisher stummen Zeilen sind gesprochen (Daniel hinter der Scheibe und sein Dank, Jonas’ Antworten, Frau Alvarez, die Radlerin, zwei Arbeiter mit eigenen Stimmen). Ungehört.
