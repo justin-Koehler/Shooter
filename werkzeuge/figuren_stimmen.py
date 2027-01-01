@@ -69,6 +69,9 @@ ROLLEN = {
     'vale':     ('A charming but dangerous corporate director, a man in his fifties, American. Rich, loud after-dinner voice.', NAH),
     'helios':   ('A polished American spokesman in a television commercial, a man in his forties. Warm, smooth, optimistic, measured.', FUNK),
 }
+# speakers without a voice of their own: the radio in Fire Station 9 is METRO 9, so the anchor reads it
+VORLAGE = {'radio': 'reyes'}
+ROLLEN['radio'] = ROLLEN['reyes']
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
 
 
@@ -105,7 +108,7 @@ def zeilen(wer):
         meine = [z for z in offen if z['wer'] == w]
         if not meine:
             continue
-        stimme = m.create_voice_clone_prompt(ref_audio=os.path.join(ORT, f'vorlage_{w}.mp3'), ref_text=PROBE)
+        stimme = m.create_voice_clone_prompt(ref_audio=os.path.join(ORT, f'vorlage_{VORLAGE.get(w, w)}.mp3'), ref_text=PROBE)
         for z in meine:
             text = z['text'].replace('AEGIS', 'Aegis').replace('HELIOS', 'Helios').replace('raus da', 'rouse dah').replace('*', '')
             best = None
