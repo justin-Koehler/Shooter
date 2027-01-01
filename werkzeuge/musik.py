@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Composes and renders the music of PANTHEON into musik/*.mp3 (quelle/musikdirektor.js plays it, quelle/musikdaten.js lists it).
 
-  python3 werkzeuge/musik.py [ziel] [name ...]     names: thema menue run akzente schluss (game files); stueck (listening sample
+  python3 werkzeuge/musik.py [ziel] [name ...]     names: thema (also titel) menue run akzente schluss fragil (game files); stueck (listening sample
                                                    of Run Back In), spuren (the main theme as separate stems)
 Needs: numpy scipy mido, ffmpeg, fluidsynth with MuseScore_General.sf3 and FluidR3_GM.sf2 (both MIT; apt: musescore-general-soundfont
 fluid-soundfont-gm). The recorded instruments (CC0) are downloaded once, see musik_instrumente.py.
@@ -72,4 +72,4 @@ def mache(name, ziel, ex):
 if __name__ == '__main__':
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'musik'); os.makedirs(ziel, exist_ok=True)
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex:
-        for n in sys.argv[2:] or ('thema', 'menue', 'run', 'akzente', 'schluss'): print(mache(n, ziel, ex), flush=True)
+        for n in sys.argv[2:] or ('thema', 'menue', 'run', 'akzente', 'schluss', 'fragil'): print(mache(n, ziel, ex), flush=True)

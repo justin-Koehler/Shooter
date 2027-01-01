@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Musik der ersten 20 Minuten** (Justin, 31.12., Abschnitt 21): leises Thema vor dem Unfall, Rhythmus bei Einsatz und Rettung, Stille in den sieben Sekunden, danach einzelne Klaviertöne, warme Schlusstakte, wenn das Kind sicher ist, und das Hauptthema zum Titel. Kämpfe klingen wie bisher. Ungehört.
 - **Kletterweg und Gesten zum Spielanfang** (Justin, 01.01.): zweiter Weg auf den Bahnsteig über Wrack, Mauer, Wartungssteg und Wartungstreppe; in der Schlussszene nimmt die Mutter ihre Tochter in die Arme, Jonas schaut zur Hochbahn, auf sein Funkgerät und spricht hinein. Mutter und Mädchen sind jetzt eine Frau und eine junge Figur (vorher Bauarbeiter und alter Mensch).
 - **Klang je Viertel** (Grafik-Umbau Phase 4, 1.1.): jedes der neun Viertel hat zwei eigene Einzelklänge (Turmuhr, Fahrradklingel, Klavier, Feuerwachenglocke, Schiffshorn und andere). Ungehört.
 - **RESTWERT verkauft Möbel** (Justin, 31.12., erster Möbelladen): acht gebrauchte und industrielle Stücke an der Theke, geliefert ins Lager; daheim mit X aufstellen. Ein paar stehen mit Preisschild im Laden.
