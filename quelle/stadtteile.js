@@ -15,5 +15,6 @@ import { REVIER_TEILE } from './stadt_revier_bild.js';
 import { BANK_TEILE } from './stadt_bank_bild.js';
 import { ENGINEHAUS } from './stadt_enginehouse.js';
 import { VIERTELZEICHEN } from './stadt_viertelzeichen.js';
+import { WAHRZEICHEN } from './stadt_wahrzeichen.js';
 
-export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM, ...RAND, ...REVIER_TEILE, ...BANK_TEILE, ENGINEHAUS, ...VIERTELZEICHEN];
+export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM, ...RAND, ...REVIER_TEILE, ...BANK_TEILE, ENGINEHAUS, ...VIERTELZEICHEN, ...WAHRZEICHEN];
