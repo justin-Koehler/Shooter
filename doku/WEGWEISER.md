@@ -79,6 +79,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Raubzug „The Collector“ (Privatmuseum Ashby; Angebot bei Moth nach Dead Freight, hängt in `raubzugspiel.js`; `?raub=museum`) | `quelle/sammler.js`, `sammlerspiel.js`, Halle und Tür `sammlerbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „Blackout“ (Kraftwerk; Angebot bei Moth nach The Collector, hängt in `raubzugspiel.js`; `?raub=strom`) | `quelle/blackout.js`, `blackoutspiel.js`, Halle und Tor `blackoutbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „High Society“ (Gala; Angebot bei Moth nach Blackout, hängt in `raubzugspiel.js`; `?raub=gala`) | `quelle/gala.js`, `galaspiel.js`, Saal und Portal `galabild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „God Complex“ (HELIOS-Forschungszentrum; Angebot bei Moth nach High Society, hängt in `raubzugspiel.js`; `?raub=god`) | `quelle/godcomplex.js`, `godspiel.js`, Halle und Tür `godbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen, 2 gegen 2, Turniere) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
