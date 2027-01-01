@@ -49,7 +49,7 @@ export class Galaspiel extends Gala {
   // ---------- pages ----------
   angebot() {
     if (!this.stufe) return `<p>“HELIOS is throwing a gala for the people it ruined. None of them are invited. The money goes into a safe upstairs. Interested?”</p>${knopf('start', 'Heist: High Society', 'A luxury gala, what you say decides how it goes. 9,000 ₵')}`;
-    if (this.stufe === 'fertig') return '<p>High Society is done.</p>';
+    if (this.stufe === 'fertig') return `<p>High Society is done.</p>${this.o.raubzug.god.angebot()}`;
     return `<p>High Society is running: ${this.ziele()[0]?.name || 'get out of the gala'}.</p>`;
   }
   oeffne(seite) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.o.raubzug.seite = `h6-${seite}`; this.o.d.klang.tick(); this.o.raubzug.zeige(); }
