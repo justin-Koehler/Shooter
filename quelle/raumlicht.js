@@ -15,13 +15,16 @@ import { BANK_GLSL } from './raumlicht_bank.js';
 
 // The Basement: worn boards, old brick with what is left of the plaster, joists overhead
 const ANSTRICH_KELLER = (r) => ({
-  boden: BODEN_DIELEN(r, [13.75, -1.0], [10.6, -3.4]),
+  boden: BODEN_DIELEN(r, [13.75, -1.0], [10.6, -3.4]) + `
+      if ( uRenoK.y > 0.5 ) { c = vec3( 0.44, 0.26, 0.12 ) * ( 0.85 + 0.3 * h1 ) * mix( 0.6, 1.0, smoothstep( 0.0, 0.05, fract( p.x / 0.17 ) ) ); glanz = 0.3; }   // new boards
+      else c *= 1.0 - 0.4 * smoothstep( 0.55, 0.78, rrausch( p.xz * vec2( 3.0, 1.4 ) + 11.0 ) + 0.15 * rrausch( p.xz * 11.0 ) );`,
   decke: `c *= 0.8 + 0.2 * rrausch( p.xz * 2.0 ) - 0.25 * smoothstep( 0.6, 0.75, rrausch( p.xz * 0.9 + 3.0 ) );`,
   wand: `( p.x > ${z(r.x[1] - 0.03)} || p.x < ${z(r.x[0] + 0.03)} || p.z < ${z(r.z[0] + 0.03)} || p.z > ${z(r.z[1] - 0.03)} )`,
   waende: `
       vec2 t = vec2( q.x / 0.24, q.y / 0.08 ); t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = fract( t ); float fuge = smoothstep( 0.0, 0.07, f.x ) * smoothstep( 0.0, 0.16, f.y ), putz = smoothstep( 0.76, 0.775, rrausch( q * 1.3 + 9.0 ) + 0.1 * rrausch( q * 14.0 ) );
       vec3 stein = mix( vec3( 0.2, 0.14, 0.11 ), vec3( 0.42, 0.17, 0.1 ) * ( 0.65 + 0.7 * rzahl( floor( t ) ) ), fuge ); c = mix( stein, vec3( 0.36, 0.27, 0.2 ) * ( 0.8 + 0.3 * rrausch( q * 9.0 ) ), putz );
-      c *= 1.0 - 0.35 * smoothstep( 0.5, 0.75, rrausch( q * vec2( 2.0, 4.0 ) + 2.0 ) ) * smoothstep( 0.9, 0.0, p.y );   // damp at the foot`,
+      if ( uRenoK.x > 0.5 && ( p.z > ${z(r.z[1] - 0.03)} || p.x > ${z(r.x[1] - 0.03)} ) ) c = vec3( 0.66, 0.57, 0.43 ) * ( 0.92 + 0.1 * rrausch( q * 11.0 ) ) * mix( 0.82, 1.0, fuge );   // limewashed
+      else c *= 1.0 - ( 0.6 - 0.45 * uRenoK.x ) * smoothstep( 0.5, 0.75, rrausch( q * vec2( 2.0, 4.0 ) + 2.0 ) ) * smoothstep( 1.4, 0.0, p.y );   // damp at the foot`,
 });
 // Myrtle Apartment: dark boards, a wall of bare brick (the bedroom side), warm plaster elsewhere, a high white ceiling
 const ANSTRICH_MYRTLE = (r) => ({
@@ -38,10 +41,12 @@ const ANSTRICH_ENGINE = (boden) => (r) => ({
   boden,
   decke: `c *= 0.85 + 0.2 * rrausch( p.xz * 1.5 ) - 0.2 * smoothstep( 0.6, 0.75, rrausch( p.xz * 0.7 + 3.0 ) );`,
   wand: `( p.x > ${z(r.x[1] - 0.03)} || p.x < ${z(r.x[0] + 0.03)} || p.z < ${z(r.z[0] + 0.03)} || p.z > ${z(r.z[1] - 0.03)} )`,
-  waende: `c *= 0.9 + 0.16 * rrausch( q * 3.0 ) - 0.22 * smoothstep( 0.55, 0.78, rrausch( q * vec2( 1.6, 0.5 ) + 5.0 ) );`,   // damp streaks
+  waende: `
+      if ( uRenoE.x > 0.5 ) c = ( q.y - ( p.y > 4.2 ? 4.3 : 0.0 ) < 1.3 && p.y < 4.2 ? vec3( 0.42, 0.07, 0.05 ) : vec3( 0.72, 0.64, 0.48 ) ) * ( 0.95 + 0.08 * rrausch( q * 7.0 ) );   // fresh paint
+      else c *= 0.8 + 0.2 * rrausch( q * 3.0 ) - 0.4 * smoothstep( 0.5, 0.74, rrausch( q * vec2( 1.6, 0.5 ) + 5.0 ) );`,   // damp streaks
 });
 const engine = (y, decke, moebel, lampen, fenster, boden) => ({
-  h: { y, S: [E.s] }, decke, anstrich: ANSTRICH_ENGINE(boden), x: [E.raum[0] - 0.01, E.raum[1] + 0.01], z: [E.raum[2] - 0.01, E.raum[3] + 0.01], staub: 0.04,
+  h: { y, S: [E.s] }, decke, anstrich: ANSTRICH_ENGINE(boden), extra: `licht *= 0.75 + 0.4 * uRenoE.z;`, x: [E.raum[0] - 0.01, E.raum[1] + 0.01], z: [E.raum[2] - 0.01, E.raum[3] + 0.01], staub: 0.04,
   schatten: [[0.11, 0.11, 0.19], [0.3, 0.3, 0.38]], himmel: [[0.03, 0.05, 0.1], [0.36, 0.4, 0.46]], sonne: [1.8, 1.25, 0.65],
   lampen, fenster, moebel: Object.values(moebel),
 });
@@ -169,8 +174,8 @@ export const RAEUME = [{
   schatten: [[0.11, 0.09, 0.14], [0.22, 0.2, 0.24]], himmel: [[0.03, 0.04, 0.09], [0.3, 0.3, 0.32]], sonne: [1.8, 1.2, 0.6],
   fenster: K.fenster, moebel: Object.values(K.moebel),
   extra: `
-    { float f = 1.0 - 0.75 * step( 0.9, fract( sin( floor( uUhr * 13.0 ) * 12.9898 ) * 43758.5453 ) ) * step( 0.55, sin( uUhr * 0.8 ) );   // the neon tube
-      vec3 w = vec3( clamp( p.x, 11.1, 12.3 ), 2.32, -2.4 ) - p; float e = dot( w, w ); licht += vec3( 0.62, 0.85, 0.78 ) * f * 0.85 / ( 1.0 + e * 1.1 ) * ( 0.35 + 0.65 * max( dot( n, w * inversesqrt( e + 1e-4 ) ), 0.0 ) ); }
+    { float f = 1.0 - 0.75 * step( 0.9, fract( sin( floor( uUhr * 13.0 ) * 12.9898 ) * 43758.5453 ) ) * step( 0.55, sin( uUhr * 0.8 ) ) * ( 1.0 - uRenoK.z );   // the neon tube
+      vec3 w = vec3( clamp( p.x, 11.1, 12.3 ), 2.32, -2.4 ) - p; float e = dot( w, w ); licht += mix( vec3( 0.62, 0.85, 0.78 ), vec3( 1.25, 0.85, 0.5 ), uRenoK.z ) * f * 0.85 / ( 1.0 + e * 1.1 ) * ( 0.35 + 0.65 * max( dot( n, w * inversesqrt( e + 1e-4 ) ), 0.0 ) ); }
     if ( n.y < -0.5 || abs( n.z ) > 0.7 ) { float lauf = fract( uUhr / 8.0 ) * 3.2, mitte = 7.0 + lauf * 9.0;   // a car passes outside
       licht += vec3( 1.0, 0.86, 0.6 ) * smoothstep( 0.5, 0.0, abs( p.x + p.z * 0.55 - mitte ) ) * smoothstep( 1.4, 2.3, p.y ) * ( 0.12 + 0.6 * ( 1.0 - tag ) ); }`,
 }, {
@@ -180,9 +185,9 @@ export const RAEUME = [{
   moebel: [P.kisten, P.figuren, P.vitrine, P.theke, P.automat, P.tisch, P.spiele],
   weg: [[4.0, -0.4], [2.6, -8.2]],
 }, engine(E.boden, E.decke, E.moebel, [[2.2, 3.2, -4.2, [1.0, 0.74, 0.44], 2.0], [5.8, 3.2, -4.2, [1.0, 0.74, 0.44], 1.8], [11.1, 3.2, -4.8, [1.0, 0.68, 0.36], 2.2], [6.1, 2.2, -8.8, [1.0, 0.7, 0.4], 1.0]], [E.lukeUnten],
-  `c *= 0.86 + 0.24 * rrausch( p.xz * 1.3 ) - 0.2 * smoothstep( 0.62, 0.74, rrausch( p.xz * 0.8 + 7.0 ) );`),
+  `c *= 0.86 + 0.24 * rrausch( p.xz * 1.3 ) - ( 0.45 - 0.45 * uRenoE.y ) * smoothstep( 0.52, 0.74, rrausch( p.xz * 0.8 + 7.0 ) ); c *= 1.0 + 0.2 * uRenoE.y;`),
 engine(E.boden + E.oben, E.deckeOben, E.oben_moebel, [[2.0, 2.35, -6.4, [1.0, 0.7, 0.4], 1.6], [6.3, 2.35, -5.8, [1.0, 0.7, 0.4], 1.8], [11.6, 2.35, -5.6, [1.0, 0.72, 0.42], 1.6]], E.luken,
-  `c *= 0.9 + 0.16 * rrausch( p.xz * vec2( 2.0, 14.0 ) );`)];
+  `c *= 0.9 + 0.16 * rrausch( p.xz * vec2( 2.0, 14.0 ) ); c *= mix( vec3( 0.65, 0.62, 0.6 ), vec3( 1.2, 1.08, 0.9 ), uRenoE.y );`)];
 
 const z = (v) => v.toFixed(4), v3 = (a) => `vec3( ${a.map(z).join(', ')} )`, v4 = (a) => `vec4( ${a.map(z).join(', ')} )`;
 function raum(r, i) {
@@ -230,7 +235,7 @@ function raum(r, i) {
   }`;
 }
 export const RAUMFARBE = `
-  uniform float uRegen, uUhr;
+  uniform float uRegen, uUhr; uniform vec3 uRenoK, uRenoE;
   float rzahl( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
   float rrausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rzahl( i ), rzahl( i + vec2( 1, 0 ) ), f.x ), mix( rzahl( i + vec2( 0, 1 ) ), rzahl( i + vec2( 1, 1 ) ), f.x ), f.y ); }
   ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}${REVIER_LICHT}
@@ -238,7 +243,9 @@ export const RAUMFARBE = `
   ${BANK_GLSL}
   void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); raumRevier( farbe, albedo, stoff, wp, wn ); bankFarbe( farbe, albedo, stoff, wp, wn ); }
 `;
-export const raumUniforms = (sh) => { sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uUhr = GM.uZeit; };
+// walls, floor, light of the two run-down flats: 1 where renovated (renovierbild.js)
+export const RENO = { keller: { value: [0, 0, 0] }, engine: { value: [0, 0, 0] } };
+export const raumUniforms = (sh) => { sh.uniforms.uRenoK = RENO.keller; sh.uniforms.uRenoE = RENO.engine; sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uUhr = GM.uZeit; };
 // a textured material (signs, labels) under the same light: stands in the room like painted enamel
 export function raumStoff(m) {
   m.onBeforeCompile = (sh) => {

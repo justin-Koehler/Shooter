@@ -257,7 +257,7 @@ export class Offenspiel {
     this.leben.fort(); this.bild.raeume('halle');
     if (!this.wechsel.starte(h, [d.spieler.k.x, d.spieler.k.z], wo)) return false; document.body.classList.add('film'); d.spieler.gesperrt = true; d.eingabe.feuer = false; d.klang.schwung(true); return true;
   }
-  _heldDa(h) { const d = this.d; d.waehleHeld(h.held); const gier = h.frei ? h.dreh + Math.PI : h.szene === 'wand' ? this._freierBlick(h.ort) : Math.PI; d.spieler.setzeOrt(h.ort[0], h.ort[1], gier, (h.hoehe ?? this.boden(...h.ort)) + 0.1); d.spieler.nick = 0; d.anzeige.rede(d.name(h.held), h.satz, 3.6); }
+  _heldDa(h) { const d = this.d; d.waehleHeld(h.held); const gier = h.frei ? h.dreh + Math.PI : h.szene === 'wand' ? this._freierBlick(h.ort) : Math.PI; d.spieler.setzeOrt(h.ort[0], h.ort[1], gier, (h.hoehe ?? this.boden(...h.ort)) + 0.1); d.spieler.nick = 0; d.anzeige.rede(d.name(h.held), h.satz, 3.6); d.sprich(h.held, h.satz); }
   // where the eyes of the new hero are: the scene's camera ends there
   _auge() { const S = this.d.spieler, k = S.k, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, S.gier, 0, 'YXZ')); return { p: new THREE.Vector3(k.x, k.y + S.auge, k.z), q }; }
   // after painting Chalk must not stare at a wall: the longest open line of sight, away from the painted board (+z)
