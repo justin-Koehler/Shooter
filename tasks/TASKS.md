@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+1.1.: Fahndungsdrohnen fliegen mit dem Fliegenhirn (Justin; `claude/project-thread-nsckh5`; `quelle/fliegenhirn.js`, `_jagddrohne` in `gegner.js`, `drohne.js`, `feuer` in `gefecht.js`): fertig. **Justin prüft von Hand.**
+
 01.01.: Leichtere Bäume, Büsche und zerstörbare Dinge auf Niedrig und Kartoffel (Justin; `claude/project-thread-pri4zl`; `quelle/brooklyngruen.js`, `bruchbild.js`, `brooklynferne.js`, `stadtbild.js`, `brooklyn.js`): fertig. **Justin prüft von Hand.** Offen: beide Stufen weiter über dem Dreiecksbudget.
 01.01.: Erste 20 Minuten, Abschnitt 10 „HELIOS kommt“ mit CP07 (Justin; `claude/project-thread-ghxx6o`; `quelle/helios_kommt.js`, `erste_sekunden.js` zwischen Station und Zaun): fertig, Zeilen vertont. **Justin prüft von Hand** (Ton ungehört, Klettern auf den Transporter nicht probiert). Offen: Stadtbildschirme, Trümmer räumender Roboter, Aussteigen aus den Wagen, echtes Tragen.
 
