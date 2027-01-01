@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GEMALT, setzeKopf, statur } from './koepfe.js';
 import { FIGUREN, BREITE, ZEILE, TEILE, male, feld } from './kleidmalerei.js';
+import { fernAllein } from './fernfigur.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
@@ -234,6 +235,7 @@ export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = n
     if (!T.bein_l) return;
     T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.x = -sw * 0.7; T.arm_r.rotation.x = sw * 0.7;
   };
+  if (!menge && !gemalt) fernAllein(g, innen, koerperStoff());
   return g;
 }
 
@@ -252,6 +254,7 @@ export function polizistNetz(M = null) {
   const g = bau(M, 'polizist', undefined, false), T = g.teil;
   T.arm_l.userData.x = -0.23; T.arm_r.userData.x = 0.23;
   T.leucht.material.color.setHex(0x3060ff);
+  fernAllein(g, g, koerperStoff());
   Object.assign(g.userData, {
     bl: T.bein_l, br: T.bein_r, arme: T.rumpf, waffe: T.waffe, licht: T.leucht,
     renne(sw) { T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.set(-sw * 0.7, 0, 0); T.arm_r.rotation.set(sw * 0.7, 0, 0); },
