@@ -13,7 +13,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from scipy.spatial import cKDTree
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import distance_transform_edt, uniform_filter1d
 from PIL import Image
 from kopf_basis import Kopf, A, norm, stufe, DATEN
 
@@ -218,9 +218,11 @@ def augenrand(q, mitte):
     F = q['F']; K = np.sort(np.stack([F.ravel(), np.roll(F, -1, 1).ravel()], 1), 1); u, n = np.unique(K, axis=0, return_counts=True); r = np.unique(u[n == 1]); r = r[np.linalg.norm(q['V'][r] - mitte, axis=1) < 3.2]; return r
 
 
-def lidschlag(k, q, mitte, r, seite, schluss=.80):
+def lidschlag(k, q, mitte, r, seite, schluss=.80, bis=None, glatt=0):
     """Lid zu: das MakeHuman-Ziel eyeBlink gibt an, welche Haut mitgeht; wie weit, bestimmt die Lücke dieses Auges. Die Haut gleitet dabei auf der Kugel.
-    Liefert (zu, bogen): zu = Verschiebung bei geschlossenem Lid, bogen = Ausgleich auf halbem Weg, Gewicht 4 w (1 - w)."""
+    Liefert (zu, bogen): zu = Verschiebung bei geschlossenem Lid, bogen = Ausgleich auf halbem Weg, Gewicht 4 w (1 - w).
+    bis: statt dessen nur die Verschiebung bei diesem Anteil (kopf_mimik.py: Unterlid heben, Auge weiten). schluss = Anteil des Oberlids.
+    glatt: Runden, in denen sich der Weg abseits der Lidkante ausgleicht; große Augen werfen sonst am äußeren Winkel eine Zacke."""
     V = q['V']; d = form(k, 'eyeBlink' + seite, q['alt']); R = V - mitte; rand = augenrand(q, mitte); E = R[rand]; x = E[:, 0]; a_, e_ = E[x.argmin()], E[x.argmax()]; z = E[:, 2] - np.interp(x, [a_[0], e_[0]], [a_[2], e_[2]]); mz = 0.
     # Ober- und Unterkante als Kurven über x, gemessen von der Linie zwischen den Augenwinkeln; der Rand besteht aus innerer und äußerer Lidkante, die vordere zählt
     X = np.linspace(x.min(), x.max(), 25)
@@ -228,9 +230,13 @@ def lidschlag(k, q, mitte, r, seite, schluss=.80):
     spalt = np.maximum(np.interp(R[:, 0], X, o) - np.interp(R[:, 0], X, u), 0) + .17; oben = d[:, 2] < 0
     g = np.abs(d[:, 2]); b = np.maximum(np.interp(R[:, 0], X, [max(np.abs(d[rand[(s := np.abs(x - a) < .32)], 2] * (z[s] > mz)).max(initial=0), 1e-3) for a in X]), 1e-3); un = np.maximum(np.abs(d[rand][z <= mz][:, 2]).max(initial=0), 1e-3)
     dz = np.where(oben, -spalt * schluss * np.minimum(g / b, 1), spalt * (1 - schluss) * np.minimum(g / un, 1) * (np.linalg.norm(R, axis=1) < 3.2)) * (np.linalg.norm(R, axis=1) < 4)
+    if glatt:
+        L = netz(V, q['F'])._nachbar(); weg = dz.copy()
+        for _ in range(glatt): dz = .5 * dz + .5 * (L @ dz); dz[rand] = weg[rand]
     def bei(w):
         P = V + np.c_[0 * dz, 0 * dz, dz * w]; Q = P - mitte; rho = np.linalg.norm(R, axis=1); l = np.linalg.norm(Q, axis=1)
         m = np.minimum(1, np.abs(dz) / .05); ziel = np.minimum(rho, np.maximum(l, r * 1.05)); return P + Q * ((np.maximum(ziel, np.minimum(rho, r * 1.05)) / l - 1) * m)[:, None]
+    if bis is not None: return bei(bis) - V
     zu, halb = bei(1.) - V, bei(.5) - V; return zu, halb - zu / 2
 
 
@@ -250,7 +256,6 @@ def fernhaut(V, N, F, U, ziel):
 
 def wimpernlage(v, q, mitte, r, zu, bogen, spalten):
     """Wimpern mit dem Oberlid führen: gleichmäßig die Kante entlang und immer knapp vor der Lidhaut, sonst taucht der Strich stückweise unter."""
-    from scipy.ndimage import uniform_filter1d
     fo = [uniform_filter1d(folge(v, q, mitte, D).reshape(-1, spalten, 3), 9, axis=0, mode='nearest').reshape(-1, 3) for D in (zu, bogen)]; soll = np.maximum(np.linalg.norm(v - mitte, axis=1), r * 1.05 + .07)
     def vor(P): R = P - mitte; return mitte + R * np.maximum(soll / np.linalg.norm(R, axis=1), 1)[:, None]
     ganz = vor(v + fo[0]) - v; halb = vor(v + fo[0] / 2 + fo[1]) - v; return ganz, halb - ganz / 2
@@ -283,13 +288,15 @@ def nach_aussen(V, T, von):
 
 # ---------------------------------------------------------------- Alles zusammen
 def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19., schulter=9.5,
-         schalen=('kurz', 'brauen'), straehnen_=(('schopf', 48, 44, 11, 8),), decke=('schopf',), spalten=2, mimik=None, ferne=None, haar=None, nach=None):
+         schalen=('kurz', 'brauen'), straehnen_=(('schopf', 48, 44, 11, 8),), decke=('schopf',), spalten=2, mimik=None, ferne=None, haar=None, nach=None, gesicht=None, ruhige=('laecheln_l', 'laecheln_r'), lidglatt=0, zaehne=((0, 0, 0), (0, 0, 0)), nachform=None):
     """d = kopf.npz, T = Teile aus farbe.npz, augen = {'l': Teile aus kopf_malen.auge(mit_iris=False), 'r': ...}. ohne = [(Ort, Halbmaße)]: dort fallen Reste der Schalen weg. nase = (Ort, Halbmaß) eines Nasenlochs: dort wird Verdecktes dunkel und bleibt frei von Bart.
     schalen = Teile, auf die die Haut angehoben wird. straehnen_ = [(Teil, Ringe, Seiten fein, Ringe, Seiten im Spiel, mehr)], mehr = {'platz': Höhe im Blatt, 'fern': (Ringe, Seiten)}. decke = Teile, unter denen die Kopfhaut wegfällt.
     mimik = {Form: [(MakeHuman-Ziel, Gewicht), ...]}, wird hinten an formen gehängt. ferne = Zahl der Hautdreiecke in der Ferne.
     haar = gitter(...) statt straehnen_ für das Haarnetz. nach(P, C, ra, N) ändert die Bildpunkte der Haut nach dem Backen.
+    gesicht = ZIELE aus kopf_<held>.py: alle Gesichtsbewegungen und der Mund innen (kopf_mimik.py).
+    ruhige = Bewegungen, die geglättet werden (kopf_mimik.ruhig), lidglatt siehe lidschlag(). zaehne = Versatz der oberen und unteren Zahnreihe (cm). nachform(q, F_) bessert die Formen der Haut nach ({Name: Verschiebung}).
     Liefert {'haut', 'auge', 'haar'}: je V, N, uv, T, ao (Umgebungslicht), formen {name: (dV, dN)}; 'haar' dazu teil (Name je Punkt); mit ferne auch 'haut_fern', 'haar_fern'; dazu 'blatt', 'blatt_haar'."""
-    bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in schalen if n in T]; formen = tuple(formen) + tuple(mimik or ()); T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
+    bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in schalen if n in T]; import kopf_mimik as M; mimik = dict(mimik or {}) | (M.EINHEITEN if gesicht else {}); mit = (*mimik, *(M.EIGENE if gesicht else ())); formen = tuple(formen) + mit; T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
     drin = lambda P: np.any([(np.abs((np.abs(P) * S[0] + P * S[1] - A(*o)) / A(*b)) < 1).all(1) for o, b in ohne] + [np.zeros(len(P), bool)], 0)
     for n in schalen: T[n] = T[n] | dict(F=T[n]['F'][~drin(T[n]['V'][T[n]['F']].mean(1))])
     q = haut(d, T, schalen, list(decke), unten, schulter=schulter); V0, F = q['V'], q['F']; mitten = {'l': d['auge'] * 1., 'r': d['auge'] * [-1, 1, 1]}
@@ -302,28 +309,33 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
     if nase is not None: i = np.where(np.linalg.norm(np.abs(V0) * S[0] + V0 * S[1] - A(*nase[0]), axis=1) < nase[1])[0]; loch[i] = 1 - stufe(.45, .7, verdeckt(V0[i], q['N'][i], [dict(V=T['haut']['V'], F=T['haut']['F'])], n=120))
     # ---- Haut backen
     B = Blatt(gr); O, wer, w = rastern(uv, T4, gr); e = nr[T4[wer]]; P = np.einsum('ij,ijk->ik', w, Vh[e]); n = norm(np.einsum('ij,ijk->ik', w, Nh[e])); ur = norm(np.einsum('ij,ijk->ik', w, q['N'][e])); h = (w * q['h'][e]).sum(1); lo = (w * loch[e]).sum(1)
-    C, ra, N = naechste(T['haut'], P, n); SV = np.concatenate([T[s]['V'] for s in schalen]).astype(float); hm = (h > RAND) | (cKDTree(SV).query(P, distance_upper_bound=.12, workers=-1)[0] < .12) & (np.linalg.norm(np.abs(P) * [1, 0, 0] + P * [0, 1, 1] - mitten['l'], axis=1) > r + .55) & ~drin(P); hm &= lo < .15
+    C, ra, N = naechste(T['haut'], P, n); SV = np.concatenate([T[s]['V'] for s in schalen]).astype(float); hm = (h > RAND) | (cKDTree(SV).query(P, distance_upper_bound=.12, workers=-1)[0] < .12) & (np.linalg.norm(np.abs(P) * [1, 0, 0] + P * [0, 1, 1] - mitten['l'], axis=1) > r + .55); hm &= (lo < .15) & ~drin(P)
     j = np.where(hm)[0]; c_, r_, n_, ok = abtasten([T['haut']] + [T[s] for s in schalen], P[j], ur[j], vor=(q['soll'][e].max(1) - h)[j] + .22, tief=1.6); j = j[ok]; C[j], ra[j], N[j] = c_[ok], r_[ok], n_[ok]; C *= 1 - lo[:, None] * A(.72, .84, .86); ra = np.maximum(ra, lo * .9)
     if nach: C, ra, N = nach(P, C, ra, N)
     B.male(O, C, ra, relief(Vh[nr], uv, T4, wer, n, N)); print('Haut', len(T4), 'Dreiecke,', len(O), 'Bildpunkte')
     def platz(b, rand=10):                                                   # freie Ecke im Blatt
         zu = np.pad(B.da.astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0))); c = b + 2 * rand; s = zu[c:, c:] - zu[:-c, c:] - zu[c:, :-c] + zu[:-c, :-c]; y, x = np.argwhere(s == 0)[0]; return x + rand, y + rand
     teile = {'haut': [dict(V=Vh[nr], N=Nh[nr], uv=uv, T=T4)], 'auge': []}; F_ = {n: np.zeros((len(V0), 3)) for n in formen}; k = Kopf.__new__(Kopf); dazu = []
-    for name, L in (mimik or {}).items(): F_[name] = sum(form(k, z, q['alt'], w) for z, w in L)
+    for name, L in mimik.items(): F_[name] = sum(form(k, z, q['alt'], w) for z, w in L)
+    if gesicht: F_.update(M.eigene(k, q, mitten, r)); F_.update({n: M.ruhig(q, F_[n]) for n in ruhige})
+    if nachform: nachform(q, F_)
     for s, name in (('l', 'Left'), ('r', 'Right')):
-        zu, bo = lidschlag(k, q, mitten[s], r, name); F_['zu_' + s], F_['bogen_' + s] = zu, bo; a = augen[s]; m = mitten[s]
+        zu, bo = lidschlag(k, q, mitten[s], r, name, glatt=lidglatt); F_['zu_' + s], F_['bogen_' + s] = zu, bo; a = augen[s]; m = mitten[s]
         x, y = platz(200); b = 200; Y, X = np.mgrid[y:y + b, x:x + b]; gx, gz = ((X - x + .5) / b * 2 - 1) * 1.02, (1 - (Y - y + .5) / b * 2) * 1.02; rr = np.hypot(gx, gz); f = np.minimum(1, .985 / np.maximum(rr, 1e-6)); gx, gz = gx * f, gz * f; D = np.stack([gx, -np.sqrt(np.maximum(1 - gx ** 2 - gz ** 2, 0)), gz], -1).reshape(-1, 3)
         ap = a['augapfel']; _, i = cKDTree(ap['V'] - m).query(D * r, k=3); B.male(np.c_[Y.ravel(), X.ravel()], ap['C'][i].mean(1), .2); v, nn, t, g = augenkappe(m, r); u = np.stack([x + (g[:, 0] / 1.02 + 1) / 2 * b, y + (1 - g[:, 1] / 1.02) / 2 * b], 1) / gr; teile['auge'].append(dict(V=v, N=nn, uv=u, T=nach_aussen(v, t, m)))
         for tn, netz_, oben in (('traene', sparsam(a['traene'], (len(a['traene']['V']) // 10, 10), 18, 4, True), False), ('karunkel', sparsam(a['karunkel'], (24, 32), 6, 8, True), None), ('wimpern', sparsam(a['wimpern'], (260, 5), 52, 3, False), True)):
-            v, t = netz_; t = nach_aussen(v, t, v.mean(0)) if tn != 'wimpern' else np.r_[t, t[:, ::-1]]; u = np.tile(B.fleck(*platz(20, 6), 20, a[tn]['C'][0][:3], a[tn]['rau'][0]), (len(v), 1)); fo = {} if oben is None else {'zu_' + s: folge(v, q, m, zu, oben), 'bogen_' + s: folge(v, q, m, bo, oben)} | {n: folge(v, q, m, F_[n], oben) for n in mimik or ()}
-            if tn == 'wimpern': fo['zu_' + s], fo['bogen_' + s] = wimpernlage(v, q, m, r, zu, bo, 3)
-            dazu.append(dict(V=v, N=normalen(v, t), uv=u, T=t, fest=fo, art=tn))
-    if (mg := mundgrund(q)) is not None:
+            v, t = netz_; t = nach_aussen(v, t, v.mean(0)) if tn != 'wimpern' else np.r_[t, t[:, ::-1]]; u = np.tile(B.fleck(*platz(20, 6), 20, a[tn]['C'][0][:3], a[tn]['rau'][0]), (len(v), 1)); fo = {} if oben is None else {'zu_' + s: folge(v, q, m, zu, oben), 'bogen_' + s: folge(v, q, m, bo, oben)} | {n: folge(v, q, m, F_[n], oben) for n in mit}
+            if tn == 'wimpern':
+                fo['zu_' + s], fo['bogen_' + s] = wimpernlage(v, q, m, r, zu, bo, 3)
+                for n in mit: fo[n] = uniform_filter1d(fo[n].reshape(-1, 3, 3), 9, axis=0, mode='nearest').reshape(-1, 3)
+            dazu.append(dict(V=v, N=norm(v - m) if tn == 'wimpern' else normalen(v, t), uv=u, T=t, fest=fo, art=tn))         # Wimpern haben zwei Seiten, ihre Flächen höben sich auf
+    if gesicht: K0 = Kopf(gesicht); dazu += M.mund(K0, d, q, inseln(d['alt'], d['F']), B, platz, gr, F_, zaehne)
+    if (mg := mundgrund(q)) is not None and (not gesicht or ferne):
         v, t, i = mg; dazu.append(dict(V=v, N=np.tile([0., -1, 0], (len(v), 1)), uv=np.tile(B.fleck(*platz(20, 6), 20, A(.20, .07, .065), .9), (len(v), 1)), T=t, art='mund', fest={n: np.r_[F_[n][i], F_[n][i].mean(0)[None]] for n in formen})); print('Mund', len(i), 'Randpunkte')
     F_['glatt'] = V0 - Vh
     fo = {n: (D[nr], ((glatt0 if n == 'glatt' else norm(Nh + eigen(Vh + D) - eigen(Vh))) - Nh)[nr] * (np.abs(D[nr]).max(1) > 1e-4)[:, None]) for n, D in F_.items()}; teile['haut'][0]['formen'] = fo
     for t in dazu: t['formen'] = {n: (t['fest'].get(n, 0 * t['V']), 0 * t['V']) for n in formen}
-    teile['haut'] += dazu
+    teile['haut'] += [t for t in dazu if not (gesicht and t['art'] == 'mund')]                 # der dunkle Grund dient nur noch der Ferne
     # ---- Strähnen
     BH = Blatt(gr_haar); teile['haar'] = []; y = 0; mehr = lambda t: t[5] if len(t) > 5 else {}; hoch = lambda t: -(-(len(T[t[0]]['V']) // (t[1] * t[2] + 2)) // spalten) * mehr(t).get('platz', 1.); summe = sum(map(hoch, straehnen_))
     if ferne: teile['haut_fern'] = [fernhaut(Vh, norm(Nh), F, uv[E], ferne)] + [{b: t[b] for b in ('V', 'N', 'uv', 'T')} for t in dazu if t['art'] in ('wimpern', 'mund')]; teile['haar_fern'] = []
@@ -338,7 +350,8 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
         o, z = 0, {k: [] for k in ('V', 'N', 'uv', 'T')}
         for t in L: [z[k].append(t[k]) for k in ('V', 'N', 'uv')]; z['T'].append(t['T'] + o); o += len(t['V'])
         z = {k: np.concatenate(v) for k, v in z.items()}; z['ao'] = np.ones(len(z['V'])) if art == 'auge' else stufe(-.1, .62, verdeckt(z['V'], z['N'], alles))
-        if art == 'haut': z['ao'][len(nr):] = 1; i = z['ao'][:len(nr)]; m = np.bincount(nr, i, len(V0)) / np.maximum(np.bincount(nr, minlength=len(V0)), 1); m = .5 * m + .5 * (netz(V0, F)._nachbar() @ m); z['ao'][:len(nr)] = m[nr]
+        if art == 'haut': z['ao'][len(nr):] = np.concatenate([t.get('ao', np.ones(len(t['V']))) for t in L[1:]]); i = z['ao'][:len(nr)]; m = np.bincount(nr, i, len(V0)) / np.maximum(np.bincount(nr, minlength=len(V0)), 1); m = .5 * m + .5 * (netz(V0, F)._nachbar() @ m); z['ao'][:len(nr)] = m[nr]
+        if art == 'haut_fern': z['ao'] = aus['haut']['ao'][cKDTree(aus['haut']['V']).query(z['V'])[1]]          # selbst gerechnet träfe ein einzelner verdeckter Punkt ein ganzes Dreieck (dunkler Fleck auf Oris Stirn)
         z['formen'] = {n: tuple(np.concatenate([t['formen'][n][a] for t in L]) for a in (0, 1)) for n in formen} if art == 'haut' else {}; aus[art] = z
         if 'haar' in art: z['teil'] = np.concatenate([np.full(len(t['V']), t['name']) for t in L])
         print(art, len(z['T']), 'Dreiecke')

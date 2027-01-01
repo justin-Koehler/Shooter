@@ -9,6 +9,7 @@ import bpy
 from kopf_spiel import *
 from kopf_malen import auge
 from kopf_ori_farbe import AUGE
+from kopf_ori import ZIELE
 
 falz = lambda f, m=64: (lambda k: [0, k // 2, k, (k + m // 2) // 2, m // 2, m - (k + m // 2) // 2, m - k, m - k // 2, m])(round(np.arccos(f) / 2 / np.pi * m))      # Seiten eines Papierbands: Kanten und Falz
 STRAEHNEN = [('strang', 48, 44, 10, 7), ('bueschel', 48, 44, 11, 8), ('haarband', 90, 44, 17, 5, {'platz': .7, 'fern': (9, 4)}),
@@ -29,6 +30,24 @@ def lade(ordner):
         assert o == len(t['V'])
     teile('zopf', ('bueschel', 11 * 2114), ('haarband', 2 * 3962)); teile('weiss', ('weiss1', 5122), ('weiss2', 3 * 3074)); return d, T
 
+
+def lippen_zu(d, T, rest=.3):
+    """Die Skulptur lässt zwischen den Lippen 1,5 mm offen; davor standen dunkle Flächen, jetzt Zähne. Spalt auf den Anteil rest schließen, in Skulptur und Grundnetz gleich."""
+    q = haut(d, T, ['schale', 'brauen'], [], -34., schulter=14.); R = q['V'][mundgrund(q)[2]]; x = R[:, 0]; p = np.polyfit(x, R[:, 2], 4); o = R[:, 2] > np.polyval(p, x)
+    X = np.linspace(x.min(), x.max(), 41); zo, zu = [(lambda k: np.interp(X, x[i][k], R[i, 2][k]))(np.argsort(x[i])) for i in (o, ~o)]; zo, zu = [uniform_filter1d(z, 5, mode='nearest') for z in (zo, zu)]
+    def schliesse(V):
+        V = V.astype(float).copy(); m, g = np.interp(V[:, 0], X, (zo + zu) / 2), np.interp(V[:, 0], X, np.maximum(zo - zu, 0)); h = V[:, 2] - m
+        V[:, 2] -= np.clip(h / .04, -1, 1) * g / 2 * (1 - rest) * np.exp(-(h / .4) ** 2) * stufe(x.max() + .15, x.max() - .15, np.abs(V[:, 0] - (x.max() + x.min()) / 2)) * stufe(1, 0, V[:, 1]); return V
+    d['V'] = schliesse(d['V']); T['haut']['V'] = schliesse(T['haut']['V'])
+
+
+def nachform(q, F_):
+    """Oris glatte Haut zeigt jede Stauchung: Brauen und Lächeln weicher auslaufen lassen. Die Lidkante bleibt, wie sie ist."""
+    from kopf_mimik import ruhig
+    V = q['V']; a = np.min([np.linalg.norm(V - q_, axis=1) for q_ in MITTEN], 0); w = .5 * stufe(1.5, 2.1, a) * stufe(-4, -2, V[:, 2])
+    for n in ('braue_tief', 'braue_druck'): F_[n] = 1.15 * ruhig(q, F_[n], 30, w)
+    mund_ = np.linalg.norm(V - [0, -2, -7.2], axis=1)
+    for n in ('laecheln_l', 'laecheln_r', 'laecheln', 'falte', 'wange'): F_[n] = ruhig(q, F_[n], 30, .5 * stufe(2.4, 3.2, mund_) * stufe(1.5, 2.4, a))
 
 
 def roh(g, a, n=1):
@@ -79,15 +98,23 @@ def gewichte(z, brust):
     d, i = cKDTree(brust.V).query(V, k=4); w = 1 / (d + .05); w /= w.sum(1, keepdims=True); B = np.einsum('ij,ijk->ik', w, brust.W[i]); m = z.get('brust', np.zeros(len(V)))[:, None]; return G * (1 - m) + B * m
 
 
+def brust_zurueck(g, netz_, tief=.0035):
+    """Die grobe Brusthaut des leichten Körpers unter dem neuen Hals tief m nach innen: auf Kartoffel sitzt aus der Nähe der feine Hals darauf, sonst stoßen einzelne Ecken als helle Splitter durch."""
+    p = netz_['primitives'][0]; at = p['attributes']; J = [g.j['nodes'][i]['name'] for i in g.j['skins'][0]['joints']]; V = g.lies(at['POSITION']).copy(); T = roh(g, p['indices']).reshape(-1, 3).astype(int); c = inseln_(V, T)
+    h = next(m for m in g.j['meshes'] if m['name'] == 'kopfnah')['primitives'][0]; H = g.lies(h['attributes']['POSITION']); d, i = cKDTree(H).query(V); N = g.lies(h['attributes']['NORMAL'])[i]; tiefe = ((H[i] - V) * N).sum(1)
+    hals = np.where(roh(g, at['JOINTS_0'], 4) == J.index('hals'), roh(g, at['WEIGHTS_0'], 4), 0).sum(1); n = np.bincount(c); k = np.argmax(np.bincount(c, hals) / n * (n > 40) * (np.bincount(c, d) / n < .03)); m = (c == k) & (d < .02) & (tiefe < tief)
+    V[m] -= N[m] * (tief - tiefe[m])[:, None]; at['POSITION'] = g.feld(V.astype('<f4'), 'VEC3'); print('Brust', (c == k).sum(), 'Punkte, zurück:', m.sum())
+
+
 if __name__ == '__main__':
-    t0 = time.time(); ordner = sys.argv[1]; d, T = lade(ordner); r = float(d['augr']) * 1.02
-    K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, nase=NASE, gr_haar=1536, schalen=('schale', 'brauen'), straehnen_=STRAEHNEN, decke=(), spalten=3, mimik=MIMIK, ferne=2600, unten=-34., schulter=14.)
+    t0 = time.time(); ordner = sys.argv[1]; d, T = lade(ordner); lippen_zu(d, T); MITTEN = [d['auge'] * [s, 1, 1] for s in (1, -1)]; r = float(d['augr']) * 1.02
+    K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, nase=NASE, gr_haar=1536, schalen=('schale', 'brauen'), straehnen_=STRAEHNEN, decke=(), spalten=3, mimik=MIMIK, ferne=2600, unten=-34., schulter=14., gesicht=ZIELE, zaehne=((0, .2, .1), (0, .25, -.06)), nachform=nachform)
     for z in ('haut', 'haut_fern'): K[z]['formen'] = K[z].get('formen', {})
     g = Glb(ziel := sys.argv[2] if len(sys.argv) > 2 else GLB); brust = Brust(g); nah, fern = (next(m for m in g.j['meshes'] if m['name'] == n) for n in ('leicht0', 'leicht0.001')); alter_kopf_weg(g, nah); alter_kopf_weg(g, fern)
     for z in ('haut', 'haut_fern'): K[z] = brust.leg(K[z], .12 if z == 'haut' else .4)
     blatt = lambda n, B: [g.bild(n + e, b) for e, b in zip(('', '_n', '_r'), B.bilder())]; hb, sb = blatt('ori_gesicht', K['blatt']), blatt('ori_haar', K['blatt_haar']); haut, auge_, haar = g.stoff('haut_fffffa', hb), g.stoff('auge_fffffa', hb), g.stoff('haar_fffffa', sb)
     s = LAGE['s']; me = spielmass(d['auge'][None], s)[0]; ort = np.array(LAGE['mitte']); formen = list(K['haut']['formen']); t = {k: AUGE[k] for k in ('weiss', 'rand', 'tief', 'mitte', 'hell', 'kranz')}
-    extras = {'kopf': {'formen': formen, 'lage': [*LAGE['mitte'], 0, 0, 0, 1], 'auge': [round(float(v), 5) for v in me], 'r': round(r * s, 5), 'iris': .385, 'pupille': .15, 'senk': 4., 'toene': t}}
+    extras = {'kopf': {'wer': 'ori', 'formen': formen, 'lage': [*LAGE['mitte'], 0, 0, 0, 1], 'auge': [round(float(v), 5) for v in me], 'r': round(r * s, 5), 'iris': .385, 'pupille': .15, 'senk': 4., 'toene': t}}
     wurzel = g.j['nodes'][g.knoten('held_ori')]
     for name, z, stoff in (('kopfnah', 'haut', haut), ('augen', 'auge', auge_), ('haarnah', 'haar', haar), ('kopffern', 'haut_fern', haut), ('haarfern', 'haar_fern', haar)):
         q = K[z]; w = {'kopf': np.ones(len(q['V']))} if z == 'auge' else {n: a for n, a in zip(brust.J, gewichte(q, brust).T) if a.any()}
@@ -96,4 +123,4 @@ if __name__ == '__main__':
         g.j['meshes'].append(m); i = g.knoten(name)
         if i is None: i = len(g.j['nodes']); g.j['nodes'].append({}); wurzel['children'].append(i)
         g.j['nodes'][i] = n
-    g.schreibe(ziel); print(round(time.time() - t0), 's')
+    brust_zurueck(g, fern); g.schreibe(ziel); print(round(time.time() - t0), 's')

@@ -70,6 +70,7 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
+    if (this.lobby?.fuehle) { const verloren = /^(Fallen|Permadeath)$/.test((name === 'ende' ? $('ende-titel') : $('m-sieg').querySelector('h2')).textContent); this.lobby.fuehle(name === 'ende' || name === 'sieg' ? (verloren ? 'trauer' : 'freude') : null); }
     if (this.lobby) this.lobby.an(!document.body.classList.contains('buehne') && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(name));
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name); this.still = performance.now() + 60;
     const erster = this.el.querySelector('.tafel.an button');

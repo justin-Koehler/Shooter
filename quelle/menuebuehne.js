@@ -5,7 +5,7 @@
 // Pivots of Funke: bein_l, bein_r, rumpf, arm_l, arm_r, kopf, waffe. Ballast moves himself (figur.leben).
 import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
-import { alsObjekt, gesicht, ladeGlb } from './modelle.js';
+import { alsObjekt, gesicht, ladeGlb, mimikVon } from './modelle.js';
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import { Figurenschatten } from './figurenschatten.js';
@@ -120,7 +120,7 @@ void main() { ${F.bahn}
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();
     const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a)); this.zeigt = id; this.geste = this.vor2 = null; this.nah = 0;
-    gesicht(F, true); if (this.maler) this.maler(F);   // off duty: Funke without helmet and mask
+    gesicht(F, true); mimikVon(F)?.zeige('schmunzeln', 0.9, 2.6); if (this.maler) this.maler(F);   // off duty: Funke without helmet and mask
     F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
     for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
@@ -138,7 +138,7 @@ void main() { ${F.bahn}
   zieh(dx) { this.zug += dx * 0.009; }
   naeher(k) { this.nah = Math.max(0, Math.min(1, (this.nah || 0) + k)); }   // wheel on the hero page: down to the weapon
   // the hero page asks him to show an ability (key as in heldenkonfig.js)
-  kraft(taste) { taste = taste.split(' ')[0]; this.vor2 = { taste, t: 0, d: taste === 'Q' ? 3.4 : 1.7 }; this.geste = null; if (this.zeigt === 'funke' && (taste === 'R' || taste === 'E')) this.dampfRest = 0.8; }
+  kraft(taste) { taste = taste.split(' ')[0]; this.vor2 = { taste, t: 0, d: taste === 'Q' ? 3.4 : 1.7 }; this.geste = null; if (this.zeigt !== 'chalk') mimikVon(this.figur)?.zeige(taste === 'Q' ? 'wut' : 'entschlossen', 1, this.vor2.d - 0.3, 10); if (this.zeigt === 'funke' && (taste === 'R' || taste === 'E')) this.dampfRest = 0.8; }
   _kraft(dt) {
     const w = this.vor2, F = this.figur, T = F.teil; F.scale.setScalar(1);
     if (!w) { if (this.stoffe.leucht) this.glut = 0; return; }
@@ -192,7 +192,7 @@ void main() { ${F.bahn}
   }
   // he stands turned a little towards the middle of the picture; dragging turns him, he comes back
   _stell() { const F = this.figur; if (this.seite !== 'heldblatt') this.zug *= Math.exp(-this._dtF * 1.1); F.rotation.y = this.blick + 0.02 * Math.sin(this.t * 0.21) + this.zug; }
-  spiele(art) { this.letzte = art; this.geste = { art, t: 0, d: { riss: 4.6, helm: 2.6, zelle: 3.6, ventil: 2.8, russ: 2.9 }[art], rein: art === 'riss' ? 1 : 0.6, raus: art === 'riss' ? 1.2 : 0.7 }; this.naechste = 20 + Math.random() * 20; }
+  spiele(art) { mimikVon(this.figur)?.zeige(...{ riss: ['angst', 0.35, 3.4], helm: ['schmunzeln', 0.8, 2.2], zelle: ['entschlossen', 0.6, 2.8], ventil: ['freude', 0.5, 2.4], russ: ['schmunzeln', 1, 2.5] }[art]); this.letzte = art; this.geste = { art, t: 0, d: { riss: 4.6, helm: 2.6, zelle: 3.6, ventil: 2.8, russ: 2.9 }[art], rein: art === 'riss' ? 1 : 0.6, raus: art === 'riss' ? 1.2 : 0.7 }; this.naechste = 20 + Math.random() * 20; }
 
   // ---- the camera: far enough that he fills the asked part of the picture; keeps his place in any picture shape
   kamera(kamera, dt, seite) {

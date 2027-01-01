@@ -5,6 +5,7 @@ import { LEBEN, ALLTAG, KAFFEE, BANK, BANK_ANTWORT, KARUSSELL, METRO, NACHRICHT0
 import { TAETIG, nahe, waehle, blickfrei } from './heldenalltag.js';
 import { stoff, maltafel, weich } from './offenbild.js';
 import { bauStoff } from './brooklynstoff.js';
+import { mimikVon } from './modelle.js';
 import { Karussell } from './karussell.js';
 import { gruppe, REIT_R } from './stadt_ufer_karussell.js';
 import { weltKlang } from './weltklang.js';
@@ -77,7 +78,7 @@ export class Leben {
   nah(ort) {
     const S = this.S, d = S.d, G = this.w.s.gesagt, ich = d.spiel.heldId, P = LEBEN, h = this.draussen().find((q) => weg(ort, q.ort) < 2.6), y = d.spieler.k.y; if (y > 2.4 || y < -1) return null;
     if (ich === 'ballast' && !G.mias_karte && weg(ort, P.karussell.karte) < 1.9) return { text: 'Pick up the old ticket', tu: () => { G.mias_karte = 1; this.b.raeume('karte'); d.anzeige.rede(d.name('ballast'), KARUSSELL.ballast, 6); this.klang.zettel(); S.sichere(); } };
-    if (h) return { text: `Talk to ${d.name(h.held)}`, tu: () => { const satz = h.satz[(this.nr = (this.nr || 0) + 1) % h.satz.length]; d.anzeige.rede(d.name(h.held), satz, 3.8); d.sprich(h.held, satz); } };
+    if (h) return { text: `Talk to ${d.name(h.held)}`, tu: () => { const satz = h.satz[(this.nr = (this.nr || 0) + 1) % h.satz.length]; d.anzeige.rede(d.name(h.held), satz, 3.8); d.sprich(h.held, satz); const q = this.b.dinge.find((e) => mimikVon(e.o) && Math.hypot(e.o.position.x - h.ort[0], e.o.position.z - h.ort[1]) < 2); if (q) { mimikVon(q.o).zeige('freude', 0.35, 3.6).rede(Math.min(3.4, 0.5 + satz.length * 0.055)); } } };
     if (weg(ort, P.kaffee.ort) < 2.3) return { text: 'Buy a coffee', tu: () => { d.held.heile(40); this.klang.kaffee(); d.anzeige.rede(P.kaffee.name, KAFFEE[ich] || KAFFEE.funke, 4); } };
     const b = SITZE.find((q) => weg(ort, q.ort) < 1.9); if (b) return { text: 'Sit down', tu: () => this.setze(b) };
     if (weg(ort, P.karussell.kasten) < 1.9 && !G.karussell) return { text: 'Repair the carousel', tu: () => { G.karussell = 1; if (this.kar) this.kar.an = true; this.lampe.material.color.setRGB(0.4, 3, 0.9); this.klang.reparieren(); d.anzeige.rede(d.name(ich), ich === 'ballast' ? 'There. She would have clapped now.' : KARUSSELL[ich], 5); S._vertrauen(this.w.vertraue('station', 5), 5); S.sichere(); } };

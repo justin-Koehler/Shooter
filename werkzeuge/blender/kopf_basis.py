@@ -33,7 +33,7 @@ class Kopf:
         a, b = self.gr['helper-l-eye'][0]; E = V[a:b + 1]
         M = np.c_[2 * E, np.ones(len(E))]; c = np.linalg.lstsq(M, (E ** 2).sum(1), rcond=None)[0]
         self.augr = float(np.sqrt(c[3] + c[:3] @ c[:3])); mitte = A(0, c[1], c[2]); self.auge = c[:3] - mitte
-        V = V - mitte; F = np.array(F)
+        V = V - mitte; F = np.array(F); self.alle = V                                 # alle: auch Hilfsteile wie Zähne und Zunge
         P = V[F]; drin = (P[:, :, 2].min(1) > -60) & (np.abs(P[:, :, 0]).max(1) < 48)
         idx, inv = np.unique(F[drin], return_inverse=True); self.alt = idx        # alt: Nummer im MakeHuman-Netz, für Mimik-Ziele
         self.V, self.F = V[idx], inv.reshape(-1, 4)

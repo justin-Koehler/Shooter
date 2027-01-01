@@ -10,10 +10,13 @@ from scipy.interpolate import CubicSpline
 from kopf_spiel import *
 from kopf_malen import auge, mix
 from kopf_chalk_farbe import AUGE, Kopf_
+from kopf_chalk import ZIELE
 import kopf_chalk_haar as CH
+import kopf_mimik
 
 GLB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modelle', 'chalk.glb')
 S = .0106                                                                   # Meter je cm
+kopf_mimik.BOGEN = kopf_mimik.BOGEN * A(.93, 1) + A(0, .12)                      # schmaler Mund: die Zähne stünden sonst in den Mundwinkeln heraus
 HEBE = A(0, .014, 0)                                                        # etwas höher als die alten Augen: das neue Kinn reicht tiefer, der Hals bleibt frei
 JE = 90 * 44 + 2                                                            # Punkte je Strähne (Zug in kopf_chalk_haar.py)
 
@@ -75,7 +78,7 @@ if __name__ == '__main__':
     for a in E.files: n, b = a.rsplit('_', 1); T.setdefault(n, {})[b] = E[a]
     def eins(*namen): V, F = zusammen([T[n] for n in namen]); return dict(V=V, F=F, C=np.concatenate([T[n]['C'][:, :3] for n in namen]), rau=np.concatenate([T[n]['rau'] for n in namen]))
     T['kurz'] = eins('kappe', 'rasur'); T['schopf'] = eins('masse', 'dutt', 'band', 'farbe', 'locken'); r = float(d['augr']) * 1.02; HT = haarteile(T); H = gitter(HT); namen = np.array([t['name'] for t in HT])
-    K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False, wimpern=.42)[0] for s, n in ((1, 'l'), (-1, 'r'))}, gr_haar=2048, haar=H, nach=linien(d, T))
+    K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False, wimpern=.42)[0] for s, n in ((1, 'l'), (-1, 'r'))}, gr_haar=2048, haar=H, nach=linien(d, T), gesicht=ZIELE, ruhige=('laecheln_l', 'laecheln_r', 'braue_l', 'braue_r', 'braue_tief', 'braue_druck', 'wange'), lidglatt=6)
     fh = H[0](.6, .72); fh = dict(V=fh['V'], N=fh['N'], uv=fh['uv'], T=fh['T'], teil=namen[fh['teil']], formen={}); fh['ao'] = K['haar']['ao'][cKDTree(K['haar']['V']).query(fh['V'])[1]]; K['haar']['teil'] = namen[H[0]()['teil']]; fk = leichter(K['haut'], 3800); print('fern', len(fk['T']), '+', len(fh['T']), 'Dreiecke')
     # ---- in die GLB: bisherigen Kopf abhängen, die Augen kommen an ihren alten Platz
     g = Glb(GLB); j = g.j; alt = g.knoten('hoerer') is None
@@ -89,5 +92,5 @@ if __name__ == '__main__':
     st['auge'] = st['haut']; st = {a: g.stoff(a + '_fffffa', b) for a, b in st.items()}; t = {k: AUGE[k] for k in ('weiss', 'rand', 'tief', 'mitte', 'hell', 'kranz')}; me = spielmass(d['auge'][None], S)[0]
     for name, art, z in (('kopfnah', 'haut', K['haut']), ('haarnah', 'haar', K['haar']), ('augen', 'auge', K['auge']), ('kopffern', 'haut', fk), ('haarfern', 'haar', fh)):
         j['meshes'].append({'name': name, 'primitives': [g.netz(name, z, st[art], S, ort, gewichte(z, art, z.get('teil')))], **({'weights': [0] * len(z['formen']), 'extras': {'targetNames': list(z['formen'])}} if z['formen'] else {})})
-        j['nodes'].append({'name': name, 'mesh': len(j['meshes']) - 1, 'skin': 0, **({'extras': {'kopf': {'formen': list(z['formen']), 'lage': [round(float(v), 5) for v in ort] + [0, 0, 0, 1], 'auge': [round(float(v), 5) for v in me], 'r': round(r * S, 5), 'iris': .53, 'pupille': .215, 'senk': 1.7, 'toene': t}}} if name == 'kopfnah' else {})}); wurzel['children'].append(len(j['nodes']) - 1)
+        j['nodes'].append({'name': name, 'mesh': len(j['meshes']) - 1, 'skin': 0, **({'extras': {'kopf': {'wer': 'chalk', 'formen': list(z['formen']), 'lage': [round(float(v), 5) for v in ort] + [0, 0, 0, 1], 'auge': [round(float(v), 5) for v in me], 'r': round(r * S, 5), 'iris': .53, 'pupille': .215, 'senk': 1.7, 'toene': t}}} if name == 'kopfnah' else {})}); wurzel['children'].append(len(j['nodes']) - 1)
     g.schreibe(sys.argv[2] if len(sys.argv) > 2 else GLB); print(round(time.time() - t0), 's')

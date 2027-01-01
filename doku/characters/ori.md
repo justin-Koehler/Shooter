@@ -25,7 +25,7 @@ Lange Dreiecke.
 Geschwungene Linien.
 
 ## Gesicht
-Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, eine Braue minimal gehoben, ruhiger Blick.
+Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, eine Braue minimal gehoben, ruhiger Blick. Ausdrücke: `MIMIK.ori` in `quelle/mimik.js`, bewusst zurückhaltend nach Justins Tabelle vom 1.1.; Stärke ist ein Vorschlag.
 
 ## Haare
 Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.

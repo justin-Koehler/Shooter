@@ -25,6 +25,8 @@ Rechtecke; Umriss als umgekehrtes Dreieck.
 Kreise: Filter, Manometer, Druckflaschen, Helmplakette.
 
 ## Gesicht
+**Mimik (gebaut 01.01.):** acht Ausdrücke und Sprechbewegung, Werte in `quelle/mimik.js`. Neutral ist freundlich (Justin, 1.1.). Bau: [Gemalter Stil](../art/gemalter-stil.md), Abschnitt „Mimik“.
+
 Kantiger Kiefer, größere Augen in Petrol oder Türkis, kräftigere gezeichnete Brauen, Narbe an einer Braue, Dreitagebart, Ruß. Mund und Nase bedeckt die Atemschutzmaske; sie bleibt (Lesart, Abschnitt 18 der Character Design Bible nennt sie nicht). Zustände der Maske: am Hals beim Erkunden und im Gespräch, hochgezogen im Kampf, aktiv im Rauch, glühend in der Ultimate.
 
 ## Haare
@@ -61,7 +63,7 @@ Anzeigen an der Figur (`quelle/funkeanzeige.js`, Prüfung `tests/funkeanzeige_br
 Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
 
 ## Skelett und Griffpunkte
-Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).
+Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt das Greifen** (Mimik geht seit 01.01. über Formen im Kopf) und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).
 
 ## Technische Budgets
 Ziel 69.000 Dreiecke, Stufen 41.400, 20.700, 8.280, 3.450. Vorschlag: leichte Fassung im ersten Download, volle Figur lädt nach. Heute rund 38.000 (`modelle/helden.glb`).
