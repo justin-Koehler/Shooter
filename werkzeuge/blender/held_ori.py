@@ -83,7 +83,7 @@ def malen():
 
 
 def bauen():
-    import held_skelett as K; K.baue(S, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../modelle/ori.glb'), teile('alle'), mass())
+    import held_skelett as K; K.baue(S, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../modelle/ori.glb'), teile('alle'), mass(), ferne=.30)
 
 
 if __name__ == '__main__':
