@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Oris Mimik** (Justin, 1.1.): beherrschter als Funke. Ein leises Lächeln, ein ruhiger harter Blick, gesenkte Augen bei Trauer, ein kurzer Blick zur Seite bei Überraschung, dazu Angst, Schmerz, Schmunzeln und Entschlossenheit. Der Mund hat Zähne und Zunge und bewegt sich beim Sprechen. Zu sehen im Menü, auf den Endbildschirmen, beim Ansprechen in der Stadt, beim Falten und beim Drachensteigen.
 - **Funkes Mimik** (Justin, 1.1.): er lächelt, wird wütend, traurig, ängstlich, überrascht, verzieht das Gesicht vor Schmerz und blickt entschlossen, mit weichen Übergängen. Der Mund hat innen Zähne und Zunge und bewegt sich beim Sprechen. Zu sehen im Menü, auf den Endbildschirmen, beim Ansprechen in der Stadt und in den Szenen an der Kaffeemaschine und beim Training; unter der Maske spielen nur Augen und Brauen. Die dunkle Linie unter der Unterlippe ist weg.
 - **Mission 3 „Lockdown“ ausgebaut** (1.1.): Jonas klopft an der Stahltür, Elias Bennett zieht sichtbar das Gitter am Bahnhof zu und stellt sich vor, vor Mias Stimme wird es still, am Ende klopft es unter dem Bahnhof (Übergang zu Mission 4). 13 neue Sprachzeilen.
 - **Mission 3 „Lockdown“ im neuen Kanon** (1.1.): spielt am Tag des Risses statt drei Monate später, keine Schwester mehr für Jonas, Patchs Zeilen spricht Captain Ruiz. Fünf Zeilen neu vertont, ungehört.

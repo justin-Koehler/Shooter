@@ -54,11 +54,13 @@ test('Ori: new head on his skeleton, lean far stage, the old face is gone, lids 
   assert.ok(n > 50);
 });
 
-test('feelings: every movement is a shape of the head, none folds the face, the jaw takes teeth and tongue along', () => {
-  for (const [n, G] of Object.entries(MIMIK.funke)) for (const b in G) assert.ok(K.formen.includes(b), `${n}: ${b}`);
-  const p = haut.geometry.attributes.position, M = haut.geometry.morphAttributes.position, ix = haut.geometry.index, D = K.formen.map((n, i) => M[i]), va = [0, 1, 2].map(() => new THREE.Vector3()), lage = (G, k, v) => { v.fromBufferAttribute(p, k); for (const b in G) { const m = D[K.formen.indexOf(b)]; v.x += m.getX(k) * G[b]; v.y += m.getY(k) * G[b]; v.z += m.getZ(k) * G[b]; } return v; };
+const oris = async () => alsObjekt((await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/ori.glb', import.meta.url))))).held_ori, () => new THREE.MeshStandardMaterial()).kopfleben;
+for (const wer of ['funke', 'ori']) test('feelings of ' + wer + ': every movement is a shape of the head, none folds the face, the jaw takes teeth and tongue along', async () => {
+  const [K, haut] = wer === 'funke' ? [O.kopfleben.K, O.kopfleben.haut] : await oris().then((L) => [L.K, L.haut]); assert.equal(K.wer, wer);
+  for (const [n, G] of Object.entries(MIMIK[wer])) for (const b in G) if (!/^blick_/.test(b)) assert.ok(K.formen.includes(b), `${n}: ${b}`);
+  const p = haut.geometry.attributes.position, M = haut.geometry.morphAttributes.position, ix = haut.geometry.index, D = K.formen.map((n, i) => M[i]), va = [0, 1, 2].map(() => new THREE.Vector3()), lage = (G, k, v) => { v.fromBufferAttribute(p, k); for (const b in G) if (!/^blick_/.test(b)) { const m = D[K.formen.indexOf(b)]; v.x += m.getX(k) * G[b]; v.y += m.getY(k) * G[b]; v.z += m.getZ(k) * G[b]; } return v; };
   const flaeche = (G, i) => { const [a, b, c] = [0, 1, 2].map((q) => lage(G, ix ? ix.getX(i + q) : i + q, va[q])); return b.clone().sub(a).cross(c.clone().sub(a)); };
-  for (const [n, G] of Object.entries(MIMIK.funke)) { let um = 0, alle = 0; for (let i = 0; i < (ix ? ix.count : p.count); i += 3) { const a = flaeche({}, i), b = flaeche(G, i); if (a.length() < 1e-7) continue; alle++; if (a.normalize().dot(b.normalize()) < -0.2) um++; } assert.ok(um / alle < 0.004, `${n}: ${um} of ${alle} triangles turned over`); }
+  for (const [n, G] of Object.entries(MIMIK[wer])) { let um = 0, alle = 0; for (let i = 0; i < (ix ? ix.count : p.count); i += 3) { const a = flaeche({}, i), b = flaeche(G, i); if (a.length() < 1e-7) continue; alle++; if (a.normalize().dot(b.normalize()) < -0.2) um++; } assert.ok(um / alle < 0.004, `${n}: ${um} of ${alle} triangles turned over`); }
   let unten = 0; const k = D[K.formen.indexOf('kiefer')]; for (let i = 0; i < p.count; i++) if (k.getY(i) < -0.008) unten++; assert.ok(unten > 500, String(unten));
 });
 
@@ -67,4 +69,10 @@ test('feelings flow into one another, speech moves the mouth, under the mask onl
   m.zeige('freude', 1, 1); assert.ok((m.schritt(1 / 60).laecheln_l || 0) < 0.2, 'no jump'); lauf(0.8); assert.ok(m.ist.laecheln_l > 0.5); m.zeige('ueberraschung', 0.5, 1); lauf(0.15); assert.ok(m.ist.weit > 0.1 && m.ist.laecheln_l > 0.2, 'both at once'); lauf(3); assert.ok(m.ist.laecheln_l < 0.25 && m.ist.weit < 0.01, 'and over');
   let auf = 0, zu = 0; m.rede(2); lauf(2, (M) => { if (M.kiefer > 0.12) auf++; if ((M.kiefer || 0) < 0.07) zu++; }); assert.ok(auf > 15 && zu > 8, `${auf} ${zu}`); lauf(1); assert.ok(m.ist.kiefer < 0.02);
   m.maske = true; m.zeige('wut'); m.rede(1); lauf(0.8); assert.ok(m.ist.braue_tief > 0.5); assert.ok(!(m.ist.kiefer > 0.02) && !(m.ist.mund_press > 0.02)); assert.deepEqual(Object.values(new Mimik('niemand').zeige('freude').schritt(0.1)), []);
+});
+
+test('Ori: sad eyes are cast down, surprise is one short glance aside that comes back', async () => {
+  const L = await oris(), vorn = new THREE.Vector3(0, L.K.auge[1], 2); L.schaut = true; const lauf = (t, f = () => {}) => { for (let i = 0; i < t * 60; i++) { L.wende = 9; L.ruhe = 9; L.schritt(1 / 60, vorn); f(); } };
+  lauf(0.5); const ruhe = [...L.ist]; L.mimik.zeige('trauer'); lauf(1.5); assert.ok(L.ist[1] < ruhe[1] - 12); L.mimik.ruhe(); lauf(2);
+  let weit = 0; L.mimik.zeige('ueberraschung'); lauf(2, () => { weit = Math.max(weit, L.ist[0] - ruhe[0]); }); assert.ok(weit > 10, String(weit)); assert.ok(Math.abs(L.ist[0] - ruhe[0]) < 2, 'looks back');
 });

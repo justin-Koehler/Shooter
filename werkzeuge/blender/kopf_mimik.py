@@ -30,10 +30,11 @@ def eigene(k, q, mitten, r):
     innen = (x < L[i, 0]) * 1.; h = np.sin(np.pi * np.clip(t[i] / 3, 0, 1)) ** .6 * (V[:, 1] < 1.5); F['falte'] = N * (h * (-.16 * np.exp(-(d / .42) ** 2) + .17 * np.exp(-((d - .85) / .6) ** 2) * (1 - innen)))[:, None]; return F    # Nase-Mund-Falte, außen die gehobene Wange
 
 
-def ruhig(q, D, runden=14):
-    """Lächeln schiebt die Wange am Bartrand zusammen, kleine Flächen klappen dabei um: abseits der Lippen die Verschiebung glätten."""
+def ruhig(q, D, runden=14, w=None):
+    """Lächeln schiebt die Wange am Bartrand zusammen, kleine Flächen klappen dabei um: abseits der Lippen die Verschiebung glätten. w je Punkt (0..0,5): statt dessen dort glätten."""
     from scipy.spatial import cKDTree
-    lippe = q['V'][KS.mundgrund(q)[2]]; w = .5 * stufe(1.0, 2.0, cKDTree(lippe).query(q['V'])[0])[:, None]; L = KS.netz(q['V'], q['F'])._nachbar()
+    if w is None: w = .5 * stufe(1.0, 2.0, cKDTree(q['V'][KS.mundgrund(q)[2]]).query(q['V'])[0])
+    w = w[:, None]; L = KS.netz(q['V'], q['F'])._nachbar()
     for _ in range(runden): D = D + w * (L @ D - D)
     return D
 
@@ -75,8 +76,8 @@ def zahnbild(b, seite):
     C = C * (1 - .42 * stufe(.075, .0, rand) * stufe(1.05, .75, v))[..., None]; z = stufe(saum + .04, saum - .04, v)[..., None]; C = C * (1 - z) + A(.56, .25, .23) * z; C *= (1 - .25 * np.exp(-((v - saum) / .05) ** 2))[..., None]; return C, np.where(z[..., 0] > .5, .45, .26)
 
 
-def mund(k, d, q, t, B, platz, gr, F_):
-    """Mundhöhle (Insel 1 des Grundnetzes, schließt an die Lippen an), Zähne, Zunge. t = Körperteil je Fläche aus inseln()."""
+def mund(k, d, q, t, B, platz, gr, F_, zaehne=((0, 0, 0), (0, 0, 0))):
+    """Mundhöhle (Insel 1 des Grundnetzes, schließt an die Lippen an), Zähne, Zunge. zaehne = Versatz der oberen und unteren Reihe (cm). t = Körperteil je Fläche aus inseln()."""
     V, alt = d['V'].astype(float), d['alt']; F = d['F']; lippe = np.isin(alt, q['alt'])
     for n in np.unique(t):
         P = V[F[t == n]].reshape(-1, 3)
@@ -87,6 +88,6 @@ def mund(k, d, q, t, B, platz, gr, F_):
     aus = [dict(V=Vm, N=KS.normalen(Vm, T), T=T, uv=np.tile(farbe((.40, .14, .13), .95), (len(Vm), 1)), ao=.75 - .68 * tief, fest=gehe(alt[i]), art='mundhoehle')]
     x, y = platz(200)
     for a, seite in enumerate(('oben', 'unten')):
-        P, _, nr = helfer(k, ('upper', 'lower')[a] + '-teeth'); z = gebiss(k, P, nr, seite); C, rau = zahnbild(200, seite); Y, X = np.mgrid[y + 100 * a:y + 100 * a + 100, x:x + 200]; B.male(np.c_[Y.ravel(), X.ravel()], C.reshape(-1, 3), rau.ravel())
+        P, _, nr = helfer(k, ('upper', 'lower')[a] + '-teeth'); z = gebiss(k, P + zaehne[a], nr, seite); C, rau = zahnbild(200, seite); Y, X = np.mgrid[y + 100 * a:y + 100 * a + 100, x:x + 200]; B.male(np.c_[Y.ravel(), X.ravel()], C.reshape(-1, 3), rau.ravel())
         z['uv'] = np.c_[x + 2 + 196 * z['uv'][:, 0], y + 100 * a + 2 + 96 * z['uv'][:, 1]] / gr; z['fest'] = {n: z['geht'](D) for n, D in gehe(nr).items()}; aus.append(z)
     P, Fz, nr = helfer(k, 'tongue'); P = P * A(.94, 1, .72) + A(0, .25, -2.25); T = KS.dreiecke(Fz); T = T[P[T][:, :, 1].mean(1) < 3.5]; aus.append(dict(V=P, N=KS.normalen(P, T), T=T, uv=np.tile(farbe((1., .42, .38), .9), (len(P), 1)), ao=(.02 + .15 * stufe(1.6, -1., P[:, 1])) * (1 - .3 * np.exp(-(P[:, 0] / .16) ** 2)), fest=gehe(nr), art='zunge')); print('Mund innen', sum(len(a['T']) for a in aus), 'Dreiecke'); return aus

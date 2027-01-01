@@ -284,12 +284,12 @@ def nach_aussen(V, T, von):
 
 # ---------------------------------------------------------------- Alles zusammen
 def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19., schulter=9.5,
-         schalen=('kurz', 'brauen'), straehnen_=(('schopf', 48, 44, 11, 8),), decke=('schopf',), spalten=2, mimik=None, ferne=None, haar=None, nach=None, gesicht=None):
+         schalen=('kurz', 'brauen'), straehnen_=(('schopf', 48, 44, 11, 8),), decke=('schopf',), spalten=2, mimik=None, ferne=None, haar=None, nach=None, gesicht=None, zaehne=((0, 0, 0), (0, 0, 0)), nachform=None):
     """d = kopf.npz, T = Teile aus farbe.npz, augen = {'l': Teile aus kopf_malen.auge(mit_iris=False), 'r': ...}. ohne = [(Ort, Halbmaße)]: dort fallen Reste der Schalen weg. nase = (Ort, Halbmaß) eines Nasenlochs: dort wird Verdecktes dunkel und bleibt frei von Bart.
     schalen = Teile, auf die die Haut angehoben wird. straehnen_ = [(Teil, Ringe, Seiten fein, Ringe, Seiten im Spiel, mehr)], mehr = {'platz': Höhe im Blatt, 'fern': (Ringe, Seiten)}. decke = Teile, unter denen die Kopfhaut wegfällt.
     mimik = {Form: [(MakeHuman-Ziel, Gewicht), ...]}, wird hinten an formen gehängt. ferne = Zahl der Hautdreiecke in der Ferne.
     haar = gitter(...) statt straehnen_ für das Haarnetz. nach(P, C, ra, N) ändert die Bildpunkte der Haut nach dem Backen.
-    gesicht = ZIELE aus kopf_<held>.py: alle Gesichtsbewegungen und der Mund innen (kopf_mimik.py).
+    gesicht = ZIELE aus kopf_<held>.py: alle Gesichtsbewegungen und der Mund innen (kopf_mimik.py). zaehne = Versatz der oberen und unteren Zahnreihe (cm). nachform(q, F_) bessert die Formen der Haut nach ({Name: Verschiebung}).
     Liefert {'haut', 'auge', 'haar'}: je V, N, uv, T, ao (Umgebungslicht), formen {name: (dV, dN)}; 'haar' dazu teil (Name je Punkt); mit ferne auch 'haut_fern', 'haar_fern'; dazu 'blatt', 'blatt_haar'."""
     bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in schalen if n in T]; import kopf_mimik as M; mimik = dict(mimik or {}) | (M.EINHEITEN if gesicht else {}); mit = (*mimik, *(M.EIGENE if gesicht else ())); formen = tuple(formen) + mit; T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
     drin = lambda P: np.any([(np.abs((np.abs(P) * S[0] + P * S[1] - A(*o)) / A(*b)) < 1).all(1) for o, b in ohne] + [np.zeros(len(P), bool)], 0)
@@ -313,6 +313,7 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
     teile = {'haut': [dict(V=Vh[nr], N=Nh[nr], uv=uv, T=T4)], 'auge': []}; F_ = {n: np.zeros((len(V0), 3)) for n in formen}; k = Kopf.__new__(Kopf); dazu = []
     for name, L in mimik.items(): F_[name] = sum(form(k, z, q['alt'], w) for z, w in L)
     if gesicht: F_.update(M.eigene(k, q, mitten, r)); F_.update({n: M.ruhig(q, F_[n]) for n in ('laecheln_l', 'laecheln_r')})
+    if nachform: nachform(q, F_)
     for s, name in (('l', 'Left'), ('r', 'Right')):
         zu, bo = lidschlag(k, q, mitten[s], r, name); F_['zu_' + s], F_['bogen_' + s] = zu, bo; a = augen[s]; m = mitten[s]
         x, y = platz(200); b = 200; Y, X = np.mgrid[y:y + b, x:x + b]; gx, gz = ((X - x + .5) / b * 2 - 1) * 1.02, (1 - (Y - y + .5) / b * 2) * 1.02; rr = np.hypot(gx, gz); f = np.minimum(1, .985 / np.maximum(rr, 1e-6)); gx, gz = gx * f, gz * f; D = np.stack([gx, -np.sqrt(np.maximum(1 - gx ** 2 - gz ** 2, 0)), gz], -1).reshape(-1, 3)
@@ -323,7 +324,7 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
                 fo['zu_' + s], fo['bogen_' + s] = wimpernlage(v, q, m, r, zu, bo, 3)
                 for n in mit: fo[n] = uniform_filter1d(fo[n].reshape(-1, 3, 3), 9, axis=0, mode='nearest').reshape(-1, 3)
             dazu.append(dict(V=v, N=norm(v - m) if tn == 'wimpern' else normalen(v, t), uv=u, T=t, fest=fo, art=tn))         # Wimpern haben zwei Seiten, ihre Flächen höben sich auf
-    if gesicht: K0 = Kopf(gesicht); dazu += M.mund(K0, d, q, inseln(d['alt'], d['F']), B, platz, gr, F_)
+    if gesicht: K0 = Kopf(gesicht); dazu += M.mund(K0, d, q, inseln(d['alt'], d['F']), B, platz, gr, F_, zaehne)
     if (mg := mundgrund(q)) is not None and (not gesicht or ferne):
         v, t, i = mg; dazu.append(dict(V=v, N=np.tile([0., -1, 0], (len(v), 1)), uv=np.tile(B.fleck(*platz(20, 6), 20, A(.20, .07, .065), .9), (len(v), 1)), T=t, art='mund', fest={n: np.r_[F_[n][i], F_[n][i].mean(0)[None]] for n in formen})); print('Mund', len(i), 'Randpunkte')
     F_['glatt'] = V0 - Vh

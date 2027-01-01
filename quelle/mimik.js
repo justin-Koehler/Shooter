@@ -1,5 +1,6 @@
 // What a hero's face can do (Justin, 1 Jan, 11:18, chapter 12). The single movements are shapes of the model (werkzeuge/blender/kopf_mimik.py),
 // here they become feelings: MIMIK[hero][feeling] = { movement: 0..1 }. Feelings lie over each other and flow into one another.
+// Two are no shapes but turn the eyes: blick_ab casts them down, blick_seit throws one short glance aside while it rises to 1 (and while it fades).
 // A hero without an entry, or a head without the shapes, simply keeps still. Lids and gaze stay with heldenkopf.js.
 export const MIMIK = {
   // Funke: warm, a little cocky; his resting smile is already carved into the head
@@ -12,6 +13,17 @@ export const MIMIK = {
     entschlossen: { braue_tief: 0.7, braue_druck: 0.6, kneif_l: 0.45, kneif_r: 0.45, mund_press: 0.6, laecheln_l: 0.15 },
     schmerz: { braue_tief: 0.8, braue_innen: 0.2, kneif_l: 1, kneif_r: 1, nase: 1, wange: 0.9, lippe_hoch: 0.8, lippe_runter: 0.8, mund_breit: 0.8, kiefer: 0.1, falte: 0.8 },
     schmunzeln: { laecheln_l: 0.55, laecheln_r: 0.05, mund_winkel: 0.3, braue_l: 0.7, kneif_r: 0.45, kneif_l: 0.25, wange: 0.3, falte: 0.45 },
+  },
+  // Ori: controlled; little moves, and what moves is mostly eyes and brows
+  ori: {
+    freude: { laecheln_l: 0.5, laecheln_r: 0.44, wange: 0.35, kneif_l: 0.5, kneif_r: 0.5, falte: 0.2, braue_innen: 0.15 },                 // a quiet smile, lips closed
+    wut: { braue_tief: 1, braue_druck: 0.8, kneif_l: 0.55, kneif_r: 0.55, mund_press: 0.5, mund_tief: 0.15 },                                               // a calm, hard look
+    trauer: { braue_innen: 0.8, braue_druck: 0.5, mund_tief: 0.55, mund_press: 0.2, blick_ab: 1 },                                                           // eyes cast down
+    angst: { braue_innen: 0.8, braue_druck: 1, weit: 0.8, mund_press: 0.5, mund_breit: 0.35, nase: 0.15 },                                                  // tense concentration
+    ueberraschung: { braue_l: 0.7, braue_r: 0.45, weit: 0.7, kiefer: 0.22, mund_rund: 0.15, blick_seit: 1.25 },                                               // a short glance aside
+    entschlossen: { braue_tief: 0.7, braue_druck: 0.5, kneif_l: 0.4, kneif_r: 0.4, mund_press: 0.25 },
+    schmerz: { braue_tief: 0.9, braue_innen: 0.3, braue_druck: 0.9, kneif_l: 1, kneif_r: 0.9, nase: 0.5, wange: 0.5, lippe_hoch: 0.35, lippe_runter: 0.5, mund_breit: 0.6, falte: 0.35 },   // through the teeth
+    schmunzeln: { laecheln_l: 0.45, braue_l: 0.45, kneif_r: 0.3, kneif_l: 0.2, wange: 0.15, falte: 0.15 },
   },
 };
 // mouth shapes of speech

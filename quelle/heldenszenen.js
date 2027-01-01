@@ -37,8 +37,8 @@ export const SZENEN = {
   },
   // Ori: sits and folds; each finished crane takes off
   falten({ o, prop, kranich }) {
-    const blatt = netz(new THREE.PlaneGeometry(0.22, 0.22), '#f5e9d3'), k = kranich('#f5e9d3'); blatt.rotation.x = -1.2; prop(blatt); prop(k);
-    return (t) => { const p = (t % 3.2) / 3.2; beuge(o, 0.72, { l: [1.75, 2.1], r: [1.5, 2.0] }); o.leben._dreh('brust', 0.18); o.leben._dreh('kopf', 0.25); const a = Math.sin(t * 9) * 0.03;
+    const blatt = netz(new THREE.PlaneGeometry(0.22, 0.22), '#f5e9d3'), k = kranich('#f5e9d3'); blatt.rotation.x = -1.2; prop(blatt); prop(k); const G = mimikVon(o)?.ruhe(); let flog = false;
+    return (t) => { const p = (t % 3.2) / 3.2; if (p > 0.55 && !flog) G?.zeige('freude', 0.7, 1.3); flog = p > 0.55; beuge(o, 0.72, { l: [1.75, 2.1], r: [1.5, 2.0] }); o.leben._dreh('brust', 0.18); o.leben._dreh('kopf', 0.25); const a = Math.sin(t * 9) * 0.03;
       hand(o, 'l', 0.09 + a, 0.62, 0.42); hand(o, 'r', -0.09 + a, 0.62, 0.42);
       blatt.visible = p < 0.55; blatt.position.set(0, 0.66, 0.46); blatt.scale.set(1 - p, 1 - p * 0.6, 1); blatt.rotation.z = Math.floor(p * 8) * 0.785;
       k.visible = !blatt.visible; const f = ein((p - 0.55) / 0.45); k.position.set(f * 0.8, 0.68 + f * 1.7, 0.46 + f * 0.9); k.rotation.y = f * 2; k.rotation.z = Math.sin(t * 14) * 0.35 * f; k.scale.setScalar(0.55 + f * 0.25); };
@@ -47,7 +47,7 @@ export const SZENEN = {
   drache({ o, prop }) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.42, 0, -0.28, 0.1, 0, 0, 0.1, 0.05, 0, 0.42, 0, 0, 0.1, 0.05, 0.28, 0.1, 0, -0.28, 0.1, 0, 0, -0.34, 0, 0, 0.1, 0.05, 0, 0.1, 0.05, 0, -0.34, 0, 0.28, 0.1, 0], 3)); g.computeVertexNormals();
     const kite = netz(g, '#d8432f'), schnur = netz(new THREE.CylinderGeometry(0.004, 0.004, 1, 4), '#f5e9d3'), fahne = Array.from({ length: 5 }, () => netz(new THREE.PlaneGeometry(0.11, 0.07), '#ffbc48')); prop(kite); prop(schnur); fahne.forEach(prop);
-    const von = new THREE.Vector3(-0.2, 1.45, 0.4), bis = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0);
+    const von = new THREE.Vector3(-0.2, 1.45, 0.4), bis = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0); mimikVon(o)?.ruhe().zeige('schmunzeln', 0.7);
     return (t) => { bis.set(-1.25 + Math.sin(t * 1.1) * 0.35, 2.55 + Math.sin(t * 1.9) * 0.2 * ein(t), 0.5 + Math.cos(t * 0.8) * 0.2);
       hand(o, 'r', von.x, von.y + Math.sin(t * 1.9) * 0.05, von.z); o.leben._dreh('kopf', -0.28, -0.45);
       kite.position.copy(bis); kite.rotation.z = 0.35 + Math.sin(t * 2.3) * 0.15; schnur.position.lerpVectors(von, bis, 0.5); schnur.scale.y = von.distanceTo(bis); schnur.quaternion.setFromUnitVectors(hoch, V.subVectors(bis, von).normalize());

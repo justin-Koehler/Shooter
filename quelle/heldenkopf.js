@@ -80,16 +80,17 @@ export class Kopfleben {
   glatt(ja) { this.platt = ja ? 1 : 0; this.mimik.maske = !!ja; this._formen(0, 0); }
   // auf: where the camera is, in the head's own space (null: unknown)
   schritt(dt, auf) {
-    this.regt = this.mimik.schritt(dt);
+    this.regt = this.mimik.schritt(dt); if (this.haut && !this.haut.visible) this.regt = {};   // the far stage has no lids and brows, so its eyes stay calm too
     this.t += dt; const r = this.r, K = this.K;
     // now and then his attention changes: to the viewer, or somewhere past him
     if ((this.wende -= dt) < 0) { this.schaut = r() < 0.7; this.wende = this.schaut ? 3 + 5 * r() : 1 + 1.6 * r(); this.schweif = [(r() - 0.5) * 30, (r() - 0.6) * 12]; this.ruhe = 0; if (r() < 0.5) this.blinzle(); }
     let gier = this.schweif[0], nick = this.schweif[1]; const d = auf ? Math.max(0.25, auf.length()) : 4;
     if (this.schaut && auf) { const a = Math.atan2(auf.x, auf.z) / G, b = Math.atan2(auf.y - K.auge[1], Math.hypot(auf.x, auf.z)) / G; if (Math.abs(a) < 48 && Math.abs(b) < 35) { gier = a; nick = b; } else { gier = nick = 0; } }
     if (this.hin) [gier, nick] = this.hin;   // a scene tells where to look: [to the left side, up] in degrees
+    const ab = this.regt.blick_ab || 0, seit = this.regt.blick_seit || 0; gier += 72 * seit * (1 - seit);   // feelings that turn the eyes (mimik.js)
     // small jumps of the eye (30 to 80 ms), then it rests
     if ((this.ruhe -= dt) < 0) { this.ruhe = 0.5 + 1.9 * r(); this.zitter = [(r() - 0.5) * 3, (r() - 0.5) * 1.8]; this.von = [...this.ist]; this.sprung = 0; this.dauer = 0.03 + 0.05 * r(); }
-    const z = this.zitter || [0, 0]; this.ziel = [kl(gier, -20, 20) + z[0], kl(nick, -12, 10) + z[1]]; this.sprung = Math.min(1, this.sprung + dt / this.dauer); const s = weich(this.sprung);
+    const z = this.zitter || [0, 0]; this.ziel = [kl(gier, -20, 20) + z[0], kl(nick, -12, 10) * (1 - ab) - 17 * ab + z[1]]; this.sprung = Math.min(1, this.sprung + dt / this.dauer); const s = weich(this.sprung);
     for (const i of [0, 1]) this.ist[i] = this.von[i] + (this.ziel[i] - this.von[i]) * s;
     const U = this.auge && this.auge.material.userData.kopf;
     if (U) { const nah = kl(Math.atan(K.auge[0] / d), 0, 8 * G); for (const [i, seite] of [[0, 1], [1, -1]]) { const a = this.ist[0] * G - seite * nah, b = (this.ist[1] - (K.senk || 0)) * G; U.uKBlick.value[i].set(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)); } }   // both eyes meet at what he looks at
