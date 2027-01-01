@@ -1,6 +1,6 @@
 # Erste 20 Minuten am Stück durchgespielt (01.01.2027)
 
-Vorgabe: [erste-20-minuten](../../doku/vorgaben/erste-20-minuten.md). Stand: `main` mit PR 301.
+Vorgabe: [erste-20-minuten](../../doku/vorgaben/erste-20-minuten.md). Stand: `main` mit PR 301. Der Kletterweg zum Zug (PR 311) kam danach und ist nicht mit durchgespielt; Punkt 7 kann damit überholt sein.
 
 ## Wie geprüft
 - Chromium ohne Grafikkarte, Stufe `niedrig`, 800 × 450. Von „New Game“ bis in die freie Stadt mit echten Tasten- und Mausereignissen. Das Skript las den Spielstand, um Wege und Ziele zu kennen.
