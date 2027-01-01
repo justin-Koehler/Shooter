@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Nach dem Riss: zwei zur Wache** (Justin, 31.12., Abschnitt 08): zwei Verletzte können nicht allein gehen. Jonas stützt sie nacheinander in beliebiger Reihenfolge zu den roten Türen und fragt nach ihren Namen (sieben neue Zeilen noch ohne Stimme).
 - **Engine 9 rückt aus** (1.1.): in First Response fährt das Löschfahrzeug mit Blaulicht aus der Wache, sobald Jonas seine Ausrüstung hat, und steht dann quer vor dem Unfall. Es bleibt dort, bis der Himmel gerissen ist, sonst steht es in seiner Halle. Auf Niedrig und Kartoffel hat es weniger Kleinteile.
 - **Technikladen VOLT** (Justin, Living Spaces, 1.1.): auf der Grand Avenue, wo Sal’s Barber war, gibt es einen begehbaren Laden für Elektronik und Licht mit zwölf Stücken, die ins Lager geliefert und daheim mit X aufgestellt werden. Das Zimmer darüber heißt jetzt Room over VOLT.
 - **Plattenstudio und U-Bahn innen** (Justin, 31.12.: alle Innenräume in Kiosk-Qualität): Studio mit eigenem Licht, Teppich, Mischpult-Zubehör, Stuhl, Messgeräten, Schlafsack und „ON AIR“; Station 9 mit Stahlträgern, Lagerküche, Spielecke, Kerzen bei den Vermissten, Wäscheleine, Plakaten, Uhr, Anzeige „NO SERVICE“ und abgelaufenen, fleckigen Böden.
