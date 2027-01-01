@@ -13,7 +13,7 @@ export function stimmKey(wer, text) {
 
 
 // bump after every new recording: the server keeps .mp3 for 7 days, and an old mp3 with a new json plays the wrong lines
-export const STIMMEN_V = '0101h';
+export const STIMMEN_V = '0102b';
 
 // who may interrupt whom: radio lines (funk) queue, barks only play when nobody talks
 export class Stimme {

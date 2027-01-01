@@ -39,8 +39,8 @@ export class Handel {
     if (o.d.handy && !document.getElementById('of-beutel')) { const b = document.createElement('button'); b.id = 'of-beutel'; b.innerHTML = '<b>BAG</b>'; document.getElementById('hud').append(b); b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); o.d.eingabe._druck('beutel'); }, { passive: false }); }
     zeigeAuslage(o, this.s);
   }
-  // traders and the underworld have their own opinion (ansehen.js)
-  preis(id) { return Math.round(WARE[id].preis * (this.o.ansehen?.preisfaktor() ?? 1)); }
+  // traders and the underworld have their own opinion (ansehen.js); a rescued shop owner gives friend prices (secondalarm.js)
+  preis(id) { return Math.round(WARE[id].preis * (this.o.ansehen?.preisfaktor() ?? 1) * (this.o.second?.rabatt(WARE[id].laden) ?? 1)); }
   faktor(b) { return (this.o.ansehen?.beutefaktor() ?? 1) * (b.replace('+', '') === gesucht() ? GESUCHT_PLUS : 1); }
   fundPreis(f) { return Math.round(f.kauf * (this.o.ansehen?.preisfaktor() ?? 1)); }
   beute(b, n) { return Math.round(n * BEUTE[b].preis * this.faktor(b)); }
@@ -69,6 +69,7 @@ export class Handel {
     if (this.o.d.lauf.tot || this.o.wechsel?.an) return;
     this.o._halt(true); this.seite = seite;
     if (this.o.ansehen?.begruesst(seite)) { this.s.tasche.kaffee = (this.s.tasche.kaffee || 0) + 1; this.sichere(); this.o.d.anzeige.rede('Nora', 'Coffee is on me today.', 3); }
+    const dank = this.o.second?.gruss(seite); if (dank) this.o.d.anzeige.rede(...dank, 3.2);
     this.zeige();
   }
   zeige() {
