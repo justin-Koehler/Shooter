@@ -8,6 +8,7 @@ const z = (v) => v.toFixed(3), D = DEPOT, M = WACHE_MOEBEL;
 const LAMPEN = [   // [x, y, z, colour, strength, reach]; the hanging ones are those of brooklynwacheinnen.js
   ...[33, 41.5, 45, 51.5].flatMap((x) => [48, 57.6, 66.5].map((zz) => [x, zz < 50 ? 5.4 : 6.1, zz, [1.0, 0.68, 0.36], 1.15, 0.13])),
   [54.6, 2.3, 47.6, [1.0, 0.66, 0.34], 1.0, 0.45], [54.2, 1.9, 58.1, [1.0, 0.6, 0.28], 0.9, 0.6], [54.7, 1.6, 55.6, [0.35, 0.65, 1.0], 0.8, 0.9], [45.25, 2.5, 63, [1.0, 0.82, 0.55], 0.8, 0.55], [51.4, 2.4, 70.7, [1.0, 0.75, 0.45], 1.1, 0.5], [33.4, 3.6, 70.8, [1.0, 0.75, 0.45], 0.9, 0.4],
+  [31.9, 3.3, 49.4, [0.6, 0.76, 1.0], 0.9, 0.35], [32.0, 1.5, 67.6, [1.0, 0.8, 0.55], 0.7, 0.8],   // cool light over the lockers, Ruiz's desk lamp
 ];
 const WEST = [[49.3, 3.3], [51.8, 3.3], [55.6, 6.6], [58.4, 6.6], [62.5, 3.3], [64.9, 3.3], [68.6, 3.3]];   // windows of the west wall: z of the middle, sill
 const KAESTEN = [...Object.values(M), [WACHE_AUTO[0] - 1.25, WACHE_AUTO[0] + 1.25, WACHE_AUTO[1] - 3.7, WACHE_AUTO[1] + 3.7, 2.6], ...D.saeulen.map(([x, zz]) => [x - 0.5, x + 0.5, zz - 0.5, zz + 0.5, 9])];

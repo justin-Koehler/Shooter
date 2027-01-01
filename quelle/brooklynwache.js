@@ -5,6 +5,7 @@ import { S, F, lcg } from './brooklynform.js';
 import { BORD, DEPOT } from './brooklynplan.js';
 import { SUEDTOR } from './brooklynarena.js';
 import { wacheInnen } from './brooklynwacheinnen.js';
+import { tafel } from './warenbild.js';
 
 const ZIEGEL = '#c95742', STEIN = '#ead6b6', ROT = '#b8322a', CREME = '#f4e6c8', GOLD = '#e2ac3c', NAVY = '#283d54', PETROL = '#176064', WARM = '#ffd08a', INNEN = '#d3a468', RISS = '#a344ff';
 const M4 = () => new THREE.Matrix4(), liegend = (x, y, z) => M4().makeRotationX(Math.PI / 2).setPosition(x, y, z);   // zyl along z
@@ -78,8 +79,40 @@ function seite(f, x, z, a, breit, tore, fen, aussen, hoch = DEPOT.h, kasten = []
 }
 const kranz = (f, x0, x1, y) => { sims(f, x0, x1, y, 0.2, 0.2); for (let x = x0 + 0.25; x < x1 - 0.2; x += 0.62) f.k(x, x + 0.3, y + 0.2, y + 0.5, 0, 0.32, F(STEIN, 0.92), S.stein, 'h', 0.04); f.k(x0 - 0.05, x1 + 0.05, y + 0.5, y + 0.72, 0, 0.5, F(STEIN, 1.05), S.stein, 'h', 0.07); };
 
+// --- what a hundred years of use hang on a house: downpipes, cables, camera, air conditioners, fire escape, bicycles --------
+const EISEN = '#23262e', ROST = '#9a5030';
+function regenrohr(f, x, oben) {
+  f.k(x - 0.17, x + 0.17, oben - 0.3, oben, 0, 0.3, F(PETROL, 0.9), S.metall, 'h', 0.03); f.stab([x, oben - 0.3, 0.17], [x, 0.35, 0.17], 0.13, F(PETROL), S.metall); f.stab([x, 0.4, 0.17], [x, 0.18, 0.42], 0.13, F(PETROL), S.metall);
+  for (let y = 0.9; y < oben - 0.6; y += 1.7) { f.k(x - 0.1, x + 0.1, y, y + 0.07, 0, 0.25, F(EISEN), S.metall, 'h'); f.k(x - 0.075, x + 0.075, y - 0.28, y, 0.17, 0.247, F(ROST), S.stein, 'h', 0.01); }   // rust runs from the brackets
+}
+function kabel(f, P) { for (let i = 0; i + 1 < P.length; i++) f.stab(P[i], P[i + 1], 0.035, F(EISEN), S.lack); for (const [x, y, z] of P) f.kugel(x, y, z, 0.045, 5, F(CREME), S.lack); }
+function kamera(f, x, y) { f.stab([x, y, 0], [x, y, 0.22], 0.05, F('#c9d0d4'), S.metall); f.k(x - 0.08, x + 0.08, y - 0.06, y + 0.07, 0.18, 0.46, F('#e4e0d4'), S.lack, '', 0.04); f.k(x - 0.05, x + 0.05, y - 0.04, y + 0.04, 0.46, 0.5, F(EISEN), S.glas, 'h'); f.kugel(x + 0.05, y + 0.04, 0.47, 0.015, 5, F('#ff3b28'), S.leucht); }
+function klimaanlage(f, x, y) {   // window unit on its brackets, a drip stain below
+  f.k(x - 0.42, x + 0.42, y, y + 0.5, 0, 0.46, F('#c9c5b8'), S.metall, '', 0.04); for (let u = y + 0.08; u < y + 0.44; u += 0.07) f.k(x - 0.34, x + 0.34, u, u + 0.028, 0.46, 0.47, F('#6d7178'), S.metall, 'h'); for (const s of [-0.3, 0.3]) f.stab([x + s, y - 0.3, 0.02], [x + s, y, 0.38], 0.035, F(EISEN), S.metall); f.k(x + 0.16, x + 0.25, y - 0.75, y - 0.22, 0, 0.012, F('#7d3a30'), S.ziegel, 'h');
+}
+function feuerleiter(f, x0, x1) {   // black iron: two landings, a stair between them, the drop ladder hauled up
+  const c = F(EISEN), Z = 0.95, E = [3.25, 6.15];
+  for (const y of E) { for (let z = 0.08; z < Z; z += 0.17) f.k(x0, x1, y - 0.05, y, z, z + 0.08, c, S.metall, '', 0); f.k(x0, x1, y - 0.14, y - 0.05, Z - 0.08, Z, c, S.metall); for (const x of [x0 + 0.15, x1 - 0.15]) f.stab([x, y - 0.75, 0.02], [x, y - 0.08, Z - 0.1], 0.06, c, S.metall);
+    f.k(x0, x1, y + 0.95, y + 1.01, Z - 0.05, Z, c, S.metall); for (let x = x0; x <= x1; x += (x1 - x0) / 14) f.stab([x, y, Z - 0.025], [x, y + 0.98, Z - 0.025], 0.028, c, S.metall); for (const x of [x0, x1]) { f.stab([x, y + 0.98, 0], [x, y + 0.98, Z], 0.045, c, S.metall); f.stab([x, y, 0.02], [x, y + 0.98, 0.02], 0.03, c, S.metall); } }
+  for (const z of [0.25, 0.7]) f.stab([x0 + 0.5, E[0], z], [x1 - 0.7, E[1], z], 0.07, c, S.metall); for (let i = 1; i < 11; i++) { const x = x0 + 0.5 + (x1 - x0 - 1.2) * i / 11, y = E[0] + (E[1] - E[0]) * i / 11; f.k(x - 0.12, x + 0.12, y - 0.02, y + 0.02, 0.22, 0.73, c, S.metall, '', 0); }
+  for (const x of [x1 - 0.65, x1 - 0.2]) f.stab([x, 2.3, Z + 0.04], [x, E[0] + 0.9, Z + 0.04], 0.045, c, S.metall); for (let y = 2.4; y < E[0] + 0.8; y += 0.28) f.stab([x1 - 0.65, y, Z + 0.04], [x1 - 0.2, y, Z + 0.04], 0.03, c, S.metall);
+}
+function fahrrad(f, x, farbe, neig) {   // leaning on the wall
+  const R = 0.34, c = F(farbe), z = 0.3, ring = (m) => { const P = (i) => [m + Math.cos(i / 16 * 6.2832) * R, BORD + R + Math.sin(i / 16 * 6.2832) * R, z - neig * Math.sin(i / 16 * 6.2832) * R]; for (let i = 0; i < 16; i++) f.stab(P(i), P(i + 1), 0.045, F('#1c1c22'), S.stoff); for (let i = 0; i < 16; i += 2) f.stab([m, BORD + R, z], P(i), 0.008, F('#c9d0d4'), S.metall); };
+  ring(x - 0.55); ring(x + 0.55);
+  const H = [x - 0.55, BORD + R, z], T = [x - 0.08, BORD + 0.3, z], S1 = [x - 0.22, BORD + 0.82, z - 0.1], L = [x + 0.36, BORD + 0.84, z - 0.1], V = [x + 0.55, BORD + R, z];
+  for (const [a, b] of [[H, T], [H, S1], [T, S1], [T, L], [S1, L], [L, V]]) f.stab(a, b, 0.04, c, S.lack); f.k(x - 0.34, x - 0.1, BORD + 0.84, BORD + 0.9, z - 0.17, z - 0.05, F('#3a241c'), S.stoff, '', 0.025); f.stab(L, [x + 0.34, BORD + 1.0, z - 0.14], 0.035, F('#c9d0d4'), S.metall); f.stab([x + 0.34, BORD + 1.0, z - 0.14], [x + 0.46, BORD + 0.98, z + 0.08], 0.035, F(EISEN), S.lack);
+}
+function alltag(f) {   // the west wall: local x runs south, +z points out
+  for (const x of [0.22, 27.75]) regenrohr(f, x, DEPOT.h - 0.65);
+  for (const x of [5.3, 7.8, 24.6]) klimaanlage(f, x, 3.32);
+  feuerleiter(f, 17.4, 22.1);
+  fahrrad(f, 23.9, '#2f7f9a', 0.14); fahrrad(f, 25.5, '#e8b13a', 0.2);
+  f.k(8.7, 9.4, 2.55, 3.15, 0, 0.16, F('#8f979a'), S.metall, '', 0.03); kabel(f, [[9.05, 3.15, 0.08], [9.05, 5.9, 0.24], [9.3, 8.6, 0.06]]); kabel(f, [[9.3, 8.6, 0.06], [16, 8.45, 0.1], [22.7, 8.62, 0.22], [27.6, 8.7, 0.22]]);
+}
+
 // --- the plaza side -------------------------------------------------------------------------------------------------
-function platzseite(f, tore, schilder) {
+function platzseite(f, tore, schilder, tafeln) {
   const M = 13, h = DEPOT.h; f.k(0, 3.36, 0, 0.9, 0, 0.1, F(STEIN, 0.9), S.stein, 'hu', 0.04); f.k(10.14, 15.86, 0, 0.9, 0, 0.1, F(STEIN, 0.9), S.stein, 'hu', 0.04);
   for (const y of [2.3, 3.7]) for (const [a, b] of [[0, 1.05], [2.75, 3.36], [10.14, 15.86]]) sims(f, a, b, y, 0.28, 0.07); sims(f, 0, 22.6, 5.98, 0.26, 0.2); for (const [a, b] of [[0, 0.5], [3.3, 4.2], [21.8, 22.6]]) { f.k(a, b, 6.24, 8.85, 0, 0.14, F(ZIEGEL, 1.05), S.ziegel, 'h', 0.03); for (const y of [6.9, 7.8]) sims(f, a, b, y, 0.26, 0.19); }
   kranz(f, 0, 9.2, h - 0.65); kranz(f, 16.8, 22.6, h - 0.65);
@@ -89,9 +122,15 @@ function platzseite(f, tore, schilder) {
   f.in(M, 12.5, -0.05, -Math.PI / 2, () => { f.k(-0.4, 0.4, 0, 0.18, -0.4, 0.4, F(STEIN), S.stein, 'u', 0.05); }); helm(f, M, 12.95, 0, -Math.PI / 2, GOLD, 3);
   // name board and the nine: round stone with eleven bosses like the subway sign across the plaza
   f.k(9.05, 16.95, 6.28, 7.42, 0.2, 0.42, F(STEIN, 1.02), S.stein, 'h', 0.07); f.k(9.28, 16.72, 6.4, 7.3, 0.42, 0.45, F(GOLD), S.metall, 'h', 0.015); schilder.push({ name: 'depot', m: f.m.clone(), x: M, y: 6.85, z: 0.462, b: 7.28, h: 0.8, neig: 0 });
-  const y9 = 9.32; f.mit(liegend(M, y9, 0.2), () => { f.zyl(0, 0, 0, 0.22, 1.72, 1.66, 40, F(STEIN, 1.03), S.stein, 'ou'); f.zyl(0, 0, 0.22, 0.28, 1.4, 1.38, 40, F(GOLD), S.metall, 'ou'); f.zyl(0, 0, 0.28, 0.3, 1.31, 1.31, 40, F(ROT), S.lack, 'ou'); }); neun(f, M, y9, 1.08, 0.48, 0.66, F(CREME, 1.05), S.stein); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 + 1.57; f.kugel(M + Math.cos(a) * 1.54, y9 + Math.sin(a) * 1.54, 0.42, 0.085, 8, F(GOLD), S.metall); }
+  const y9 = 9.32; f.mit(liegend(M, y9, 0.2), () => { f.zyl(0, 0, 0, 0.22, 1.72, 1.66, 40, F(STEIN, 1.03), S.stein, 'ou'); f.zyl(0, 0, 0.22, 0.28, 1.4, 1.38, 40, F(GOLD), S.metall, 'ou'); f.zyl(0, 0, 0.28, 0.3, 1.31, 1.31, 40, F(ROT), S.lack, 'ou'); }); const ab = f.i.length; neun(f, M, y9, 1.08, 0.48, 0.66, F(CREME, 1.05), S.stein); (f.halte ||= []).push([ab, f.i.length]);   // never thinned out: the house is known by its nine for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 + 1.57; f.kugel(M + Math.cos(a) * 1.54, y9 + Math.sin(a) * 1.54, 0.42, 0.085, 8, F(GOLD), S.metall); }
   for (const [g, y] of [[tore[0], 2.7], [tore[1], 4.62]]) rolltor(f, g, y);
   for (const g of tore) for (const x of [g[0] - 0.42, g[1] + 0.42]) alarm(f, x, 5.1); wandlampe(f, 3.05, 4.75);
+  // red steel guards on the gate jambs, rubbed bare where hoses, shoulders and bumpers pass
+  for (const [a, b, , s] of tore) for (const [x, r] of [[a, 1], [b, -1]]) { const p = Math.min(x, x + r * 0.09), q = Math.max(x, x + r * 0.09); f.k(p, q, BORD, s, -0.06, 0.18, F(ROT, 0.9), S.lack, 'u', 0.02); for (const [u, h] of [[0.5, 0.16], [0.95, 0.07], [1.35, 0.22]]) f.k(p + 0.015, q - 0.015, u, u + h, 0.18, 0.186, F('#a9aeb2'), S.metall, 'h'); for (let u = 0.35; u < s - 0.2; u += 0.5) f.kugel((p + q) / 2, u, 0.19, 0.02, 5, F('#5a2420'), S.metall); }
+  for (const x of [0.28, 22.42]) regenrohr(f, x, DEPOT.h - 0.65);
+  kamera(f, 16.2, 4.35);
+  kabel(f, [[0.4, 5.9, 0.24], [4.4, 5.82, 0.24], [9, 5.92, 0.24], [17, 5.8, 0.24], [22.3, 5.9, 0.24]]);
+  tafel(tafeln, f, 'w_alt', M, 5.62, 0.27, 5.4, 0.56);
   // small red door between the gates, with a fan light
   f.k(12.2, 13.8, 0.1, 3.0, 0, 0.17, F(STEIN), S.stein, 'h', 0.05); f.k(12.1, 13.9, 3.0, 3.24, 0, 0.32, F(STEIN, 1.08), S.stein, 'h', 0.06); f.k(12.42, 13.58, 0.15, 2.4, 0.17, 0.2, F(ROT), S.lack, 'h'); for (const [a, b, c, d] of [[12.54, 12.94, 0.3, 1.1], [13.06, 13.46, 0.3, 1.1]]) f.k(a, b, c, d, 0.2, 0.225, F(ROT, 1.2), S.lack, 'h', 0.02); f.k(12.54, 13.46, 1.28, 2.24, 0.2, 0.22, F(CREME), S.lack, 'h', 0.02); f.k(12.62, 13.38, 1.36, 2.16, 0.22, 0.225, F(WARM, 0.85), S.leucht, 'h'); f.k(12.98, 13.02, 1.36, 2.16, 0.225, 0.24, F(CREME), S.lack, 'h'); f.k(12.42, 13.58, 2.5, 2.88, 0.17, 0.18, F(WARM, 0.85), S.leucht, 'h'); for (const x of [12.7, 13, 13.3]) f.stab([13, 2.48, 0.19], [13 + (x - 13) * 1.7, 2.9, 0.19], 0.03, F(ROT), S.lack); f.kugel(13.5, 1.2, 0.26, 0.05, 8, F(GOLD), S.metall); f.k(12.1, 13.9, 0.1, 0.24, 0, 0.42, F(STEIN, 0.95), S.stein, 'h', 0.03); f.k(12.45, 13.55, 0.24, 0.26, 0.18, 0.4, F('#6a3a2a'), S.stoff);
   // bench under the children's picture
@@ -150,17 +189,17 @@ function dachterrasse(f) {
 // --- where the rift touches the house: brick turned violet, one brick has come loose and hangs in the air -------------------
 function rissfleck(f, x, y, R, saat, st, farbe, flach = false) { const r = lcg(saat), W = Array.from({ length: 14 }, () => 0.75 + r() * 0.5), z = [farbe, RISS].map((c) => F(c)); [1, 0.78, 0.56, 0.34].forEach((k, j) => { const m = 0.14 + j * 0.13, c = z[0].map((q, i) => q + (z[1][i] * 0.75 - q) * m), p = (i) => { const a = i / 14 * 6.2832, e = R * k * W[i % 14], u = x + Math.cos(a) * e, v = y + Math.sin(a) * e * 0.8; return flach ? [u, 0.004 + j * 0.003, v] : [u, v, 0.006 + j * 0.004]; }, q = flach ? [x, 0.004 + j * 0.003, y] : [x, y, 0.006 + j * 0.004]; for (let i = 0; i < 14; i++) f.dreieck(q, p(i), p(i + 1), c, st, flach ? [0, 1, 0] : [0, 0, 1]); }); }
 
-export function baueWache(zelle, schilder, bilder, tafeln) {
+export function baueWache(zelle, schilder, bilder, tafeln, nachRiss) {
   const D = DEPOT, f = zelle(40, 50), w = D.x1 - D.x0, t = D.z1 - D.z0, o = D.torH, tor = (a, b) => [a, b, 0, o - 1.1, o], N = D.tore.map(([p, q]) => tor(D.x1 - q, D.x1 - p)).reverse();
   const hoch = (x, u = 3.3) => [x - 0.85, x + 0.85, u, 8.0], sock = (tore, b) => { let x = 0; for (const g of [...tore, [b + 0.66, 0]]) { if (g[0] - 0.66 > x) { f.k(x, g[0] - 0.66, 0, 0.9, 0, 0.1, F(STEIN, 0.9), S.stein, 'hu', 0.04); } x = g[1] + 0.66; } }, rest = (b, P, tore) => { sock(tore, b); kranz(f, 0, b, D.h - 0.65); for (const x of P) { f.k(x - 0.4, x + 0.4, 0.9, D.h - 0.65, 0, 0.16, F(ZIEGEL, 1.05), S.ziegel, 'h', 0.03); for (const y of [2.85, 5.1, 7.3]) sims(f, x - 0.4, x + 0.4, y, 0.28, 0.21); } };
   N.sort((a, b) => a[0] - b[0]);
-  seite(f, D.x1, D.z0, Math.PI, w, N, [[1.2, 2.6, 1.5, 4.7], ...[5, 6.75, 8.4, 17.6, 19.25, 21].map((x) => [x - 0.55, x + 0.55, 6.75, 8.3]), [1.35, 2.45, 6.75, 8.3]], () => platzseite(f, N, schilder), D.h, [0, 2, 5]);
-  const Wt = [tor(D.westtor[0] - D.z0, D.westtor[1] - D.z0)]; seite(f, D.x0, D.z0, -Math.PI / 2, t, Wt, [hoch(5.3), hoch(7.8), hoch(11.6, 6.6), hoch(14.4, 6.6), hoch(18.5), hoch(20.9), hoch(24.6)], () => { rest(t, [9.05, 16.95 + 5.75, 27.6], Wt); rolltor(f, Wt[0], 4.62); for (const x of [9.6, 16.4]) alarm(f, x, 5.1); wandlampe(f, 16.95, 3.6); });
+  seite(f, D.x1, D.z0, Math.PI, w, N, [[1.2, 2.6, 1.5, 4.7], ...[5, 6.75, 8.4, 17.6, 19.25, 21].map((x) => [x - 0.55, x + 0.55, 6.75, 8.3]), [1.35, 2.45, 6.75, 8.3]], () => platzseite(f, N, schilder, tafeln), D.h, [0, 2, 5]);
+  const Wt = [tor(D.westtor[0] - D.z0, D.westtor[1] - D.z0)]; seite(f, D.x0, D.z0, -Math.PI / 2, t, Wt, [hoch(5.3), hoch(7.8), hoch(11.6, 6.6), hoch(14.4, 6.6), hoch(18.5), hoch(20.9), hoch(24.6)], () => { rest(t, [9.05, 16.95 + 5.75, 27.6], Wt); rolltor(f, Wt[0], 4.62); alltag(f); for (const x of [9.6, 16.4]) alarm(f, x, 5.1); wandlampe(f, 16.95, 3.6); });
   const Su = [[SUEDTOR[0] - D.x0, SUEDTOR[1] - D.x0, 0, SUEDTOR[2], SUEDTOR[3]]]; seite(f, D.x0, D.z1, 0, w, Su, [3, 13, 18, 23].map((x) => hoch(x, 5.4)), () => rest(w, [0.4, 5.5, 9.6, 16.4, 20.5, 25.6], Su));   // door to the Transit Depot
   seite(f, D.x1, D.z1, Math.PI / 2, t, [], [3, 8, 14, 20, 25].map((x) => hoch(x)), () => rest(t, [0.4, 5.5, 11, 17, 22.5, 27.6], []));
   turm(f); dachterrasse(f);
-  // loose brick beside the gate, stains on wall and pavement
-  f.in(33.4, 0, D.z0 - 0.2, Math.PI, () => { rissfleck(f, 1.9, 3.32, 0.62, 5, S.ziegel, ZIEGEL); f.k(1.62, 2.14, 3.24, 3.43, 0.02, 0.03, F(RISS, 0.9), S.leucht); f.mit(M4().makeRotationFromEuler(new THREE.Euler(0.35, 0.5, 0.3)).setPosition(2.0, 3.2, 0.75), () => { f.k(-0.26, 0.26, -0.095, 0.095, -0.13, 0.13, F('#d8694e'), S.putz, '', 0.02); f.k(-0.27, -0.255, -0.07, 0.07, -0.1, 0.1, F(RISS), S.leucht); }); for (const [x, y, z] of [[1.7, 3.55, 0.4], [2.3, 3.0, 0.45], [1.85, 2.95, 0.6]]) f.kugel(x, y, z, 0.035, 5, F('#c98aff'), S.leucht); });
-  f.in(31.5, BORD, D.z0 - 1.1, 0, () => rissfleck(f, 0, 0, 0.9, 8, S.putz, '#c9ad98', true));
+  // loose brick beside the gate, stains on wall and pavement: only after the rift (brooklyn.js shows nachRiss)
+  nachRiss.in(33.4, 0, D.z0 - 0.2, Math.PI, () => { const f = nachRiss; rissfleck(f, 1.9, 3.32, 0.62, 5, S.ziegel, ZIEGEL); f.k(1.62, 2.14, 3.24, 3.43, 0.02, 0.03, F(RISS, 0.9), S.leucht); f.mit(M4().makeRotationFromEuler(new THREE.Euler(0.35, 0.5, 0.3)).setPosition(2.0, 3.2, 0.75), () => { f.k(-0.26, 0.26, -0.095, 0.095, -0.13, 0.13, F('#d8694e'), S.putz, '', 0.02); f.k(-0.27, -0.255, -0.07, 0.07, -0.1, 0.1, F(RISS), S.leucht); }); for (const [x, y, z] of [[1.7, 3.55, 0.4], [2.3, 3.0, 0.45], [1.85, 2.95, 0.6]]) f.kugel(x, y, z, 0.035, 5, F('#c98aff'), S.leucht); });
+  nachRiss.in(31.5, BORD, D.z0 - 1.1, 0, () => rissfleck(nachRiss, 0, 0, 0.9, 8, S.putz, '#c9ad98', true));
   wacheInnen(f, schilder, bilder, tafeln);
 }
