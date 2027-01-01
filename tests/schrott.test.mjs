@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Schrott, ORTE, FUNDE, LIEGT, NACHSCHUB, fundArt } from '../quelle/schrott.js';
-import { BEUTE, gesucht, GESUCHT_PLUS } from '../quelle/geld.js';
+import { BEUTE, gesucht, GESUCHT_PLUS, auslage, erwirb, repariere, stelleAus, nimmHerunter, finde, leer, lies } from '../quelle/geld.js';
+import { FUNDSTUECKE, ERSATZTEIL } from '../quelle/waren.js';
 import { stelleBei } from '../quelle/handel.js';
 
 test('every find has a price; rift fragments only once the rift is open', () => {
@@ -20,4 +21,20 @@ test('nothing lies at a counter', () => { for (const [x, z] of ORTE) assert.equa
 test('one kind a week is wanted', () => {
   const woche = 7 * 864e5, a = gesucht(0), b = gesucht(woche);
   assert.ok(BEUTE[a] && BEUTE[b] && a !== b); assert.ok(GESUCHT_PLUS > 1);
+});
+
+test('RESTWERT has three pieces a week; each can be bought once, never for a profit on selling it back', () => {
+  const s = { ...leer(), bar: 5000 }, A = auslage(s, 0);
+  assert.equal(A.length, 3); assert.notDeepEqual(auslage(s, 7 * 864e5).map((f) => f.id), A.map((f) => f.id));
+  assert.ok(erwirb(s, A[0].id, A[0].kauf, 0)); assert.equal(auslage(s, 0).length, 2); assert.equal(erwirb(s, A[0].id, A[0].kauf, 0), false);
+  assert.equal(lies(JSON.stringify(s)).gekauft.ids[0], A[0].id);
+  for (const f of FUNDSTUECKE) assert.ok((BEUTE[`${f.id}+`] || BEUTE[f.id]).preis < f.kauf, f.id);
+});
+test('repairing uses up a part; finds go onto the table and back', () => {
+  const s = leer(); finde(s, 'uhr');
+  assert.equal(repariere(s, 'uhr'), false); finde(s, 'schrott'); assert.ok(repariere(s, 'uhr'));
+  assert.deepEqual(s.beute, { 'uhr+': 1 }); assert.ok(BEUTE['uhr+'].preis > BEUTE.uhr.preis);
+  assert.ok(stelleAus(s, 'uhr+')); assert.deepEqual(lies(JSON.stringify(s)).schau, ['uhr+']); assert.deepEqual(s.beute, {});
+  assert.ok(nimmHerunter(s, 0)); assert.deepEqual(s.beute, { 'uhr+': 1 });
+  for (const [id, teil] of Object.entries(ERSATZTEIL)) assert.ok(BEUTE[id] && BEUTE[teil], id);
 });

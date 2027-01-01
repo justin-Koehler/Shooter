@@ -76,6 +76,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | Ruf bei den Gruppen der Stadt (Taten, Folgen) | `quelle/ansehen.js`, `ansehenspiel.js` | `gameplay/GAMEPLAY.md` |
 | Schrott zum Aufsammeln (Orte, Häufigkeit); Preise `ANKAUF` in `waren.js` | `quelle/schrott.js`, `schrottspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |

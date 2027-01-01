@@ -1,7 +1,9 @@
 // Flats in the free city: the street door, the bed, the plan board and their pages (data and rules: wohnung.js).
 import { WOHNUNGEN, stufe, baueAus, terrassenTuer } from './wohnung.js';
 import { bauWohnungen, hausVon, trophaeen } from './wohnung_bild.js';
-import { BEUTE, WARE, verkaufe } from './geld.js';
+import { BEUTE, WARE, SCHAU, verkaufe, repariere, stelleAus, nimmHerunter } from './geld.js';
+import { reparaturen } from './handel.js';
+import { amTisch, tischFunde } from './fundbild.js';
 import { LAEUFE } from './offenplan.js';
 import { medaille, MISSION } from './offenwelt.js';
 import { lokalGA } from './stadt_grandavenue.js';
@@ -30,6 +32,7 @@ export class Wohnen {
   stelleAus() {
     const L = this.pokale();
     for (const [id, n] of Object.entries(this.netz)) {
+      tischFunde(this.o.bild.g, n, WOHNUNGEN[id], stufe(this.s, id) ? this.s.schau : []);
       if (n.pokale) { n.pokale.removeFromParent(); n.pokale.geometry.dispose(); n.pokale = null; }
       if (stufe(this.s, id) > 2 && L.length) { n.pokale = trophaeen(WOHNUNGEN[id], L); this.o.bild.g.add(n.pokale); }
     }
@@ -47,6 +50,7 @@ export class Wohnen {
         if (q > 3 && da([(w.moebel.werkbank[0] + w.moebel.werkbank[1]) / 2, w.moebel.werkbank[2] - 0.4], 0.8)) return { text: 'Workbench', tu: () => this.werk() };
         if (da(w.bett, w.bett[2])) return { text: 'Rest', tu: () => this.o.oeffneSicher({ id: 'wohnung', name: w.name, text: 'Your own four walls.' }) };
         if (da(w.plan, w.plan[2])) return { text: 'Improve your place', tu: () => this.oeffne(id) };
+        if (q && amTisch(w, k) < 0.6) return { text: 'Your finds on the table', tu: () => this.tisch() };
       } else if (Math.abs(k.y - h.y) < 2 && da(w.tuer, 1.5)) {
         if (!q) return { text: `${w.name} · for sale`, tu: () => this.oeffne(id) };
         return { text: `Enter ${w.name}`, tu: () => { if (this.o.alarm.stufe) this.o.d.anzeige.hinweis('They are right behind you. Lose them first', 2.5); else { this.stelleAus(); this.gehe(w, true); } } };
@@ -67,14 +71,24 @@ export class Wohnen {
     const L = w.stufen.map((t, i) => `<button data-o="w-bau" data-w="${id}"${i !== q || s.bar + s.konto < t.preis ? ' disabled' : ''}><span><b>${i ? t.name : `Buy · ${t.name}`} · ${i < q ? 'yours' : `${t.preis} ₵`}</b><small>${t.text}${i > q ? ' · after the step before' : ''}</small></span></button>`).join('');
     this.o.karte._seite('handel', w.name, `Cash ${s.bar} ₵ · Account ${s.konto} ₵`, `<div class="spalten"><section><h3>${q ? 'Improve' : 'For sale'}</h3>${L}</section></div>`);
   }
+  // the finds on the table at home: the same ones in every flat one owns
+  tisch() { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.zeigeTisch(); }
+  zeigeTisch() {
+    const s = this.s, K = (o, w, titel, unter, aus) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${unter}</small></span></button>`;
+    const da = (s.schau || []).map((id, i) => K('w-herab', i, BEUTE[id].name, 'Back into the bag')).join('');
+    const neu = Object.entries(s.beute).map(([id, n]) => K('w-schau', id, `${BEUTE[id].name} × ${n}`, 'Put it on the table', (s.schau || []).length >= SCHAU)).join('');
+    this.o.karte._seite('handel', 'Your finds', `${(s.schau || []).length} of ${SCHAU} on the table`, `<div class="spalten"><section><h3>On the table</h3>${da || '<p>Nothing yet.</p>'}</section><section><h3>In the bag</h3>${neu || '<p>Nothing to show. Salvage in the city or buy at RESTWERT.</p>'}</section></div>`);
+  }
   werk() { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.zeigeWerk(); }
   zeigeWerk() {
-    const s = this.s, L = Object.entries(s.beute).filter(([id, n]) => BEUTE[id] && n > 0).map(([id, n]) => `<button data-o="w-werk" data-w="${id}"><span><b>${BEUTE[id].name} × ${n} · ${n * BEUTE[id].preis} ₵</b><small>Take apart</small></span></button>`).join('');
-    this.o.karte._seite('handel', 'Workbench', `Cash ${s.bar} ₵`, `<div class="spalten"><section><h3>Loot</h3>${L || '<p>Nothing to take apart. Robots drop scrap.</p>'}</section></div>`);
+    const s = this.s, L = Object.entries(s.beute).filter(([id, n]) => BEUTE[id] && n > 0).map(([id, n]) => `<button data-o="w-werk" data-w="${id}"><span><b>${BEUTE[id].name} × ${n} · ${n * BEUTE[id].preis} ₵</b><small>Take apart</small></span></button>`).join(''), R = reparaturen(s, 'w-repa');
+    this.o.karte._seite('handel', 'Workbench', `Cash ${s.bar} ₵`, `<div class="spalten"><section><h3>Loot</h3>${L || '<p>Nothing to take apart. Robots drop scrap.</p>'}</section>${R ? `<section><h3>Repair</h3>${R}</section>` : ''}</div>`);
   }
   wahl(a, id) {
-    if (this.heime.find((h) => h.id === this.seite)?.wahl(a, id)) return;
+    if (!/^w-(repa|schau|herab|werk)$/.test(a) && this.heime.find((h) => h.id === this.seite)?.wahl(a, id)) return;
     if (a === 'w-werk') { if (verkaufe(this.s, id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); } this.zeigeWerk(); return; }
+    if (a === 'w-repa') { if (repariere(this.s, id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); } this.zeigeWerk(); return; }
+    if (a === 'w-schau' || a === 'w-herab') { if (a === 'w-schau' ? stelleAus(this.s, id) : nimmHerunter(this.s, +id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); this.stelleAus(); } this.zeigeTisch(); return; }
     if (a === 'w-bau') this.kaufe(id);
   }
   // the next step, bought → the save, the picture and the page follow
