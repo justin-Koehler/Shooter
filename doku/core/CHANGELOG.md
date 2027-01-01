@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalks neuer Kopf** (Justin, 1.1.): das freigegebene Gesicht mit Bernsteinaugen, Sommersprossen, Dutt, türkiser Strähne und rasierter Seite ist im Spiel, nah und fern, mit Blinzeln und wanderndem Blick. Kopfhörer und goldene Ohrringe bleiben. Ihre bisherigen Gesichtsausdrücke (Grinsen, Schmerz, Staunen) ruhen, bis die neue Mimik kommt.
 - **Funkes neuer Kopf** (Justin, 1.1.): das freigegebene Gesicht mit Haaren und Vollbart ist im Spiel, mit eigenem Licht für Haut und Haar, gezeichneter Iris, Blinzeln und wanderndem Blick. Unter Helm und Maske liegt der Bart flach. Sprechen und Gesichtsausdrücke fehlen noch.
 - **Hauptmenü** (1.1.): nur noch Continue (ohne Spielstand New Game), Play together, Game modes, Heroes und unten Settings. New Game, Station 9, Fracture, Training und Arcade liegen unter Game modes, Collection unter Heroes, Accessibility, Credits und Patch Notes in den Settings.
 - **Absturz behoben** (1.1.): Settings und Accessibility ließen sich seit PR 280 nicht öffnen.

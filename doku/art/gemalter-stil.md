@@ -41,14 +41,16 @@ Einrichten: `pip install bpy scipy numpy pillow scikit-image`.
 - Falten als dichte Punktfolge anlegen (40 je Abschnitt), sonst werden sie gestrichelt.
 
 ## Heldenköpfe auf dem Grundnetz (seit 1.1.)
-Gilt für Funke, gedacht auch für Ori und Chalk. `python3 kopf_funke_spiel.py ordner` nimmt `kopf.npz`, `haar.npz` und `farbe.npz` aus dem Ordner von `kopf_funke_farbe.py` und ersetzt den Kopf in `modelle/helden.glb`, beliebig oft; danach `npm run bauen`. Auch nach `helden.py` und `glb_klein.py` erneut laufen lassen.
+Gilt für Funke und Chalk, gedacht auch für Ori. `python3 kopf_funke_spiel.py ordner` nimmt `kopf.npz`, `haar.npz` und `farbe.npz` aus dem Ordner von `kopf_funke_farbe.py` und ersetzt den Kopf in `modelle/helden.glb`, beliebig oft; danach `npm run bauen`. Auch nach `helden.py` und `glb_klein.py` erneut laufen lassen.
 
 - **Haut:** das Grundnetz selbst, nicht vereinfacht. Die Punktnummern bleiben, deshalb passen alle Mimik-Ziele aus MakeHuman (`form(k, 'jawOpen', …)` in `kopf_spiel.py`).
 - **Bart, Kurzhaar, Brauen** sind kein eigenes Netz. Die Haut wird auf ihre Höhe angehoben, die Feinheit steht in Farbe und Normalen. Die Form `glatt` drückt sie unter Helm und Maske flach.
 - **Formen** (Morph Targets): `zu_l`, `zu_r` schließen die Lider, `bogen_l`, `bogen_r` halten sie auf halbem Weg vom Auge weg, dazu `glatt`. Weitere Formen hängt man hinten an.
 - **Augen** haben einen eigenen Knoten `augapfel`, weil `gltfpack` in einem Netz überall gleich viele Formen verlangt. Die Textur zeigt nur das Augenweiß, die Iris zeichnet der Shader.
 - **Shader und Leben:** `quelle/heldenkopf.js` (Stoffe, Iris, Blinzeln, Blick), Hautlicht im Zweig `COMIC_KOPF` in `quelle/comic.js`. Werte je Figur reisen in `extras.kopf` der GLB mit.
-- **Fallen:** Anhebung nicht steiler als 0,55, sonst entstehen Zacken am Mundwinkel. Figuren mit Knochen laufen in `quelle/modelle.js` über `mitSkelett`; dort fehlt der Anschluss noch.
+- **Fallen:** Anhebung nicht steiler als 0,55, sonst entstehen Zacken am Mundwinkel. 
+- **Figuren mit Knochen** (Chalk): `python3 kopf_chalk_spiel.py ordner` ersetzt den Kopf in `modelle/chalk.glb`, beliebig oft, auch nach `chalk_frau_spiel.py`; die Kopfhörer bleiben als Knoten `hoerer` stehen. Eigene Netze am Skelett: `kopfnah` (Haut mit Formen, trägt `extras.kopf`), `haarnah`, `augen`, dazu `kopffern` und `haarfern` mit denselben Bildern. `mitSkelett` in `quelle/modelle.js` erkennt sie an den Stoffnamen `haut_`, `haar_`, `auge_`. `extras.kopf.lage` sagt, wo der Kopfraum in der ruhenden Figur liegt, `auge` und `r` gelten in diesem Raum. Die Augen hängen am Knochen `kopf`, den Blick dreht der Shader.
+- **Verschieden dichte Strähnen:** `gitter()` in `kopf_spiel.py` nimmt je Strähne Ringe, Seiten und Platz im Blatt und liefert mit derselben Texturlage auch die Fernstufe. Scharfe Linien in der Farbe (Chalks rasierte Seite) je Bildpunkt ziehen (`nach=` in `kopf()`), nicht über die Punktfarben.
 
 ## Ins Spiel bringen
 Dieser Abschnitt beschreibt den älteren Weg, der für Ori, Chalk und die Bewohner noch gilt.
@@ -86,4 +88,4 @@ Die Schritte 1 und 2 passen überall. Rig und Shader sind nur an Funke erprobt; 
 Nach `helden.py` und `glb_klein.py` muss `kopf_funke_spiel.py` erneut laufen. `modelle.paket`, `helden.paket` und `heldenstadt.js` bei Konflikten nie von Hand zusammenführen, sondern neu bauen.
 
 ## Offen
-Funke blinzelt und schaut umher. Sprechen, Gesichtsausdrücke, Mundinnenraum und eine einfachere Stufe für große Entfernung fehlen noch.
+Funke und Chalk blinzeln und schauen umher. Sprechen, Gesichtsausdrücke und Mundinnenraum fehlen noch, bei Funke auch eine einfachere Stufe für große Entfernung.

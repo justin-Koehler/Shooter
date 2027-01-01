@@ -23,7 +23,7 @@ Dreiecke.
 ## Sekundäre Formen
 Abgeschrägte Rechtecke. Sekundäre Formen fehlten der alten Figur am meisten.
 
-Gesicht seit dem 31.12. abends nach Justins Figurentext: Werte in `werkzeuge/blender/chalk_frau_kopf.py`; nur den Kopf tauscht `chalk_frau_spiel.py <ordner>/kopf.npz --nur-kopf`. Der leicht gehobene Mundwinkel folgt dem neueren Text; Justins Urteil steht aus.
+Kopf seit dem 01.01. neu (Justin: „Ja, übernehmen und ins Spiel einbauen“): `kopf_chalk*.py`, Einbau mit `kopf_chalk_spiel.py`, siehe [gemalter-stil](../art/gemalter-stil.md). Davor: Gesicht vom 31.12. abends nach Justins Figurentext: Werte in `werkzeuge/blender/chalk_frau_kopf.py`; nur den Kopf tauscht `chalk_frau_spiel.py <ordner>/kopf.npz --nur-kopf`. Der leicht gehobene Mundwinkel folgt dem neueren Text; Justins Urteil steht aus.
 
 ## Gesicht
 Jung und kompakt, volle Wangen, größere Augen, kräftige geometrische Brauen mit Schlitz, einseitiges Grinsen mit Zähnen, kleiner Kinnbart, kein Schnurrbart. „Mein wichtigster Punkt ist die Persönlichkeit.“
@@ -64,7 +64,7 @@ Hände und Spraydose aus `bemalt/chalk_ego.glb` (`chalk_ego.py`). Der Zeigefinge
 32 Knochen (`modelle/chalk.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `waffe` (Dose), `stand`, `duese`, `rucksack`, `locke`. Offen: Fußgelenke und Standpunkte für Treppen prüfen.
 
 ## Technische Budgets
-Ziel 45.000–70.000 Dreiecke. Gemessen beim Bauen: nah 37.511, fern 5.997 (vorher 60.150 und 13.232).
+Ziel 45.000–70.000 Dreiecke. Gemessen beim Bauen: am 30.12. nah 37.511, fern 5.997 (vorher 60.150 und 13.232).
 
 ## Unverzichtbare Merkmale
 Türkise Jacke, pinke Akzente, Kopfhörer, Graffiti-Ästhetik.
