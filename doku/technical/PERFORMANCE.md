@@ -83,6 +83,16 @@ Auf Niedrig und Kartoffel zeichnen Bäume und Büsche eine grobe zweite Fassung:
 
 In den Straßenblicken sind es je 50.000 bis 74.000 Dreiecke weniger. Der Rest liegt vor allem an Häusern, Grand Avenue, Rissbewegung (`b_bewegt`), Menschen und Karussell.
 
+## Ohne Fasen, gröbere Menschen (01.01.2027)
+Auf Niedrig und Kartoffel wird schon beim Bauen gespart (`Form.grob`, `quelle/brooklynform.js`, gesetzt beim Start in `main.js`): keine Fasen, Zylinder und Kugeln mit weniger Ecken. Das wirkt vor allem auf Grand Avenue und Rissbewegung. Nahe Bewohner sind gröber, der Kopf nicht (`NAHRASTER`, `KOPFRASTER` in `leute.js`), ferne und Fahrer gröber als zuvor (`FERNFIGUR`, `insassen.js`). Gleiche 60 Blicke und 2 Innenblicke, Software-Grafik:
+
+| Stufe | Dreiecke Median / max vorher → nachher (Budget) | Zeichenaufrufe Median (Budget) |
+|---|---|---|
+| Niedrig | 348.000 / 629.000 → 301.000 / 555.000 (250.000) | 147 (150) |
+| Kartoffel | 271.000 / 487.000 → 238.000 / 433.000 (100.000) | 140 (80) |
+
+Kartoffel ist so nicht erreichbar: Häuser allein liegen im Mittel bei rund 107.000 Dreiecken, dazu Stadtdinge, Riss, Karussell, Fahrzeuge. Nötig wären eigene flache Häuserfassungen auch für die Nähe, einfachere Fahrzeuge, weniger Stadtdinge und zusammengelegte Netze (Zeichenaufrufe). Das sähe sichtbar anders aus.
+
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 
