@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Unfall und Feuer in Mission 1** (1.1.): Lieferwagen mit Fahrer am Bordstein, Passanten, Polizist, Ruiz, verlorener Schuh; Daniel ist von Anfang an zu sehen, legt die Hand ans Glas und ruft. Beim Löschen Dampf, Spritzer, nasser Lack und Ruß, danach Glut; Sandsack mit Staub; Feuerknistern, das leiser wird, und Daniels Atem. Ton ungehört.
+- **Station 9 außen und innen** (Mission 1, Abschnitt 3, 1.1.): Feuerleiter, Fahrräder, Klimaanlagen, Regenrinnen, Leitungen, Kamera und alte Beschriftung; innen Jonas’ Dinge, Kartenspiel, vertrocknete Pflanze, Zettel am Tor und das Büro von Ruiz. Der violette Fleck am Haus erscheint erst nach dem Riss.
 - **Laden unter der Hochbahn** (1.1.): ein geladener Speicherpunkt der ersten Mission(en) und das Wiederbeleben setzen auf die Straße statt auf den Laufsteg in 3,3 m Höhe.
 - **Musik und Töne in Mission 1** (Justin, 1.1.): eigene Schleifen für Wache (mit Jonas-Motiv), Weg, Unfall und Daniel; beim zweimal Klopfen tritt die Musik fast ganz zurück, vor dem Riss gehen die Lagen nacheinander aus. Neue Geräusche für Spind, Tasse, FIZZ!-Dose, Foto/Karte und Papierkranich. Ungehört.
 - **NEST und NEST Home im Smartphone** (Justin, Living Spaces, 1.1.): NEST zeigt alle Wohnungen mit Preis, Größe, Grundriss, Beschreibung und „Show on map“; NEST Home liefert zehn Möbel für Schlafzimmer und Küche auf Bestellung ins Lager.
