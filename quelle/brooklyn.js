@@ -97,7 +97,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     const a = lage(h).a, f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); const tafeln = [], nachRiss = new Form(); baueRest(zelle, schilder, glas, bilder, tafeln, nachRiss); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
+  baueHochbahn(zelle); const tafeln = [], nachRiss = new Form(), nachBilder = []; baueRest(zelle, schilder, glas, bilder, tafeln, nachRiss, nachBilder); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
   const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
   const wachRiss = new THREE.Mesh(nachRiss.geometrie(), stoff); wachRiss.name = 'b_wachriss'; wachRiss.visible = false; wachRiss.receiveShadow = true; welt.add(wachRiss);   // what the rift did to Station 9: not before it
@@ -122,7 +122,8 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   richteUntenLeben(welt, { leute, stufe: () => ferne.stufe });
   welt.add(bewegt.netz(), dunst.netz());
   const engine9 = baueEngine9(stoff, P.kaesten); welt.add(engine9.o);
-  const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), tafelNetz(tafeln), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
+  const bildNetz = bilderNetz(bilder); wachRiss.add(bilderNetz(nachBilder, bildNetz.material));
+  const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), tafelNetz(tafeln), bildNetz, ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), flussStoff(P.kaesten)), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); if (KARTE.gross) n.position.z = -160; w.receiveShadow = n.receiveShadow = true; w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
   const baender = sonnenbaender(); welt.add(baender);

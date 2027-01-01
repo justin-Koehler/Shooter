@@ -34,7 +34,8 @@ test('First Response: Wache, Weg, Unfall, Klopfen, Daniel, dann verstummt eine L
 });
 
 test('Geräusche nur beim Weitergehen, nicht beim Laden eines Spielstands', () => {
-  assert.deepEqual(geraeusche(1, 2), ['spind']);
+  assert.deepEqual(geraeusche(1, 2), []);   // the locker sounds with its own movement (spindbild.js)
+  assert.deepEqual(geraeusche(STELLEN.MORGEN - 4, STELLEN.MORGEN - 3), []);
   assert.deepEqual(geraeusche(null, 2), []);
   assert.deepEqual(geraeusche(0, MORGEN), []);
   assert.deepEqual(geraeusche(MORGEN - 1, MORGEN), ['kranich']);

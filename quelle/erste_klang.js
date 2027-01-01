@@ -1,11 +1,12 @@
 // Small handling sounds of First Response (vorgaben/mission-1-first-response.md, section 16: interaction foley, FIZZ! and
 // the paper crane). Synthesised on klang.js like everything else; erste_musik.js says when.
 const KLAENGE = {
-  // the locker: latch, door, the jacket, a carabiner, the axe off its hook
+  // the locker, in time with spindbild.js: latch, door, the jacket going on, its zip, the gloves, the axe off its hook
   spind(k) {
-    k._stoss(0.03, 2600, 0.22, 'bandpass', 4); k._metall([420, 690, 1130], 0.5, 0.06, { bei: 0.25 });
-    for (const bei of [0.7, 1.0, 1.4]) k._stoss(0.28, 1100, 0.09, 'bandpass', 0.8, { bei, an: 0.09 });
-    k._metall([2900, 4300], 0.12, 0.05, { bei: 2.0 }); k._metall([640, 1010, 1590], 0.6, 0.07, { bei: 2.8 }); k._ton('sine', 110, 60, 0.18, 0.18, { bei: 2.8 });
+    k._stoss(0.03, 2600, 0.22, 'bandpass', 4, { bei: 0.22 }); k._metall([420, 690, 1130], 0.5, 0.06, { bei: 0.3 });
+    for (const bei of [0.65, 1.15, 1.5]) k._stoss(0.28, 1100, 0.09, 'bandpass', 0.8, { bei, an: 0.09 });
+    k._stoss(0.35, 3800, 0.05, 'bandpass', 3, { bei: 1.9, an: 0.1 }); for (const bei of [2.38, 2.55]) k._stoss(0.06, 900, 0.07, 'bandpass', 1.5, { bei });
+    k._metall([640, 1010, 1590], 0.6, 0.07, { bei: 2.85 }); k._ton('sine', 110, 60, 0.18, 0.18, { bei: 2.85 });
   },
   tasse(k) { k._metall([1850, 2870], 0.22, 0.05); k._stoss(0.05, 700, 0.05, 'lowpass', 0, { bei: 0.7 }); k._metall([1500, 2300], 0.18, 0.05, { bei: 1.1 }); },
   // FIZZ!: the can's tab and the fizz, the same sound every time it turns up
