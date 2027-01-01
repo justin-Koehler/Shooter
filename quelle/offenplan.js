@@ -129,6 +129,8 @@ export const ALARM = [
   { name: 'Contained', drohnen: 2, nachschub: 14, ab: 45, trupp: ['trooper', 'trooper', 'bulwark', 'marksman'], takt: 28, suche: 30, radius: 65 },
   { name: 'High risk', drohnen: 4, nachschub: 11, ab: 65, trupp: ['trooper', 'bulwark', 'hound', 'hound', 'engineer'], takt: 26, suche: 40, radius: 80 },
   { name: 'Extermination protocol', drohnen: 6, nachschub: 9, ab: 85, trupp: ['commander', 'bulwark', 'bulwark', 'trooper', 'marksman', 'engineer'], takt: 26, suche: 50, radius: 95 },
+  // Justin's wanted table, level 6 (31 Dec): the Warden comes and the whole area is shut off; `warden`: s until the next one after a loss
+  { name: 'Helios protocol', drohnen: 8, nachschub: 8, ab: 100, trupp: ['commander', 'bulwark', 'trooper', 'trooper', 'marksman', 'engineer'], takt: 24, suche: 60, radius: 110, warden: 45 },
 ];
 // Trust per quarter (section 10)
 export const VERTRAUEN = [

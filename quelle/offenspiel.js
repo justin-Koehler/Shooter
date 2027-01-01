@@ -18,6 +18,8 @@ import { Wohnen } from './wohnungspiel.js';
 import { LOHN } from './geld.js';
 import { erkennt } from './fahndung.js';
 import { Fahndungswelt } from './fahndungswelt.js';
+import { Kameras } from './kameras.js';
+import { Kamerabild } from './kamerabild.js';
 import { Drohnenjagd, JAGD } from './jagddrohnen.js';
 import { jagdFigur } from './drohne.js';
 import { Durchsagen } from './stadt_propaganda.js';
@@ -73,6 +75,7 @@ export class Offenspiel {
     this.boden = (x, z) => { const s = x.toFixed(1) + '|' + z.toFixed(1); if (s in this.k) return this.k[s]; const q = { x, y: (hoeheBei(x, z) || 0) + 3, z, vy: 0, r: 0.3, h: 1.7, boden: false }; d.raum.bewege(q, 0, 0, 1e-4); for (let i = 0; i < 40 && !q.boden; i++) d.raum.bewege(q, 0, 0, 0.05); return (this.k[s] = q.y); };
     this.jagd = new Drohnenjagd(); this.sperren = new Sperren(); this.sperrbild = new Sperrbild(d.scene, d.raum);
     this.fahndung = new Fahndungswelt(d.scene, this.boden, d.klang);
+    this.kameras = new Kameras(); this.kamerabild = new Kamerabild(d.scene, d.raum, this.boden, this.kameras);
     this.bild = new Offenbild(d.scene, { leute: d.leute, helden: d.helden, figurStoff: d.figurStoff, boden: this.boden, funken: d.funken, stufe: () => d.spiel.stufe, kamera: d.kamera || d.spiel.kamera, wirkung: d.bild.wirkung });
     this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, raum: d.raum, stand: () => this.w.s, auge: () => this._auge(), da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
     this.introbild = new Introbild(this); this.intro = new Intro(this.introbild);
@@ -339,11 +342,11 @@ export class Offenspiel {
 
   // after everything moved
   schritt(dt) {
-    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt * (this.weltFaktor ?? 1), k); const A = this.alarm, L0 = A.suche.letzte; this.fahndung.schritt(dt, A.stufe, d.spiel.heldId, VIERTEL[viertelBei((L0 || k).x, (L0 || k).z)].name); this._wehr(dt);
+    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt * (this.weltFaktor ?? 1), k); const A = this.alarm, L0 = A.suche.letzte; this.fahndung.schritt(dt, A.stufe, d.spiel.heldId, VIERTEL[viertelBei((L0 || k).x, (L0 || k).z)].name, L0); this._wehr(dt);
     for (const t of TEILE) t.takt?.(this, dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
-    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && this.alarm.stufe < 2); this._streifen(dt); this._einsatztrupps(dt); this._anfahrt(dt);   // at Suspicion the weapons stay down
+    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && this.alarm.stufe < 2); this._streifen(dt); this._einsatztrupps(dt); this._kameras(dt); this._anfahrt(dt);   // at Suspicion the weapons stay down
     d.gefecht.schlacht.suche = L.art === 'offen' && W.offen ? this._suchZiel ||= (g) => this.alarm.stufe && (g.a.aegis || g.a.jagd) && !g.a.hollow && !g.ruht ? (g.fahndet = true, this._abfang(g) || this.alarm.suche.ziel(g, ALARM[this.alarm.stufe].radius)) : null : null;
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._melde(dt);
     // signs over heads
@@ -415,7 +418,7 @@ export class Offenspiel {
     if (!this.w.offen) return; const d = this.d, G = d.gefecht.schlacht.gegner, k = d.spieler.k, A = this.alarm;
     if ((this.sichtUhr -= dt) <= 0) {
       this.sichtUhr = 0.35; const vor = this.gesehen, S = d.gefecht.schlacht, sicht = (ax, ay, az, bx, by, bz) => d.raum.sicht(ax, ay, az, bx, by, bz) && !S.verdeckt?.(ax, ay, az, bx, by, bz);
-      this.gesehen = !d.gefecht.blind && G.some((g) => !g.wacht && !g.ruht && vonAegis(g) && erkennt(g, k, sicht));
+      this.gesehen = !d.gefecht.blind && (this.gefilmt || G.some((g) => !g.wacht && !g.ruht && vonAegis(g) && erkennt(g, k, sicht)));
       if (this.gesehen && !vor && A.stufe === 0) this._sage('PLAYER_IDENTIFIED', { ort: k });
     }
     if (A.stufe < 2) {
@@ -424,10 +427,36 @@ export class Offenspiel {
     }
     this._drohnen(dt, k);
     for (const e of A.schritt(dt, { gesehen: this.gesehen, sicher: !!this.sicherHier && !this.gesehen, unten: k.y < -1.5 || k.y > this.boden(k.x, k.z) + 5 || k.y > 6.5, held: k })) {
-      if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 3) this._sage('DISTRICT_LOCKDOWN', { ort: k }); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); } else if (e.stufe === 0) { this._sage('PLAYER_ESCAPED', { ort: k }); for (const g of G) g.gereizt = false; A.suche.neu(); d.anzeige.hinweis('They lost you', 2.4); } }
+      if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 3) this._sage('DISTRICT_LOCKDOWN', { ort: k }); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); else if (e.stufe === 6) this._funk('aegis', 'Attention. Security protocol activated. All residents are requested to leave the streets.'); } else if (e.stufe === 0) { this._sage('PLAYER_ESCAPED', { ort: k }); for (const g of G) g.gereizt = false; A.suche.neu(); d.anzeige.hinweis('They lost you', 2.4); this._funk('aegis', 'Security area cleared. Regular city operation resumes.'); } }
       else if (this._truppen() + (this.anfahrt?.wartet() || 0) - G.filter((g) => g.ruht).length + e.arten.length <= 10) this._trupp(e.arten);
     }
+    this._warden(dt, G);
     if (!A.stufe) this._abzug(k);
+  }
+  // Helios protocol: a Warden is on you, set down by carrier; shoot it and the next one takes a while (ALARM.warden)
+  _warden(dt, G) {
+    const q = ALARM[this.alarm.stufe];
+    if (!q.warden) { this.wardenUhr = 0; return; }
+    if (G.some((g) => g.art === 'warden' && g.leben > 0 && !g.streife && !g.wacht)) { this.wardenUhr = q.warden; return; }
+    if ((this.wardenUhr = (this.wardenUhr || 0) - dt) > 0) return; this.wardenUhr = q.warden;   // also the flight in
+    this._carrier(['warden', 'trooper']);
+  }
+  // the cameras on the corners (kameras.js): only while AEGIS holds the free city
+  _kameras(dt) {
+    const d = this.d, an = this.w.offen && d.lauf.art === 'offen';
+    this.kamerabild.zeig(an); this.gefilmt = false; if (!an) return;
+    const S = d.gefecht.schlacht, stufe = this.alarm.stufe;
+    this.gefilmt = this.kameras.schritt(dt, { stufe, held: d.spieler.k, sicht: (ax, ay, az, bx, by, bz) => !d.gefecht.blind && d.raum.sicht(ax, ay, az, bx, by, bz) && !S.verdeckt?.(ax, ay, az, bx, by, bz) });
+    this.kamerabild.schritt(stufe);
+  }
+  // a camera is HELIOS property: breaking one is looked into like a shot near a patrol
+  _kameraGetroffen(c, schaden) {
+    const e = this.kameras.treffer(c, schaden); if (!e) return;
+    const d = this.d, ort = { x: c.x, y: c.y, z: c.z };
+    if (e.neu) this._sage('SUSPICIOUS_ACTIVITY', { ort });
+    if (!e.tot) return;
+    d.gefecht.bild.explosion(c.x, c.y + 4.5, c.z, 0.6); d.klang.explosion?.(Math.hypot(c.x - d.spieler.k.x, c.z - d.spieler.k.z), 0.6);
+    this.alarm.suche.melde(ort);
   }
   // the pursuit drones (jagddrohnen.js): they fly in one after the other, and shooting them all and getting away loses them
   _drohnen(dt, k) {
@@ -479,7 +508,10 @@ export class Offenspiel {
   }
   _anfahrt(dt) {
     const d = this.d, A = this._fuhrpark(), an = A && d.lauf.art === 'offen' && this.w.offen;
-    d.gefecht.wagen = an ? this._ziele ||= { treffer: (w, s) => this._wagenGetroffen(this.anfahrt.treffer(w, s)), knall: (x, y, z, r, s) => this.anfahrt.knall(x, y, z, r, s).forEach((e) => this._wagenGetroffen(e)) } : null;
+    d.gefecht.wagen = an ? this._ziele ||= {
+      treffer: (w, s) => (w.kamera ? this._kameraGetroffen(w, s) : this._wagenGetroffen(this.anfahrt.treffer(w, s))),
+      knall: (x, y, z, r, s) => { this.anfahrt.knall(x, y, z, r, s).forEach((e) => this._wagenGetroffen(e)); for (const c of this.kameras.knall(x, z, r)) if (Math.abs(c.y + 4.5 - y) < r + 1) this._kameraGetroffen(c, s); },
+    } : null;
     if (!A) return; const k = d.spieler.k;
     // a transporter on patrol near somebody wanted turns on them (Justin, 31 Dec)
     if (an && this.alarm.stufe && A.zahl('aegis') < ANFAHRT.hoechstens) { const w = A.V.liste.find((q) => q.typ === 'aegis' && !q.dienst && Math.hypot(q.x - k.x, q.z - k.z) < 45); if (w) A.uebernimm(w, this._truppen() + A.wartet() + ANFAHRT.besatzung.length <= 10 ? ANFAHRT.besatzung : [], k); }
@@ -513,7 +545,7 @@ export class Offenspiel {
       frei: (g) => { g.streife = g.runde = null; g.ruht = false; g.fahndet = true; },
       sieht: (x, z) => d.raum.sicht(d.spieler.k.x, d.spieler.k.y + 1.6, d.spieler.k.z, x, this.boden(x, z) + 1.4, z),
     });
-    if (neu) { this._funk('aegis', neu.zu ? `Road block on ${neu.name}. Nobody passes.` : `Checkpoint on ${neu.name}. Hold it.`); const V = d.spiel.unterwegs?.verkehr; if (V) V.sperren = this.sperren.L; }
+    if (neu) { if (!ALARM[A.stufe].warden) this._funk('aegis', neu.zu ? `Road block on ${neu.name}. Nobody passes.` : `Checkpoint on ${neu.name}. Hold it.`); const V = d.spiel.unterwegs?.verkehr; if (V) V.sperren = this.sperren.L; }
     this.sperrbild.schritt(dt);
     if ((this.rollenUhr = (this.rollenUhr || 0) - dt) > 0) return; this.rollenUhr = 1;
     rollen(G.filter((g) => g.leben > 0 && !g.ruht && !g.streife && !g.wacht && vonAegis(g) && !g.a.jagd), k);

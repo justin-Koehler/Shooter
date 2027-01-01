@@ -4,6 +4,11 @@ import { Suche, erkennt, SUCHE } from '../quelle/fahndung.js';
 import { Alarm } from '../quelle/offenwelt.js';
 import { ALARM } from '../quelle/offenplan.js';
 
+test('only somebody who keeps at it reaches the Helios protocol', () => {
+  const a = new Alarm(); a.tat(ALARM[5].ab); a.schritt(0.1, { gesehen: true, held: { x: 0, y: 0, z: 0 } }); assert.equal(a.stufe, 5);
+  a.tat(100); a.schritt(0.1, { gesehen: true, held: { x: 0, y: 0, z: 0 } }); assert.equal(a.stufe, 6); assert.equal(a.zustand, 'LOCKDOWN');
+});
+
 const frei = () => true, held = (x, z) => ({ x, y: 0, z });
 const bot = (o = {}) => ({ leben: 10, k: { x: 0, y: 0, z: 0 }, gier: 0, a: {}, ...o });   // gier 0 looks toward −z
 

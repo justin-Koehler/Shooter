@@ -8,7 +8,7 @@ const lauf = (J, s, x) => { const e = { eine: 0, verloren: false }; for (let t =
 
 test('more of them the higher the level', () => {
   const n = ALARM.map((a) => a.drohnen || 0);
-  assert.deepEqual(n, [0, 0, 0, 2, 4, 6]);
+  assert.deepEqual(n, [0, 0, 0, 2, 4, 6, 8]);
 });
 
 test('they come one by one, and a shot one is not replaced at once', () => {
