@@ -251,7 +251,7 @@ export class Kampagne {
     if (n.erwacht && w.erwache) w.erwache();
   }
 
-  _sichere(nr) { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
+  _sichere(nr) { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; const p = this.w.ort(); this.sicherOrt = p.y < -1 ? [p.x, p.z, p.y] : [p.x, p.z]; this.ereignis.push({ typ: 'gesichert' }); }
   // no revivals left (GODSLAYER): the whole mission again
   vonVorn() { this.sicherNr = 0; this.sicherOrt = null; this.gescheitert(); }
   // Der Held ist gefallen: zurück zum letzten sicheren Punkt der Mission.
@@ -261,7 +261,7 @@ export class Kampagne {
     w.raeume(); w.boss(false);
     this.funkListe.length = 0;
     const o = this.sicherOrt || m.start;
-    w.versetze(o[0], o[1]);
+    w.versetze(o[0], o[1], undefined, o[2]);   // o[2]: a safe point below ground
     // das Licht, das am sicheren Punkt galt – wer nach der dunklen Minute fällt, steht nicht wieder im Dunkeln
     this.licht = this.sicherOrt ? this.sicherLicht : (m.licht || m.zeit);
     if (this.licht) w.zeit(this.licht);
@@ -505,7 +505,7 @@ export class Kampagne {
         const g = this.stand; this.stand = {};
         if (g.ort && m.schritte[g.schritt] && (m.schritte[g.schritt].typ === 'sicher' || RAST.has(m.schritte[g.schritt].typ))) {
           this.sicherNr = g.schritt; this.sicherOrt = g.ort; this.sicherLicht = this.licht;
-          w.versetze(g.ort[0], g.ort[1]); this._szene(g.schritt + 1); this._beginne(g.schritt + 1);
+          w.versetze(g.ort[0], g.ort[1], undefined, g.ort[2]); this._szene(g.schritt + 1); this._beginne(g.schritt + 1);
         } else this._beginne(0);
       }
       return this.ereignis;
@@ -518,7 +518,7 @@ export class Kampagne {
     else if (d.typ === 'bruch') fertig = !w.zerbrochen || w.zerbrochen(d.art, d.ort);   // one breakable thing of the street (bruch.js) is broken
     else if (d.typ === 'hitze') fertig = !w.hitze || w.hitze() >= d.ab;   // the rifle and the axe have taken in that much heat
     else if (d.typ === 'tue') { const L = w.griffeOffen(); fertig = !L.length; if (!fertig) { const o = L.reduce((a, b) => (Math.hypot(b.x - hier.x, b.z - hier.z) < Math.hypot(a.x - hier.x, a.z - hier.z) ? b : a)); if (s.markeId !== o.id) { s.markeId = o.id; w.marke([o.x, o.z]); } if (L.length !== s.rest) { s.rest = L.length; if (d.orte.length > 1) w.ziel(`${d.text} – ${L.length} left`); } } }
-    else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6) && (d.hoch === undefined || hier.y >= d.hoch);   // hoch: up there, not underneath
+    else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6) && (d.hoch === undefined || hier.y >= d.hoch) && (!d.tief || hier.y < -2);   // hoch: up there, not underneath; tief: below ground
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42, d.landen); }

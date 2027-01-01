@@ -130,6 +130,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
+| Mission 4 „The Last Job“ (Bahnhof dunkel, Automat, Patch) | `quelle/letzterauftrag.js`, `letzterauftragbild.js` | `story/CAMPAIGN.md` 04 |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
 | Story (Kanon seit 1.1.) | `story/STORY_BIBLE.md`, Missionen: `story/CAMPAIGN.md` | `vorgaben/storykanon-fracture.md` |
 | Menü, Heldenauswahl (Kulisse je Held in `menuebuehne.js`; Tafelbilder: `werkzeuge/kartenbilder.mjs`) | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |

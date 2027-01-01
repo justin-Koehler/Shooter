@@ -59,6 +59,7 @@ Für Mission 1 gilt ausführlich die neuere [Produktionsvorgabe](../vorgaben/mis
 - **Übergang:** Unter dem Bahnhof klopft jemand gegen ein Rohr.
 
 ## 04 · The Last Job
+- **Stand:** [G] Teil 1 spielbar (`quelle/letzterauftrag.js`): Klopfen, drei Notlampen, Patch im Getränkeautomaten, drei Teile, Patch beschützen. Patch ist Figur, nicht spielbar (Frage an Justin offen). Wortlaut aller Zeilen ist Vorschlag. **Teil 2 fehlt:** verschütteter Gang, fünf Eingeschlossene nach oben, „Der letzte Auftrag“ ohne Musik.
 - **Spielbar:** Funke, Patch ab Fund
 - **Schauplatz:** U-Bahn-Station
 - **Ausgangslage:** Es klopft unter der Station, immer gleich, nie zweimal.

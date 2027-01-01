@@ -61,7 +61,7 @@ export class OffeneWelt {
     for (const q of neu) this.s.entdeckt.push(q.id); return neu;
   }
   starte(id) { const m = MISSION[id]; if (!m || ['gesperrt', 'spaeter'].includes(this.zustand(m))) return false; if (this.s.aktiv !== id) { this.s.aktiv = id; this.s.sicher = null; } return true; }
-  sichere(schritt, ort) { if (this.s.aktiv) this.s.sicher = { schritt, ort: [+ort[0].toFixed(1), +ort[1].toFixed(1)] }; }
+  sichere(schritt, ort) { if (this.s.aktiv) this.s.sicher = { schritt, ort: ort.map((v) => +v.toFixed(1)) }; }
   verlasse() { this.s.aktiv = null; this.s.sicher = null; }
   // mission done → { neu: missions that are open now, vertrauen }
   beende(id) {
@@ -115,15 +115,16 @@ export class Alarm {
 }
 
 // Things to do with [F] held: fires, people, rubble. One list for missions and for events.
-export const DAUER = { feuer: 1.6, mensch: 1.4, kind: 1, schweber: 1.1, truemmer: 2.2, kasten: 1.5, riss: 2.4, tuer: 1.8, hitze: 2.2, nimm: 0.5, reden: 0.4 };
-export const KNOPF = { feuer: 'Put out the fire', mensch: 'Help them up', kind: 'It is safe now', schweber: 'Pull them down', truemmer: 'Lift the rubble', kasten: 'Throw the switch', riss: 'Close the rift', tuer: 'Force the door', hitze: 'Take the heat', nimm: 'Take it', reden: 'Talk' };
+export const DAUER = { notlicht: 1.2, automat: 2.4, feuer: 1.6, mensch: 1.4, kind: 1, schweber: 1.1, truemmer: 2.2, kasten: 1.5, riss: 2.4, tuer: 1.8, hitze: 2.2, nimm: 0.5, reden: 0.4 };
+export const KNOPF = { notlicht: 'Switch on the light', automat: 'Pull', feuer: 'Put out the fire', mensch: 'Help them up', kind: 'It is safe now', schweber: 'Pull them down', truemmer: 'Lift the rubble', kasten: 'Throw the switch', riss: 'Close the rift', tuer: 'Force the door', hitze: 'Take the heat', nimm: 'Take it', reden: 'Talk' };
 export class Handgriffe {
   constructor() { this.liste = []; this.nr = 0; }
-  dazu(was, x, z, o = {}) { const h = { id: ++this.nr, was, x, z, knopf: o.knopf || KNOPF[was], dauer: o.dauer || DAUER[was] || 1.5, stand: 0, fertig: false, gruppe: o.gruppe || null, sperre: !!o.sperre }; this.liste.push(h); return h; }
+  dazu(was, x, z, o = {}) { const h = { id: ++this.nr, was, x, z, knopf: o.knopf || KNOPF[was], dauer: o.dauer || DAUER[was] || 1.5, stand: 0, fertig: false, gruppe: o.gruppe || null, sperre: !!o.sperre, y: o.y }; this.liste.push(h); return h; }
   weg(gruppe) { const L = this.liste.filter((h) => h.gruppe === gruppe); this.liste = this.liste.filter((h) => h.gruppe !== gruppe); return L; }
   bei(id) { return this.liste.find((h) => h.id === id); }
   offen(gruppe) { return this.liste.filter((h) => h.gruppe === gruppe && !h.fertig).length; }
-  naechster(ort, weit = 2.7) { let b = null, bw = weit; for (const h of this.liste) { if (h.fertig || h.sperre) continue; const d = weg(ort, [h.x, h.z]); if (d < bw) { bw = d; b = h; } } return b; }
+  // h.y: the handle is on a floor below, ort[2] is the height of whoever asks
+  naechster(ort, weit = 2.7) { let b = null, bw = weit; for (const h of this.liste) { if (h.fertig || h.sperre || (h.y !== undefined && ort[2] !== undefined && Math.abs(ort[2] - h.y) > 1.6)) continue; const d = weg(ort, [h.x, h.z]); if (d < bw) { bw = d; b = h; } } return b; }
   // haelt: is [F] down. Letting go loses progress slowly. → { h: the one in reach, fertig: the one finished just now }
   schritt(dt, ort, haelt) {
     const h = this.naechster(ort); for (const q of this.liste) if (!q.fertig && q !== h && q.stand > 0) q.stand = Math.max(0, q.stand - dt * 0.6);

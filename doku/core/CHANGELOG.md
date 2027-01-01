@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Mission 4 „The Last Job“, erster Teil** (1.1.): Unter Station 9 ist es dunkel, Jonas schaltet drei Notlampen ein, zieht Patch aus einem Getränkeautomaten, holt Zelle, Sicherung und Kern und hält AEGIS von der Treppe fern. Patch ist Figur, nicht spielbar. Sprachzeilen mit Qwen aufgenommen.
 - **Heldenköpfe in der Ferne leichter** (Justin, 1.1.): Funkes Kopf wechselt ab etwa 9 m auf eine Fassung mit gut einem Viertel der Dreiecke, auch unter Helm und Maske; aus der Nähe bleibt alles gleich. Auf der Stufe Kartoffel haben Chalk und Ori aus der Nähe jetzt das volle Gesicht samt Mimik. Der dunkle Fleck auf Oris Stirn im leichten Modell ist weg.
 - **Oris Mimik** (Justin, 1.1.): beherrschter als Funke. Ein leises Lächeln, ein ruhiger harter Blick, gesenkte Augen bei Trauer, ein kurzer Blick zur Seite bei Überraschung, dazu Angst, Schmerz, Schmunzeln und Entschlossenheit. Der Mund hat Zähne und Zunge und bewegt sich beim Sprechen. Zu sehen im Menü, auf den Endbildschirmen, beim Ansprechen in der Stadt, beim Falten und beim Drachensteigen.
 - **Chalks Mimik** (Justin, 1.1.): zehn Ausdrücke mit weichen Übergängen, Mund innen mit Zähnen und Zunge, Sprechbewegung. Sie grinst im Kampf, verzieht das Gesicht bei Treffern, staunt und lacht in der Heldenauswahl. Beim Blinzeln sind Lid und Wimpern jetzt sauber. Auf der Stufe Kartoffel bleibt das Gesicht ruhig, dort steht immer das leichte Modell.

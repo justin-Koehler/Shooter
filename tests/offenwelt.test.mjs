@@ -55,7 +55,7 @@ test('state: phases, discovery, checkpoint, save and load', () => {
   for (const kaputt of ['', '{', '[]', '{"v":7}', '{"v":1,"vertrauen":{"station":"x"},"aktiv":"nope","ort":["a"],"seiten":[1]}']) assert.deepEqual(liesStand(kaputt), leererStand());
 });
 test('state: what is not built yet is shown and cannot be started', () => {
-  const w = fertig('first', 'sekunden', 'ausnahme'); assert.equal(w.zustand(MISSION.job), 'spaeter'); assert.ok(!w.starte('job')); assert.equal(w.greifbar(MISSION.job.ort), null); assert.equal(w.naechstes().id, 'job');
+  const w = fertig('first', 'sekunden', 'ausnahme'); assert.ok(w.starte('job')); const v = fertig('first', 'sekunden', 'ausnahme', 'job'); assert.equal(v.zustand(MISSION.metall), 'spaeter'); assert.ok(!v.starte('metall'));
 });
 test('trust: steps are reported once, never above 100; pages show up when people trust you', () => {
   const w = fertig('first', 'sekunden'); assert.equal(w.zeichen().filter((q) => q.art === 'fund').length, 0); assert.equal(w.vertraue('heights', 19).stufe, null); assert.equal(w.vertraue('heights', 3).stufe.ab, 20); assert.equal(w.vertraue('heights', 3).stufe, null);
@@ -97,7 +97,7 @@ function welt() {
     griffe: (orte) => { w.H.weg('m'); for (const o of orte) w.H.dazu(o[0], o[1], o[2], { gruppe: 'm', knopf: o[3] }); }, griffeOffen: () => w.H.liste.filter((h) => !h.fertig) });
 }
 const K = (id, w, stand = {}) => { const k = new Kampagne([{ ...OFFEN_MISSIONEN[id], startNah: 1e9 }], w, stand); k.freiUhr = 0; return k; };
-const spiele = (k, w, bis) => { const e = []; for (let i = 0; i < 9000 && k.zustand !== 'ende'; i++) { if (bis && bis(k)) return e; if (w.m) w.p = { x: w.m[0], z: w.m[1], y: (k.s && k.s.d.hoch) || 0 }; w.H.schritt(0.1, [w.p.x, w.p.z], true); const d = k.s && k.s.d; if (d && d.typ === 'zerstoere') w.dinge.delete(k.dinge[d.name]); e.push(...k.schritt(0.1)); if (i % 5 === 0) w.gegner = w.gegner.filter((g) => g.friedlich); } return e; };
+const spiele = (k, w, bis) => { const e = []; for (let i = 0; i < 9000 && k.zustand !== 'ende'; i++) { if (bis && bis(k)) return e; if (w.m) w.p = { x: w.m[0], z: w.m[1], y: (k.s && k.s.d.tief) ? -4.5 : (k.s && k.s.d.hoch) || 0 }; w.H.schritt(0.1, [w.p.x, w.p.z], true); const d = k.s && k.s.d; if (d && d.typ === 'zerstoere') w.dinge.delete(k.dinge[d.name]); e.push(...k.schritt(0.1)); if (i % 5 === 0) w.gegner = w.gegner.filter((g) => g.friedlich); } return e; };
 for (const id of Object.keys(OFFEN_MISSIONEN)) {
   test(`mission ${id}: data are fine, plays to the end, and again from every checkpoint`, () => {
     assert.ok(MISSION[id].gebaut); assert.deepEqual(pruefe([{ ...OFFEN_MISSIONEN[id], kapitel: 1 }], OFFEN_SPRECHER), []);

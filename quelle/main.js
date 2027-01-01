@@ -32,6 +32,7 @@ import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
 import { ladePaket } from './paket.js';
+import { richtePatchEin } from './letzterauftragbild.js';
 import { nachMenue, menueSteht } from './spaeter.js';
 import { setzeFiguren } from './figuren.js';
 import { aegisFigur } from './aegisfigur.js';
@@ -466,7 +467,8 @@ async function start() {
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
-    versetze: (x, z, gier) => {
+    versetze: (x, z, gier, y) => {
+      if (y !== undefined) return spieler.setzeOrt(x, z, gier, y + 0.1);   // a safe point below ground
       for (const b of W.innen || []) {
         // shops you can walk into (laeden.js) have no start point – only the story buildings do (crash: 'y0.start.x', 10 Dec)
         if (b.start && Math.hypot(x - b.start.x, z - b.start.z) < 1) return spieler.setzeOrt(b.start.x, b.start.z, b.start.gier, b.start.y + 0.05);
@@ -1086,6 +1088,7 @@ async function start() {
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { metall: 0.3, lack: 0.35, stahl: 0.5, leder: 0.55, stoff: 0.9, gummi: 0.85, auge: 0.12 }[art] || 0.65, metalness: { metall: 0.8, gold: 0.7, stahl: 0.5 }[art] ?? 0.05 }));
   richteLaedenEin(mLeute);   // the shopkeepers on Grand Avenue
   richteKoepfeEin({ stoff: figurStoff, hole: () => spaeter('koepfe').then((d) => d && ladeGlb(d)) });
+  richtePatchEin({ stoff: figurStoff, hole: () => spaeter('patch').then((d) => d && ladeGlb(d)) });   // Patch in mission 4
   richteWehrEin({ leute: mLeute, stoff: figurStoff, hole: () => spaeter('feuerwehr').then((d) => d && ladeGlb(d)) });   // Captain Ruiz and his crew (feuerwehr.js)
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; }; spiel.axtfigur = axtModell;
   // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table
