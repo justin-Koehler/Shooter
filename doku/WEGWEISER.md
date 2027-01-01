@@ -28,6 +28,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Goliath | `quelle/goliath.js` | |
 | Verstärkung bei Fahndung: Transporter, Polizeiauto (fahren selbst, nicht auf Verkehrsspuren), Carrier | `quelle/anfahrt.js`, `_trupp` in `offenspiel.js`, Carrier `landung.js` | |
 | Fahndung: Wahrnehmung, letzte bekannte Position, Suche; Stufen `Alarm` in `offenwelt.js`, Werte `ALARM` in `offenplan.js` | `quelle/fahndung.js`, `_alarm` in `offenspiel.js` | `vorgaben/open-world-2.md` |
+| Stadt bei höchster Fahndung: Rollläden (ab Stufe 4), Bewohner in die Häuser, Line A hält nicht (ab 5), Rückkehr zum Alltag; Werte `STADTALARM` | `quelle/stadtalarm.js`, `stadtalarmbild.js`, `_stadtalarm` in `offenspiel.js`, `_rein` in `volk.js` | `vorgaben/open-world-2.md` |
 | Überwachungskameras an den Kreuzungen (Orte, Werte, abschießbar) | `quelle/kameras.js`, `kamerabild.js`, `_kameras` in `offenspiel.js` | `vorgaben/open-world-2.md` |
 | Suchdrohnen der Fahndung (Anzahl je Stufe in `ALARM`, Abschütteln, Flug `_jagddrohne` in `gegner.js` mit Nervensystem `fliegenhirn.js`, Neigung in `drohne.js`) | `quelle/jagddrohnen.js`, `_drohnen` in `offenspiel.js` | |
 | Fahndung: Kontrollpunkte, Straßensperren, Rollen und Abfangen; Roboter drehen sich bei Verdacht | `quelle/einsatz.js`, `einsatzbild.js`, `_einsatztrupps` in `offenspiel.js` | |
@@ -37,7 +38,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
 | FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_bosse.js` | `infinity-fracture.md` |
 
-| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js`, Brand und Ladung davor `unfallbrand.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/erste-20-minuten.md` (Abschnitt 06), `technical/ERSTE_20_BESTAND.md` |
+| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js`, Brand und Ladung davor `unfallbrand.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/mission-1-first-response.md`, Bestand und Pakete `technical/MISSION_1_BESTAND.md` |
 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
@@ -70,7 +71,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
 | Spontane Straßenereignisse (alle 14 aus Abschnitt 9; `?ereignis=hund` zum Ausprobieren) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
-| Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Smartphone (J): MAPS, DASH, BOUNTY, VAULT, NEST (Wohnungsangebote), NEST HOME (Möbel bestellen) | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js`, Ton `secondalarmklang.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Straßenkunst für Geld (Wandbilder, Plakate übermalen) | `quelle/wandkunst.js`, `wandkunstspiel.js` | `gameplay/GAMEPLAY.md` |
 | Fotos für die Zeitung (Kamera im Handy) | `quelle/fotos.js`, `fotospiel.js` | `gameplay/GAMEPLAY.md` |
@@ -99,12 +100,13 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
 | GREENHOUSE innen und Fassade (Licht in `raumlicht.js`), Pflanzen in `moebel.js`, `moebelbild.js` | `quelle/stadt_greenhouse_innen.js` | `tasks/TASKS.md` |
 | VOLT innen und Fassade (Licht in `raumlicht.js`), Elektronik in `moebel.js`, `moebelbild.js` | `quelle/stadt_volt_innen.js` | `tasks/TASKS.md` |
+| IRONWORKS innen und Fassade (Licht in `raumlicht.js`), Werkstattmöbel in `moebel.js`, `moebelbild.js` | `quelle/stadt_ironworks_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
 | U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
 | Leben im Lager unter Station 9 und im Plattenstudio (Bewohner, Ton; Dampf innen `Dunst.brodem`) | `quelle/stadt_unten_leben.js`, `stadt_unten_klang.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
-| Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
+| Pixel & Pappe innen (Licht in `raumlicht.js`); Sammlerfiguren auch fürs Zuhause: `pixelfiguren.js` | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js`; Frau Aydins Einrichtung in `stadt_aydin_innen.js`; Redaktion: `stadt_pulse_innen.js`, Licht `raumlicht_pulse.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |
@@ -133,7 +135,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Menü, Heldenauswahl (Kulisse je Held in `menuebuehne.js`; Tafelbilder: `werkzeuge/kartenbilder.mjs`) | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
 | HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |
-| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js` | `sound-und-musik.md` |
+| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js`, Handgeräusche `erste_klang.js`, Schleifen `werkzeuge/musik_first.py` | `sound-und-musik.md` |
 | Stimmen, Erzähler | `quelle/stimme.js`, `werkzeuge/stimmen.py` | `erzaehler.md` |
 | Figurenstimmen (Qwen); gesprochene Raubzug-Sätze mit `sage(d, Name, …)` | `werkzeuge/figuren_stimmen.py`, `figuren_liste.mjs`, `quelle/raubsprache.js` | `sound-und-musik.md` |
 

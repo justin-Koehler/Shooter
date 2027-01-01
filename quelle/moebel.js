@@ -52,11 +52,41 @@ const VOLT = {
   neonblitz: m('Neon bolt', 110, 0.6, 0.06, 0.95, NEON, 'wand'), lichtleiste: m('Backlight bar', 60, 1.4, 0.08, 0.12, NEON, 'wand'), lichterkette: m('String lights', 30, 1.6, 0.08, 0.35, ['#ffd86a', '#ff8ab0', '#8ae0f0', '#fff4dc'], 'wand'),
 };
 for (const [id, q] of Object.entries(VOLT)) KATALOG[id] = { ...q, laden: 'volt' };
+// Workbenches and industrial fittings: only at IRONWORKS (handel.js), delivered to storage
+const LACKSTAHL = ['#2f5a6a', '#a8382c', '#3a3d46', '#d8962e'], ROH = ['#5a6068', '#3a3d46', '#7a5038', '#8a929e'], BOHLE = ['#a8743e', '#6a4026', '#c99a62', '#4a3a2c'];
+const IRONWORKS = {
+  werkbank: m('Workbench with vise', 210, 1.5, 0.65, 0.95, BOHLE), stahltisch: m('Steel work table', 150, 1.2, 0.7, 0.9, ROH), werkzeugwagen: m('Rolling tool chest', 230, 0.8, 0.45, 1.0, LACKSTAHL),
+  lastenregal: m('Heavy-duty shelving', 140, 1.2, 0.45, 1.9, LACKSTAHL), waffenstaender: m('Weapon rack', 170, 1.0, 0.4, 1.4, ROH), hocker: m('Workshop stool', 55, 0.42, 0.42, 0.65, LACKSTAHL),
+  amboss: m('Anvil on a stump', 180, 0.65, 0.4, 0.8, ROH), schweissgeraet: m('Welding cart', 260, 0.65, 0.5, 1.3, LACKSTAHL), olfass: m('Oil drum', 30, 0.6, 0.6, 0.9, LACKSTAHL),
+  schleifbock: m('Bench grinder', 75, 0.42, 0.22, 0.3, LACKSTAHL, 'klein'), werkzeugkasten: m('Toolbox', 35, 0.46, 0.22, 0.28, LACKSTAHL, 'klein'), lochwand: m('Pegboard with tools', 95, 1.2, 0.08, 0.8, ['#c99a62', '#3a3d46', '#2f5a6a', '#a8382c'], 'wand'),
+};
+for (const [id, q] of Object.entries(IRONWORKS)) KATALOG[id] = { ...q, laden: 'ironworks' };
+// Comics and collectibles: only at Pixel & Pappe (handel.js), delivered to storage
+const EINBAND = ['#c8432a', '#2f6aa0', '#3a2470', '#1f8f92'], KISTE = ['#c89a64', '#e8e0d0', '#b98a54', '#8a5a3c'], SAMMLERHOLZ = ['#4a2a1c', '#3a2470', '#23262b', '#e8e0d0'];
+const PIXEL = {
+  sammlervitrine: m('Collector’s cabinet', 290, 1.1, 0.42, 1.75, SAMMLERHOLZ), spielautomat: m('Arcade cabinet “Paper Run”', 480, 0.8, 0.75, 1.75, ['#1f8f92', '#a8285a', '#3a2a78', '#23262b']),
+  comicregal: m('Comic shelf', 170, 1.2, 0.34, 1.5, SAMMLERHOLZ), heftkisten: m('Back-issue boxes on a trestle', 80, 1.2, 0.5, 0.9, KISTE),
+  stadttisch: m('Game table with a little Brooklyn', 340, 1.5, 0.95, 0.78, ['#8a5230', '#4a2a1c', '#3a2470', '#c99a62']), riesenknopf: m('Giant plush Button', 95, 0.6, 0.55, 0.75, ['#8a5a3c', '#5a5a66', '#c89a64', '#e8e0d0']),
+  statue_funke: m('Collector statue Funke', 130, 0.4, 0.26, 0.56, EINBAND, 'klein'), statue_ori: m('Collector statue Ori', 130, 0.44, 0.26, 0.52, EINBAND, 'klein'), statue_chalk: m('Collector statue Chalk', 130, 0.4, 0.26, 0.52, EINBAND, 'klein'),
+  spielestapel: m('Stack of board games', 30, 0.4, 0.3, 0.3, EINBAND, 'klein'),
+  erstausgabe: m('Framed first issue', 90, 0.55, 0.05, 0.78, ['#23262b', '#c9a45a', '#6a4026', '#e8e0d0'], 'wand'), comicposter: m('Poster “Seven Seconds”', 35, 0.7, 0.03, 1.0, ['#c8432a', '#3a2470', '#1f4a5a', '#5a2a5a'], 'wand'),
+};
+for (const [id, q] of Object.entries(PIXEL)) KATALOG[id] = { ...q, laden: 'pixel' };
+// Bedroom and kitchen, the general furniture of NEST Home: only ordered on the phone (telefonspiel.js), delivered to storage
+const WEISS = ['#e6ddcc', '#c99a62', '#3a4a5a', '#6a4026'], EMAILLE = ['#ece8e0', '#a8382c', '#2f6a7a', '#2a2a30'];
+const NEST = {
+  doppelbett: m('Double bed', 520, 1.6, 2.1, 0.9, STOFF), nachttisch: m('Nightstand', 65, 0.46, 0.4, 0.55, WEISS), kleiderschrank: m('Wardrobe', 260, 1.2, 0.6, 2.0, WEISS),
+  kommode: m('Chest of drawers', 150, 1.1, 0.48, 0.85, WEISS), garderobe: m('Coat stand', 40, 0.5, 0.5, 1.75, HOLZ), esstisch: m('Dining table', 190, 1.4, 0.85, 0.76, HOLZ),
+  kuehlschrank: m('Retro fridge', 320, 0.66, 0.66, 1.7, EMAILLE), kuecheninsel: m('Kitchen island', 380, 1.3, 0.7, 0.92, WEISS),
+  kaffeemaschine: m('Coffee machine', 85, 0.3, 0.34, 0.4, EMAILLE, 'klein'), obstschale: m('Fruit bowl', 22, 0.32, 0.32, 0.16, WEISS, 'klein'),
+};
+for (const [id, q] of Object.entries(NEST)) KATALOG[id] = { ...q, laden: 'nest' };
 // What shines (Justin, 31.12., Living Spaces): [x, y, z of the light in the piece's frame, strength, colour; without one, the piece's own]
 const WARM = '#ffc47a';
 for (const [id, l] of Object.entries({
   stehlampe: [0, 1.44, 0, 1.2, WARM], tischlampe: [0, 0.33, 0, 0.7, WARM], bogenlampe: [0.5, 1.47, 0, 1.4, WARM], kugellampe: [0, 0.23, 0, 0.8], feuerschale: [0, 0.55, 0, 1.0, '#ff8a2a'],
   stativlampe: [0, 1.58, 0.15, 1.4, '#ffe2a8'], lichtsaeule: [0, 0.9, 0, 1.1], lavalampe: [0, 0.25, 0.08, 0.6], schreiblampe: [0.1, 0.32, 0, 0.7, WARM],
+  sammlervitrine: [0, 1.55, 0.3, 0.6, '#ffe2a8'], spielautomat: [0, 1.25, 0.45, 0.8, '#5af0e8'],
   neonblitz: [0, 0.48, 0.15, 0.9], lichtleiste: [0, 0.06, 0.12, 0.8], lichterkette: [0, 0.15, 0.15, 0.7],
 })) KATALOG[id].licht = l;
 // the light sources of the placed pieces of one flat (frame of the flat): where, and colour times strength

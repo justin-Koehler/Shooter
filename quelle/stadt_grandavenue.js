@@ -29,7 +29,7 @@ export const HAEUSER_GA = [
   { id: 'platten', P: zeile(41, 50.5, 13), y: rund(auf(45)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.6, 5.4] }, offen: true, farbe: '#a8443a', sims: '#22314f', familie: 1, sturz: 1 },
   { id: 'lokal', P: [ave(50.5), ...ECKE_RUND, [-143.2, 27], ave(50.5, 13)], y: 4.1, n: 2, seiten: [lad, lad, lad, lad, lad, lad, lad, wa, wa], tuer: { 3: [0.02, 1.4] }, offen: true, farbe: '#d06a48', sims: '#2a5a5a', familie: 0, sturz: 2 },
   { id: 'greenhouse', P: sued(-139.4, -131), y: 2.8, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.3, 4.8] }, farbe: '#e8c9a4', sims: '#2f6a58', familie: 3, sturz: 2, offen: true },
-  { id: 'baecker', P: sued(-131, -121.5), y: 1.85, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#c8745a', sims: '#1f5a78', familie: 2, sturz: 0, laden: 'cafe', erker: 1 },
+  { id: 'ironworks', P: sued(-131, -121.5), y: 1.85, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#b0604a', sims: '#33353c', familie: 2, sturz: 0, offen: true, erker: 1 },
   { id: 'spielzeug', P: sued(-121.5, -112), y: 1.15, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#8fa8a0', sims: '#8a3a5a', familie: 0, sturz: 3, laden: 'buch' },
   { id: 'diner', P: [[-112, 27], [-99, 27], [-99, 14], [-112, 14]], y: 0.62, n: 3, seiten: [lad, lad, wa, hof], tuer: { 0: [8.9, 10.7] }, farbe: '#d98a62', sims: '#176a70', familie: 1, sturz: 1, laden: 'cafe' },
   { id: 'spaetschicht', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3], 2: [1.6, 2.8] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, offen: true },

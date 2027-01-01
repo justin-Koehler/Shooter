@@ -76,6 +76,7 @@ export class Leben {
     this.frei = frei; this.r = r; this.uhr = 0; this.gemerkt = {}; this.W = wege; this.treffUhr = 0;
     this.autos = []; this.tueren = () => []; this.notruf = null; this.andere = () => []; this.opfer = null;   // opfer(v): somebody was hit (wanted level, reputation)   // set by unterwegs.js: the traffic, open train doors, a call to the police
     this.zeit = 'tag';
+    this.evakuiert = false;                                        // highest wanted levels (stadtalarm.js): everybody gets indoors
     this.ruf = 0;                                                  // the hero's name in town: -1 feared … 1 loved (for the reputation system)
     this.v = rollen().slice(0, wege ? Math.min(fest, n) : n).map((q, i) => {
       const a = q.weg ? { x: q.weg[i % q.weg.length][0], z: q.weg[i % q.weg.length][1], w: 0 } : q.orte[0];
@@ -206,6 +207,8 @@ export class Leben {
       if (v.unterwegs && v.az === 'geht' && wartetAuf(v)) { this._dreh(v, Math.atan2(v.partner.x - v.x, v.partner.z - v.z), dt); v.az = 'steht'; continue; }
       if (v.unterwegs && v.az === 'steht') v.az = 'geht';
       v.t -= dt;
+      if (this.evakuiert) { if (this._rein(v, dt)) continue; }
+      else if (v.eil) this._raus(v);
       if (v.unterwegs) { this._unterwegs(v, dt, held); continue; }
       if (v.weg) { if (v.t <= 0) { v.weg = false; v.x = EINGANG[0]; v.z = EINGANG[1]; v.az = 'zurueck'; } continue; }
       const nah = held && Math.hypot(held.x - v.x, held.z - v.z) < VOLK.schau;
@@ -228,6 +231,21 @@ export class Leben {
         else { v.az = q.tut; this._dreh(v, o.w, dt); }
       }
     }
+  }
+  // evacuation: run to the nearest door and stay behind it; true: nothing else to do for this one
+  _rein(v, dt) {
+    if (v.weg) { v.t = Math.max(v.t, 1 + (v.nr % 9) * 2); return true; }
+    const T = (this.tueren_ ||= this.W ? this.ziele.filter((z) => z.tut === 'laden' || z.tut === 'ubahn') : []);
+    let z = null, d = Infinity; for (const q of T) { const e = Math.hypot(q.x - v.x, q.z - v.z); if (e < d) { d = e; z = q; } }
+    if (!v.unterwegs || !z) {   // those with a fixed place: straight to the door, or gone if that is far
+      v.eil = true; v.az = 'flieht'; if (!z || d > 25 || this._geh(v, z.x, z.z, VOLK.rennen, dt)) v.weg = true; return true;
+    }
+    if (!v.eil) { v.eil = true; v.partner = null; v.macht = null; v.schaut = 0; this._los(v, { ...z, wer: null, tut: 'laden' }); }   // a copy: many may use one door
+    return false;
+  }
+  _raus(v) {
+    v.eil = false; if (v.unterwegs) { if (!v.weg) this._los(v, this._waehle(v)); return; }
+    const o = v.rolle.orte?.[0] || (v.rolle.weg && { x: v.rolle.weg[v.i][0], z: v.rolle.weg[v.i][1] }); if (v.weg && o) { v.x = o.x; v.z = o.z; v.weg = false; v.az = 'zurueck'; }
   }
   // to the one lying there, kneel, help them up
   _hilf(v, dt) {
@@ -265,7 +283,7 @@ export class Leben {
     }
     // at the kerb: look first
     if (p.quer && !v.drueber) { if (v.wartet < 6 && this._kommt((v.x + p.x) / 2, (v.z + p.z) / 2)) { v.wartet += dt; v.az = 'wartet'; this._dreh(v, Math.atan2(p.x - v.x, p.z - v.z), dt); return; } v.drueber = true; v.wartet = 0; }
-    v.az = 'geht'; const s = (v.hinkt > 0 ? 0.55 : v.tempo) * (this.regen ? 1.35 : 1) * (p.quer ? 1.25 : 1) * (v.route.length === 1 ? Math.max(0.4, Math.min(1, d / 0.9)) : 1);   // slows down at the goal
+    v.az = 'geht'; const s = (v.hinkt > 0 ? 0.55 : v.eil ? VOLK.rennen : v.tempo) * (this.regen ? 1.35 : 1) * (p.quer ? 1.25 : 1) * (v.route.length === 1 ? Math.max(0.4, Math.min(1, d / 0.9)) : 1);   // slows down at the goal
     if (p.y !== undefined) { const t = Math.min(d, s * dt); v.y = (v.y ?? this.boden(v.x, v.z)) + (p.y - (v.y ?? this.boden(v.x, v.z))) * t / d; this._direkt(v, p, t, dt); return; }
     // round small things in the way; whoever is stuck for good slips past
     if (v.steck > 1.2 || (this._geh(v, p.x, p.z, s, dt) && d >= 0.3)) { v.steck += dt; this._direkt(v, p, Math.min(d, s * dt), dt); if (v.steck > 2.4) v.steck = 0; }
@@ -362,7 +380,7 @@ export class Volk {
     const anzahl = ANZAHL[n] || ANZAHL.hoch, da = this.wege ? anzahl : Math.min(anzahl, rollen().length); if (this.leben && this.leben.v.length === da) return;
     const alt = this.leben;
     this.leben = new Leben(anzahl, this.frei, zufall(31), this.wege, FEST[n] || FEST.hoch); this.leben.boden = this.boden;
-    if (alt) for (const k of ['autos', 'tueren', 'notruf', 'andere', 'opfer', 'ruf', 'zeit', 'regen']) this.leben[k] = alt[k];
+    if (alt) for (const k of ['autos', 'tueren', 'notruf', 'andere', 'opfer', 'ruf', 'zeit', 'regen', 'evakuiert']) this.leben[k] = alt[k];
     // the figures are only posed here; schritt() draws them as instances
     const looks = AUSSEHEN[n] || AUSSEHEN.hoch;
     this.figuren = this.leben.v.map((v) => { const i = v.kind ? [0, 1, 2, 4][v.nr % 4] : v.nr % looks, g = figurNetz(FARBEN[i % FARBEN.length], this.leute, null, v.unterwegs ? i : GESICHT[v.rolle.tut] ?? i, null, { fein: !!NAHKOPF[n], menge: true });
@@ -396,7 +414,7 @@ export class Volk {
       const g = this.figuren[i], u = g.userData;
       if (v.weg || v.fort || (held && Math.hypot(held.x - v.x, held.z - v.z) >= this.sicht)) return;
       if (auge) { _weg.set(v.x - auge.x, 0, v.z - auge.z); if (_weg.x * auge.dx + _weg.z * auge.dz < -0.3 * _weg.length() && _weg.length() > 8) return; }
-      const sitzt = v.az === 'sitzen', az = this._zeigt(v), tief = HOCKT.has(az), rennt = v.az === 'flieht';
+      const sitzt = v.az === 'sitzen', az = this._zeigt(v), tief = HOCKT.has(az), rennt = v.az === 'flieht' || (v.eil && v.az === 'geht');
       // who sits is on the bench: the ground is the one in front of it
       const vor = sitzt ? 0.9 : 0;
       u.sitz = (u.sitz ?? +sitzt) + (sitzt - (u.sitz ?? +sitzt)) * Math.min(1, dt * 6);   // sits down and gets up, no jump
