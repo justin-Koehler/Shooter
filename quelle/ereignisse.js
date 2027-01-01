@@ -6,8 +6,14 @@
 //   leuteWeg   { i }                          led away for good: gone
 //   evakuieren { nach:[x,z] }                 the civilians walk away from the monument
 //   kasten     { id, zustand, art, x, z }     the switch boxes of an escort step (kampagne.js, step 'begleite')
+//   elias                                     Elias behind the gate on the station stairs (Lockdown)
+//   gitter     { dauer }                      he hauls the gate down in dauer seconds (0: shut)
+//   klopfen    { zahl, rohr }                 one or two knocks, on a door or on a pipe below
+//   stille     { dauer }                      the world steps back
 import * as THREE from 'three';
 import { figurNetz, technikerNetz } from './leute.js';
+import { klopfen } from './klopfklang.js';
+import { STATION } from './brooklynuntenplan.js';
 
 const MAENTEL = [0xb8402e, 0x2f6fb0, 0x3a8a4a, 0xc89020, 0x7a4aa0];   // coats of the crouching civilians
 const KASTEN_GRAU = new THREE.MeshStandardMaterial({ color: 0x5c6670, roughness: 0.6, metalness: 0.4 });
@@ -45,6 +51,22 @@ function wirkungNetz(art, gier) {
   return g;
 }
 
+// The gate across the head of the station stairs: bars one can look through, hanging from a frame
+const GITTER_H = 2.3;
+function gitterNetz() {
+  const g = new THREE.Group(), blatt = new THREE.Group(), b = STATION.x1 - STATION.x0;
+  const eisen = new THREE.MeshStandardMaterial({ color: 0x3b4350, roughness: 0.55, metalness: 0.5 }), gelb = new THREE.MeshStandardMaterial({ color: 0xd99a2b, roughness: 0.7 });
+  const kasten = (w, h, d, x, y, m, wo) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, 0); k.castShadow = true; wo.add(k); return k; };
+  for (let x = -b / 2 + 0.2; x < b / 2; x += 0.24) kasten(0.035, GITTER_H, 0.035, x, GITTER_H / 2, eisen, blatt);
+  for (const y of [1.25, GITTER_H]) kasten(b - 0.1, 0.07, 0.06, 0, y, eisen, blatt);
+  kasten(b - 0.1, 0.14, 0.08, 0, 0.07, gelb, blatt);
+  for (const s of [-1, 1]) kasten(0.14, GITTER_H + 0.35, 0.16, s * (b / 2 - 0.05), (GITTER_H + 0.35) / 2, eisen, g);
+  kasten(b + 0.1, 0.32, 0.22, 0, GITTER_H + 0.5, eisen, g);
+  g.add(blatt); g.userData = { blatt };
+  g.position.set((STATION.x0 + STATION.x1) / 2, 0.14, STATION.z1 - 0.15);
+  return g;
+}
+
 // health bar of the escorted figure: two sprites that keep their size on screen; the front one grows from the left edge
 function lebensBalken() {
   const g = new THREE.Group(), breite = 0.075, hoch = 0.011;
@@ -58,7 +80,7 @@ function lebensBalken() {
 }
 
 export class Ereignisse {
-  constructor(w) { this.w = w; this.netze = []; this.kaesten = []; this.leute = []; this.zeit = 0; }
+  constructor(w) { this.w = w; this.netze = []; this.kaesten = []; this.leute = []; this.klopfer = []; this.zeit = 0; }
 
   // weich (a mission was completed): people being led away stay and walk on – nobody vanishes in view
   leeren(weich = false) {
@@ -66,7 +88,7 @@ export class Ereignisse {
     const leuteBleibt = this.leute.filter((f) => bleibt.has(f));
     for (const n of this.netze) { if (!bleibt.has(n)) this.w.scene.remove(n); }
     for (const b of this.kaesten) b.aus = true;
-    this.netze.length = 0; this.kaesten.length = 0; this.leute.length = 0; this.kastenListe = null; this.tech = null;
+    this.netze.length = 0; this.kaesten.length = 0; this.leute.length = 0; this.kastenListe = null; this.tech = null; this.elias = null; this.gitter = null; this.klopfer = [];
     if (weich) { this.netze.push(...bleibt); this.leute.push(...leuteBleibt); }
   }
 
@@ -96,7 +118,7 @@ export class Ereignisse {
     const sw = o.laeuft ? Math.sin(T.ph) * 0.6 : 0;
     u.stelle(o, sw, this.zeit);   // walks; ducks with an arm over the helmet when robots are close; kneels and works at the gate
   }
-  _kasten(x, z, r, h) { const b = { x0: x - r, x1: x + r, z0: z - r, z1: z + r, y0: 0, y1: h }; this.w.raum.dazu(b); this.kaesten.push(b); return b; }
+  _box(x0, x1, z0, z1, h) { const b = { x0, x1, z0, z1, y0: 0, y1: h, gitter: true }; this.w.raum.dazu(b); return b; }
 
   starte(e) {
     const W = this.w;
@@ -111,6 +133,24 @@ export class Ereignisse {
         f.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); this.leute.push(f);
       }
       this.leute.push(...bleiben);
+    } else if (e.was === 'elias') {
+      if (this.elias) return;
+      // Elias Bennett as a person (no armour: Ballast is hidden): a big man in a dark transit coat, on the stairs behind the gate
+      const mann = (farbe, i, x, y, z) => { const f = this._netz(figurNetz(farbe, W.leute, null, i, null, { fein: true })); f.position.set(x, y, z); return f; };
+      const g = this.gitter = { netz: this._netz(gitterNetz()), auf: 1, dauer: 0, zu: false };
+      this.elias = mann(0x24365c, 1, 29.2, -0.32, 24.15); this.elias.scale.set(1.14, 1.08, 1.14);
+      mann(0xb8402e, 2, 27.9, -1.5, 22.3); mann(0x3a8a4a, 5, 30.4, -1.75, 21.8);   // two of those he let in
+      g.netz.userData.blatt.position.y = GITTER_H;
+    } else if (e.was === 'gitter') {
+      const g = this.gitter;
+      if (!g) return;
+      g.dauer = e.dauer || 0;
+      if (!g.dauer) g.auf = 0;
+    } else if (e.was === 'klopfen') {
+      for (let i = 0; i < (e.zahl || 2); i++) this.klopfer.push({ t: 0.2 + i * 0.55, nr: i + 1, rohr: !!e.rohr });
+      if (W.sag) W.sag('', e.zahl === 1 ? '*knock*' : '*knock, knock*');
+    } else if (e.was === 'stille') {
+      if (W.klang && W.klang.absenken) W.klang.absenken(e.dauer || 3);
     } else if (e.was === 'kasten') {
       // Oskar's switch boxes: aus (new), an (switched: the effect appears), weg (the other of the pair goes dark)
       const K = this.kastenListe || (this.kastenListe = new Map());
@@ -145,6 +185,19 @@ export class Ereignisse {
 
   schritt(dt) {
     this.zeit += dt;
+    for (const k of this.klopfer) if ((k.t -= dt) <= 0 && this.w.klang) klopfen(this.w.klang, k.nr, k.rohr);
+    this.klopfer = this.klopfer.filter((k) => k.t > 0);
+    const g = this.gitter;
+    if (g) {
+      if (g.dauer) g.auf = Math.max(0, g.auf - dt / g.dauer);
+      g.netz.userData.blatt.position.y = g.auf * GITTER_H;
+      // he hauls with both arms above his head while it is still coming down
+      const zieht = g.dauer && g.auf > 0, ruck = zieht ? Math.sin(this.zeit * 5) * 0.25 : 0;
+      for (const n of ['arm_l', 'arm_r']) { const a = this.elias.getObjectByName(n); if (a) a.rotation.x = zieht ? 2.5 + ruck : 0.1; }
+      // shut: solid, unless the player is still down the stairs
+      const k = this.w.spieler && this.w.spieler.k;
+      if (!g.zu && g.auf === 0 && k && (k.z > STATION.z1 + 0.4 || k.x > STATION.x1 + 0.4 || k.x < STATION.x0 - 0.4)) { g.zu = true; this.kaesten.push(this._box(STATION.x0, STATION.x1, STATION.z1 - 0.25, STATION.z1 - 0.05, GITTER_H)); }
+    }
     // people being led away walk with their escort; freed ones run back and crouch again
     for (const f of this.leute) {
       const u = f.userData, z = u.fort;

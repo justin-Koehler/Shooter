@@ -72,8 +72,9 @@ ROLLEN = {
     'helios':   ('A polished American spokesman in a television commercial, a man in his forties. Warm, smooth, optimistic, measured.', FUNK),
 }
 # speakers without a voice of their own: the radio in Fire Station 9 is METRO 9, so the anchor reads it
-VORLAGE = {'radio': 'reyes'}
+VORLAGE = {'radio': 'reyes', 'bennett': 'ballast'}
 ROLLEN['radio'] = ROLLEN['reyes']
+ROLLEN['bennett'] = ROLLEN['ballast']
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
 
 

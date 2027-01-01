@@ -24,7 +24,7 @@ export const OFFEN_SPRECHER = {
 const LS = LOCKDOWN.schritte, ab = LS.findIndex((d) => d.typ === 'kampf' && d.aufstellung && d.aufstellung.some((a) => a[0] === 'drifter'));
 export const AUSNAHME = {
   ...LOCKDOWN, id: 'ausnahme', nummer: 3, unter: 'Brooklyn · sealed off', start: [22, 33], blick: [6, 34], himmel: 'invasion', schluss: 'Lockdown complete',
-  schritte: [LS[0], { typ: 'funk', wer: 'voss', text: 'Keller. Voss. Those units at your station broke protocol. I pulled them back.', ziel: 'Answer the radio' },
+  schritte: [LS[0], { typ: 'funk', wer: 'voss', text: 'Your first day, Keller. What did I tell you? Funke, raus da.', ziel: 'Answer the radio' }, { typ: 'funk', wer: 'voss', text: 'Keller. Voss. Those units at your station broke protocol. I pulled them back.', ziel: 'Answer the radio' },
     { typ: 'funk', wer: 'funke', text: 'They were herding people onto a train, Chief.', ziel: 'Answer the radio' },
     { typ: 'funk', wer: 'voss', text: 'You still call me Chief. Your squad holds a bodega on Fulton. Hollow only. Do that and your people stay safe.', ziel: 'Report to Fulton Avenue' }, { typ: 'sicher' }, ...LS.slice(ab)],
 };
