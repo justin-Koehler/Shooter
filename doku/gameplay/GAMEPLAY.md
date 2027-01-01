@@ -51,7 +51,7 @@ Sieben Kontakte an ihren Ecken (Justin, 31.12.): Moth, Rook, Mint, June, Bishop,
 
 ## Raubzug: Dead Freight
 
-Heist 03, bei Moth, sobald Heavy Metal erledigt ist. Mint verkauft den Fahrplan und hilft auf eine von zwei Arten. Auf dem Bahnsteig von Station 9 aufspringen; der Zug fährt auf Line A (Fahrgastzüge ruhen so lange). Drei Wagen mit Wachen, dann die Tresorkiste (Funke doppelt schnell), dann das Bremsrad an der Lok (Chalk doppelt schnell) gegen drei Drohnen. Der Zug rollt in Station 9 ein (die Runde um die Stadt liegt hinter einer Abblende), danach AEGIS abschütteln und entscheiden. Wer vom Zug fällt, beginnt am Bahnsteig neu. Zahlen in `quelle/gueterzug.js`. Geschichte, Wagen und die zwei kleineren Auszahlungen sind Vorschläge.
+Heist 03, bei Moth, sobald Heavy Metal erledigt ist. Mint verkauft den Fahrplan und hilft auf eine von zwei Arten. Auf dem Bahnsteig von Station 9 aufspringen; der Zug fährt auf Line A (Fahrgastzüge ruhen so lange). Drei Wagen mit Wachen, dann die Tresorkiste (Funke doppelt schnell), dann das Bremsrad an der Lok (Chalk doppelt schnell) gegen drei Drohnen. Der Zug rollt in Station 9 ein (die Runde um die Stadt liegt hinter einer Abblende), danach AEGIS abschütteln und entscheiden. Wer vom Zug fällt, beginnt am Bahnsteig neu. Zahlen in `quelle/gueterzug.js`, Wagen in `quelle/gueterbild.js` (gemalt wie die Stadt, Anstrich fest am Wagen), Ton in `quelle/gueterklang.js`. Geschichte, Wagen und die zwei kleineren Auszahlungen sind Vorschläge.
 
 ## Raubzug: Heavy Metal
 
