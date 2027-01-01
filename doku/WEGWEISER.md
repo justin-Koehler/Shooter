@@ -46,6 +46,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Umland hinter dem Kartenrand (Häuserreihen, Kirchen, Werke, Parks); Manhattan und Brücke | `quelle/umland.js`, `umland()` in `stadtbild.js`, `brooklynkulisse.js` | `art/ART_BIBLE.md` |
 | Stege, Brücken, Hofmauern, Terrassen; Umbau zur ikonischen Stadt | `quelle/stadt_form.js` | `world/ikonische-stadt-bestand.md` |
 | Kartenrand, Bauzaun, Baustellen | `quelle/stadt_rand.js` | `world/ikonische-stadt-bestand.md` |
+| Zweiter Weg auf den Bahnsteig (Mauer, Wartungssteg, Treppe; Wrack in der Mission) | `KLETTER` in `quelle/brooklynoben.js`, `wrack` in `erster_zug.js` | `vorgaben/erste-20-minuten.md` (Abschnitt 12) |
 | Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
 | Feuerwache 9 innen (Einrichtung, Licht, Möbelmaße) | `quelle/brooklynwacheinnen.js`, `raumlicht_wache.js`, `brooklynwacheplan.js` | `world/station-9.md` |
 | Chalks Hinterhof hinter Noras Kiosk (drei Wege, Mission 2, lose Dinge `HOF_DINGE`) | `quelle/stadt_hof.js`, `stadt_hof_bild.js`, Fluchtweg in `station9spiel.js` `_jagdWeg` | `missions/station9.md` |

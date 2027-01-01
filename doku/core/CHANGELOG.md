@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Kletterweg und Gesten zum Spielanfang** (Justin, 01.01.): zweiter Weg auf den Bahnsteig über Wrack, Mauer, Wartungssteg und Wartungstreppe; in der Schlussszene nimmt die Mutter ihre Tochter in die Arme, Jonas schaut zur Hochbahn, auf sein Funkgerät und spricht hinein. Mutter und Mädchen sind jetzt eine Frau und eine junge Figur (vorher Bauarbeiter und alter Mensch).
 - **Zaun, Zug, Schluss** (01.01., erste 20 Minuten, Abschnitte 11 bis 13): Mutter und Tochter am Sicherheitszaun, Voss am Funk, mehrere Wege zum Mädchen; der Zugkampf endet mit Gespräch, Last und zweimal Klopfen und einem Drohnenscan; Abschlussszene mit Titel, danach die freie Stadt. Die alten Zeilen zur Rückblende auf Mia und der Feuergefecht-Schritt am Zaun sind entfallen. Ungehört.
 - **Second Alarm, drei weitere Einsätze** (Justin, 31.12.): Explosion im HELIOS-Büro, gerissene Stromleitung an der Hochbahn, eingeklemmter Hund. Der gerettete Fahrer und der Mensch aus der Werkstatt geben bei Pixel & Pappe und RESTWERT 15 % Nachlass. Am Einsatzort hört man Feuer, Klopfen, Strom und Bellen.
 - **Gröbere Grand Avenue und Menschen auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel sind Kästen ohne Fasen, runde Dinge haben weniger Ecken, Körper der Bewohner sind gröber (Gesichter bleiben). Mittel und Hoch wie bisher.

@@ -31,6 +31,7 @@ export const ART = {
   voll(f, t) { f.k(t.u0, t.u1, t.y0, t.y1, t.v0, t.v1, F(TUERKIS), S.lack, '', 0.03); for (const s of [t.v0 - 0.03, t.v1]) f.k(t.u0 + 0.14, t.u1 - 0.14, t.y0 + 0.18, t.y1 - 0.16, s, s + 0.03, F('#17858a'), S.lack, 'u'); f.k(t.u0 - 0.03, t.u1 + 0.03, t.y1, t.y1 + 0.07, t.v0 - 0.04, t.v1 + 0.04, F(GOLD), S.metall); },
   portal(f, t) { f.k(t.u0, t.u1, t.y0, t.y1, t.v0, t.v1, F(TUERKIS), S.lack, 'uo'); },
   pfosten(f, t) { f.k(t.u0, t.u1, 0, t.y1, t.v0, t.v1, F(t.F === teile().turm.F ? TUERKIS : EISEN, 1.1), S.lack, 'uo'); f.k(t.u0 - 0.12, t.u1 + 0.12, 0, BORD + 0.12, t.v0 - 0.12, t.v1 + 0.12, F('#b3a99c'), S.beton, 'u'); },
+  mauer(f, t) { f.k(t.u0, t.u1, 0, t.y1 - 0.12, t.v0, t.v1, F('#a9503f'), S.ziegel, 'u'); f.k(t.u0 - 0.06, t.u1 + 0.06, t.y1 - 0.12, t.y1, t.v0 - 0.06, t.v1 + 0.06, F('#c0b5a6'), S.beton); },
   konsole(f, t) { for (const [u, y] of t.ys) { f.stab([u, y - 0.18, t.v1], [u, y - 0.18, t.v0], 0.11, F(EISEN, 1.1), S.lack); f.stab([u, y - 1.7, t.v1 + 0.08], [u, y - 0.2, t.v0 + 0.15], 0.1, F(EISEN, 1.1), S.lack); f.k(u - 0.14, u + 0.14, y - 1.95, y - 0.1, t.v1 + 0.04, t.v1 + 0.1, F(EISEN, 1.3), S.lack); } },
   sprengwerk(f, t) { for (const v of [t.v0 + 0.1, t.v1 - 0.1]) { f.stab([t.u0, t.ya - 1.9, v], [(t.u0 + t.u1) / 2, (t.ya + t.yb) / 2 - 0.35, v], 0.1, F(EISEN, 1.1), S.lack); f.stab([t.u1, t.yb - 2.1, v], [(t.u0 + t.u1) / 2, (t.ya + t.yb) / 2 - 0.35, v], 0.1, F(EISEN, 1.1), S.lack); } },
   tor(f, t, o) {   // signal gate: two leaves of steel lattice, three red lamps
