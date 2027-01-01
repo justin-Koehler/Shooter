@@ -165,6 +165,7 @@ def _werkstoff(art):
     c = T.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; r = T.nodes.new('ShaderNodeAttribute'); r.attribute_name = 'rau'; T.links.new(c.outputs[0], I['Base Color']); T.links.new(r.outputs['Fac'], I['Roughness'])
     I['Specular IOR Level'].default_value = dict(haut=.34, haar=.22, auge=.35, nass=.6).get(art, .5)
     if art == 'haut': I['Subsurface Weight'].default_value = .16; I['Subsurface Radius'].default_value = (.36, .12, .06); I['Subsurface Scale'].default_value = .9
+    if art == 'metall': I['Metallic'].default_value = .85
     if art == 'hornhaut':                                              # durchsichtig, schwache Spiegelung, gemalter Lichtpunkt leuchtet schwach
         N = T.nodes; t, g, e, a, b = (N.new('ShaderNode' + x) for x in ('BsdfTransparent', 'BsdfGlossy', 'Emission', 'MixShader', 'MixShader')); g.inputs['Roughness'].default_value = .05; a.inputs[0].default_value = .010
         T.links.new(c.outputs[0], e.inputs[0]); e.inputs[1].default_value = .85; T.links.new(t.outputs[0], a.inputs[1]); T.links.new(g.outputs[0], a.inputs[2]); T.links.new(c.outputs[1], b.inputs[0]); T.links.new(a.outputs[0], b.inputs[1]); T.links.new(e.outputs[0], b.inputs[2])
