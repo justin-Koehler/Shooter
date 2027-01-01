@@ -77,7 +77,7 @@ test('hand work: holding finishes, letting go loses, one at a time', () => {
 test('events: come on their own, the hurried ones run out only once you are there, never the same three in a row', () => {
   const w = fertig('first', 'sekunden'), E = new Einsaetze(() => 0.3), p = [0, 0]; assert.deepEqual(new Einsaetze().schritt(99, p, new OffeneWelt(), { an: true }), []);
   E.schritt(30, p, w, { an: false }); assert.equal(E.jetzt, null); const e = E.schritt(30, p, w, { an: true })[0].e; for (let i = 0; i < 100; i++) E.schritt(1, p, w, { an: true }); assert.ok(E.jetzt);
-  E.nimm(EINSAETZE.find((q) => q.id === 'wohnung')); assert.equal(E.schritt(0.1, [-182, -74], w, {})[0].typ, 'da'); let L = []; for (let i = 0; i < 95; i++) L.push(...E.schritt(1, [-182, -74], w, {})); assert.equal(L[0].typ, 'zeit'); assert.equal(E.jetzt, null); assert.ok(e);
+  E.nimm(EINSAETZE.find((q) => q.id === 'wohnung')); assert.equal(E.schritt(0.1, [-186, -79], w, {})[0].typ, 'da'); let L = []; for (let i = 0; i < 95; i++) L.push(...E.schritt(1, [-186, -79], w, {})); assert.equal(L[0].typ, 'zeit'); assert.equal(E.jetzt, null); assert.ok(e);
   const seen = []; for (let i = 0; i < 8; i++) { E.pause = 0; const n = E.schritt(1, p, w, { an: true })[0].e.id; assert.ok(!seen.slice(-3).includes(n)); seen.push(n); E.ende(); }
 });
 test('race, leash, bearing, wheel', () => {
