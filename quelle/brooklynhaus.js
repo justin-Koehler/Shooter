@@ -248,28 +248,22 @@ export function baueHaus(f, h, glas, schilder) {
   }); else seite(h.w, -h.d, Math.PI, h.w, !h.kulisse || sicht.includes('h'));
   if (sicht.includes('h')) f.in(h.w, 0, -h.d, Math.PI, () => feuertreppe(f, h.w * 0.35, 4.2, o));
   dach(f, h, o, r);
-  if (h.offen) bodegaInnen(f, h, r); if (h.durch && h.id !== 'musik') cafeInnen(f, h, r);   // the record shop: brooklynplatten.js
+  if (h.offen) bodegaInnen(f, h); if (h.durch && h.id !== 'musik') cafeInnen(f, h);   // the record shop: brooklynplatten.js
 }
 
-function cafeInnen(f, h, r) {
+// only the shell of the two rooms; what stands in them: stadt_brooklyn_innen.js
+function cafeInnen(f, h) {
   const w = h.w, d = h.d, dk = H0 - 0.35, C = cafe(h), wand = F('#4f7a70'), oben = F('#ead9b4');
   f.quad([0.4, 0.155, -0.4], [w - 0.4, 0.155, -0.4], [w - 0.4, 0.155, -d + 0.4], [0.4, 0.155, -d + 0.4], F('#9a6a42'), S.holz, [0, 1, 0]); f.quad([0.4, dk, -0.4], [w - 0.4, dk, -0.4], [w - 0.4, dk, -d + 0.4], [0.4, dk, -d + 0.4], F('#f0e2c0'), S.putz, [0, -1, 0]);
-  for (const [x, n] of [[0.4, 1], [w - 0.4, -1]]) { f.quad([x, 0, -d], [x, 0, 0], [x, 1.3, 0], [x, 1.3, -d], wand, S.lack, [n, 0, 0]); f.quad([x, 1.3, -d], [x, 1.3, 0], [x, dk, 0], [x, dk, -d], oben, S.putz, [n, 0, 0]); for (let z = -2; z > -d + 1.5; z -= 2.6) f.k(n > 0 ? x : x - 0.04, n > 0 ? x + 0.04 : x, 1.7, 2.6, z - 0.7, z, F(['#c8502e', '#e2a63a', '#3f8f92', '#8f3fa0'][r() * 4 | 0]), S.putz); }
+  for (const [x, n] of [[0.4, 1], [w - 0.4, -1]]) { f.quad([x, 0, -d], [x, 0, 0], [x, 1.3, 0], [x, 1.3, -d], wand, S.lack, [n, 0, 0]); f.quad([x, 1.3, -d], [x, 1.3, 0], [x, dk, 0], [x, dk, -d], oben, S.putz, [n, 0, 0]); }
   f.wand(w - 0.4, 0, dk, [[...C.hinten, 0, 2.6]], oben, S.putz, -d + 0.4, 0.4); f.in(w, 0, -0.4, Math.PI, () => f.wand(w, 0, dk, [[w - C.tuer[1], w - C.tuer[0], 0, 2.8], [0.9, w - (w * 0.44 + 2.4), 0.65, 3.05], [w - (w * 0.44 - 0.7), w - 0.9, 0.65, 3.05]], oben, S.putz));
-  const [t0, t1, z0, z1] = C.theke; f.k(t0, t1, 0.15, 1.05, z0, z1, F('#6a3f28'), S.holz, '', 0.03); f.k(t0 - 0.08, t1 + 0.08, 1.05, 1.13, z0 - 0.08, z1 + 0.08, F('#e6dccb'), S.stein, '', 0.02); f.k(t0 + 0.4, t0 + 1.3, 1.13, 1.7, z0 + 0.1, z1 - 0.15, F('#b9bfc2'), S.metall, '', 0.06); f.k(t1 - 1.3, t1 - 0.1, 1.13, 1.5, z0 + 0.15, z1 - 0.1, F('#9fc4cc'), S.glas); waren(f, 0.6, 4.4, 1.2, 3.1, -d + 0.45, r, 0.4); f.k(0.8, 4.2, 2.5, 3.4, z1 - 0.1, z1 - 0.04, F('#22282a'), S.putz); for (let i = 0; i < 6; i++) f.k(1 + (i % 2) * 1.7, 2.3 + (i % 2) * 1.6, 2.65 + (i >> 1) * 0.24, 2.72 + (i >> 1) * 0.24, z1 - 0.04, z1 - 0.03, F('#efe6d2'), S.putz);
-  for (const [x, z] of C.tische) { f.zyl(x, z, 0.15, 0.86, 0.05, 0.05, 8, F(EISEN), S.metall); f.zyl(x, z, 0.86, 0.91, 0.42, 0.42, 16, F('#c99a62'), S.holz, 'ou'); f.zyl(x + 0.12, z, 0.91, 1.0, 0.05, 0.06, 8, F('#f2ede0'), S.stoff); for (const s of [-1, 1]) { f.k(x + s * 0.75 - 0.2, x + s * 0.75 + 0.2, 0.58, 0.63, z - 0.2, z + 0.2, F('#b5402a'), S.stoff, '', 0.02); for (const u of [-0.16, 0.16]) for (const v of [-0.16, 0.16]) f.stab([x + s * 0.75 + u, 0.15, z + v], [x + s * 0.75 + u, 0.58, z + v], 0.03, F(EISEN), S.metall); } f.stab([x, dk, z], [x, 2.5, z], 0.02, F(EISEN), S.metall); f.zyl(x, z, 2.3, 2.52, 0.24, 0.05, 12, F('#d9a21f'), S.lack, ''); f.kugel(x, 2.33, z, 0.09, 8, F('#fff0cc'), S.leucht); }
 }
 
-function bodegaInnen(f, h, r) {
+function bodegaInnen(f, h) {
   const w = h.w, d = h.d, dk = H0 - 0.35, hell = F('#e9cf9c');
   f.quad([0.4, 0.155, -0.4], [w - 0.4, 0.155, -0.4], [w - 0.4, 0.155, -d + 0.4], [0.4, 0.155, -d + 0.4], F('#b98d5c'), S.holz, [0, 1, 0]);
   f.quad([0.4, dk, -0.4], [w - 0.4, dk, -0.4], [w - 0.4, dk, -d + 0.4], [0.4, dk, -d + 0.4], F('#f0e2c0'), S.putz, [0, -1, 0]);
   f.quad([0.4, 0, -d], [0.4, 0, 0], [0.4, dk, 0], [0.4, dk, -d], hell, S.putz, [1, 0, 0]); f.quad([w - 0.4, 0, -d], [w - 0.4, 0, 0], [w - 0.4, dk, 0], [w - 0.4, dk, -d], hell, S.putz, [-1, 0, 0]);
   const [a, b] = BODEGA.hinten; f.wand(w - 0.4, 0, dk, [[a, b, 0, 2.6]], hell, S.putz, -d + 0.4, 0.4);
   f.in(w, 0, -0.4, Math.PI, () => f.wand(w, 0, dk, [[w - 8, w - 6.2, 0, 2.8], [w - 5.6, w - 1, 0.65, 3.05], [1, 5.4, 0.65, 3.05]], hell, S.putz));
-  for (const [x, z] of [[3.2, -2.5], [7, -2.5], [11, -5.4], [7, -8], [3.2, -7]]) { f.k(x - 0.9, x + 0.9, dk - 0.12, dk - 0.05, z - 0.12, z + 0.12, F('#fff0cc'), S.leucht); f.k(x - 1, x + 1, dk - 0.05, dk, z - 0.18, z + 0.18, F('#c9c9c0'), S.lack); }
-  f.k(1.2, 5.2, 0.15, 1.05, -4.4, -3.6, F('#7a2f26'), S.lack, '', 0.03); f.k(1.1, 5.3, 1.05, 1.15, -4.5, -3.5, F('#d8b27a'), S.holz, '', 0.02); f.k(1.6, 2.1, 1.15, 1.5, -4.2, -3.8, F('#2c2f33'), S.lack, '', 0.03);
-  waren(f, 1.0, 5.6, 0.3, 3.2, -d + 0.45, r, 0.4); waren(f, 1.2, 5.2, 0.2, 1.6, -9.0, r, 0.4); f.in(0, 0, -18, 0, () => 0);
-  for (const z of [-4.2, -7.6]) { waren(f, 9.0, 12.6, 0.2, 1.6, z + 0.4, r, 0.4); f.k(9, 12.6, 0.15, 1.7, z + 0.36, z + 0.4, F('#7a5232'), S.holz); f.in(12.6, 0, z + 0.4, Math.PI, () => waren(f, 0, 3.6, 0.2, 1.6, 0, r, 0.4)); }
-  waren(f, 1.05, 5.55, 0.66, 1.5, -0.95, r, 0.45); waren(f, 8.65, 12.95, 0.66, 1.5, -0.95, r, 0.45);
 }

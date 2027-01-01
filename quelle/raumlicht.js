@@ -2,6 +2,7 @@
 // street, but sun through the shop windows (with the shadows of awning, mullions and furniture), lamps, cold fridges, soft corners
 // and painted floor, walls and ceiling. Follows the time of day (uFenster) and the rain (uRegen). Frame of the room as in
 // stadt_laeden_innen.js: x along the front, z < 0 inwards, y 0 = floor. Another room: one more entry in RAEUME.
+import { CAFE_R, SCHRAEG, SCHRAEG_BIS, HAUS_CAFE, HAUS_BODEGA, DECKE_B, MOEBEL_B, LAMPEN_CAFE, LAMPEN_BODEGA } from './stadt_brooklyn_raeume.js';
 import { HAUS_GA, lokalGA, DECKE as DECKE_GA } from './stadt_grandavenue.js';
 import { WOHNUNGEN } from './wohnung.js';
 import { MOEBEL_LAEDEN } from './stadt_laeden.js';
@@ -164,6 +165,32 @@ export const LAMPEN_FORMA = [   // [x, y, z, colour, strength]: stadt_forma_inne
   [1.55, 1.85, -4.1, [1.0, 0.72, 0.42], 1.0], [2.0, 2.35, -7.25, [1.0, 0.74, 0.44], 1.5, 0.15], [6.1, 2.9, -5.5, [1.0, 0.85, 0.62], 1.6, 0.7], [7.7, 1.15, -4.0, [1.0, 0.66, 0.36], 0.6],
   [6.0, 2.7, -10.2, [1.0, 0.72, 0.42], 1.0], [7.2, 2.3, -11.1, [1.0, 0.68, 0.38], 0.9], [4.7, 3.05, -9.4, [1.0, 0.76, 0.46], 1.4, 0.2], [4.3, 3.35, -2.6, [1.0, 0.86, 0.66], 1.1], [4.3, 3.35, -8.4, [1.0, 0.86, 0.66], 1.0],
 ];
+// the record shop's walls where they reach into the café (side slanting, its back behind it)
+const NACHBAR = `( p.x > ${SCHRAEG(0) - 0.015} + ${SCHRAEG(1) - SCHRAEG(0)} * p.z && p.z > ${SCHRAEG_BIS - 1.0} && p.z < -0.42 )`;
+// Brick & Bean: dark boards, brick behind the roaster's side, petrol boards under warm plaster, dark beams
+const ANSTRICH_CAFE = (r) => ({
+  boden: BODEN_DIELEN(r, ...r.weg),
+  decke: `c *= 0.72 + 0.12 * step( 0.5, fract( p.x / 0.32 ) ) + 0.2 * rrausch( p.xz * 2.0 );`,
+  wand: `( p.x < 0.42 || p.x > ${z(CAFE_R - 0.02)} || p.z < -13.58 || p.z > -0.42 || ${NACHBAR} )`,
+  waende: `
+      if ( p.x > ${z(CAFE_R - 0.02)} || ${NACHBAR} || ( p.z < -13.58 && p.x > 7.2 ) ) {   // old brick
+        vec2 t = vec2( q.x / 0.24, q.y / 0.08 ); t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = fract( t ); float fuge = smoothstep( 0.0, 0.07, f.x ) * smoothstep( 0.0, 0.16, f.y );
+        c = mix( vec3( 0.34, 0.24, 0.18 ), vec3( 0.46, 0.16, 0.09 ) * ( 0.65 + 0.7 * rzahl( floor( t ) ) ), fuge ); c *= 1.0 - 0.2 * smoothstep( 2.6, 3.8, p.y ) * rrausch( q * vec2( 3.0, 0.6 ) ); }
+      else if ( p.y > 1.04 ) { c = vec3( 0.78, 0.6, 0.38 ) * ( 0.9 + 0.18 * rrausch( q * 1.4 ) ) - 0.05 * smoothstep( 0.6, 0.8, rrausch( q * 0.8 + 3.0 ) ); }   // warm plaster
+      else { float f = fract( q.x / 0.15 ); c = vec3( 0.04, 0.17, 0.16 ) * mix( 0.5, 1.0, smoothstep( 0.0, 0.09, f ) ) * ( 0.85 + 0.3 * rrausch( vec2( q.x * 30.0, q.y * 1.5 ) ) ); glanz = 0.25; }   // petrol boards`,
+});
+// the bodega: little square tiles in cream and green, white tiles halfway up, sunny yellow above
+const ANSTRICH_BODEGA = () => ({
+  boden: `vec2 t = p.xz / 0.3, f = fract( t ); float k = mod( floor( t.x ) + floor( t.y ), 2.0 ), fuge = smoothstep( 0.0, 0.03, f.x ) * smoothstep( 0.0, 0.03, f.y );
+      c = mix( vec3( 0.12, 0.09, 0.07 ), mix( vec3( 0.62, 0.52, 0.36 ), vec3( 0.05, 0.2, 0.16 ), k ) * ( 0.85 + 0.25 * rzahl( floor( t ) ) ), fuge ); c *= 1.0 - 0.35 * smoothstep( 0.55, 0.8, rrausch( p.xz * 4.0 ) ) * rrausch( p.xz * 0.9 ); glanz = 0.4 * fuge;`,
+  decke: `vec2 f = fract( p.xz / 0.62 ) - 0.5; c *= 0.82 + 0.16 * step( max( abs( f.x ), abs( f.y ) ), 0.47 ) + 0.1 * rrausch( p.xz * 1.5 );`,
+  wand: `( p.x < 0.42 || p.x > 13.58 || p.z < -12.58 || p.z > -0.42 )`,
+  waende: `
+      if ( p.y < 1.25 ) { vec2 t = vec2( q.x / 0.2, q.y / 0.1 ); t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = fract( t ); float fuge = smoothstep( 0.0, 0.05, f.x ) * smoothstep( 0.0, 0.1, f.y );
+        c = mix( vec3( 0.28, 0.22, 0.17 ), vec3( 0.8, 0.76, 0.62 ) * ( 0.88 + 0.2 * rzahl( floor( t ) ) ), fuge ); if ( p.y > 1.15 ) c = vec3( 0.45, 0.07, 0.05 ); glanz = 0.6 * fuge; }
+      else { c = vec3( 0.82, 0.55, 0.2 ) * ( 0.9 + 0.18 * rrausch( q * 1.5 ) ); c *= 1.0 - 0.18 * smoothstep( 2.5, 3.8, p.y ) * rrausch( q * vec2( 3.0, 0.6 ) ); }`,
+});
+const feste = (m) => Object.values(m);
 // GREENHOUSE: terracotta tiles with moss in the joints, sage limewash over old white brick, and at the back right the sky behind
 // the iron glass arch (the mullions are geometry: stadt_greenhouse_innen.js).
 const ANSTRICH_GREENHOUSE = () => ({
@@ -244,7 +271,17 @@ export const RAEUME = [{
 }, engine(E.boden, E.decke, E.moebel, [[2.2, 3.2, -4.2, [1.0, 0.74, 0.44], 2.0], [5.8, 3.2, -4.2, [1.0, 0.74, 0.44], 1.8], [11.1, 3.2, -4.8, [1.0, 0.68, 0.36], 2.2], [6.1, 2.2, -8.8, [1.0, 0.7, 0.4], 1.0]], [E.lukeUnten],
   `c *= 0.86 + 0.24 * rrausch( p.xz * 1.3 ) - ( 0.45 - 0.45 * uRenoE.y ) * smoothstep( 0.52, 0.74, rrausch( p.xz * 0.8 + 7.0 ) ); c *= 1.0 + 0.2 * uRenoE.y;`),
 engine(E.boden + E.oben, E.deckeOben, E.oben_moebel, [[2.0, 2.35, -6.4, [1.0, 0.7, 0.4], 1.6], [6.3, 2.35, -5.8, [1.0, 0.7, 0.4], 1.8], [11.6, 2.35, -5.6, [1.0, 0.72, 0.42], 1.6]], E.luken,
-  `c *= 0.9 + 0.16 * rrausch( p.xz * vec2( 2.0, 14.0 ) ); c *= mix( vec3( 0.65, 0.62, 0.6 ), vec3( 1.2, 1.08, 0.9 ), uRenoE.y );`)];
+  `c *= 0.9 + 0.16 * rrausch( p.xz * vec2( 2.0, 14.0 ) ); c *= mix( vec3( 0.65, 0.62, 0.6 ), vec3( 1.2, 1.08, 0.9 ), uRenoE.y );`), {
+  h: HAUS_CAFE, decke: DECKE_B, anstrich: ANSTRICH_CAFE, markise: true, x: [0.38, CAFE_R + 0.02], z: [-13.62, -0.38], lampen: LAMPEN_CAFE,
+  schatten: [[0.08, 0.07, 0.15], [0.22, 0.17, 0.24]], himmel: [[0.02, 0.03, 0.07], [0.36, 0.32, 0.3]], sonne: [2.4, 1.5, 0.7],
+  fenster: [[0.9, HAUS_CAFE.w * 0.44 - 0.7, 0.5, 2.9], [HAUS_CAFE.w * 0.44 + 2.4, HAUS_CAFE.w - 0.9, 0.5, 2.9], [HAUS_CAFE.w * 0.44, HAUS_CAFE.w * 0.44 + 1.7, 0.0, 2.65]],
+  moebel: feste(MOEBEL_B.cafe), weg: [[6.1, -0.4], [3.2, -8.0]],
+}, {
+  h: HAUS_BODEGA, decke: DECKE_B, anstrich: ANSTRICH_BODEGA, markise: true, x: [0.38, 13.62], z: [-12.62, -0.38], lampen: LAMPEN_BODEGA, staub: 0.03,
+  schatten: [[0.1, 0.1, 0.18], [0.24, 0.22, 0.28]], himmel: [[0.02, 0.04, 0.08], [0.36, 0.36, 0.36]], sonne: [2.0, 1.4, 0.75],
+  fenster: [[1.0, 5.6, 0.5, 2.9], [8.6, 13.0, 0.5, 2.9], [6.2, 8.0, 0.0, 2.65]],
+  moebel: feste(MOEBEL_B.bodega), kalt: [5.5, 9.3, -11.9],
+}];
 
 const z = (v) => v.toFixed(4), v3 = (a) => `vec3( ${a.map(z).join(', ')} )`, v4 = (a) => `vec4( ${a.map(z).join(', ')} )`;
 function raum(r, i) {
