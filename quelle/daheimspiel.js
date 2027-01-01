@@ -5,6 +5,7 @@ import { WOHNUNGEN, stufe } from './wohnung.js';
 import { WARE, lagere } from './geld.js';
 import { METRO, NACHRICHT0 } from './offenplan.js';
 import { lokalGA } from './stadt_grandavenue.js';
+import { amTisch } from './fundbild.js';
 
 const BAHN_NAH = 45;   // metres: how far a train is still felt down here
 const zeile = (o, w, titel, text, aus = false) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${text}</small></span></button>`;
@@ -42,6 +43,7 @@ export class Daheim {
     if (!q) orte.push([w.klopfen, w.plan, () => this.oeffne('angebot'), 1.2]);
     else orte.push(['Rest', w.bett, () => this.o.oeffneSicher({ id: 'wohnung', name: w.name, text: 'Your own four walls.' }), w.bett[2]], ['Sit on the sofa', w.orte.sofa, () => this.sitze(), 0.7],
       ['Open the fridge', w.orte.kuehlschrank, () => this.oeffne('kuehlschrank'), 0.75], ['Open the wardrobe', w.orte.schrank, () => this.oeffne('schrank'), 0.65], ['Workbench', w.orte.werkbank, () => this.W.werk(), 0.65]);
+    if (q && amTisch(w, k) < 0.6) return { text: 'Your finds on the table', tu: () => this.W.tisch() };
     let best = null, nah = Infinity; for (const [text, p, tu, r] of orte) { const d = weg(p); if (d < r && d / r < nah) { nah = d / r; best = { text, tu }; } }
     return best;
   }

@@ -86,3 +86,17 @@ export const ANKAUF = [
   { id: 'prototyp', name: 'HELIOS Prototype', preis: 650 },
   { id: 'goldbarren', name: 'Gold Bar', preis: 800 },
 ];
+
+// repairing: what can be repaired and which piece of loot goes into it as a spare part; a repaired piece pays REPARIERT_PLUS (a proposal)
+export const ERSATZTEIL = { uhr: 'schrott', sensor: 'elektro', servo: 'schrott', prototyp: 'elektro', radio: 'elektro', kamera: 'schrott', batterie: 'elektro', gewehr: 'schrott' };
+export const REPARIERT_PLUS = 1.5;
+// the pieces RESTWERT has on the counter, three at a time, others every week (a proposal, after Justin's "rare collectable 150 to 500 ₵").
+// kauf: what one pays; selling one back brings half.
+export const FUNDSTUECKE = [
+  { id: 'kompass', name: 'Brass Compass', kauf: 150 },
+  { id: 'kamera', name: 'Old Camera', kauf: 180 },
+  { id: 'batterie', name: 'Industrial Battery', kauf: 220 },
+  { id: 'radio', name: 'Tube Radio', kauf: 260 },
+  { id: 'gewehr', name: 'Damaged Rifle', kauf: 420 },
+  { id: 'metall', name: 'Rare Alloy Ingot', kauf: 500 },
+];

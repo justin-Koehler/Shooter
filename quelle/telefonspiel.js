@@ -4,6 +4,7 @@
 import { LOKALE } from './dash.js';
 import { KIOSK } from './auftraege.js';
 import { fuss } from './offenkarte.js';
+import { MOTIVE } from './fotos.js';
 
 const c = (n) => `${n} ₵`;
 const UHR = { gold: 'Golden hour', tag: 'Midday', abend: 'Dusk', nacht: 'Night' };
@@ -12,6 +13,7 @@ export const APPS = [
   { id: 'maps', name: 'MAPS', farbe: '#2f8f83', bild: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/>') },
   { id: 'dash', name: 'DASH', farbe: '#e4631f', bild: svg('<path d="M4 8h16v12H4z M4 8l3-4h10l3 4 M9 13h6"/>') },
   { id: 'bounty', name: 'BOUNTY', farbe: '#a3423d', bild: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v6 M12 17v6 M1 12h6 M17 12h6"/>') },
+  { id: 'camera', name: 'CAMERA', farbe: '#a8761c', bild: svg('<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="4"/>') },
   { id: 'ghost', name: 'GHOST', farbe: '#4a3a66', bild: svg('<path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2z M9 10h.01 M15 10h.01"/>') },
   { id: 'vault', name: 'VAULT', farbe: '#41558c', bild: svg('<path d="M2 9l10-6 10 6z M5 11v7 M10 11v7 M14 11v7 M19 11v7 M3 21h18"/>') },
 ];
@@ -45,6 +47,7 @@ export class Telefon {
   // → true: the phone is put away (or somebody else closed it)
   _tu(w) {
     const [was, x] = w.split(':'), o = this.o;
+    if (was === 'foto') { o.schliesse(); o.foto.auf(); return true; }
     if (was === 'nimm') { o.dash.wahl('d-nimm', x); return true; }
     if (was === 'lass') { o.dash.lass(); o.dash._frei(); return false; }
     if (was === 'job') { o.auftraege.wahl(x); return x.startsWith('nimm'); }
@@ -71,6 +74,11 @@ export class Telefon {
     const paket = L ? `<p>For ${fuss(L.name)} · ${c(L.lohn)}</p>${knopf('ziel:auftrag-liefern', 'Show on map')}${knopf('job:lass-liefern', 'Give the parcel back')}`
       : n ? `<p>Nora has a parcel for ${fuss(n.name)} · ${c(n.lohn)}. Pick it up at her counter.</p>${knopf('nora', 'Show Nora’s on map')}` : '<p>Nora is packing the next one.</p>';
     return `<h3>Bounty</h3>${jagd}<h3>Parcel</h3>${paket}`;
+  }
+  camera() {
+    const F = this.o.foto;
+    const L = F.album.map((f) => `<li><img src="${f.bild}" alt=""><span>${MOTIVE[f.motiv].name} ${'★'.repeat(f.sterne)}</span><b class="plus">+${c(f.lohn)}</b></li>`).join('');
+    return `${this.frei ? knopf('foto', 'Take the camera out', 'The Brooklyn Signal pays for good pictures') : '<p>No photos during a mission.</p>'}<h3>Sold</h3>${L ? `<ul class="fotos">${L}</ul>` : '<p>Nothing yet. Try the skyline, street art, AEGIS, the rift.</p>'}`;
   }
   ghost() { return this.frei ? this.o.unterwelt.ghost().replaceAll('data-o="u-tu" data-w="zeig:', 'data-o="t-tu" data-w="ziel:') : '<p>Nobody answers during a mission.</p>'; }
   // only to look: paying in and out stays at the bank and its machines
