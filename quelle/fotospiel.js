@@ -19,7 +19,7 @@ export class Fotospiel extends Fotos {
   // o: the open world (offenspiel.js)
   constructor(o) { super(o.d.merk.hol(SPEICHER)); this.o = o; this.an = false; this.frei = 0; this.aushang = null; this.schirm = null; this.neu = this.album.find((f) => f.sterne >= GUT) || null; }
   auf() {
-    if (this.an || this.o.d.lauf.art !== 'offen') return;
+    if (this.an || this.o.d.lauf.art !== 'offen' || this.o.unterwelt?.pit?.drin) return;
     this.an = true; document.body.classList.add('of-foto'); this.frei = 0.3;
     const e = document.createElement('div'); e.id = 'of-sucher'; const h = this.o.d.handy;
     e.innerHTML = `<i></i><b>THE BROOKLYN SIGNAL</b><p>${h ? 'Fire: take the picture · PHONE: put away' : `Click or ${this.o.d.taste('schau')}: take the picture · J: put away`}</p><output></output><span></span>`;
