@@ -7,9 +7,11 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
 
+01.01.: Oris Mimik (Justin; `claude/project-thread-c405pm`; `werkzeuge/blender/kopf_ori_spiel.py`, `kopf_mimik.py`, `kopf_spiel.py`, `quelle/mimik.js`, `heldenkopf.js`, `heldenszenen.js`, `modelle/ori.glb`): fertig, auf vier Stufen angesehen. Acht Ausdrücke, Zähne, Zunge, Sprechbewegung; auf der schwächsten Stufe bleibt das Gesicht ruhig (Fernnetz ohne Formen). Papier und Fähigkeiten unverändert. **Justin beurteilt die Ausdrücke.** Offen: Mimik im Gefecht auslösen, dunkler Fleck auf der Stirn der Fernstufe (war schon vorher da).
+
 01.01.: Chalks Mimik (Justin; `claude/project-thread-oh5urr`; `kopf_chalk_spiel.py`, `kopf_spiel.py`, `quelle/mimik.js`, `quelle/chalkleben.js`, `modelle/chalk.glb`): fertig, auf vier Stufen angesehen. Zehn Ausdrücke, Zähne, Zunge, Sprechbewegung, Lider sauber. **Justin beurteilt die Ausdrücke.** Offen: auf Kartoffel keine Mimik (leichtes Netz).
 
-01.01.: Funkes Mimik (Justin; `claude/project-thread-ct3sge`; neu `werkzeuge/blender/kopf_mimik.py`, `quelle/mimik.js`; dazu `kopf_spiel.py`, `quelle/heldenkopf.js`, `modelle/helden.glb`): fertig, auf vier Stufen angesehen. Mund innen mit Zähnen und Zunge, acht Ausdrücke, Sprechbewegung. **Justin beurteilt die Ausdrücke.** Offen, je eigener Thread: Mimik für Ori, Fernstufe für Funke.
+01.01.: Funkes Mimik (Justin; `claude/project-thread-ct3sge`; neu `werkzeuge/blender/kopf_mimik.py`, `quelle/mimik.js`; dazu `kopf_spiel.py`, `quelle/heldenkopf.js`, `modelle/helden.glb`): fertig, auf vier Stufen angesehen. Mund innen mit Zähnen und Zunge, acht Ausdrücke, Sprechbewegung. **Justin beurteilt die Ausdrücke.** Offen, eigener Thread: Fernstufe für Funke.
 
 01.01.: Mission 3 an den Storykanon anpassen (Justin; `claude/project-thread-ozlkxc`; `quelle/lockdown.js`, Lockdown-Karte in `index.html`, `stimmen.*`): fertig, Funkszene am Ende auf vier Stufen angesehen. **Justin hört die fünf neuen Zeilen.** Offen: Ausbau auf das Niveau des Spielanfangs, [Lücken](../doku/story/CAMPAIGN.md).
 
