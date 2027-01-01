@@ -72,7 +72,7 @@ export const LAMPEN_AYDIN = [
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, G = MOEBEL_LAEDEN.greenhouse, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, G = MOEBEL_LAEDEN.greenhouse, V = MOEBEL_LAEDEN.volt, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -215,7 +215,30 @@ export const LAMPEN_GREENHOUSE = [   // [x, y, z, colour, strength]: the strings
   [2.7, 3.4, -2.2, [1.0, 0.82, 0.52], 1.5], [5.9, 3.4, -2.2, [1.0, 0.82, 0.52], 1.5], [2.7, 3.4, -6.2, [1.0, 0.8, 0.5], 1.5], [5.9, 3.4, -6.0, [1.0, 0.8, 0.5], 1.4],
   [6.5, 0.95, -3.0, [1.0, 0.5, 0.2], 0.5], [6.4, 2.8, -8.5, [0.85, 0.95, 0.8], 1.5], [2.3, 2.6, -8.6, [1.0, 0.72, 0.4], 1.1],
 ];
+// VOLT: dark polished floor with a yellow guide line, ink-blue panels with thin light joints, violet behind the lamps at the back
+const ANSTRICH_VOLT = () => ({
+  boden: `{ vec2 t = p.xz / 0.9, f = abs( fract( t ) - 0.5 ); c = vec3( 0.07, 0.08, 0.11 ) * ( 0.85 + 0.3 * rrausch( p.xz * 5.0 ) ); c = mix( c, vec3( 0.03 ), smoothstep( 0.485, 0.497, max( f.x, f.y ) ) );
+      if ( abs( p.x - 4.15 ) < 0.04 && p.z > -7.2 ) c = vec3( 0.9, 0.65, 0.08 ); glanz = 0.45; }`,
+  decke: `c = vec3( 0.06, 0.07, 0.11 ) * ( 0.9 + 0.2 * rrausch( p.xz * 2.0 ) );`,
+  wand: `( p.x < 0.32 || p.x > 5.68 || p.z < -11.68 || p.z > -0.32 )`,
+  waende: `
+      c = vec3( 0.1, 0.16, 0.32 ) * ( 0.88 + 0.24 * rrausch( q * 1.6 ) );
+      float fuge = step( abs( fract( q.x / 1.2 ) - 0.5 ), 0.008 ); c = mix( c, vec3( 0.03, 0.05, 0.1 ), fuge );
+      if ( p.z < -11.68 ) c = mix( vec3( 0.24, 0.1, 0.38 ), vec3( 0.07, 0.07, 0.2 ), smoothstep( 0.4, 3.2, p.y ) );
+      if ( abs( p.y - 3.25 ) < 0.018 ) c = vec3( 0.25, 0.85, 0.95 ) * 1.4;
+      if ( p.y < 0.14 ) c = vec3( 0.03, 0.03, 0.05 );`,
+});
+export const LAMPEN_VOLT = [   // [x, y, z, colour, strength]: stadt_volt_innen.js
+  [1.8, 3.4, -1.8, [1.0, 0.86, 0.62], 1.5], [4.4, 3.4, -3.2, [0.8, 0.9, 1.0], 1.4], [1.4, 2.6, -4.4, [0.4, 0.9, 1.0], 1.0], [4.9, 2.4, -4.8, [0.5, 0.6, 1.0], 0.9],
+  [2.1, 3.0, -8.2, [1.0, 0.76, 0.46], 1.5], [1.2, 1.6, -11.0, [1.0, 0.72, 0.4], 1.2], [3.4, 2.2, -11.2, [1.0, 0.4, 0.75], 1.3], [4.9, 3.0, -9.6, [0.5, 0.85, 1.0], 1.2],
+];
 export const RAEUME = [STUDIO_RAUM, {
+  haus: 'volt', anstrich: ANSTRICH_VOLT, x: [0.29, 5.71], z: [-11.72, -0.28], staub: 0.02, lampen: LAMPEN_VOLT,
+  schatten: [[0.11, 0.11, 0.18], [0.28, 0.28, 0.36]], himmel: [[0.02, 0.04, 0.08], [0.42, 0.44, 0.5]], sonne: [1.8, 1.3, 0.75],
+  fenster: [[0.55, 3.5, 0.65, 3.1], [3.9, 5.2, 0.0, 2.8]],
+  moebel: [V.theke, V.regal, V.insel, V.fernseher, V.galerie, V.anlage, V.schau],
+  weg: [[4.5, -0.4], [4.0, -7.0]],
+}, {
   haus: 'greenhouse', anstrich: ANSTRICH_GREENHOUSE, x: [0.29, 8.11], z: [-9.72, -0.28], staub: 0.04, lampen: LAMPEN_GREENHOUSE,
   schatten: [[0.11, 0.13, 0.17], [0.27, 0.32, 0.3]], himmel: [[0.02, 0.04, 0.08], [0.44, 0.48, 0.46]], sonne: [2.2, 1.6, 0.8],
   fenster: [[0.55, 2.9, 0.65, 3.1], [5.2, 7.85, 0.65, 3.1], [3.3, 4.8, 0.0, 2.8]],
