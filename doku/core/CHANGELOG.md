@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Heldenwechsel mit Übergängen** (Justin, 31.12.): Funke, Ori und Chalk werden bei neuen Dingen angetroffen (Kaffee, Liegestütze, Schlauch; Falten, Papierdrachen; Krone auf den Boden, Dose werfen). Wen man verlässt, der bleibt in der Nähe dieser Stelle, geht ein paar Schritte, macht etwas und lässt sich ansprechen. Die Kamera fliegt am Ende in seine Augen.
 - **Hintergründe der Heldenauswahl** (Justin, 31.12.): Chalk steht vor ihrer gemalten Wand, bei Funke steigen Funken auf, bei Ori ziehen Papierkraniche vorbei. Die drei Auswahltafeln sind mit den heutigen Figuren neu aufgenommen.
 - **HELIOS, Rest von Abschnitt 10** (01.01.): die Bildschirme an zwei Häusern gehen wieder an, ein Roboter räumt drei Betonbrocken von der Straße, und den Verletzten trägt Jonas mit einem Roboter auf der Trage ins Zelt.
 - **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.
