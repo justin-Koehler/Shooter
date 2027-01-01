@@ -1,6 +1,8 @@
 // Buying and selling in the free city: the counters, the cash machine and the bag (key I). No money on the display: one sees it on
 // these pages and for a moment after getting some. Rules in geld.js, goods in waren.js, pages drawn like the map (offenkarte.js).
-import { lies, kaufe, verkaufe, belohne, bank, benutze, finde, fundBeiRoboter, gesucht, GESUCHT_PLUS, WARE, BEUTE } from './geld.js';
+import { lies, kaufe, verkaufe, belohne, bank, benutze, finde, fundBeiRoboter, gesucht, auslage, erwirb, repariere, GESUCHT_PLUS, WARE, BEUTE } from './geld.js';
+import { ERSATZTEIL } from './waren.js';
+import { zeigeAuslage } from './fundbild.js';
 import { WAREN, MARKEN, LAEDEN } from './waren.js';
 import { BANK, REDEN, UNRUHE } from './stadt_bank.js';
 import { WOHNUNGEN } from './wohnung.js';
@@ -25,6 +27,9 @@ const c = (n) => `${n} ₵`;
 const knopf = (o, w, titel, unter, aus = false) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${unter}</small></span></button>`;
 const spalte = (titel, innen) => `<section><h3>${titel}</h3>${innen}</section>`;
 
+// the repair buttons, for RESTWERT's bench and the one at home; o: the data-o of the page
+export const reparaturen = (s, o) => Object.keys(s.beute).filter((id) => ERSATZTEIL[id]).map((id) => knopf(o, id, `Repair ${BEUTE[id].name}`, `Uses 1 ${BEUTE[ERSATZTEIL[id]].name}${s.beute[ERSATZTEIL[id]] ? '' : ' (you have none)'} · then worth ${c(BEUTE[`${id}+`].preis)}`, !s.beute[ERSATZTEIL[id]])).join('');
+
 export class Handel {
   // o: the open world (offenspiel.js)
   constructor(o) { this.o = o; this.tempoF = 1; this.rest = 0; this.s = lies(o.d.merk.hol(SPEICHER)); this.seite = null;
@@ -32,14 +37,16 @@ export class Handel {
     if (typeof ENTWICKLUNG !== 'undefined' && ENTWICKLUNG) { const g = +new URLSearchParams(location.search).get('geld'); if (g > 0) this.s.bar = Math.floor(g); }
     // on the phone the bag has its own button
     if (o.d.handy && !document.getElementById('of-beutel')) { const b = document.createElement('button'); b.id = 'of-beutel'; b.innerHTML = '<b>BAG</b>'; document.getElementById('hud').append(b); b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); o.d.eingabe._druck('beutel'); }, { passive: false }); }
+    zeigeAuslage(o, this.s);
   }
   // traders and the underworld have their own opinion (ansehen.js)
   preis(id) { return Math.round(WARE[id].preis * (this.o.ansehen?.preisfaktor() ?? 1)); }
-  faktor(b) { return (this.o.ansehen?.beutefaktor() ?? 1) * (b === gesucht() ? GESUCHT_PLUS : 1); }
+  faktor(b) { return (this.o.ansehen?.beutefaktor() ?? 1) * (b.replace('+', '') === gesucht() ? GESUCHT_PLUS : 1); }
+  fundPreis(f) { return Math.round(f.kauf * (this.o.ansehen?.preisfaktor() ?? 1)); }
   beute(b, n) { return Math.round(n * BEUTE[b].preis * this.faktor(b)); }
   sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify(this.s)); }
   get ruhe() { return !(this.o.kampfUhr > 0) && !this.o.alarm?.stufe; }
-  schritt(dt) { if (this.rest > 0 && (this.rest -= dt) <= 0) this.tempoF = 1; this._bank(dt); }
+  schritt(dt) { zeigeAuslage(this.o, this.s); if (this.rest > 0 && (this.rest -= dt) <= 0) this.tempoF = 1; this._bank(dt); }
   // the people in the Meridian Bank say something when one comes by, each not again for a while
   _bank(dt) {
     BANK.alarm = !this.ruhe;
@@ -75,7 +82,10 @@ export class Handel {
       const h = Math.ceil(L.length / (id === 'restwert' ? 2 : 3));
       for (let i = 0; i < L.length; i += h) innen += spalte(i ? '&nbsp;' : 'Buy', L.slice(i, i + h).join(''));
       if (id === 'restwert') {
-        const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(this.beute(b, n))}${b === gesucht() ? ' · wanted this week' : ''}`));
+        const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(this.beute(b, n))}${b.replace('+', '') === gesucht() ? ' · wanted this week' : ''}`));
+        const A = auslage(s).map((f) => knopf('g-fund', f.id, `${f.name} · ${c(this.fundPreis(f))}`, ERSATZTEIL[f.id] ? 'Broken. Repair it here or at home' : 'Keep it, show it at home or sell it', s.bar + s.konto < this.fundPreis(f))).join('');
+        const R = reparaturen(s, 'g-repa');
+        innen = spalte('On the counter this week', A || '<p>All gone. New finds next week.</p>') + (R ? spalte('Repair bench', R) : '') + innen;
         innen = spalte('Sell', `<p>Wanted this week: ${BEUTE[gesucht()].name}, ${c(this.beute(gesucht(), 1))} each.</p>` + (B.join('') || '<p>Nothing to sell. Salvage what lies around the city; beaten AEGIS machines leave parts too.</p>')) + innen;
       }
       innen = (this.o.auftraege?.spalte(id) || '') + innen;
@@ -98,6 +108,8 @@ export class Handel {
   wahl(a, w) {
     const s = this.s, d = this.o.d;
     if (a === 'g-kauf') { if (kaufe(s, w, this.preis(w)) === 'ok') { d.klang.sammeln(); d.spiel?.bus.sende('ITEM_PURCHASED', { ort: d.spieler?.k, daten: { ware: w } }); } }
+    else if (a === 'g-fund') { const f = auslage(s).find((q) => q.id === w); if (f && erwirb(s, w, this.fundPreis(f))) d.klang.sammeln(); }
+    else if (a === 'g-repa') { if (repariere(s, w)) d.klang.sammeln(); }
     else if (a === 'g-weg') { if (verkaufe(s, w, this.faktor(w))) d.klang.sammeln(); }
     else if (a === 'g-bank') bank(s, +w);
     else if (a === 'g-nimm') this.nimm(w);
