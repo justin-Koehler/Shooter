@@ -7,6 +7,10 @@ export const STARTGELD = 40;
 export const LOHN = { haupt: 500, neben: 300, einsatz: [50, 90, 150], rennen: { bronze: 150, silver: 250, gold: 400 }, rennenNochmal: 40 };
 export const WARE = Object.fromEntries(WAREN.map((w) => [w.id, w]));
 export const BEUTE = Object.fromEntries(ANKAUF.map((a) => [a.id, a]));
+// once a week RESTWERT pays more for one kind (the calendar week; our reading, the game has no days yet)
+export const GESUCHT_PLUS = 1.5;
+const WOECHENTLICH = ['uhr', 'sensor', 'elektro', 'servo', 'schrott', 'heliosteil'];
+export const gesucht = (ms = Date.now()) => WOECHENTLICH[Math.floor(ms / 6048e5) % WOECHENTLICH.length];
 export const verbrauch = (w) => !w.wirkung.kosmetik && !w.wirkung.sammeln;   // eaten and drunk; everything else is kept
 
 // the last movements of money, newest first: [what, amount, on the account] (the VAULT app of the phone)
@@ -52,4 +56,4 @@ export function lagere(s, id, hinein) {
   if (!--von[id]) delete von[id]; nach[id] = (nach[id] || 0) + 1; return true;
 }
 // what a beaten AEGIS machine leaves behind; r: a random number 0..1
-export const fundBeiRoboter = (r, boss = false) => (boss ? 'heliosteil' : r < 0.2 ? 'schrott' : r < 0.3 ? 'elektro' : r < 0.34 ? 'heliosteil' : null);
+export const fundBeiRoboter = (r, boss = false) => (boss ? 'heliosteil' : r < 0.2 ? 'schrott' : r < 0.3 ? 'elektro' : r < 0.34 ? 'heliosteil' : r < 0.4 ? 'sensor' : r < 0.43 ? 'servo' : null);
