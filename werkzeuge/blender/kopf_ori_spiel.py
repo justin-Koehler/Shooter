@@ -56,10 +56,10 @@ class Brust:
 
     def anteil(self, V): return stufe(-12.5, -16.5, V[:, 2]) * stufe(9, 6, V[:, 1])
 
-    def leg(self, z):
-        """Netz z unten auf die Brust legen; was daneben liegt, fällt weg."""
+    def leg(self, z, hoch=.12):
+        """Netz z unten auf die Brust legen, hoch cm darüber; was daneben liegt, fällt weg."""
         V = z['V'].copy(); k = 1 - .07 * stufe(-11.8, -15.2, V[:, 2]) * (1 - self.anteil(V)); V[:, 0] *= k; V[:, 1] = 9 + (V[:, 1] - 9) * k
-        w = self.anteil(z['V']); i = np.where(w > 0)[0]; o = V[i] * [1, 0, 1] - [0, 40, 0]; d = strahl(baum(self.V, self.T), o, np.tile([0., 1, 0], (len(i), 1)), 80)[0]; e, n = cKDTree(self.V[:, [0, 2]]).query(z['V'][i][:, [0, 2]]); nah = ~np.isfinite(d) & (e < 3); d[nah] = self.V[n[nah], 1] + 40; ok = np.isfinite(d); j = i[ok]; V[j, 1] = V[j, 1] * (1 - w[j]) + (d[ok] - 40 - .12) * w[j]
+        w = self.anteil(z['V']); i = np.where(w > 0)[0]; o = V[i] * [1, 0, 1] - [0, 40, 0]; d = strahl(baum(self.V, self.T), o, np.tile([0., 1, 0], (len(i), 1)), 80)[0]; e, n = cKDTree(self.V[:, [0, 2]]).query(z['V'][i][:, [0, 2]]); nah = ~np.isfinite(d) & (e < 3); d[nah] = self.V[n[nah], 1] + 40; ok = np.isfinite(d); j = i[ok]; V[j, 1] = V[j, 1] * (1 - w[j]) + (d[ok] - 40 - hoch) * w[j]
         weg = (V[:, 2] < -15.5); weg[j] = False; T = z['T'][~weg[z['T']].any(1)]; u, t = np.unique(T, return_inverse=True); T = t.reshape(-1, 3); aus = {k_: v[u] for k_, v in z.items() if k_ not in ('V', 'T', 'formen')} | dict(V=V[u], T=T, formen={n: (a[u], b[u]) for n, (a, b) in z.get('formen', {}).items()})
         e = np.unique(np.round(aus['V'], 4), axis=0, return_inverse=True)[1].ravel(); N = normalen(aus['V'][np.unique(e, return_index=True)[1]], e[T])[e]; m = stufe(-11, -13, z['V'][u][:, 2])[:, None]; aus['N'] = norm(aus['N'] * (1 - m) + N * m); aus['brust'] = self.anteil(z['V'])[u]; return aus
 
@@ -84,7 +84,7 @@ if __name__ == '__main__':
     K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, nase=NASE, gr_haar=1536, schalen=('schale', 'brauen'), straehnen_=STRAEHNEN, decke=(), spalten=3, mimik=MIMIK, ferne=2600, unten=-34., schulter=14.)
     for z in ('haut', 'haut_fern'): K[z]['formen'] = K[z].get('formen', {})
     g = Glb(ziel := sys.argv[2] if len(sys.argv) > 2 else GLB); brust = Brust(g); nah, fern = (next(m for m in g.j['meshes'] if m['name'] == n) for n in ('leicht0', 'leicht0.001')); alter_kopf_weg(g, nah); alter_kopf_weg(g, fern)
-    for z in ('haut', 'haut_fern'): K[z] = brust.leg(K[z])
+    for z in ('haut', 'haut_fern'): K[z] = brust.leg(K[z], .12 if z == 'haut' else .4)
     blatt = lambda n, B: [g.bild(n + e, b) for e, b in zip(('', '_n', '_r'), B.bilder())]; hb, sb = blatt('ori_gesicht', K['blatt']), blatt('ori_haar', K['blatt_haar']); haut, auge_, haar = g.stoff('haut_fffffa', hb), g.stoff('auge_fffffa', hb), g.stoff('haar_fffffa', sb)
     s = LAGE['s']; me = spielmass(d['auge'][None], s)[0]; ort = np.array(LAGE['mitte']); formen = list(K['haut']['formen']); t = {k: AUGE[k] for k in ('weiss', 'rand', 'tief', 'mitte', 'hell', 'kranz')}
     extras = {'kopf': {'formen': formen, 'lage': [*LAGE['mitte'], 0, 0, 0, 1], 'auge': [round(float(v), 5) for v in me], 'r': round(r * s, 5), 'iris': .385, 'pupille': .15, 'senk': 4., 'toene': t}}
