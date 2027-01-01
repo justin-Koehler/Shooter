@@ -56,6 +56,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Hunde an der Leine, Ratten; Tauben und Raben | `quelle/stadt_vierbeiner.js`, `stadttauben.js` (Nervensystem `fliegenhirn.js`), Anschluss in `unterwegs.js` | |
 | Häuser je Viertel A1 bis C3 (Backstein, Fenster, Gesims, Sockel) | `quelle/stadt_viertel.js`, Bauteile `brooklynhaus.js` (`fenster`, `kranz`), `stadthaus.js` | `art/ART_BIBLE.md` |
 | Straßenschilder und Straßenmöbel je Viertel (Farbe, Zeichen, Dinge: `VIERTEL`, `MOEBEL`) | `quelle/stadt_viertelzeichen.js` | `art/ART_BIBLE.md` |
+| Wahrzeichen je Viertel (A1, A3, B1, B2, B3; die anderen: Kino, Revier, Station 9, Feuerwache) | `quelle/stadt_wahrzeichen.js` | `world/ikonische-stadt-bestand.md` |
 | Tierstimmen; Spark und Miso in Feuerwache 9 | `quelle/tierklang.js`, `stadt_wachtiere.js` | |
 | Häuser mit Eigenheiten, kleine Geschichten | `quelle/stadt_geschichten.js` | |
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |

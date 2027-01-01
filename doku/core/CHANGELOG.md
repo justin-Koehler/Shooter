@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Wahrzeichen je Viertel** (Grafik-Umbau Phase 4, 1.1.): historischer Wasserturm mit Aufschrift auf einem Dach in A1, alter Baum im Hof B1, Kran im Industrieviertel B3, dazu als Vorschlag ein Backsteinschlot in B2 und eine Kletterrakete am Spielplatz in A3. Die übrigen vier Viertel hatten schon eins.
 - **Klang je Viertel** (Grafik-Umbau Phase 4, 1.1.): jedes der neun Viertel hat zwei eigene Einzelklänge (Turmuhr, Fahrradklingel, Klavier, Feuerwachenglocke, Schiffshorn und andere). Ungehört.
 - **RESTWERT verkauft Möbel** (Justin, 31.12., erster Möbelladen): acht gebrauchte und industrielle Stücke an der Theke, geliefert ins Lager; daheim mit X aufstellen. Ein paar stehen mit Preisschild im Laden.
 - **Raubzug „The Collector“** (Justin, 31.12.): ein Privatmuseum unter der Stadt mit drei verfluchten Stücken (eine Statue, die nur ungesehen läuft; eine Uhr, deren Ringe man überspringt; eine Spieluhr, die die Wache weckt), danach das Herz und sein Hüter. Bis 5.000 ₵. Bei Moth, nach Dead Freight. Noch ohne Vertonung.
