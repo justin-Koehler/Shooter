@@ -24,7 +24,7 @@ const lad = 'laden', wa = 'wand', hof = 'hof';
 export const HAEUSER_GA = [
   { id: 'pizza', P: [ave(0), ave(10), ave(10, 13), [-120.9, -13.93], [-120.9, -29]], y: rund(auf(6)), n: 2, seiten: [lad, wa, hof, wa, lad], tuer: { 0: [6.6, 8.4], 4: [1.2, 3] }, offen: true, farbe: '#d9583f', sims: '#2a6a4a', familie: 1, sturz: 2 },
   { id: 'crown', P: zeile(10, 19.5, 13), y: rund(auf(14.7)), n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.7], 2: [1.2, 2.8] }, offen: true, farbe: '#e6b483', sims: '#3a3558', familie: 2, sturz: 3 },
-  { id: 'friseur', P: zeile(19.5, 25.5, 12), y: rund(auf(22.5)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.2] }, farbe: '#7f93a8', sims: '#7a2520', familie: 3, sturz: 0 },
+  { id: 'volt', P: zeile(19.5, 25.5, 12), y: rund(auf(22.5)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.2] }, farbe: '#7f93a8', sims: '#1c2a5a', familie: 3, sturz: 0, offen: true },
   { id: 'kino', P: zeile(28.6, 41, 15), y: rund(auf(34.8)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.4, 9] }, offen: true, farbe: '#f0d6ae', sims: '#b8862c', familie: 0, sturz: 0, flach: true },
   { id: 'platten', P: zeile(41, 50.5, 13), y: rund(auf(45)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.6, 5.4] }, offen: true, farbe: '#a8443a', sims: '#22314f', familie: 1, sturz: 1 },
   { id: 'lokal', P: [ave(50.5), ...ECKE_RUND, [-143.2, 27], ave(50.5, 13)], y: 4.1, n: 2, seiten: [lad, lad, lad, lad, lad, lad, lad, wa, wa], tuer: { 3: [0.02, 1.4] }, offen: true, farbe: '#d06a48', sims: '#2a5a5a', familie: 0, sturz: 2 },
@@ -45,7 +45,7 @@ export const HAEUSER_GA = [
 for (const h of HAEUSER_GA) { h.S = seiten(h.P); h.dach = h.y + H0 + h.n * HS + 0.35; }
 export const HAUS_GA = Object.fromEntries(HAEUSER_GA.map((h) => [h.id, h]));
 // roofs one walks over: gaps in the parapets [house, side, x0, x1]
-export const LUECKEN = [['friseur', 1, 3, 5.4], ['friseur', 2, 3.4, 5.6], ['friseur', 3, 5, 7], ['crown', 1, 5, 7], ['kino', 3, 9.6, 12], ['kino', 1, 5, 7], ['platten', 3, 6, 8], ['platten', 1, 5, 7], ['lokal', 8, 6, 8], ['pizza', 1, 5, 7], ['crown', 3, 6, 8], ['pizza', 3, 9.07, 11.07], ['pixel', 1, 4, 6], ['pixel', 3, 6, 8], ['eule', 2, 4, 6]];
+export const LUECKEN = [['volt', 1, 3, 5.4], ['volt', 2, 3.4, 5.6], ['volt', 3, 5, 7], ['crown', 1, 5, 7], ['kino', 3, 9.6, 12], ['kino', 1, 5, 7], ['platten', 3, 6, 8], ['platten', 1, 5, 7], ['lokal', 8, 6, 8], ['pizza', 1, 5, 7], ['crown', 3, 6, 8], ['pizza', 3, 9.07, 11.07], ['pixel', 1, 4, 6], ['pixel', 3, 6, 8], ['eule', 2, 4, 6]];
 // passages into the yard (slopes): as in stadtplan.js umrand
 export const GAENGE_GA = [
   { x: ave(25.6)[0], z: ave(25.6)[1], dx: D[0], dz: D[1], nx: -I[0], nz: -I[1], b: 2.9, t: 14, y: auf(27) }, { x: -143.1, z: 27, dx: 1, dz: 0, nx: 0, nz: 1, b: 3.6, t: 10.5, y: strassenHoehe(-141.3, 27.5) + BORDSTEIN }, { x: -99, z: -3, dx: 0, dz: -1, nx: 1, nz: 0, b: 3.4, t: 13, y: BORDSTEIN },
@@ -74,18 +74,23 @@ const lokal = (s, x, z) => [s.a[0] + s.dx * x - s.nx * -z, s.a[1] + s.dz * x - s
 function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
   const kasten = (s, x0, x1, z0, z1, y0, y1, e = {}) => { const [x, z] = lokal(s, (x0 + x1) / 2, (z0 + z1) / 2); schraeg(x, z, x1 - x0, z1 - z0, s.w, y0, y1, e); }, MASSIV = { haus: true, art: 'ziegel' };
   for (const h of HAEUSER_GA) {
-    const oben = h.dach, y = h.y;
-    if (h.offen) {
-      prisma(h.P, (x, z, w, t, a) => { schraeg(x, z, w, t, -a, -2, y, { tritt: true, art: 'holz' }); schraeg(x, z, w, t, -a, y + DECKE, oben, MASSIV); });
+    const oben = h.dach, y = h.y, W = amHaus(h.id), boden = W && y + W.hoch;
+    // a room over the ground floor: hollow where it is (wohnung.js), solid round it
+    const zimmer = (s) => {
+      const [x0, x1, z0, z1] = W.raum, tief = Math.min(...h.P.map((p) => (p[0] - s.a[0]) * s.nx + (p[1] - s.a[1]) * s.nz));
+      planRaum(W, (a, b, c, d, u, v, e) => kasten(s, a, b, c, d, y + u, y + v, e), s.l);
+      kasten(s, x0, x1, z1, 0, boden, boden + W.decke, MASSIV); kasten(s, x0, x1, tief, z0, boden, boden + W.decke, MASSIV);
+    };
+    if (h.offen) {   // a shop one walks into, with or without a room above
+      prisma(h.P, (x, z, w, t, a) => { schraeg(x, z, w, t, -a, -2, y, { tritt: true, art: 'holz' }); if (W) { schraeg(x, z, w, t, -a, y + DECKE, boden, { ...MASSIV, tritt: true }); schraeg(x, z, w, t, -a, boden + W.decke, oben, MASSIV); } else schraeg(x, z, w, t, -a, y + DECKE, oben, MASSIV); });
+      if (W) zimmer(h.S[0]);
       h.S.forEach((s, i) => { const l = h.tuer[i], e = i ? WAND : 0; if (l) { kasten(s, -0.01, l[0], -WAND, 0, y - 2, y + DECKE, MASSIV); kasten(s, l[1], s.l, -WAND, 0, y - 2, y + DECKE, MASSIV); kasten(s, l[0], l[1], -WAND, 0, y + 2.8, y + DECKE, MASSIV); } else kasten(s, 0, s.l, -WAND, 0, y - 2, y + DECKE, MASSIV); void e; });
       const s = h.S[0], M = MOEBEL[h.id], ding = { deckung: true, art: 'holz' }; const kiste = (q, e = ding) => kasten(s, q[0], q[1], q[2], q[3], y, y + (q[4] || 1.4), e);
       for (const q of Object.values(MOEBEL_S9[h.id] || {})) k(q[0], q[1], q[2], q[3], y + (q[5] || 0), y + q[4], ding);
       for (const [n, q] of Object.entries(M || {})) { if (n === 'tische') for (const [x, z] of q) kasten(s, x - 0.42, x + 0.42, z - 0.42, z + 0.42, y, y + 0.8, { ...ding, ding: true }); else if (n === 'seile') for (const [x, z] of q) kasten(s, x - 0.08, x + 0.08, z - 1.2, z + 1.2, y, y + 0.95, ding); else if (Array.isArray(q[0])) q.forEach((p) => kiste(p)); else kiste(q, n === 'bank' || n === 'buehne' ? { tritt: true, art: 'holz' } : ding); }
-    } else if (amHaus(h.id)) {   // a room over the ground floor: hollow where it is (wohnung.js)
-      const W = amHaus(h.id), s = h.S[0], boden = y + W.hoch, [x0, x1, z0, z1] = W.raum, tief = Math.min(...h.P.map((p) => (p[0] - s.a[0]) * s.nx + (p[1] - s.a[1]) * s.nz));
+    } else if (W) {
       prisma(h.P, (x, z, w, t, a) => { schraeg(x, z, w, t, -a, -2, boden, { ...MASSIV, tritt: true }); schraeg(x, z, w, t, -a, boden + W.decke, oben, MASSIV); });
-      planRaum(W, (a, b, c, d, u, v, e) => kasten(s, a, b, c, d, y + u, y + v, e), s.l);
-      kasten(s, x0, x1, z1, 0, boden, boden + W.decke, MASSIV); kasten(s, x0, x1, tief, z0, boden, boden + W.decke, MASSIV);
+      zimmer(h.S[0]);
     } else prisma(h.P, (x, z, w, t, a) => schraeg(x, z, w, t, -a, -2, oben, MASSIV));
     h.S.forEach((s, i) => { const L = LUECKEN.filter((q) => q[0] === h.id && q[1] === i).map((q) => [q[2], q[3]]); let p = 0; for (const [a, b] of [...L, [s.l, s.l]]) { if (a - p > 0.1) kasten(s, p, a, -0.32, 0, oben, oben + 0.95, { art: 'ziegel', deckung: true }); p = b; } });
   }
@@ -93,14 +98,14 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
   planHof(k);
   for (const q of KIOSK_AUSSEN) kasten(HAUS_GA.spaetschicht.S[0], q[0], q[1], q[2], q[3], -0.3, q[4], { ding: true, art: 'holz' });
   // the stair to the roofs, planks over the passage, steps between roofs of different height
-  { const s = HAUS_GA.crown.S[0], q = TREPPE, y0 = BORDSTEIN, ziel = HAUS_GA.friseur.dach, n = q.st * 4, ho = (ziel - y0) / n, tief = q.l / q.st, t = { tritt: true, art: 'stahl' };
+  { const s = HAUS_GA.crown.S[0], q = TREPPE, y0 = BORDSTEIN, ziel = HAUS_GA.volt.dach, n = q.st * 4, ho = (ziel - y0) / n, tief = q.l / q.st, t = { tritt: true, art: 'stahl' };
     for (let f = 0; f < 4; f++) { const hin = f % 2 ? -1 : 1, z = -q.t - (f % 2 ? q.b + 0.1 : 0); for (let i = 0; i < q.st; i++) { const y = y0 + (f * q.st + i + 1) * ho, x = q.u - 10 + hin * (-q.l / 2 + (i + 0.5) * tief); kasten(s, x - tief / 2, x + tief / 2, z - q.b / 2, z + q.b / 2, y - 0.25, y, t); }
       const y = y0 + (f + 1) * q.st * ho, x = q.u - 10 + hin * (q.l / 2 + 0.65); kasten(s, x - 0.65, x + 0.65, -q.t - q.b * 1.5 - 0.1, -q.t + q.b / 2, y - 0.2, y, t); }
     // from the last landing (south end after an odd flight: north) a grating along the back wall to the barber's roof
     const x = q.u - 10 - q.l / 2 - 0.65; kasten(s, x - 0.65, 13, -q.t + q.b / 2, -11.6, ziel - 0.2, ziel, t); }
-  { const s = HAUS_GA.friseur.S[0], a = HAUS_GA.friseur.dach, b = HAUS_GA.kino.dach; kasten(s, 5.6, 9.5, -5, -3.4, a - 0.1, a, { tritt: true, art: 'holz' }); kasten(HAUS_GA.kino.S[0], 0.35, 1.3, -5.2, -3.2, b, b + 0.01, { tritt: true }); kasten(s, 7.9, 9.4, -5, -3.4, a, a + (b - a) / 2, { tritt: true, art: 'holz' }); }
+  { const s = HAUS_GA.volt.S[0], a = HAUS_GA.volt.dach, b = HAUS_GA.kino.dach; kasten(s, 5.6, 9.5, -5, -3.4, a - 0.1, a, { tritt: true, art: 'holz' }); kasten(HAUS_GA.kino.S[0], 0.35, 1.3, -5.2, -3.2, b, b + 0.01, { tritt: true }); kasten(s, 7.9, 9.4, -5, -3.4, a, a + (b - a) / 2, { tritt: true, art: 'holz' }); }
   const stufen = (von, nach, x, r) => { const A = HAUS_GA[von], d = HAUS_GA[nach].dach - A.dach, n = Math.ceil(d / 0.4); for (let i = 0; i < n - 1; i++) { const w = (n - 1 - i) * 0.45; kasten(A.S[0], r > 0 ? x - w : x, r > 0 ? x : x + w, -6.9, -5.1, A.dach, A.dach + d * (i + 1) / n, { tritt: true, art: 'holz' }); } };
-  stufen('friseur', 'crown', 0, -1); stufen('pizza', 'crown', 10, 1); for (const [x, y] of [[6.7, 0.9], [6.7, 0.5]]) kasten(HAUS_GA.crown.S[0], x, x + 1.6, y > 0.6 ? -13.5 : -14, -13, 0, y, { tritt: true, art: 'beton' });
+  stufen('volt', 'crown', 0, -1); stufen('pizza', 'crown', 10, 1); for (const [x, y] of [[6.7, 0.9], [6.7, 0.5]]) kasten(HAUS_GA.crown.S[0], x, x + 1.6, y > 0.6 ? -13.5 : -14, -13, 0, y, { tritt: true, art: 'beton' });
   stufen('kino', 'platten', 12.4, 1); stufen('platten', 'lokal', 9.5, 1);
   // street furniture
   const st = (x, z, r, h, e) => { const y = hoehe(x, z); k(x - r, x + r, z - r, z + r, y - 0.3, y + h, e); };

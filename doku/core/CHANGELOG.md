@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Technikladen VOLT** (Justin, Living Spaces, 1.1.): auf der Grand Avenue, wo Sal’s Barber war, gibt es einen begehbaren Laden für Elektronik und Licht mit zwölf Stücken, die ins Lager geliefert und daheim mit X aufgestellt werden. Das Zimmer darüber heißt jetzt Room over VOLT.
 - **Pflanzenladen GREENHOUSE** (Justin, Living Spaces, 1.1.): an der Orange Street, wo der geschlossene Blumenladen Marigold war, gibt es einen begehbaren Laden mit zwölf Pflanzen und Gartensachen. Gekauftes landet im Lager und wird daheim mit X aufgestellt.
 - Ori nachgebessert (Hüfte geschlossen, rundere Ärmel, kein Loch an der Schulter auf Kartoffel); Auswahlbilder von Chalk und Ori neu.
 
