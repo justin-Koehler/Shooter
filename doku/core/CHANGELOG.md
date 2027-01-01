@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Raubzug „God Complex“** (Justin, 31.12.): ein HELIOS-Forschungszentrum unter der Stadt, Tür an der HELIOS-Ladenfront, Einstieg bei Echo nach High Society. Drei Versuchskammern mit Maschinen, die sich teilen, springen oder an einem Tank heilen, dann der Datenkern und Subject Zero. Danach bei Moth: verkaufen (15.000 ₵), veröffentlichen oder verbrennen. Namen, Versuche, Dialoge, Werte und die zwei kleineren Beträge sind Vorschläge.
+- **Stadtleben auf dem Weg zum ersten Einsatz** (1.1.): hohe Rauchsäule und Polizeiwagen mit Blaulicht am Unfall, ein Zug fährt vorbei, die Radlerin weicht einem ausparkenden Lieferwagen aus, ein Hund zerrt sein Herrchen zum Imbisskarren, Schulkinder warten am Übergang, der Straßenmusiker spielt, ein Rollladen geht hoch, zwei Arbeiter streiten am defekten Stromkasten.
 - **Pflanzenladen GREENHOUSE** (Justin, Living Spaces, 1.1.): an der Orange Street, wo der geschlossene Blumenladen Marigold war, gibt es einen begehbaren Laden mit zwölf Pflanzen und Gartensachen. Gekauftes landet im Lager und wird daheim mit X aufgestellt.
 - Ori nachgebessert (Hüfte geschlossen, rundere Ärmel, kein Loch an der Schulter auf Kartoffel); Auswahlbilder von Chalk und Ori neu.
 
