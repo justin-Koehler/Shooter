@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.
 - **Lebendigere Fahndungsdrohnen** (Justin, 31.12.): dasselbe kleine Fliegenhirn-Netz wie bei den Vögeln lenkt ihren Flug. Sie wechseln die Kreisrichtung, weichen einander aus, zucken bei einem knappen Schuss zur Seite und legen sich in die Kurve. Anzahl, Schaden und Fahndungsregeln sind unverändert.
 - **Tauben und Raben mit Fliegenhirn** (Justin, 31.12.): jeder Vogel wird von einem kleinen Netz nach Vorbild der Fliegenhirn-Karte gesteuert (von Hand verdrahtet, nicht die echte Karte). Tauben weichen aus und fliehen; ein kleiner Rabenschwarm im Uferpark schaut, kommt näher, fliegt zusammen und kreist nach einem Knall über dem Schützen. Weniger Tauben als vorher.
 - **9th Precinct lebt** (Justin, 01.01.): Polizisten gehen ihre Runden, tippen und zeigen auf die Karte, Bürger kommen an den Tresen; unter AEGIS halten Roboter Wache und treten bei Fahndung aus den Ladestationen an die Ausfahrt. Der Einsatztisch zeigt die Stadt: Vermisste, oder AEGIS-Trupps, Fahndungsstufe, „zuletzt gesehen“ und den Suchkreis.
