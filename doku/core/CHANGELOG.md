@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Kampfeffekte im Comicstil** (Grafik-Umbau Phase 7, 1.1.): Funken sind gezeichnete Striche mit Tuscherand, Rauch und Staub sind Wolken mit Umriss und Rasterschatten, Explosionen haben einen Zackenstern und eine gezackte Druckwelle, Einschläge hinterlassen Tuschespritzer. Nur das Aussehen; Schaden und Takt bleiben.
+- **Straßenkunst für Geld** (Justin, 31.12.): Chalk malt bestellte Wandbilder für 30 bis 150 ₵, sie bleiben in der Stadt; drei AEGIS-Plakatwände lassen sich übermalen.
 - **Raubzug „Heavy Metal“** (Justin, 31.12.): nach „The Last Withdrawal“ bei Moth; Route bei Echo kaufen (dazu Dachkanone lahmlegen oder Drohnenfunk stören), an der Water Street auflauern, aufs Dach des fahrenden AEGIS-Transporters, drei Schlösser knacken während Drohnen angreifen, dann Halt mit Commander und Wache, Kiste nehmen, zu Fuß abhängen; drei Enden mit 600 bis 1.800 ₵.
 - **Nach dem Riss** (01.01., erste 20 Minuten, Abschnitt 08): Jonas steht vom Asphalt auf, erst die Geräusche der Straße, dann kommt die Steuerung zurück. Die Menschen vom Hinweg sind wieder da; vier freiwillige Rettungen (Hund, Feuerlöscher, Ladentür, Lena), an die sich die Stadt später erinnert.
 - **Klarere Ferne** (Justin, 31.12.): weniger heller Schleier über weit entfernten Häusern, der Dunst ist kühler und die Stadt behält Farbe, von Dächern und aus der Luft am deutlichsten. Mit `?farben=alt` wie vorher.
