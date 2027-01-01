@@ -8,7 +8,7 @@ const klemm = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export const zugRaum = {
   start(L, M) {
-    const d = L.d, K = d.kulisse, w = L.P.welle; Object.assign(M, { zurueck: { x: d.spieler.k.x, z: d.spieler.k.z }, fern: true, halt: 298, zug: K.bahnAn(spur(d.bahn), 193, ['zu', 'zu', 'offen', 'zu']), t: 0, bruecken: [], robos: [], spaeter: [], ab: 0, phase: 'fahrt' });
+    const d = L.d, K = d.kulisse, w = L.P.welle; Object.assign(M, { zurueck: { x: d.spieler.k.x, z: d.spieler.k.z }, fern: true, halt: 298, zug: K.bahnAn(spur(d.bahn), 193, M.arten || ['zu', 'zu', 'offen', 'zu']), t: 0, bruecken: [], robos: [], spaeter: [], ab: 0, phase: 'fahrt' });
     zugRaum._hin(L, M); const W = TRUPP(w); W.forEach((a, i) => zugRaum._robo(L, M, a, 1 + Math.floor(i * 3 / W.length), (i % 3) * 3 - 3, i % 2 ? 0.7 : -0.7));
     // two climb out of the windows later, drones fly alongside
     M.spaeter = [[4, 'trooper', 1, -2.4, 1], ...(w > 3 ? [[7, 'trooper', 3, 2.6, -1]] : []), ...(w > 8 ? [[10, 'trooper', 2, -3, -1]] : [])]; if (w > 5) zugRaum._robo(L, M, 'drifter', 1, 0, 0);
