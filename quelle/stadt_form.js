@@ -42,7 +42,7 @@ function bruecke(a, u, v) {   // a: the axis the bridge runs along, u: the middl
 // a brick wall from u0 to u1 along axis a at v, 3 m high, with an arched gate 2.6 m wide in the middle of `tor`
 function hofmauer(a, u0, u1, v, tor) {
   const L = [], b = (p, q, y0, y1, c, st, e, t = 0.2) => L.push(a === 'x' ? Z(p, q, y0, y1, v - t, v + t, c, st, e) : Z(v - t, v + t, y0, y1, p, q, c, st, e));
-  for (const [p, q] of [[u0, tor - 1.3], [tor + 1.3, u1]]) { if (q - p < 0.1) continue; b(p, q, 0, 3, '#9a4a3a', S.ziegel, MAUER); b(p, q, 3, 3.18, '#ecd0b4', S.stein, null, 0.28); }
+  for (const [p, q] of [[u0, tor - 1.3], [tor + 1.3, u1]]) { if (q - p < 0.1) continue; b(p, q, 0, 3, '#9a4a3a', S.brand, MAUER); b(p, q, 3, 3.18, '#ecd0b4', S.stein, null, 0.28); }
   b(tor - 1.3, tor + 1.3, 3.0, 3.7, '#9a4a3a', S.ziegel, MAUER); b(tor - 1.45, tor + 1.45, 3.7, 3.9, '#ecd0b4', S.stein, null, 0.3);
   for (const s of [-1, 1]) { b(tor + s * 1.3 - (s > 0 ? 0.45 : 0), tor + s * 1.3 + (s < 0 ? 0.45 : 0), 2.6, 3.0, '#c8745a', S.ziegel); b(tor + s * 1.45 - 0.2, tor + s * 1.45 + 0.2, 0, 3.2, '#c8745a', S.ziegel, null, 0.3); }
   return L;
@@ -92,6 +92,6 @@ const teil = ([id, L]) => ({
   id: 'form_' + id, x0: Math.min(...L.map((q) => q[0])), x1: Math.max(...L.map((q) => q[1])), z0: Math.min(...L.map((q) => q[4])), z1: Math.max(...L.map((q) => q[5])), h: Math.max(...L.map((q) => q[3])),
   plan: ({ k }) => { for (const [x0, x1, y0, y1, z0, z1, , , e] of L) if (e) k(x0, x1, z0, z1, y0, y1, e); },
   nah: (f) => { for (const [x0, x1, y0, y1, z0, z1, c, st] of L) f.k(x0, x1, y0, y1, z0, z1, F(c), st, y0 ? '' : 'u'); },
-  fern: (f) => { for (const [x0, x1, y0, y1, z0, z1, c, st] of L) if ((x1 - x0) * (y1 - y0) * (z1 - z0) > 3) f.k(x0, x1, y0, y1, z0, z1, F(c), st === S.leucht ? LEUCHT : st === S.glas ? 3 : st === S.ziegel ? WAND : GLATT, y0 ? '' : 'u'); },
+  fern: (f) => { for (const [x0, x1, y0, y1, z0, z1, c, st] of L) if ((x1 - x0) * (y1 - y0) * (z1 - z0) > 3) f.k(x0, x1, y0, y1, z0, z1, F(c), st === S.leucht ? LEUCHT : st === S.glas ? 3 : st === S.ziegel || st === S.brand ? WAND : GLATT, y0 ? '' : 'u'); },
 });
 export const FORM = BAUTEN.map(teil);

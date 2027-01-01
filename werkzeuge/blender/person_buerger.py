@@ -34,6 +34,11 @@ P = dict(
         iris=('4a2c18', '8a5c34', '190e06'), lid=(.82, .66, .08), braue=(.20, .15, '1c100c', '402a20'), haar=('2a1c16', '140c0a', '4a3428', '7c5c46'),
         nase=(-3.9, -3.3, .72), mund=(-7.5, 2.0, .13), wange=1.15, kiefer=(4.7, -10.2), kinn=1.5, alter=0.,
         breite=((10, 2, -3, -7, -11, -15), (1.02, 1.04, 1.07, 1.0, .9, .85)), hoehe=((0, -5, -9, -11, -15, -22), (0, -4.3, -7.8, -9.4, -12.4, -18))),
+    alvarez=dict(     # Mrs. Alvarez, Nachbarin an der Wache, weit über 80: eingefallene Wangen, tiefe Falten, weißer Knoten
+        haut=('c99a7c', 'd2a68a', 'b87060', 'b06656', '8a5a56', 'b46e62'), lippe='8e524e', bart=0., bartfarbe='000000',
+        iris=('5a4a3a', '9a8670', '241a12'), lid=(.34, .40, -.18), braue=(.10, .0, 'b8b2ac', 'e0dcd6'), haar=('e8e6e4', 'b0acae', 'f8f6f4', 'ffffff'),
+        nase=(-5.2, -4.0, .9), mund=(-8.2, 2.1, -.02), wange=.75, kiefer=(4.8, -11.0), kinn=1.8, alter=1.5,
+        breite=((10, 2, -3, -7, -11, -15), (.97, 1, 1.02, .98, .93, .95)), hoehe=((-10, -14, -22), (-10, -12.4, -18.6))),
     buerger_f=dict(   # älterer Herr 74: große Nase, weiße Brauen und Schnauzer, Brille, Schiebermütze
         haut=('dba182', 'e2ac8e', 'c87462', 'be6656', '9c6a62', 'c8786a'), lippe='9c5852', bart=.2, bartfarbe='cfc8c0',
         iris=('56687a', '9cb0c0', '222c36'), lid=(.40, .42, -.14), braue=(.36, -.15, 'd8d2ca', 'f4f0ea'), haar=('e6e2dc', 'b4aca4', 'f6f2ec', 'ffffff'),
@@ -41,7 +46,7 @@ P = dict(
         breite=((10, 2, -4, -9, -12, -15), (.98, 1, 1.03, 1.08, 1.04, 1)), hoehe=((-10, -14, -22), (-10, -13, -19.5))))
 
 o, NAME = sys.argv[1], sys.argv[2]; os.makedirs(o, exist_ok=True); GRAU = 'grau' in sys.argv; q = P[NAME]
-saat = 70 + 'abcdef'.index(NAME[-1])
+saat = 70 + 'abcdefz'.index(NAME[-1])
 f = Form(schritt=.11); k = f.koerper; X, Y, Z = f.X, f.Y, f.Z
 # ---------------------------------------------------------------- Schädel, Wangenknochen, Kiefer, Kinn
 f.dazu(k([(0,-2.4,4),(3,-2.3,4),(5.3,-1.2,3.2),(0,-1.7,7.4),(3,-1.4,7.4),(0,1,10.8),(3.4,2,10.4),(5.6,2,7),(6.3,5,3),(6.0,7,7),(5.4,10,2),(0,13,3),(3.6,12,5),(0,9,11),(4.4,9,-2),(0,9,-3),(5.8,.9,1.6)], .7, True))
@@ -108,7 +113,7 @@ if NAME == 'buerger_a':      # kurz an den Seiten, oben eine nach vorn und zur S
     for i, (x0, l) in enumerate(((-3.6, 0), (-1.6, .5), (.4, .9), (2.4, .5))):
         p('t%d' % i, [(x0+2.4,7,10.6),(x0+1.5,2.6,11.4+l*.6),(x0,-1.2,10.6+l*.5),(x0-1.4,-2.6,8.6+l*.3)], 2.4, 1.0, saat + i, spitze=1.0)
     straehnen(((110,10.4,1.0),(-112,10.4,.8),(150,10.4,-3),(-152,10.4,-3),(180,10.6,-4)), 2.3, .7)
-elif NAME == 'buerger_b':    # streng zurück, langer Seitenpony, Dutt
+elif NAME in ('buerger_b', 'alvarez'):    # streng zurück, langer Seitenpony, Dutt
     teile['kappe'] = kappe(f, schaedel, .6, ([0,30,48,62,82,95,120,150,180], [7.4,7.0,5.6,2.6,.2,.8,-4,-5.5,-6]), TOENE, 12, .7)
     p('pony', [(3.2,3,11.2),(1.0,-2.4,10.4),(-2.6,-3.4,7.8),(-5.4,-2.2,3.6),(-6.6,.4,-1.0)], 2.1, .8, saat, spitze=1.2)
     p('pony2', [(2.6,2,11.4),(.2,-2.6,10.0),(-3.4,-3.4,6.4),(-5.8,-1.4,1.6)], 1.3, .6, saat + 1, spitze=1.4)
