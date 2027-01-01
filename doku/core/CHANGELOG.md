@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.
 - **Polizeirevier außen und auf dem Dach** (1.1.): Pfeiler, Fenstergitter, Rollos, Giebel mit Uhr, Aushang mit Vermissten oder Gesuchten, POLICE-Schild, Scheinwerfer, Schaltschränke, Antennen. Nur auf Mittel und Hoch.
 - **Fotos für Geld** (Justin, 31.12.): neue Handy-App CAMERA; The Brooklyn Signal kauft Bilder von Skyline, Brücke, Gebäuden, Wandbildern, Straßenszenen, AEGIS, Carriern, Wesen und Riss, und zeigt gute Aufnahmen auf einem Bildschirm an Station 9.
 - **Straßenkunst für Geld** (Justin, 31.12.): Chalk malt bestellte Wandbilder für 30 bis 150 ₵, sie bleiben in der Stadt; drei AEGIS-Plakatwände lassen sich übermalen.
