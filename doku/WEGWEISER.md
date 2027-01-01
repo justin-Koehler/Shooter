@@ -97,7 +97,10 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Café Brick & Bean und Bodega innen (Möbelmaße, Lampen; Licht in `raumlicht.js`) | `quelle/stadt_brooklyn_innen.js`, `stadt_brooklyn_raeume.js` | `tasks/TASKS.md` |
 | FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
 | GREENHOUSE innen und Fassade (Licht in `raumlicht.js`), Pflanzen in `moebel.js`, `moebelbild.js` | `quelle/stadt_greenhouse_innen.js` | `tasks/TASKS.md` |
+| VOLT innen und Fassade (Licht in `raumlicht.js`), Elektronik in `moebel.js`, `moebelbild.js` | `quelle/stadt_volt_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
+| Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
+| U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
 | Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
@@ -118,6 +121,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
+| Engine 9 (steht in der Wache, fährt in First Response zum Brand) | `quelle/engine9.js`, Weg `engine9weg.js`, Modell `brooklynloeschzug.js` | |
 | Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |

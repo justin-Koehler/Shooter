@@ -1,5 +1,6 @@
 // The Brooklyn block as a picture: puts brooklynplan.js, the houses, the railway and the ground together.
 // Returns an object shaped like baueLichtbild()'s, so main.js can use any of the cities. Opens with ?stadt=brooklyn.
+import { baueEngine9 } from './engine9.js';
 import { baueBodenfeld, kontakt } from './bodenfeld.js';
 import * as THREE from 'three';
 import { Form, F, lcg } from './brooklynform.js';
@@ -115,6 +116,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   if (haelt) revier?.(haelt === 'aegis');
   if (stadt) richteBankEin(welt, { leute });
   welt.add(bewegt.netz(), dunst.netz());
+  const engine9 = baueEngine9(stoff, P.kaesten); welt.add(engine9.o);
   const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), tafelNetz(tafeln), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), flussStoff(P.kaesten)), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); if (KARTE.gross) n.position.z = -160; w.receiveShadow = n.receiveShadow = true; w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
@@ -151,7 +153,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
   // Open sky, free city (Justin, 31.12.): W.ruhig keeps wrecks and anomalies away; they are there only for the story.
   const krumm = P.kaesten.filter((b) => b.anomalie), offen = park.liste.filter((w) => w.typ.endsWith('_offen')).map((w) => [w, w.typ]); let wild = true;
-  return { welt, bilder, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: P.innen, zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
+  return { welt, engine9, bilder, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: P.innen, zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
       if (this.ruhig) v = 0; STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
       L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, ruhig: false, besetzt: haelt === 'aegis', rissDa(da) { if (!haelt) { revier?.(da); hetze?.stelle(da); this.besetzt = da; } const an = da && !this.ruhig; if (an === wild) return; wild = an;
       for (const o of [zug, schwebt, anomalien, ufer.userData.riss]) o.visible = an; ufer.userData.heil.visible = !an; zeichen.userData.wild(an);

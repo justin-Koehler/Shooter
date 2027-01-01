@@ -5,6 +5,7 @@ import { BORD, HAEUSER, H0, lage, cafe } from './brooklynplan.js';
 import { LADEN_P, links, rechts, AUSLAGE } from './brooklynhof.js';
 import { DING, oeffnungen } from './brooklynauslage.js';
 import { B, eul } from './brooklynriss.js';
+import { schrift } from './schrift.js';
 
 const BLAU = '#2f4f8f', NAVY = '#22314f', WAND = '#e2a86a', HOLZ = '#9a6238', HELL = '#c98a4a', CREME = '#fff0d2', DUNKEL = '#22202e', BUNT = ['#d9432c', '#ffc63e', '#1f8f92', CREME, '#2f5fb0', '#7a4fc0', '#e07a2c', '#42c8c0'];
 const DK = H0 - 0.35, VOR = [0, 0, 1], Y = 0.155;
@@ -73,7 +74,34 @@ function studio(f, b, r, bild, schild, dunst, P) {
   { const [x0, x1, z0, z1] = P.band, y = 1.02; f.k(x0, x1, Y, y, z0, z1, F('#3f6f86'), S.lack, 'u', 0.04); f.k(x0 + 0.03, x1 - 0.03, y, y + 0.02, z0 + 0.22, z1 - 0.03, F('#d5dae2'), S.metall, 'u'); f.k(x0, x1, y, BORD + 1.9, z0, z0 + 0.22, F('#33506a'), S.lack, 'u', 0.04);
     for (const [i, x] of [x0 + 0.34, x1 - 0.34].entries()) { const q = [x, y + 0.03, z1 - 0.26]; b.weg(B.schweben, i, 1.6, 0, q, () => { b.zyl(x, z1 - 0.26, y + 0.03, y + 0.05, 0.2, 0.2, 14, F('#8a5a3a'), S.lack); b.zyl(x, z1 - 0.26, y + 0.05, y + 0.06, 0.06, 0.06, 8, F('#fff0d2'), S.lack); for (const a of [0, 2.094, 4.189]) b.in(x, y + 0.05, z1 - 0.26, a, () => b.k(0.05, 0.19, 0, 0.012, -0.022, 0.022, F('#e6ecf4'), S.lack, 'u')); }); bogen(f, x - 0.2, x + 0.2, 1.5, 1.78, z0 + 0.225, '#ffe2a0', S.leucht); f.stab([x, 1.52, z0 + 0.235], [x + (i ? 0.13 : -0.05), 1.72, z0 + 0.235], 0.016, F('#c4322c'), S.stoff); } for (let i = 0; i < 5; i++) f.k(x0 + 0.2 + i * 0.18, x0 + 0.32 + i * 0.18, 1.2, 1.28, z0 + 0.22, z0 + 0.25, F(i === 3 ? '#ff4a35' : CREME), i === 3 ? S.leucht : S.lack, 'h'); }
   for (let i = 0; i < 6; i++) f.in(8.75 + (i % 2) * 0.03, Y + i * 0.07, -13.2, (i % 3) * 0.1, () => f.k(-0.2, 0.2, 0, 0.065, -0.2, 0.2, F(i % 2 ? CREME : '#c98a4a'), S.stoff, 'u'));   // tape boxes
+  kram(f, r, U);
   f.stab([10.2, DK, -11.2], [10.2, 2.75, -11.2], 0.02, F(DUNKEL), S.stoff); f.zyl(10.2, -11.2, 2.55, 2.8, 0.3, 0.06, 12, F('#d9582c'), S.lack, ''); f.kugel(10.2, 2.56, -11.2, 0.1, 8, F('#fff0cc'), S.leucht);
+}
+
+// what somebody who has not slept for weeks keeps round the desk (light: raumlicht_studio.js)
+function kram(f, r, U) {
+  const METALL = '#c9d0da', tasse = (x, y, z, c) => { f.zyl(x, z, y, y + 0.11, 0.045, 0.05, 8, F(c), S.lack, ''); f.zyl(x, z, y + 0.09, y + 0.095, 0.042, 0.042, 8, F('#3a1f18'), S.lack); f.stab([x + 0.05, y + 0.03, z], [x + 0.08, y + 0.075, z], 0.012, F(c), S.lack); };
+  const kabel = (...L) => { for (let i = 0; i + 1 < L.length; i++) f.stab([L[i][0], Y + 0.02, L[i][1]], [L[i + 1][0], Y + 0.02, L[i + 1][1]], 0.022, F('#14121c'), S.stoff); };
+  // monitor speakers, microphone on its arm, desk lamp, cups, notes
+  for (const x of [8.95, 10.42]) f.in(x, Y + 0.84, -9.02, Math.PI, () => { f.k(-0.15, 0.15, 0, 0.4, -0.1, 0.1, F(DUNKEL), S.lack, 'u', 0.02); platte(f, 0, 0.14, 0.104, 0.09, '#6f7a92', 12); platte(f, 0, 0.14, 0.108, 0.035, '#14121c', 8); platte(f, 0, 0.31, 0.104, 0.035, '#c9d0da', 8); });
+  { const a = [10.62, Y + 0.72, -9.5], b = [10.4, Y + 1.5, -9.75], c = [10.0, Y + 1.38, -10.0]; f.stab(a, b, 0.022, F(METALL), S.metall); f.stab(b, c, 0.022, F(METALL), S.metall); f.k(c[0] - 0.045, c[0] + 0.045, c[1] - 0.16, c[1], c[2] - 0.045, c[2] + 0.045, F('#3a3f4a'), S.metall, '', 0.02); f.zyl(c[0], c[2] - 0.1, c[1] - 0.15, c[1] - 0.01, 0.075, 0.075, 12, F('#14121c'), S.stoff); }
+  f.zyl(8.9, -9.35, Y + 0.72, Y + 0.75, 0.09, 0.09, 10, F('#c39a3f'), S.metall); f.stab([8.9, Y + 0.75, -9.35], [8.94, Y + 1.2, -9.2], 0.02, F('#c39a3f'), S.metall); f.zyl(9.02, -9.24, Y + 1.14, Y + 1.26, 0.11, 0.05, 10, F('#1f8f92'), S.lack, ''); f.kugel(9.02, Y + 1.15, -9.24, 0.045, 8, F('#ffe9b0'), S.leucht);
+  tasse(9.15, Y + 0.72, -9.68, '#d9432c'); tasse(10.25, Y + 0.72, -9.72, '#1f8f92'); tasse(11.28, Y + 1.0, -12.86, '#ffc63e');
+  for (let i = 0; i < 9; i++) f.in(9.3 + (i % 5) * 0.22 + r() * 0.06, Y + 0.722 + i * 0.0006, -9.66 + r() * 0.08, r() - 0.5, () => f.k(-0.07, 0.07, 0, 0.004, -0.09, 0.09, F(i % 4 ? CREME : '#ffe27a'), S.stoff, 'u'));
+  // the chair, pushed back, headphones over it
+  f.in(9.72, Y, -10.45, 0.35, () => { f.zyl(0, 0, 0.04, 0.46, 0.035, 0.035, 8, F(METALL), S.metall, ''); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832; f.stab([0, 0.08, 0], [Math.cos(a) * 0.3, 0.035, Math.sin(a) * 0.3], 0.035, F(DUNKEL), S.metall); f.kugel(Math.cos(a) * 0.3, 0.035, Math.sin(a) * 0.3, 0.035, 5, F('#14121c'), S.lack); } f.k(-0.23, 0.23, 0.46, 0.55, -0.22, 0.22, F('#8a3f5a'), S.stoff, '', 0.04); f.stab([0, 0.5, -0.2], [0, 0.78, -0.27], 0.04, F(DUNKEL), S.metall); f.k(-0.2, 0.2, 0.7, 1.08, -0.31, -0.23, F('#8a3f5a'), S.stoff, '', 0.04); for (const x of [-0.18, 0.18]) { f.k(x - 0.035, x + 0.035, 0.9, 1.03, -0.33, -0.21, F('#d9432c'), S.lack, '', 0.025); f.stab([x, 1.02, -0.27], [x * 0.5, 1.13, -0.27], 0.022, F(DUNKEL), S.lack); } f.stab([-0.09, 1.13, -0.27], [0.09, 1.13, -0.27], 0.022, F(DUNKEL), S.lack); });
+  // a rack against the back wall: receiver, the scope that still draws, spare reels over it
+  f.k(8.95, 10.0, Y, Y + 0.72, -13.58, -13.18, F(HOLZ, 0.8), S.holz, 'u', 0.02); for (const y of [0.22, 0.48]) f.k(9.02, 9.93, Y + y - 0.02, Y + y, -13.18, -13.165, F(HELL), S.holz, 'h');
+  f.k(9.0, 9.52, Y + 0.72, Y + 1.04, -13.56, -13.22, F('#3a4254'), S.lack, 'u', 0.02); for (let i = 0; i < 4; i++) platte(f, 9.09 + i * 0.11, Y + 0.8, -13.215, 0.035, METALL, 8); f.quad([9.06, Y + 0.88, -13.214], [9.46, Y + 0.88, -13.214], [9.46, Y + 0.98, -13.214], [9.06, Y + 0.98, -13.214], F('#ffb85e', 0.9), S.leucht, VOR);
+  f.k(9.56, 9.96, Y + 0.72, Y + 1.18, -13.56, -13.26, F('#5a6a58'), S.lack, 'u', 0.02); f.quad([9.6, Y + 0.9, -13.255], [9.92, Y + 0.9, -13.255], [9.92, Y + 1.13, -13.255], [9.6, Y + 1.13, -13.255], F('#0f2a22'), S.stoff, VOR); { let v = null; for (let i = 0; i <= 14; i++) { const p = [9.62 + i * 0.02, Y + 1.015 + Math.sin(i * 1.9) * (i > 4 && i < 11 ? 0.09 : 0.015), -13.25]; if (v) f.stab(v, p, 0.008, F('#6affb0'), S.leucht); v = p; } }
+  for (const [x, y, c] of [[8.85, 2.3, '#8a5a3a'], [9.35, 2.55, '#42c8c0'], [9.85, 2.25, '#8a5a3a']]) { platte(f, x, Y + y, -13.515, 0.21, c, 16); platte(f, x, Y + y, -13.51, 0.07, CREME, 10); for (let i = 0; i < 3; i++) platte(f, x + Math.cos(i * 2.094) * 0.13, Y + y + Math.sin(i * 2.094) * 0.13, -13.507, 0.04, '#14121c', 7); }
+  // the red sign over the door
+  f.in(U.x + 0.14, Y + 2.95, (U.tuer[0] + U.tuer[1]) / 2, Math.PI / 2, () => { f.k(-0.46, 0.46, -0.16, 0.16, -0.04, 0.04, F('#3a1218'), S.lack, '', 0.03); schrift(f, 'ON AIR', 0, -0.09, 0.045, 0.028, F('#ff4a35'), S.leucht, 0.01); });
+  // the night's leftovers: a sleeping bag under the wall of notes, pizza boxes, balls of paper, cables
+  f.in(11.55, Y, -10.0, -0.32, () => { f.k(-0.34, 0.34, 0.0, 0.07, -0.85, 0.75, F('#2f8f6a'), S.stoff, 'u', 0.03); f.k(-0.3, 0.3, 0.07, 0.13, -0.3, 0.72, F('#3fae82'), S.stoff, 'u', 0.05); f.k(-0.24, 0.24, 0.07, 0.17, -0.8, -0.46, F(CREME), S.stoff, 'u', 0.06); });
+  for (let i = 0; i < 3; i++) f.in(8.9, Y + i * 0.055, -10.35, i * 0.22 - 0.2, () => { f.k(-0.25, 0.25, 0, 0.05, -0.25, 0.25, F('#e8c48a'), S.stoff, 'u'); if (i === 2) platte(f, 0, 0.03, 0.252, 0.015, '#d9432c', 6); });
+  for (const [x, z] of [[9.2, -10.9], [10.9, -12.1], [11.2, -11.4], [9.5, -12.5], [8.7, -10.8], [10.6, -10.2]]) f.kugel(x, Y + 0.05, z, 0.05 + r() * 0.025, 5, F(CREME), S.stoff, 0.8);
+  kabel([9.9, -9.5], [10.3, -10.6], [10.1, -11.8], [10.6, -12.75]); kabel([9.3, -9.8], [9.0, -11.0], [9.6, -12.4], [9.5, -13.15]); kabel([10.6, -9.6], [11.3, -10.9], [11.1, -12.75]);
 }
 
 export function bauePlatten({ zelle, nahe, schilder, bilder, bewegt: b, dunst }) {

@@ -8,6 +8,7 @@ import { ohne, Raum } from './kollision.js';
 import { BORD, planeBrooklyn } from './brooklynplan.js';
 import { RAEUME, STUFEN, STATION, KELLER, TIEF, WANDHOCH, DINGE_U, LAMPEN_U, loch } from './brooklynuntenplan.js';
 import { MOEBEL, wandschmuck } from './brooklynuntending.js';
+import { ubahnDinge } from './stadt_ubahn.js';
 import { BILDER, text, kreis, spruehen, mensch, HAND } from './brooklynbilder.js';
 
 // The picture sheet of the way below (512 px): mosaic, boards, notes. The shared sheet of the street is full of other things;
@@ -102,6 +103,9 @@ function licht(f) {
   return new THREE.BufferAttribute(aus, 3);
 }
 
+// soft dark under everything that stands on the floor (footprints from DINGE_U) and along walls without a way through
+const FUESSE = DINGE_U.filter((d) => d[7] === TIEF).map(([, x, z, a, b, d]) => { const quer = Math.abs(Math.sin(a)) > 0.7; return [x - (quer ? d : b) / 2, x + (quer ? d : b) / 2, z - (quer ? b : d) / 2, z + (quer ? b : d) / 2]; });
+const g4 = (q) => q.map((v) => v.toFixed(3)).join(', ');
 function stoffUnten() {
   return new THREE.ShaderMaterial({ uniforms: { uBild: { value: tafelBild() } }, vertexColors: true,
     vertexShader: `attribute float aStoff; attribute vec3 aLicht; flat varying int vS; varying vec3 vC, vL, vW, vN;
@@ -110,6 +114,8 @@ function stoffUnten() {
       float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
       float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       float fuge( vec2 f, vec2 g, float b ) { vec2 d = min( f, 1.0 - f ) * g; return smoothstep( b * 0.4, b, min( d.x, d.y ) ); }
+      float fussab( vec2 p, vec4 k ) { return mix( 0.5, 1.0, smoothstep( 0.0, 0.34, length( max( max( k.xz - p, p - k.yw ), 0.0 ) ) ) ); }
+      float strich( vec2 p, vec2 a, vec2 b ) { vec2 q = p - a, e = b - a; return length( q - e * clamp( dot( q, e ) / dot( e, e ), 0.0, 1.0 ) ); }
       void main() {
         vec3 c = vC, an = abs( vN ); vec2 q = an.y > 0.6 ? vW.xz : an.x > an.z ? vW.zy : vW.xy; float ton = smoothstep( 0.42, 0.58, rz( q * vec2( 0.55, 0.4 ) + 3.0 ) ), fern = clamp( fwidth( q.x ) * 22.0, 0.0, 1.0 ), eigen = 0.0;
         if ( vS == 20 ) { vec4 t = texture2D( uBild, vC.rg ); if ( t.a < 0.4 ) discard; c = t.rgb; }
@@ -122,10 +128,23 @@ function stoffUnten() {
         else if ( vS == 13 ) { float s = q.y / 0.95; c *= mix( mix( 0.72, 1.0, smoothstep( 0.0, 0.03, abs( fract( s ) - 0.5 ) ) ), 1.0, fern ); c *= 1.0 - 0.28 * smoothstep( 0.58, 0.62, rz( vec2( q.x * 2.2, q.y * 0.35 ) ) ) * step( an.y, 0.6 ); }   // form joints, water stains
         else if ( vS == 2 ) { vec2 s = an.y > 0.6 ? q.yx : q; float b = floor( s.y / 0.17 ); c *= 0.86 + 0.26 * hz( vec2( b, floor( s.x * 0.8 + b * 0.37 ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.08, fract( s.y / 0.17 ) ) ); }
         if ( vS != 20 && vS != 6 ) c *= mix( 0.9, 1.07, ton );
+        float glanz = 0.0, boden = step( 0.9, vN.y ) * step( abs( vW.y - ${TIEF.toFixed(3)} ), 0.012 );
+        if ( boden > 0.5 ) {   // three months of feet: a pale way from the stairs to the trains, dirt beside it, damp patches
+          vec2 p = vW.xz; float weg = min( min( strich( p, vec2( 29.2, 14.0 ), vec2( 28.6, 8.0 ) ), strich( p, vec2( 28.6, 8.0 ), vec2( 20.0, 6.6 ) ) ), min( strich( p, vec2( 20.0, 6.6 ), vec2( 11.0, 7.4 ) ), strich( p, vec2( 11.0, 7.4 ), vec2( 8.0, 8.4 ) ) ) );
+          float ab = 1.0 - smoothstep( 0.4, 1.6, weg + 0.8 * ( rz( p * 1.7 ) - 0.5 ) ); c *= mix( 0.86 - 0.22 * smoothstep( 0.55, 0.8, rz( p * 2.6 + 11.0 ) ), 1.16, ab ); c *= 0.9 + 0.2 * rz( p * 13.0 );
+          glanz = smoothstep( 0.66, 0.74, rz( p * 0.55 + 21.0 ) ) * 0.8; c *= 1.0 - 0.3 * glanz;
+          ${FUESSE.map((q) => `c *= fussab( p, vec4( ${g4(q)} ) );`).join('\n          ')}
+          c *= mix( 0.6, 1.0, smoothstep( 0.0, 0.5, p.y - 2.0 ) + step( p.x, 22.0 ) ); if ( p.x > 22.0 && p.x < 37.0 ) c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.5, 37.0 - p.x ) );
+          if ( p.x > 12.0 && p.x < 13.0 && ( p.y < 5.0 || p.y > 9.0 ) ) c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.5, 13.0 - p.x ) );
+          if ( p.x > 6.5 && p.x < 7.1 ) { vec2 f = fract( p / 0.15 ) - 0.5; c = mix( vec3( 0.75, 0.42, 0.05 ), vec3( 0.95, 0.66, 0.16 ), smoothstep( 0.32, 0.24, length( f ) ) ) * ( 0.8 + 0.3 * rz( p * 9.0 ) ); }   // the warning strip with its studs
+        } else if ( an.y < 0.4 && vS != 20 && vS != 6 ) {   // walls: water running down from the ceiling, dirt at the foot
+          float lauf = smoothstep( 0.55, 0.8, rz( vec2( q.x * 3.2, q.y * 0.45 ) ) ) * smoothstep( -3.6, -1.2, vW.y ); c = mix( c, c * vec3( 0.62, 0.56, 0.5 ), lauf * 0.8 );
+          c *= mix( 0.62, 1.0, smoothstep( ${TIEF.toFixed(3)}, ${(TIEF + 0.7).toFixed(3)}, vW.y + 0.35 * ( rz( q * 2.3 ) - 0.5 ) ) );
+        }
         // painted light: violet from below, the pools in three soft-edged steps
         float l = max( vL.r, max( vL.g, vL.b ) ), k = 0.2 * smoothstep( 0.05, 0.1, l ) + 0.28 * smoothstep( 0.22, 0.3, l ) + 0.34 * smoothstep( 0.5, 0.62, l ) + 0.3 * smoothstep( 0.85, 1.0, l );
         vec3 warm = l > 0.001 ? vL / l * mix( l, k, 0.62 ) : vec3( 0.0 ), grund = mix( vec3( 0.2, 0.15, 0.36 ), vec3( 0.3, 0.26, 0.47 ), 0.5 + 0.5 * vN.y );
-        gl_FragColor = vec4( eigen > 0.5 ? c * 1.05 : c * ( grund + warm * 1.35 ), 1.0 );
+        gl_FragColor = vec4( eigen > 0.5 ? c * 1.05 : c * ( grund + warm * 1.35 ) + warm * glanz * 0.22 * ( 0.6 + 0.4 * rz( vW.xz * 5.0 ) ), 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
@@ -153,8 +172,9 @@ export function baueUnten({ zelle, bilder, dunst, welt }) {
   for (const [art, x, z, a, b, d, h, y] of DINGE_U) f.in(x, y, z, a, () => MOEBEL[art](f, b, d, h, r));
   STUFEN.keller.forEach((q) => { if (q.z1 <= KELLER.z0) f.k(q.x0, q.x1, q.y - 0.4, q.y, q.z0, q.z1, F('#9b90a0'), S.beton, 'ulrv'); });
   wandschmuck(f, dunst, r);
-  const g = f.geometrie(); g.setAttribute('aLicht', licht(f)); const me = new THREE.Mesh(g, stoffUnten()); me.name = 'b_unten'; me.matrixAutoUpdate = false; welt.add(me);
+  const stoff = stoffUnten(), netz = (form, name) => { const g = form.geometrie(); g.setAttribute('aLicht', licht(form)); const me = new THREE.Mesh(g, stoff); me.name = name; me.matrixAutoUpdate = false; welt.add(me); return me; };
+  const me = netz(f, 'b_unten'), dinge = new Unterform(); ubahnDinge(dinge); const klein = netz(dinge, 'b_unten_dinge');
   draussen(zelle, bilder);
   const nah = (o, q, m) => Math.hypot(o.x - (q.x0 + q.x1) / 2, o.z - (q.z0 + q.z1) / 2) < m;
-  beimBlick((o) => { me.visible = o.y < 0 || nah(o, STATION, 26) || nah(o, KELLER, 16); });
+  beimBlick((o) => { me.visible = o.y < 0 || nah(o, STATION, 26) || nah(o, KELLER, 16); klein.visible = o.y < 1.2; });   // the small things only once one is on the way down
 }

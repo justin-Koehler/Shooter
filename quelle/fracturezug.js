@@ -9,19 +9,25 @@ import { Riss } from './fracturestuecke.js';
 
 export const GLEIS = 7.95, DACH = 11.2, WAGEN = 12.6, LUECKE = 0.7, SCHRITT = WAGEN + LUECKE;   // rail height, roof, length of a car, gap
 const { sin, cos, PI, min, max, abs, hypot } = Math, L = WAGEN / 2, B = 1.55, H = DACH - GLEIS, LOCH = [0.7, 4.1], BODEN = 1.15;
+// 'rutsch': the open car with a slab of the roof slid down into it (the story fight); steps under it so that one can walk down
+const STUFEN = Array.from({ length: 6 }, (_, i) => [LOCH[0] + i * 0.45, H - (i + 1) * 0.3]), RV = [-1.4, 0.1];
+const offene = (art) => art === 'offen' || art === 'rutsch', kisten = (i, art) => (art === 'geist' ? [] : art === 'rutsch' ? KISTEN[2] : KISTEN[i % 4]);
 const klemm = (v, a, b) => max(a, min(b, v));
 // what stands on the roofs: tall air conditioners as cover [u, v]; 'offen': the car with the torn roof
 const KISTEN = [[[4.3, 0.6]], [[-3.4, 0.55], [2.6, -0.6]], [[-3.6, -0.55]], [[-3.4, 0.55], [2.6, -0.6]]];
 
 function wagenForm(i, n, art) {
-  const f = new Form(), r = lcg(31 + i * 17), SI = F('#c9d3dc'), offen = art === 'offen', rot = F(art === 'geist' ? '#7a3fd0' : '#d8432f'), y0 = 0.7;
+  const f = new Form(), r = lcg(31 + i * 17), SI = F('#c9d3dc'), offen = offene(art), rot = F(art === 'geist' ? '#7a3fd0' : '#d8432f'), y0 = 0.7;
   const dachteil = (a, b, l) => { f.k(a, b, H - 0.24, H, -B, B, F('#e4eaef'), S.lack, '', 0.06); if (l) f.in((a + b) / 2, 0, 0, 0, () => zugdach(f, (b - a) / 2, B, H, { nr: `92${10 + i * 7}`, art: i })); };
   if (offen) {   // roof torn open between LOCH: jagged plates bent up, one can drop into the car
     dachteil(-L, LOCH[0], true); dachteil(LOCH[1], L, false); for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const u = LOCH[0] + 0.3 + k * 0.56, h = 0.12 + r() * 0.3; f.dreieck([u - 0.3, H, s * B], [u + 0.3, H, s * B], [u + (r() - 0.5) * 0.3, H + h, s * (B + 0.16)], F('#8d99a6'), S.metall, [0, 0, s]); f.dreieck([u - 0.3, H, s * B], [u + 0.3, H, s * B], [u, H + 0.02, s * (B - 0.28 - r() * 0.2)], F('#5a6580'), S.metall, [0, 1, 0]); }
     for (const [u, s] of [[LOCH[0], 1], [LOCH[1], -1]]) for (let k = 0; k < 6; k++) { const v = -1.3 + k * 0.52; f.dreieck([u, H, v - 0.27], [u, H, v + 0.27], [u + s * (0.25 + r() * 0.3), H + (k % 2 ? 0.26 : -0.35), v], F(k % 2 ? '#8d99a6' : '#5a6580'), S.metall, [s, 0.4, 0]); }
     // inside: warm light, benches, poles, a crate to climb out
     f.k(-L + 0.1, L - 0.1, BODEN - 0.12, BODEN, -B + 0.08, B - 0.08, F('#8a4a3e'), S.stoff, 'u'); f.quad([-L, H - 0.25, -B], [LOCH[0], H - 0.25, -B], [LOCH[0], H - 0.25, B], [-L, H - 0.25, B], F('#fbf0d8'), S.lack, [0, -1, 0]); for (const s of [-1, 1]) { f.k(LOCH[0] - 3.4, LOCH[1], BODEN, BODEN + 0.45, s * 1.42 - 0.24, s * 1.42 + 0.06, F('#ffb03a'), S.lack, '', 0.04); f.k(LOCH[0] - 3.4, LOCH[1], BODEN + 0.45, BODEN + 0.95, s * 1.5 - 0.05, s * 1.5 + 0.02, F('#ffb03a'), S.lack); f.k(-L + 0.4, LOCH[0] - 0.2, H - 0.3, H - 0.26, s * 0.45 - 0.1, s * 0.45 + 0.1, F('#fff0cc'), S.leucht); }
-    for (const u of [LOCH[0] - 1.6, LOCH[0] + 1.2]) f.stab([u, BODEN, 0.55], [u, H - 0.3, 0.55], 0.05, F('#ffc63e'), S.metall); f.k(3.0, 4.0, BODEN, BODEN + 1.0, -0.6, 0.6, F('#3d5a8f'), S.lack, 'u', 0.05); f.k(2.98, 4.02, BODEN + 0.42, BODEN + 0.58, -0.62, 0.62, F('#ffc63e'), S.lack, 'uo');
+    for (const u of [LOCH[0] - 1.6, LOCH[0] + 1.2]) f.stab([u, BODEN, 0.55], [u, H - 0.3, 0.55], 0.05, F('#ffc63e'), S.metall); if (art === 'rutsch') {   // the slid slab: from the edge of the hole down to the floor, torn yellow edge at the bottom
+      const a = LOCH[0], b = STUFEN[5][0] + 0.45, [v0, v1] = RV; f.quad([a, H, v0], [a, H, v1], [b, BODEN + 0.04, v1], [b, BODEN + 0.04, v0], F('#c3cdd8'), S.metall, [0.6, 0.8, 0]);
+      for (const v of [v0, v1]) f.stab([a, H, v], [b, BODEN + 0.06, v], 0.07, F('#5a6580'), S.metall); for (let k = 1; k < 6; k++) { const u = a + (b - a) * k / 6, y = H - (H - BODEN) * k / 6; f.stab([u, y + 0.03, v0], [u, y + 0.03, v1], 0.035, F('#8d99a6'), S.metall); } f.stab([b, BODEN + 0.07, v0], [b, BODEN + 0.07, v1], 0.06, F('#ffc63e'), S.lack);
+    } else { f.k(3.0, 4.0, BODEN, BODEN + 1.0, -0.6, 0.6, F('#3d5a8f'), S.lack, 'u', 0.05); f.k(2.98, 4.02, BODEN + 0.42, BODEN + 0.58, -0.62, 0.62, F('#ffc63e'), S.lack, 'uo'); }
     for (const [e, c] of [[-L + 0.04, '#f1e3c4'], [L - 0.04, '#f1e3c4']]) f.k(e - 0.02, e + 0.02, BODEN, H - 0.24, -B, B, F(c), S.lack);
   } else dachteil(-L, L, true);
   if (!offen) f.k(-L + 0.05, L - 0.05, y0, H - 0.24, -B + 0.12, B - 0.12, F('#1c2b44'), S.lack, 'ou');
@@ -36,7 +42,7 @@ function wagenForm(i, n, art) {
   if (i % 2) f.in(-1.2, 1.02, B + 0.03, 0, () => { });
   f.k(-L + 0.4, L - 0.4, 0.4, y0, -1.2, 1.2, F('#22304a'), S.metall); for (let k = 0; k < 4; k++) f.k(-3 + k * 1.7, -2 + k * 1.7, 0.12, 0.5, -0.9, 0.9, F(k % 2 ? '#2c3a56' : '#36435e'), S.metall, '', 0.04);
   for (const s of [-1, 1]) { f.k(s > 0 ? L - 0.01 : -L - 0.03, s > 0 ? L + 0.03 : -L + 0.01, y0, H - 0.1, -B, B, SI, S.lack); f.k(s > 0 ? L + 0.02 : -L - 0.06, s > 0 ? L + 0.06 : -L - 0.02, y0 + 0.1, 2.7, -0.42, 0.42, F('#2a3852'), S.lack); if ((s > 0 && i === n - 1) || (s < 0 && !i)) { for (const z of [-1.05, 1.05]) f.k(s > 0 ? L + 0.03 : -L - 0.08, s > 0 ? L + 0.08 : -L - 0.03, 0.9, 1.16, z - 0.17, z + 0.17, F(s > 0 ? '#fff1b8' : '#ff4a3a'), S.leucht); for (const z of [-0.95, 0.95]) f.k(s > 0 ? L + 0.02 : -L - 0.05, s > 0 ? L + 0.05 : -L - 0.02, 1.6, 2.6, z - 0.34, z + 0.34, F('#33506a'), S.glas); } }
-  for (const [u, v] of art === 'geist' ? [] : KISTEN[i % 4]) {   // tall cooling units, cover for a body
+  for (const [u, v] of kisten(i, art)) {   // tall cooling units, cover for a body
     f.k(u - 0.95, u + 0.95, H, H + 0.95, v - 0.67, v + 0.67, F('#aab6c0'), S.lack, 'u', 0.05); f.zyl(u - 0.45, v, H + 0.95, H + 0.99, 0.4, 0.38, 14, F('#5a6580'), S.metall); f.zyl(u + 0.45, v, H + 0.95, H + 0.99, 0.4, 0.38, 14, F('#5a6580'), S.metall); for (const e of [-0.45, 0.45]) for (let k = 0; k < 4; k++) f.in(u + e, H + 0.995, v, k * 0.785, () => f.k(-0.36, 0.36, 0, 0.015, -0.03, 0.03, F('#dfe6ec'), S.metall, 'u'));
     for (const s of [-1, 1]) for (let k = 0; k < 7; k++) f.k(u - 0.8 + k * 0.24, u - 0.66 + k * 0.24, H + 0.15, H + 0.8, v + s * 0.675 - 0.006, v + s * 0.675 + 0.006, F('#3a4258'), S.metall, 'lruo'); f.k(u - 0.96, u + 0.96, H + 0.02, H + 0.1, v - 0.69, v + 0.69, F('#ffc63e'), S.lack, 'uo'); f.stab([u + 0.95, H + 0.3, v], [u + 1.7, H + 0.05, v * 0.4], 0.07, F('#3a4258'), S.lack);
   }
@@ -45,8 +51,8 @@ function wagenForm(i, n, art) {
 const formen = {}; const form = (i, n, art) => formen[`${i}${n}${art}`] || (formen[`${i}${n}${art}`] = wagenForm(i, n, art));
 // solid parts of a car in its own space: [u, v, length, width, y0, y1]
 function teile(i, art) {
-  const K = art === 'geist' ? [] : KISTEN[i % 4].map(([u, v]) => [u, v, 1.9, 1.35, H, H + 0.95]); if (art !== 'offen') return [[0, 0, WAGEN + 0.2, 3.1, 0.4, H], ...K];
-  const m = (LOCH[0] + LOCH[1]) / 2, l = LOCH[1] - LOCH[0]; return [[0, 0, WAGEN + 0.2, 3.1, 0.4, BODEN], [(-L + LOCH[0]) / 2, 0, L + LOCH[0], 3.1, H - 0.24, H], [(L + LOCH[1]) / 2, 0, L - LOCH[1] + 0.2, 3.1, H - 0.24, H], ...[-1, 1].map((s) => [m, s * 1.5, l + 0.2, 0.12, BODEN, H]), ...[-1, 1].map((s) => [(-L + LOCH[0]) / 2, s * 1.5, L + LOCH[0], 0.12, BODEN, H - 0.24]), [-L + 0.1, 0, 0.14, 3, BODEN, H], [LOCH[1] + 0.1, 0, 0.14, 3, BODEN, H], [3.5, 0, 1.0, 1.2, BODEN, BODEN + 1.0], ...K];
+  const K = kisten(i, art).map(([u, v]) => [u, v, 1.9, 1.35, H, H + 0.95]); if (!offene(art)) return [[0, 0, WAGEN + 0.2, 3.1, 0.4, H], ...K];
+  const m = (LOCH[0] + LOCH[1]) / 2, l = LOCH[1] - LOCH[0]; return [[0, 0, WAGEN + 0.2, 3.1, 0.4, BODEN], [(-L + LOCH[0]) / 2, 0, L + LOCH[0], 3.1, H - 0.24, H], [(L + LOCH[1]) / 2, 0, L - LOCH[1] + 0.2, 3.1, H - 0.24, H], ...[-1, 1].map((s) => [m, s * 1.5, l + 0.2, 0.12, BODEN, H]), ...[-1, 1].map((s) => [(-L + LOCH[0]) / 2, s * 1.5, L + LOCH[0], 0.12, BODEN, H - 0.24]), [-L + 0.1, 0, 0.14, 3, BODEN, H], [LOCH[1] + 0.1, 0, 0.14, 3, BODEN, H], ...(art === 'rutsch' ? STUFEN.map(([u, y]) => [u + 0.225, (RV[0] + RV[1]) / 2, 0.45, RV[1] - RV[0], BODEN, y]) : [[3.5, 0, 1.0, 1.2, BODEN, BODEN + 1.0]]), ...K];
 }
 
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3();
@@ -84,7 +90,7 @@ export function fahre(bahnen, dt, koerper) {
   for (const b of bahnen) { b.s += (b.v || 0) * dt; for (const w of b.wagen) w.los += w.v * dt; b.stelle(dt); }
   for (const { k, dreh, fest, frei, auf } of koerper) {
     if (!auf) continue; const [j, i] = auf, l = alt[j][i], n = bahnen[j].wagen[i].lage, hub = bahnen[j].hub, c = cos(l.w), s = sin(l.w), x = k.x - l.x, z = k.z - l.z; let u = x * c + z * s, v = -x * s + z * c;
-    if (fest && !frei) { u = klemm(u, -L + 0.5, bahnen[j].wagen[i].art === 'offen' ? LOCH[0] - 0.5 : L - 0.5); v = klemm(v, -1.1, 1.1); if (k.y < DACH - 0.3 + hub || k.y > DACH + 6 + hub) { k.y = DACH + 0.05 + hub; k.vy = 0; } }
+    if (fest && !frei) { u = klemm(u, -L + 0.5, offene(bahnen[j].wagen[i].art) ? LOCH[0] - 0.5 : L - 0.5); v = klemm(v, -1.1, 1.1); if (k.y < DACH - 0.3 + hub || k.y > DACH + 6 + hub) { k.y = DACH + 0.05 + hub; k.vy = 0; } }
     const C = cos(n.w), Z = sin(n.w); k.x = n.x + u * C - v * Z; k.z = n.z + u * Z + v * C; if (dreh) dreh(n.w - l.w);
   }
 }
