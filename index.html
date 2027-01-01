@@ -500,14 +500,14 @@ body.handy #k-fps { display: none; }
   <nav class="tafel" id="m-haupt">
     <button class="haupt" id="b-offen" data-a="offen"><b>Continue</b><small id="i-offen"></small></button>
     <button id="b-offen-neu" data-a="offen-neu"><b>New Game</b></button>
-    <button data-a="station9"><b>Station 9</b><small id="i-station9">Die Kapsel · fünf Missionen</small></button>
-    <button data-a="infinity"><b>FRACTURE</b></button>
-    <button data-a="helden"><b>Heroes</b></button>
-    <button data-a="sammlung"><b>Collection</b></button>
-    <button data-a="training"><b>Training</b></button>
     <button data-a="zusammen"><b>Play together</b></button>
-    <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="spielen">Arcade</button><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button class="leise" data-a="neues">Patch Notes</button></div>
+    <button data-a="modi"><b>Game modes</b></button>
+    <button data-a="helden"><b>Heroes</b></button>
+    <div id="m-fuss"><button data-a="einstellungen">Settings</button></div>
   </nav>
+  <nav class="tafel seite" id="m-modi"><h2>Game modes</h2>
+    <button class="halle" data-a="offen-neu" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>New Game</b><small>Start the story from the beginning</small></button><button class="halle" data-a="station9" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>Station 9</b><small id="i-station9">Die Kapsel · fünf Missionen</small></button><button class="halle" data-a="infinity" style="--bild: url(zeichen/karten/modus-infinity-o.webp)"><b>Fracture</b></button><button class="halle" data-a="training" style="--bild: url(zeichen/karten/modus-frei-o.webp)"><b>Training</b></button><button class="halle" data-a="spielen" style="--bild: url(zeichen/karten/modus-koop-o.webp)"><b>Arcade</b><small>Day One, Sightseeing, Infinity and more fights</small></button>
+    <button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel" id="m-spielen">
     <h2>Arcade</h2>
     <div id="modi">
@@ -549,10 +549,11 @@ body.handy #k-fps { display: none; }
     <button class="klein" id="z-trennen" data-a="trennen"><b>Leave session</b></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
-  <nav class="tafel" id="m-helden"><div id="h-tafeln"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel" id="m-helden"><div id="h-tafeln"></div><button class="klein" id="h-sammlung" data-a="sammlung"><b>Collection</b></button><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel" id="m-heldblatt"><div id="h-blatt"></div><div id="h-knoepfe"><button class="haupt" data-a="held"><b>Select hero</b></button><button data-a="heldprobe"><b>Try hero</b></button><button data-a="heldstory"><b>Story</b></button><button disabled title="No other outfits yet"><b>Customize</b><small>In development</small></button><button data-a="zurueck"><b>Back</b></button></div></nav>
   <nav class="tafel" id="m-einstellungen">
     <h2>Settings</h2>
+    <div class="reihe"><div class="wahl"><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button data-a="neues">Patch Notes</button></div></div>
     <div class="reihe"><label>Graphics</label><div class="wahl" id="e-grafik"><button data-a="grafik" data-w="auto">Auto</button><button data-a="grafik" data-w="kartoffel">Potato</button><button data-a="grafik" data-w="niedrig">Low</button><button data-a="grafik" data-w="mittel">Medium</button><button data-a="grafik" data-w="hoch">High</button></div></div>
     <div class="reihe"><label>Difficulty</label><div class="wahl" id="e-schwer"><button class="an" data-a="schwierig"></button></div></div>
     <div class="reihe"><label>Aim assist (Story, Custom)</label><div class="wahl" id="e-hilfe"><button data-a="hilfe" data-w="an">On</button><button data-a="hilfe" data-w="aus">Off</button></div></div>

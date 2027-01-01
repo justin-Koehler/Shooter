@@ -28,12 +28,15 @@ def maske(P): return stufe(-.3, 1.0 + 2.2 * stufe(112, 130, bogen(P)), maske_hoe
 def zum_knoten(P, N): d = KNOTEN - P; return d - (d * N).sum(1, keepdims=True) * N
 
 
+def fluss(P, N):
+    """Wuchsrichtung der Schale; auch für die Farbe gebraucht."""
+    kot = np.stack([0 * P[:, 0], .25 + 0 * P[:, 0], -1 + 0 * P[:, 0]], 1); g = (stufe(-.5, 2.0, P[:, 2]) + (P[:, 1] > 9.5)).clip(0, 1)[:, None]
+    f = norm(zum_knoten(P, N)) * g + kot * (1 - g); return f - (f * N).sum(1, keepdims=True) * N
+
+
 def schale(k):
     """Layer 1: geschlossene Grundform, alles läuft zum Knoten; nur die Koteletten fallen."""
     def dicke(P): return (.35 + .45 * stufe(3, 8, P[:, 2]) + .25 * stufe(100, 150, bogen(P)) * stufe(-6, 0, P[:, 2])) * (1 - .75 * stufe(4, 1.5, maske_hoehe(P)) * stufe(75, 55, bogen(P)))    # vorn flach, die großen Gruppen steigen daraus auf
-    def fluss(P, N):
-        kot = np.stack([0 * P[:, 0], .25 + 0 * P[:, 0], -1 + 0 * P[:, 0]], 1); g = (stufe(-.5, 2.0, P[:, 2]) + (P[:, 1] > 9.5)).clip(0, 1)[:, None]
-        f = norm(zum_knoten(P, N)) * g + kot * (1 - g); return f - (f * N).sum(1, keepdims=True) * N
     def locke(P): f = np.maximum(stufe(-3, -6, P[:, 2]), stufe(.98, .6, maske(P))); return 5.5 - 3.0 * f, .52 - .32 * f      # am Ansatz fein gekämmt
     V, F, M = fell(k, maske, dicke, fluss, locke, .38, 2, samen=7, grund=.5)
     t = Kopf.__new__(Kopf); t.V, t.F = V, F; t.glaetten_einfach(30, stufe(3.2, 1.8, maske_hoehe(V)) * stufe(80, 70, bogen(V)) * stufe(-.5, .3, maske_hoehe(V)))    # Haaransatz vorn glatt, die Strähnen darüber zeichnen ihn
