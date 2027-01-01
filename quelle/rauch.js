@@ -1,4 +1,4 @@
-// Rauch und Feuer als weiche Billboards mit Rauschen: Explosionen, brennende Roboter, Staub beim Stampfen.
+// Rauch, Staub und Feuer als gezeichnete Wolken (Wulstrand, Tuschelinie, harte Farbflächen): Explosionen, brennende Roboter, Staub beim Stampfen.
 import * as THREE from 'three';
 import { PRIO, erlaubt, partikelTopf } from './partikel.js';
 
@@ -26,19 +26,26 @@ void main() {
   float alter = 1.0 - vD.x;
   vec2 p = vQ * 1.6 + vD.w * 17.0 + vec2( 0.0, - uZeit * 0.25 );
   float w = fbm( p + fbm( p * 0.7 + alter ) );
-  float form = smoothstep( 1.0, 0.25, d + ( w - 0.5 ) * 0.9 );
+  // Rand aus Wülsten: die Wolke ist eine Form mit Umriss, kein weicher Fleck
+  float wulst = sqrt( abs( sin( atan( vQ.y, vQ.x ) * 3.0 + vD.w * 20.0 ) ) );
+  float rand = d / ( 0.68 + 0.24 * wulst + ( w - 0.5 ) * 0.5 );
+  if ( rand > 1.0 ) discard;
+  if ( n( p * 2.2 ) < ( alter - 0.55 ) * 2.0 ) discard;   // alt: zerfällt in Fetzen
   if ( uFeuer > 0.5 ) {
-    // Feuer: heiß in der Mitte, kühlt mit dem Alter von gelb über orange zu dunkelrot
-    float glut = form * smoothstep( 0.0, 0.25, vD.x );
-    float heiss = clamp( vD.x * 1.4 - d * 0.6 + w * 0.4, 0.0, 1.0 );
-    vec3 c = mix( vec3( 0.5, 0.06, 0.01 ), mix( vec3( 1.0, 0.42, 0.08 ), vec3( 1.0, 0.92, 0.62 ), smoothstep( 0.6, 1.0, heiss ) ), smoothstep( 0.0, 0.6, heiss ) );
-    gl_FragColor = vec4( c * vF * glut * 2.0 * vNah, 1.0 );
+    // Feuer: drei harte Flächen, kühlt mit dem Alter von gelb über orange zu dunkelrot
+    float heiss = clamp( vD.x * 1.4 - rand * 0.7 + ( w - 0.5 ) * 0.8, 0.0, 1.0 );
+    vec3 c = heiss > 0.55 ? vec3( 1.0, 0.75, 0.22 ) : heiss > 0.24 ? vec3( 1.0, 0.2, 0.01 ) : vec3( 0.28, 0.015, 0.005 );
+    gl_FragColor = vec4( c * vF * 1.5 * smoothstep( 0.0, 0.25, vD.x ) * vNah, 1.0 );
   } else {
-    float a = form * smoothstep( 0.0, 0.35, vD.x ) * smoothstep( 1.0, 0.85, vD.x + 0.12 ) * vD.y * vNah;
-    // einfache Beleuchtung: oben heller, dazu Glut von unten, solange der Rauch jung ist
-    float licht = 0.55 + 0.45 * clamp( vQ.y * 0.8 + 0.5, 0.0, 1.0 );
-    vec3 c = vF * uLicht * licht + vec3( 1.0, 0.35, 0.08 ) * smoothstep( 0.6, 1.0, vD.x ) * 0.8 * ( 1.0 - vQ.y ) ;
-    gl_FragColor = vec4( c, a * 0.85 );
+    float a = min( 1.0, vD.y * 0.9 ) * smoothstep( 0.0, 0.25, vD.x ) * vNah;
+    float l = vQ.y * 0.7 - vQ.x * 0.35 + ( w - 0.5 ) * 1.4;
+    vec3 grund = pow( vF, vec3( 1.35 ) ) * uLicht + vec3( 0.025, 0.012, 0.055 );   // violette Schatten, auch im dunklen Rauch
+    vec3 c = grund * ( l > 0.2 ? 1.55 : l > -0.25 ? 1.0 : 0.62 );
+    vec2 r = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * gl_FragCoord.xy / 5.0;
+    if ( l < -0.05 && length( fract( r ) - 0.5 ) < 0.28 ) c *= 0.6;   // Raster im Schatten
+    if ( rand > 0.92 ) c = vec3( 0.03, 0.012, 0.06 );
+    if ( vD.x > 0.72 && l < 0.0 ) c += vec3( 0.9, 0.26, 0.04 ) * smoothstep( 0.72, 1.0, vD.x );   // Glut von unten, solange er jung ist
+    gl_FragColor = vec4( c, a );
   }
 }`;
 
