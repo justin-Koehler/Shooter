@@ -226,7 +226,7 @@ export class Offenspiel {
   // ---------- the wheel ----------
   _radGeht() {
     if (this.d.lauf.art !== 'offen') return 'Not during a mission'; if (!this.w.offen) return null; if (this.d.netz()) return 'In co-op everybody keeps their own hero';
-    if (this.d.gefecht.bosse.length) return 'Not now'; if (this.raubzug.stufe === 'drin') return 'Finish the job first'; if (this.alarm.stufe >= 3) return 'AEGIS is on you. Lose them first'; if (this.rennen) return 'Finish the race first'; return true;
+    if (this.d.gefecht.bosse.length) return 'Not now'; if (this.raubzug.beschaeftigt) return 'Finish the job first'; if (this.alarm.stufe >= 3) return 'AEGIS is on you. Lose them first'; if (this.rennen) return 'Finish the race first'; return true;
   }
   _radSchritt(dt) {
     const e = this.d.eingabe, L = this.helden();

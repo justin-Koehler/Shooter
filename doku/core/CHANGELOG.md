@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Raubzug „Heavy Metal“** (Justin, 31.12.): nach „The Last Withdrawal“ bei Moth; Route bei Echo kaufen (dazu Dachkanone lahmlegen oder Drohnenfunk stören), an der Water Street auflauern, aufs Dach des fahrenden AEGIS-Transporters, drei Schlösser knacken während Drohnen angreifen, dann Halt mit Commander und Wache, Kiste nehmen, zu Fuß abhängen; drei Enden mit 600 bis 1.800 ₵.
 - **Zehn neue Straßenereignisse** (Justin, 31.12.): entlaufener Hund, vermisstes Kind, Fuchs fotografieren, Straßenmusiker (neuer Kontakt), eingeklemmter Wagen, Rissfragment, verrückt gewordener Roboter, geheime Auktion, verletzte AEGIS-Kraft, Händler in der Gasse.
 - **9th Precinct erzählt** (Justin, 31.12.): in Zellen, Verhör, Büros, Serverraum und Chefzimmer sieht man, was seit den sieben Sekunden dort geschehen ist; unter AEGIS kommen Gewahrsamsschild, Listen und der gestempelte Befehl dazu.
 - **Tierstimmen, Miso und Spark** (Justin, 31.12.): Hunde bellen und knurren, Ratten quieken. In Feuerwache 9 begrüßt Spark (Dalmatiner, schwarzes Ohr, rotes Halsband) den Helden und läuft mit; Miso (kleine orange Katze, gerissenes Ohr) schläft auf dem Sofa, wacht auf, miaut und schnurrt.
