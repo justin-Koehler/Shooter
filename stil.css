@@ -215,10 +215,12 @@
 
 /* quiet pages */
 .tafel.seite { width: min(760px, 92vw); max-height: 92vh; } .tafel.seite h3 { margin: 12px 0 2px; font: 700 21px/1.15 var(--menue); color: var(--gold); } .tafel.seite p { max-width: 62ch; font: 400 15px/1.55 var(--text); } .tafel.seite ul { margin: 0; padding: 0 0 0 18px; font: 400 15px/1.55 var(--text); color: #dfe3f1; }
-#menue:is([data-seite="arcade"], [data-seite="sammlung"], [data-seite="zugang"], [data-seite="credits"], [data-seite="neues"]) { background: linear-gradient(95deg, rgba(20, 13, 46, 0.94) 0%, rgba(20, 13, 46, 0.86) 48%, rgba(30, 20, 60, 0.2) 72%, transparent 84%); }
+#menue:is([data-seite="modi"], [data-seite="arcade"], [data-seite="sammlung"], [data-seite="zugang"], [data-seite="credits"], [data-seite="neues"]) { background: linear-gradient(95deg, rgba(20, 13, 46, 0.94) 0%, rgba(20, 13, 46, 0.86) 48%, rgba(30, 20, 60, 0.2) 72%, transparent 84%); }
 #s-werte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } #s-orden { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
 #s-orden div { padding: 13px 14px; background: rgba(46, 32, 88, 0.62); color: #aeb3cc; } #s-orden div.hat { background: linear-gradient(180deg, rgba(255, 200, 87, 0.26), rgba(46, 32, 88, 0.8)); color: #fff; } #s-orden svg { width: 30px; height: 30px; opacity: 0.5; } #s-orden .hat svg { color: var(--gold); opacity: 1; } #s-orden b { display: block; margin-top: 5px; font: italic 900 22px/1 var(--schrift); text-transform: uppercase; } #s-orden small { font: 400 13px/1.35 var(--text); }
 .c-zeichen svg { width: 108px; }
+#menue #m-modi .halle { min-height: 0; padding-top: 1.6vh; padding-bottom: 1.6vh; }
+#menue #m-helden > #h-sammlung { left: auto; right: 3vw; }
 
 #m-riss { display: none; }   /* the real rift stands behind the menu now */
 /* hero page, settings, end */

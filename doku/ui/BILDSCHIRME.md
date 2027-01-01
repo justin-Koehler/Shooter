@@ -6,7 +6,7 @@ Bestandsaufnahme am Code, Stand main 32a659a, 30.12.2026. Ansehen im Browser ist
 | Bildschirm | Stand | Wo | Was fehlt |
 |---|---|---|---|
 | Laden | da | `#lade` | |
-| Hauptmenü | da | `#m-haupt`, `menue.js` | |
+| Hauptmenü | da | `#m-haupt`, `#m-modi` (Spielarten), `menue.js` | |
 | Spielstand | teilweise | Continue im Hauptmenü, Speicherorte in `offenkarte.js` | Ein einziger Stand, keine Auswahl und kein Löschen mit Rückfrage |
 | Schwierigkeit | da | `#m-schwierig` | |
 | Heldenauswahl | da | `#m-helden` | Für drei Helden entworfen, es gibt fünf |

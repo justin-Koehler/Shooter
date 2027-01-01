@@ -80,7 +80,7 @@ export class Menue {
 
   // Texte im Hauptmenü
   haupt(d) {
-    if ($('i-offen')) { $('i-offen').textContent = d.offen || ''; $('b-offen').style.display = d.offen ? '' : 'none'; $('b-offen-neu').classList.toggle('haupt', !d.offen); }
+    if ($('i-offen')) { $('i-offen').textContent = d.offen || ''; $('b-offen').style.display = d.offen ? '' : 'none'; $('b-offen-neu').classList.toggle('haupt', !d.offen); $('b-offen-neu').style.display = d.offen ? 'none' : ''; }
     if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
     if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';
     if (d.infinity) $('i-infinity').textContent = d.infinity;
@@ -131,7 +131,7 @@ export class Menue {
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     for (const b of this.el.querySelectorAll('[data-a="opt"]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     for (const b of $('e-flugsicht').children) b.classList.toggle('an', b.dataset.w === d.flugsicht);
-    for (const [k, w] of [['wackeln', d.wackeln ? 'an' : 'aus'], ['autosprint', d.autosprint ? 'an' : 'aus']]) for (const b of this.el.querySelector('.u-' + k).children) b.classList.toggle('an', b.dataset.w === w);
+    for (const b of this.el.querySelector('.u-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
     for (const [n, v] of Object.entries(d.mix || {})) if ($('e-mix-' + n)) $('e-mix-' + n).value = v;
     $('e-ziel').value = d.empfZiel; $('e-sicht').value = d.sicht; $('e-sicht-wert').textContent = d.sicht + '°';
