@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Küchenbrand im Haus** (Justin, 1.1.): Der Feuerwehr-Einsatz „Kitchen Fire“ brennt nicht mehr auf der Fahrbahn, sondern in den Fenstern eines Backsteinhauses an der Willow Street. Der Stadt-Einsatz „Apartment Fire“ brennt ebenso im Haus daneben. Ablauf und Bezahlung wie vorher.
 - **Kletterweg und Gesten zum Spielanfang** (Justin, 01.01.): zweiter Weg auf den Bahnsteig über Wrack, Mauer, Wartungssteg und Wartungstreppe; in der Schlussszene nimmt die Mutter ihre Tochter in die Arme, Jonas schaut zur Hochbahn, auf sein Funkgerät und spricht hinein. Mutter und Mädchen sind jetzt eine Frau und eine junge Figur (vorher Bauarbeiter und alter Mensch).
 - **Klang je Viertel** (Grafik-Umbau Phase 4, 1.1.): jedes der neun Viertel hat zwei eigene Einzelklänge (Turmuhr, Fahrradklingel, Klavier, Feuerwachenglocke, Schiffshorn und andere). Ungehört.
 - **RESTWERT verkauft Möbel** (Justin, 31.12., erster Möbelladen): acht gebrauchte und industrielle Stücke an der Theke, geliefert ins Lager; daheim mit X aufstellen. Ein paar stehen mit Preisschild im Laden.
