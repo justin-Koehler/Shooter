@@ -61,14 +61,14 @@ def kram():
 
 
 def kopf():
-    import ori_leib, ori_kopf as O; k = ori_leib.koerper(); te, _, au, kn = O.kopf(k); sichere('kopf', te); pickle.dump(dict(augen=au, knoten=kn, auge=k.punkt('joint-l-eye'), R=k.R['head'], ko=k.kopf['head'], o=k.ort['head'], ohr=k.ohr, mund=-.0812), open(S + 'kopfmass.pkl', 'wb'))
+    import ori_leib, ori_kopf as O, ori_neukopf as N; k = ori_leib.koerper(); te, _, au, kn = O.kopf(k); te, au, kn = N.ersetze(te, au, k.R['head']); sichere('kopf', te); pickle.dump(dict(augen=au, knoten=kn, auge=k.punkt('joint-l-eye'), R=k.R['head'], ko=k.kopf['head'], o=k.ort['head'], ohr=k.ohr, mund=-.0812), open(S + 'kopfmass.pkl', 'wb'))
 
 
 def backen(n=2048):
     import held_back as B; te = teile('mantel') + teile('kram') + teile('kopf'); h = mass()['o']
     for t in te:
         if t.name == 'gesicht': t.naht = lambda a, b: a[1] > h[1] + .03 and b[1] > h[1] + .03 and min(a[0], b[0]) <= h[0] <= max(a[0], b[0])      # Naht am Hinterkopf, unter dem Haar
-    o, K, teil, _ = B.backe(te, MAT, n); sichere('alle', te); np.savez(S + 'karten.npz', teil=teil, **K); bpy.ops.wm.save_as_mainfile(filepath=S + 'figur.blend')
+    o, K, teil, _ = B.backe(te, MAT, n, offen=('hals',)); sichere('alle', te); np.savez(S + 'karten.npz', teil=teil, **K); bpy.ops.wm.save_as_mainfile(filepath=S + 'figur.blend')
 
 
 def malen():
@@ -78,7 +78,7 @@ def malen():
         o = np.zeros(len(X)); z = (X - ms['o']) @ ms['R'] + ms['ko']; e = ms['auge']
         for i in np.nonzero((z[:, 2] < e[2] - .05) & (z[:, 2] > e[2] - .11) & (np.abs(z[:, 0]) < .04) & (z[:, 1] < e[1] + .03))[0]: q = kd.find_n(Vector(X[i]), 3); a = np.array([1 / (x[2] + 1e-5) for x in q]); o[i] = (a * w[[x[1] for x in q]]).sum() / a.sum()
         return o
-    ms['lippen'] = lippen; ms['lid'] = Li['lid']; F, O, H, da = M.male(D, te, {m: i + 1 for i, m in enumerate(MAT)}, ms, n); N = M.normal_dazu(D['normal'], H, None, .16 * n / 2048); N[~da] = (.5, .5, 1)
+    ms['lippen'] = lippen; ms['lid'] = Li['lid']; D = dict(D); F, O, H, da = M.male(D, te, {m: i + 1 for i, m in enumerate(MAT)}, ms, n); N = M.normal_dazu(D['normal'], H, None, .16 * n / 2048); N[~da] = (.5, .5, 1)
     im = lambda a, p: Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype('uint8')).save(S + p); im(F, 'farbe.png'); im(O, 'orm.png'); im(N, 'normal.png')
 
 

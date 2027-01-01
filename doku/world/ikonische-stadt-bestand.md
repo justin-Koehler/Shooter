@@ -38,6 +38,19 @@ Fassade und Dach im Detail (01.01., `quelle/stadt_revier_fassade.js`): nichts da
 ## Meridian Bank (31.12.)
 Haus x -26,8..-11, z -81..-57, Haupteingang zur Water Street, Hintertür zum Hof. In der großen Karte weichen dafür die Kulissenhäuser n1 und k1. Daten, Personen, Sätze, `tresorZu` und `alarm`: `BANK` in `quelle/stadt_bank.js`; Bild `stadt_bank_bild.js`, Einrichtung `stadt_bank_innen.js`, eigenes Licht `raumlicht_bank.js`, Leute `stadt_bank_leute.js`. Konto: `quelle/handel.js`.
 
+## Wahrzeichen je Viertel (01.01.)
+| Viertel | Wahrzeichen | Wo |
+|---|---|---|
+| A1 | historischer Wasserturm auf einem Dach (Justins Text) | `stadt_wahrzeichen.js` |
+| A2 | Kino | `stadt_ga_bild.js` |
+| A3 | Kletterrakete am Spielplatz (Vorschlag) | `stadt_wahrzeichen.js` |
+| B1 | alter Baum im Hof (Justins Text) | `stadt_wahrzeichen.js` |
+| B2 | Backsteinschlot (Vorschlag) | `stadt_wahrzeichen.js` |
+| B3 | Kran (Justins Text) | `stadt_wahrzeichen.js` |
+| C1 | Funkmast des 9th Precinct | `stadt_revier_bild.js` |
+| C2 | Hochbahnhalt Station 9 | `stadt_bahn.js` |
+| C3 | Feuerwache 9, Karussell | `brooklynwache.js`, `stadt_ufer_karussell.js` |
+
 ## Archiv `archiv/grosse-stadt`
 | Datei dort | Inhalt | Für | Aufwerten |
 |---|---|---|---|
