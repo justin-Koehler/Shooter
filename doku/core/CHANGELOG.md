@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Häuser je Viertel** (Grafik-Umbau Phase 4, 31.12.): A1 dunkelroter Backstein mit Rundbogenfenstern und grünem Gesims, A3 Gelb und Rot mit Fensterläden und Giebeln, B1 Sandtöne mit Zahnfries und Ecksteinen, B3 Werksfenster mit Zinnen und gelbem Band, C1 heller Stein mit Balustrade
 - **Wände, Höfe, Straßen** (Grafik-Umbau Phase 4, 31.12.): blinde Brandwände und Hofmauern tragen gemalte Geschichten (zugemauerte Fenster, alte Werbung, Wandbilder, Putzflicken, Fallrohre, Plakate); Rinnsteine und Fahrspuren; die dunklen Platten auf der Fahrbahn sind jetzt ausgebesserte Stellen; ein paar Räder, Bänke und Cafétische erzählen etwas.
 - **Mrs. Alvarez gemalt** (Justin, 31.12.): eigener Kopf (sehr alt, weißer Knoten) und eigene Kleidung (Schultertuch, Strickjacke, langer Rock).
 - **Das erste Hollow** (Justin, 31.12.): nach den sieben Sekunden steht ein Mann hinter einer HELIOS-Werbetafel, eine Frau nennt ihn Ben; er greift an, der Kampf zeigt Schießen, Bewegen, Rutschen, Axt und Hitze nacheinander, danach bleibt sein Mitarbeiterausweis liegen. Speicherpunkt CP06.

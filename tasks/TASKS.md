@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Grafik-Umbau Phase 4, Teil 2: Häuser je Viertel (Justin; `claude/project-thread-k4il58`; `quelle/stadt_viertel.js`, `brooklynhaus.js`, `stadthaus.js`, `stadtbild.js`): fertig in den Vierteln A1, A3, B1, B3, C1. **Justin prüft von Hand.** Offen: Beschilderung, Möbel, Klang und Wahrzeichen je Viertel (Abschnitt 11), Bildrate.
+
 31.12.: Grafik-Umbau Phase 4: Brandwände, Hofmauern, Fahrbahn, Möbelgruppen (Justin; `claude/project-thread-iih4sj`; `quelle/brooklynstoff.js` (`brandwand`), `brooklynform.js` (`S.brand`), `brooklynhaus.js`, `stadthaus.js`, `stadt_form.js`, `stadtbild.js`, `stadt_leben.js` (`MEHR`), `stadt_werkstatt.js`): fertig. **Justin prüft von Hand.** Offen: Sockel, Gesimse und Fensterformen je Viertel (Abschnitte 5, 6, 11), Gehwege, Bildrate auf echter Grafikkarte.
 
 31.12.: Mrs. Alvarez mit eigenem Kopf und eigener Kleidung (Justin, erste 20 Minuten; `claude/project-thread-2o5w8s`; `werkzeuge/blender/leute_story.py`, `person_buerger.py`): fertig. **Justin prüft von Hand.**
