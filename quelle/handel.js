@@ -16,6 +16,7 @@ export const STELLEN = {
   automat: { ort: [-110, 4, 1.4], text: 'Cash machine' },
   forma: { ort: [-108.4, -8.65, 1.8], text: 'Shop at FORMA' },
   greenhouse: { ort: [-137.1, 20.3, 1.8], y: 2.8, text: 'Shop at GREENHOUSE' },
+  ironworks: { ort: [-124.1, 20.6, 1.8], y: 1.85, text: 'Shop at IRONWORKS' },
   volt: { ort: [-134.2, -6.6, 1.7], y: 1.6, text: 'Shop at VOLT' },
   pixel: { ort: [-115.4, -20.8, 2], text: 'Shop at Pixel & Pappe' },
   // the Meridian Bank (stadt_bank.js): its three counter windows and the two cash machines on the front
@@ -94,6 +95,7 @@ export class Handel {
       });
       if (id === 'greenhouse') innen += spalte('Plants and garden', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'volt') innen += spalte('Electronics and light', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
+      if (id === 'ironworks') innen += spalte('Workshop fittings', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'forma') innen += spalte('Designer furniture', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'restwert') {
         innen = spalte('Used furniture', '<p>At home, press X to place it.</p>' + M.join('')) + innen;

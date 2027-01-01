@@ -7,7 +7,7 @@
 // Nothing here touches cooldowns, damage or abilities: shops are not where one gets stronger.
 
 export const LAEDEN = {   // ids as in stadt_laeden.js. "Spätschicht" and Nora's Kiosk are the same shop.
-  spaetschicht: 'Nora’s Kiosk · Spätschicht', restwert: 'RESTWERT', forma: 'FORMA', greenhouse: 'GREENHOUSE', volt: 'VOLT', pixel: 'Pixel & Pappe',
+  spaetschicht: 'Nora’s Kiosk · Spätschicht', restwert: 'RESTWERT', forma: 'FORMA', greenhouse: 'GREENHOUSE', volt: 'VOLT', ironworks: 'IRONWORKS', pixel: 'Pixel & Pappe',
 };
 
 // eigner: 'helios' belongs to the corporation, 'viertel' is run by people of the neighbourhood, 'stadt' is public
