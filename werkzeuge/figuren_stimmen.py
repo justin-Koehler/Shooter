@@ -53,6 +53,8 @@ ROLLEN = {
     'maedchen': ('An eight year old American girl. Small, quiet voice, frightened but cheeky.', NAH),
     'elias':    ('A very big Latino American man in his forties, desperate, calling for his child over a bad radio. Very deep, cracking voice.', FUNK + ',acrusher=bits=8:mix=0.35'),
     'relief':   ('A friendly synthetic helper robot voice, male, soft, warm and smooth like a corporate hotline, unnaturally calm.', NAH + ',aecho=0.8:0.6:7:0.35'),
+    'walter':   ('An American man in his seventies. Thin, unsteady, worried voice, out of breath, calling for his wife.', NAH),
+    'ruth':     ('An American woman in her seventies. Quiet, shaky but determined voice, close to tears.', NAH),
     'ori':      ('A Japanese man in his mid twenties living in New York, a paper artist. Soft, calm, thoughtful voice, gentle Japanese accent, unhurried.', NAH),
     'chalk':    ('A Latina woman in her twenties from Brooklyn, a street artist. Lively, confident, playful, slightly husky voice.', NAH),
     'moth':     ('A Latina woman around forty from Brooklyn who brokers illegal jobs. Low, dry, unhurried, sharp.', NAH),

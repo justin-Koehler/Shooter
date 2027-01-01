@@ -91,7 +91,7 @@ Abschnitt 09 ist gebaut. Jede Zeile ist ein eigener Thread; die Reihenfolge ist 
 | Auftrag | Ziel | Checkpoint | Eigene Dateien |
 |---|---|---|---|
 | 08 Nach dem Riss | Aufstehen von Asphalt-Höhe, Steuerung stufenweise, Menschen von vorher wiedererkennen, optionale Rettungen (Hund, Feuerlöscher, Ladentür, Familie) mit späteren Folgen | keiner neu | `erste_sekunden.js`, neu `nach_dem_riss.js` |
-| 11 Die erste Grenze | Fertig (`erste_grenze.js`): Zaun, Mutter, Voss mit Gründen, „Reach the girl“ über Wrack, lose Platte (Axt) oder ums Ende; erst zwei Warnungen, dann ein Stoß ohne Schaden | CP08 | |
+| 11 Die erste Grenze | Fertig (`erste_grenze.js`): erst die Trennung (Walter wird gescannt, Ruths Sauerstoffflasche mit zweimal Klopfen, Scan an Jonas), dann Zaun, Mutter, Voss mit Gründen, „Reach the girl“ über Wrack, lose Platte (Axt) oder ums Ende; erst zwei Warnungen, dann ein Stoß ohne Schaden | CP08 | |
 | 12 Der Zug | Fertig (`erster_zug.js`, `offenzug.js`): Aufstieg über die Stationstreppe, Dachkampf, Gespräch im Waggon (abgerutschtes Dach), Last mit zweimal Klopfen, zwei Wellen (Flammenwerfer), Weg zur Mutter mit Drohnenscan. Dazu ein Kletterweg südlich der Station: Wrack, Mauer, Wartungssteg, Wartungstreppe (`KLETTER` in `brooklynoben.js`). | CP09, CP10 | |
 | 13 Das neue Brooklyn | Fertig (`neues_brooklyn.js`, `neues_brooklynbild.js`): 34 s Abschlussszene, Elias am Funk, Titel, freie Stadt; danach die veränderte Wache (`wache_danach.js`, `wache_danachbild.js`, Abschnitt 18), freiwillig | über das Missionsende, kein eigener `cp:` | |
 
