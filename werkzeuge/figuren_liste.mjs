@@ -10,6 +10,8 @@ import { ZEILEN as RETTUNG } from '../quelle/rettung.js';
 import { STIMMEN as RISS } from '../quelle/risssequenz.js';
 import { stimmKey } from '../quelle/stimme.js';
 import { WACHE_ZEILEN } from '../quelle/erste_wache.js';
+import { ZEILEN as NACHRISS } from '../quelle/nach_dem_riss.js';
+import { ZEILEN as HOLLOW } from '../quelle/erstes_hollow.js';
 
 // lines the code says itself (offenspiel.js, offenleben.js, main.js) – keep in step with the code
 export const FEST = [
@@ -30,7 +32,7 @@ export function figurenZeilen() {
     for (const v of Object.values(o)) geh(v);
   };
   geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN]);
-  for (const [wer, text] of [...FEST, ...RETTUNG, ...WACHE_ZEILEN, ...RISS]) dazu(wer, text);
+  for (const [wer, text] of [...FEST, ...RETTUNG, ...WACHE_ZEILEN, ...RISS, ...Object.values(NACHRISS), ...Object.values(HOLLOW)]) dazu(wer, text);
   for (const t of DURCHSAGEN) dazu('aegis', t);
   for (const e of EINSAETZE) dazu('zentrale', e.text);
   for (const e of FAHNDUNG) dazu('ruiz', e.text);

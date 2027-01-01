@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Nach dem Riss** (01.01., erste 20 Minuten, Abschnitt 08): Jonas steht vom Asphalt auf, erst die Geräusche der Straße, dann kommt die Steuerung zurück. Die Menschen vom Hinweg sind wieder da; vier freiwillige Rettungen (Hund, Feuerlöscher, Ladentür, Lena), an die sich die Stadt später erinnert.
 - **Das erste Hollow** (Justin, 31.12.): nach den sieben Sekunden steht ein Mann hinter einer HELIOS-Werbetafel, eine Frau nennt ihn Ben; er greift an, der Kampf zeigt Schießen, Bewegen, Rutschen, Axt und Hitze nacheinander, danach bleibt sein Mitarbeiterausweis liegen. Speicherpunkt CP06.
 - **Raubzug „The Last Withdrawal“** (Justin, 31.12.): bei Moth; drei Betroffene besuchen, das Team in der Wache, die Meridian Bank im Riss (wandernde Wände, AEGIS, eingeschlossene Kunden, eine Aufgabe je Held, Zahlenrad, Tresor mit HELIOS-Datenkapsel), Flucht zu Fuß, vier Entscheidungen mit 800 bis 8.000 ₵ und Folgen für den Ruf.
 - **Handgruß und Mrs. Alvarez** (Justin, 31.12.): geht Jonas an einem Kollegen vorbei, hebt er kurz die Hand und der Kollege erwidert den Gruß; die Nachbarin am Weg ist jetzt sichtbar alt (grauer Bob, gebeugt, Gehstock).
