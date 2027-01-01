@@ -89,7 +89,8 @@ export function risswand(w, h, d, seed = 3) {
   // the cracks in the floor stay while the wall is away: they say where it will come up
   const boden = flaechenrisse([-1, 1].map((s) => ({ x: s * w * 0.24, y: 0, z: 0, normal: [0, 1, 0], r: w * 0.36, seed: seed + s })));
   netz.add(stein, echo, boden);
-  return { netz, schritt(dt, steht) {
+  return { netz, steht: false, schritt(dt, steht) {   // .steht is what rissklang.js listens to
+    this.steht = steht;
     uZeit.value += dt; uAuf.value = Math.max(0, Math.min(1, uAuf.value + (steht ? dt / 0.4 : -dt / 0.25)));
     stein.visible = echo.visible = uAuf.value > 0;
   } };
