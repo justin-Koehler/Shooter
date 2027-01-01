@@ -1,6 +1,6 @@
 // Buying and selling in the free city: the counters, the cash machine and the bag (key I). No money on the display: one sees it on
 // these pages and for a moment after getting some. Rules in geld.js, goods in waren.js, pages drawn like the map (offenkarte.js).
-import { lies, kaufe, verkaufe, belohne, bank, benutze, finde, fundBeiRoboter, WARE, BEUTE } from './geld.js';
+import { lies, kaufe, verkaufe, belohne, bank, benutze, finde, fundBeiRoboter, gesucht, GESUCHT_PLUS, WARE, BEUTE } from './geld.js';
 import { WAREN, MARKEN, LAEDEN } from './waren.js';
 import { BANK, REDEN, UNRUHE } from './stadt_bank.js';
 import { WOHNUNGEN } from './wohnung.js';
@@ -35,7 +35,8 @@ export class Handel {
   }
   // traders and the underworld have their own opinion (ansehen.js)
   preis(id) { return Math.round(WARE[id].preis * (this.o.ansehen?.preisfaktor() ?? 1)); }
-  beute(b, n) { return Math.round(n * BEUTE[b].preis * (this.o.ansehen?.beutefaktor() ?? 1)); }
+  faktor(b) { return (this.o.ansehen?.beutefaktor() ?? 1) * (b === gesucht() ? GESUCHT_PLUS : 1); }
+  beute(b, n) { return Math.round(n * BEUTE[b].preis * this.faktor(b)); }
   sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify(this.s)); }
   get ruhe() { return !(this.o.kampfUhr > 0) && !this.o.alarm?.stufe; }
   schritt(dt) { if (this.rest > 0 && (this.rest -= dt) <= 0) this.tempoF = 1; this._bank(dt); }
@@ -74,8 +75,8 @@ export class Handel {
       const h = Math.ceil(L.length / (id === 'restwert' ? 2 : 3));
       for (let i = 0; i < L.length; i += h) innen += spalte(i ? '&nbsp;' : 'Buy', L.slice(i, i + h).join(''));
       if (id === 'restwert') {
-        const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(this.beute(b, n))}`));
-        innen = spalte('Sell', B.join('') || '<p>Nothing to sell. Beaten AEGIS machines sometimes leave parts behind.</p>') + innen;
+        const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(this.beute(b, n))}${b === gesucht() ? ' · wanted this week' : ''}`));
+        innen = spalte('Sell', `<p>Wanted this week: ${BEUTE[gesucht()].name}, ${c(this.beute(gesucht(), 1))} each.</p>` + (B.join('') || '<p>Nothing to sell. Salvage what lies around the city; beaten AEGIS machines leave parts too.</p>')) + innen;
       }
       innen = (this.o.auftraege?.spalte(id) || '') + innen;
     } else if (/automat|schalter/.test(id)) {
@@ -97,7 +98,7 @@ export class Handel {
   wahl(a, w) {
     const s = this.s, d = this.o.d;
     if (a === 'g-kauf') { if (kaufe(s, w, this.preis(w)) === 'ok') { d.klang.sammeln(); d.spiel?.bus.sende('ITEM_PURCHASED', { ort: d.spieler?.k, daten: { ware: w } }); } }
-    else if (a === 'g-weg') { if (verkaufe(s, w, this.o.ansehen?.beutefaktor())) d.klang.sammeln(); }
+    else if (a === 'g-weg') { if (verkaufe(s, w, this.faktor(w))) d.klang.sammeln(); }
     else if (a === 'g-bank') bank(s, +w);
     else if (a === 'g-nimm') this.nimm(w);
     else if (a === 'g-job') { this.o.auftraege.wahl(w); if (w.startsWith('nimm')) return; }

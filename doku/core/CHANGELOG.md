@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Schrott sammeln** (Justin, 31.12.): an 24 Stellen liegen immer einige Fundstücke (Schrott, Elektronik, Uhr, AEGIS-Sensor, Servomotor, selten Rissfragment oder HELIOS-Prototyp), F halten zum Bergen, Verkauf bei RESTWERT nach Justins Preisen; eine Sorte ist jede Woche 50 % mehr wert.
 - **9th Precinct lebt** (Justin, 01.01.): Polizisten gehen ihre Runden, tippen und zeigen auf die Karte, Bürger kommen an den Tresen; unter AEGIS halten Roboter Wache und treten bei Fahndung aus den Ladestationen an die Ausfahrt. Der Einsatztisch zeigt die Stadt: Vermisste, oder AEGIS-Trupps, Fahndungsstufe, „zuletzt gesehen“ und den Suchkreis.
 - **Kampfeffekte im Comicstil** (Grafik-Umbau Phase 7, 1.1.): Funken sind gezeichnete Striche mit Tuscherand, Rauch und Staub sind Wolken mit Umriss und Rasterschatten, Explosionen haben einen Zackenstern und eine gezackte Druckwelle, Einschläge hinterlassen Tuschespritzer. Nur das Aussehen; Schaden und Takt bleiben.
 - **Der Riss hat einen Klang** (Justin, 1.1.): Die Risswände saugen sich rückwärts an, brechen mit Glas, Knistern, tiefem Schlag und verbogener Glocke hervor (alles kurz danach ein zweites Mal, verstimmt), dröhnen ab und zu, solange sie stehen, und schnappen beim Verschwinden zu. Ungehört; Hörprobe liegt bei.
