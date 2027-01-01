@@ -7,6 +7,7 @@ import { bauStoff } from './brooklynstoff.js';
 import { Karussell } from './karussell.js';
 import { gruppe, REIT_R } from './stadt_ufer_karussell.js';
 import { weltKlang } from './weltklang.js';
+import { rissKlang } from './rissklang.js';
 import { UFERBAENKE } from './stadt_ufer.js';
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)], K = (w, h, d, s, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), s); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; return q; };
@@ -16,7 +17,7 @@ const SITZT = { ori: [0.78, 0.5, 0.35], chalk: [0.62, 0.4, 0.3], funke: [0.78, 0
 const TAGE = ['gold', 'tag', 'abend', 'nacht'], AUGE = 1.26;
 
 export class Leben {
-  constructor(S) { this.S = S; this.sitz = null; this.da = new Map(); this.kar = new Karussell(S.d.scene, bauStoff()); this.klang = weltKlang(S.d.klang); }
+  constructor(S) { this.S = S; this.sitz = null; this.da = new Map(); this.kar = new Karussell(S.d.scene, bauStoff()); this.klang = weltKlang(S.d.klang); this.riss = rissKlang(S.d.klang); }
   get w() { return this.S.w; }
   get b() { return this.S.bild; }
   // ---------- what stands there ----------
@@ -90,6 +91,7 @@ export class Leben {
     for (let i = 0; i < 4; i++) { const o = new THREE.Group(), r = stoff('#ad3946', 0.5), w = stoff('#f5e3bc', 0.6); for (let k = 0; k < 6; k++) o.add(K(0.25, 0.2, 0.05, k % 2 ? w : r, -0.625 + k * 0.25, 0.86, 0)); for (const s of [-0.6, 0.6]) o.add(K(0.06, 0.95, 0.06, w, s, 0.48, 0), K(0.08, 0.05, 0.5, w, s, 0.03, 0)); B.ort(o, x - 3.2, z + [-1.6, 2.2, 5.2, 8.2][i], Math.PI / 2 + 0.06 * (i % 2)); B._dazu(o, null, 'kar_zu').eigen = true; }
   }
   schritt(dt, ort) {
+    this.riss.schritt(dt, this.b.dinge.flatMap((q) => q.o.userData.waende || []), ort);   // the rift walls, whoever put them up
     { const G = this.w.s.gesagt, J = this.S.ein.jetzt; if (this.kar) this.kar.an = !!G.karussell && !G.karussell_zu && !(J && J.e.danach === 'karussell'); if (G.karussell_zu) { this.zuUhr = (this.zuUhr ?? 60) - dt; if (!this.b.dinge.some((q) => q.gruppe === 'kar_zu')) this._mannschaft(); if (this.zuUhr <= 0 && weg(ort, LEBEN.karussell.ort) > 24) { delete G.karussell_zu; this.zuUhr = undefined; this.b.raeume('kar_zu'); this.S.radio.push('karussell_auf'); this.S.sichere(); } } }
     if (this.kar) this.kar.schritt(dt, this.S.d.spiel.zeit, this.S.d.spieler.k);
     if (this.kar && this.kar.an) this.klang.karussell(dt, weg(ort, LEBEN.karussell.ort));

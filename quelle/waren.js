@@ -75,10 +75,14 @@ export const WAREN = [
 // what RESTWERT pays for loot (proposals)
 export const ANKAUF = [
   { id: 'schrott', name: 'Scrap Metal', preis: 8 },
-  { id: 'elektro', name: 'Old Electronics', preis: 20 },
-  { id: 'uhr', name: 'Wristwatch', preis: 60 },
+  { id: 'elektro', name: 'Electronic Scrap', preis: 8 },
+  { id: 'uhr', name: 'Old Watch', preis: 25 },
+  { id: 'sensor', name: 'AEGIS Sensor', preis: 45 },
+  { id: 'servo', name: 'Intact Servomotor', preis: 85 },
   { id: 'schmuck', name: 'Jewellery', preis: 120 },
   { id: 'datenspeicher', name: 'Data Drive', preis: 150 },
   { id: 'heliosteil', name: 'HELIOS Component', preis: 220 },
+  { id: 'rissfragment', name: 'Rare Rift Fragment', preis: 240 },
+  { id: 'prototyp', name: 'HELIOS Prototype', preis: 650 },
   { id: 'goldbarren', name: 'Gold Bar', preis: 800 },
 ];
