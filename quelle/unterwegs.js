@@ -4,7 +4,7 @@ import { Stadtverkehr } from './stadtverkehr.js';
 import { Hochbahn } from './hochbahn.js';
 import { Mitfahrt } from './mitfahrt.js';
 import { Ampelbild } from './ampelbild.js';
-import { Tauben } from './stadttauben.js';
+import { Tauben, Raben } from './stadttauben.js';
 import { Vierbeiner } from './stadt_vierbeiner.js';
 import { Wachtiere } from './stadt_wachtiere.js';
 import { Volk, ANTEIL } from './volk.js';
@@ -18,7 +18,7 @@ const DUNKEL = new Set(['abend', 'nacht', 'fest', 'stromlos', 'dunkel']);
 export class Unterwegs {
   // W: the city (brooklyn.js), gefecht: its explosions scare the drivers, hinweis(text, seconds): the line in the middle of the screen
   constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch', leute = null, eingabe = null, rede = () => {}, lage = () => ({}), ki = null, bus = null }) {
-    Object.assign(this, { W, spieler, klang, hinweis, gefecht, lage }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe, (frei) => baueWege(verkehrsnetz(), frei)); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); this.insassen = new Insassen(scene, leute, this.volk.boden); this.vierbeiner = new Vierbeiner(scene, stufe, this.volk.boden, this.volk.frei, klang); this.wachtiere = new Wachtiere(scene, this.volk.boden, this.volk.frei, klang); this.verkehr.sag = (n, t) => rede(n, t); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
+    Object.assign(this, { W, spieler, klang, hinweis, gefecht, lage }); this.tauben = new Tauben(scene, stufe); this.raben = new Raben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe, (frei) => baueWege(verkehrsnetz(), frei)); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); this.insassen = new Insassen(scene, leute, this.volk.boden); this.vierbeiner = new Vierbeiner(scene, stufe, this.volk.boden, this.volk.frei, klang); this.wachtiere = new Wachtiere(scene, this.volk.boden, this.volk.frei, klang); this.verkehr.sag = (n, t) => rede(n, t); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
     // the residents use the trains, the cars brake for them, some call the police
     const V = this.volk.leben; V.andere = () => this.verkehr.zuFuss; if (gefecht) gefecht.zivil = () => this.volk.leben; V.tueren = () => this.bahn.offeneTueren('STATION 9'); V.notruf = (v) => { if (this.ort && Math.hypot(v.x - this.ort.x, v.z - this.ort.z) < 18) rede('Neighbor', 'Police? There is fighting on our street!'); };
     V.opfer = (v) => bus?.sende('CIVILIAN_INJURED', { ziel: bus.kennung(v, 'bewohner'), ort: v, taeter: null, verletzte: 1 });   // gunfire or a blast, ours or theirs
@@ -30,9 +30,9 @@ export class Unterwegs {
     this.ampeln = new Ampelbild(W.welt, W.welt.children.find((o) => o.name.startsWith('b_bau_')).material, this.verkehr); this.auge = { x: 0, y: 0, z: 0, dx: 0, dz: -1 }; this.halt = null; this.steig = null; this.schuss = 0; this.schussUhr = 0;
     if (gefecht) { const B = gefecht.bild, f = B.explosion; B.explosion = (x, y, z, g, ...r) => { this.melde('explosion', { x, y, z, stark: g || 1 }); return f.call(B, x, y, z, g, ...r); }; }
   }
-  set stufe(n) { this.verkehr.stufe = this.bahn.stufe = this.tauben.stufe = this.vierbeiner.stufe = this.volk.stufe = n; }
+  set stufe(n) { this.verkehr.stufe = this.bahn.stufe = this.tauben.stufe = this.raben.stufe = this.vierbeiner.stufe = this.volk.stufe = n; }
   // something frightening: art 'explosion' | 'kampf'
-  melde(art, ort) { this.verkehr.melde(art, ort); this.tauben.schwarm.schreck(ort.x, ort.z); this.vierbeiner.schreck(ort.x, ort.z); this.wachtiere.schreck(ort.x, ort.z); this.volk.melde(art, ort); this.nora.melde(art, ort); }
+  melde(art, ort) { this.verkehr.melde(art, ort); this.tauben.schwarm.schreck(ort.x, ort.z); this.raben.schwarm.schreck(ort.x, ort.z); this.vierbeiner.schreck(ort.x, ort.z); this.wachtiere.schreck(ort.x, ort.z); this.volk.melde(art, ort); this.nora.melde(art, ort); }
   vor(dt, kamera, imMenue, zeit) {
     const s = this.spieler, k = imMenue || s.flug ? null : s.k, A = this.auge, e = kamera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; A.x = kamera.position.x; A.y = kamera.position.y; A.z = kamera.position.z; A.dx = -e[8] / l; A.dz = -e[10] / l;
     const auf = this.mitfahrt.auf;
@@ -41,9 +41,9 @@ export class Unterwegs {
     const E = this.eingabe; this.nora.schritt(dt, k, zeit, () => !!(E && !s.gesperrt && E.war('schau')), this.volk.sicht);
     this._ansprechen(k);
     // animals notice the Hollow before anybody else
-    if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && g.a.hollow && !this.gewittert.has(g)) { this.gewittert.add(g); this.tauben.schwarm.schreck(g.k.x, g.k.z, 45); this.vierbeiner.schreck(g.k.x, g.k.z, true); this.wachtiere.schreck(g.k.x, g.k.z, true); }
+    if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && g.a.hollow && !this.gewittert.has(g)) { this.gewittert.add(g); this.tauben.schwarm.schreck(g.k.x, g.k.z, 45); this.raben.schwarm.schreck(g.k.x, g.k.z, 45); this.vierbeiner.schreck(g.k.x, g.k.z, true); this.wachtiere.schreck(g.k.x, g.k.z, true); }
     this.volk.leben.autos = this.verkehr.liste; this.ort = k; this.volk.leben.zeit = zeit; this.volk.leben.regen = this.lage().wetter === 'regen'; this.volk.leben.nacht(ANTEIL[zeit] ?? 1);
-    this.tauben.schritt(dt, k && { x: k.x, z: k.z, vx: s.vx, vz: s.vz }, L);
+    const H = k && { x: k.x, z: k.z, vx: s.vx, vz: s.vz }; this.tauben.schritt(dt, H, L); this.raben.schritt(dt, H, L);
     for (const [x, z] of L) this.nora.melde('gegner', { x, z });
     if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && !g.ruht && !g.friedlich) this.volk.leben.melde('gegner', g.k);   // a patrol at peace frightens nobody
     this.volk.schritt(dt, k, A); const R = { x: e[0] / (Math.hypot(e[0], e[2]) || 1), z: e[2] / (Math.hypot(e[0], e[2]) || 1) }; this.vierbeiner.schritt(dt, this.volk.leben.v, k, R); this.wachtiere.schritt(dt, k, R);
