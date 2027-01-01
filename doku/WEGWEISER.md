@@ -119,6 +119,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
+| Engine 9 (steht in der Wache, fährt in First Response zum Brand) | `quelle/engine9.js`, Weg `engine9weg.js`, Modell `brooklynloeschzug.js` | |
 | Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
