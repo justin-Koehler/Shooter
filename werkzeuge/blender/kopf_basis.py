@@ -198,11 +198,13 @@ LICHT = dict(   # Richtung (Grad seitlich, Grad hoch), Abstand, Größe, Stärke
 
 
 def bild(netze, datei, grad=0., licht='studio', hoch=0., brenn=118, abstand=125, mitte=(0, 3, -5.5), groesse=(800, 1000), proben=48, draht=None, lichtfest=True, ton=.42):
-    """Ton-Bild. netze = [Mesh oder (V, F)]; grad > 0: Kamera wandert zur linken Gesichtshälfte (+x). Licht steht zur Kamera fest."""
+    """Ton-Bild. netze = [Mesh oder (V, F) oder (V, F, eigener Grauton)]; grad > 0: Kamera wandert zur linken Gesichtshälfte (+x). Licht steht zur Kamera fest."""
     S = bpy.context.scene
     for o in list(S.collection.objects): bpy.data.objects.remove(o)
-    m = bpy.data.materials.new('ton'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (ton, ton * .985, ton * .96, 1); p.inputs['Roughness'].default_value = .62; p.inputs['Specular IOR Level'].default_value = .3
+    def stoff(t):
+        m = bpy.data.materials.new('ton'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (t, t * .985, t * .96, 1); p.inputs['Roughness'].default_value = .62; p.inputs['Specular IOR Level'].default_value = .3; return m
     for n in netze:
+        m = stoff(n[2] if isinstance(n, tuple) and len(n) > 2 else ton)
         if isinstance(n, tuple): me = bpy.data.meshes.new('n'); me.from_pydata(n[0].tolist(), [], n[1].tolist())
         else: me = n
         me.materials.clear(); me.materials.append(m); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); S.collection.objects.link(bpy.data.objects.new('n', me))
