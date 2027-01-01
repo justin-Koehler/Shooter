@@ -91,7 +91,7 @@ export class Offenspiel {
     this._stadt(); d.lauf.waffen = this.w.offen ? 'alle' : 'keine'; d.verkehr.fuellen();
     if (!d.helden.held_ori || !(d.helden.held_chalk || {}).haut) Promise.all(['ori', 'chalk'].map((n) => d.hole(n))).then((da) => { if (this.an && da.some(Boolean)) this._stadt(); }, () => {});   // the painted figures are files of their own
     // New Game begins First Response right where one wakes up, in the station
-    if (neu) { this.w.starte('first'); this.intro.starte(() => this.starteMission('first', { hier: true })); } else if (s.aktiv) this.starteMission(s.aktiv, { hier: s.aktiv === 'first' }); else if (this.w.phase === 'katastrophe') this.starteMission('sekunden'); else this._frei(true);
+    if (neu) { this.w.starte('first'); this.intro.starte(() => { this.starteMission('first', { hier: true }); this._spaeter(2, () => { const e = this.d.eingabe; if (!e.touch && !e.gesperrt) this.d.anzeige.hinweis('Click to look around', 5); }); }); } else if (s.aktiv) this.starteMission(s.aktiv, { hier: s.aktiv === 'first' }); else if (this.w.phase === 'katastrophe') this.starteMission('sekunden'); else this._frei(true);
     if (!neu && !s.gesagt.los) { s.gesagt.los = 1; this._spaeter(5, () => this._funk('ruiz', 'Keller, coffee is ready and the truck is not. Come outside when you are awake.')); this._spaeter(11, () => this.art() && d.anzeige.hinweis(d.handy ? 'Look around, or meet Captain Ruiz outside' : 'Look around, or meet Captain Ruiz outside · M map', 5)); }
     this.sichere();
   }
@@ -142,7 +142,7 @@ export class Offenspiel {
   // the last step is done: rewards, what is open now, and on with it (no menu, no jump)
   missionFertig() {
     const d = this.d, m = d.lauf.lockdown, r = this.w.beende(m.id); this.bild.raeume('mission'); d.schw.geschafft(m.id);
-    this._sage('MISSION_COMPLETED', { ziel: m.id, ort: d.spieler.k, daten: { lohn: r.erst ? (MISSION[m.id]?.art === 'neben' ? LOHN.neben : LOHN.haupt) : 0, lohnNach: m.stadtfrei ? 14 : 3, nachricht: !m.folgt && !this.nochmal ? m.id : null } });
+    this._sage('MISSION_COMPLETED', { ziel: m.id, ort: d.spieler.k, daten: { lohn: r.erst ? (MISSION[m.id]?.art === 'neben' ? LOHN.neben : LOHN.haupt) : 0, lohnNach: m.folgt ? null : m.stadtfrei ? 14 : 3, nachricht: !m.folgt && !this.nochmal ? m.id : null } });
     if (m.folgt && !this.nochmal) { this.sichere(); this.starteMission(m.folgt); return; }
     this._frei(); this.bild.raeume('dauer'); this._stadt(); if (m.id === 'sekunden') { this.alarm.neu(); this.ein.pause = 70; }
     if (m.stadtfrei && !this.nochmal) { d.musik.schnitt && d.musik.schnitt(2); this._spaeter(7, () => d.anzeige.hinweis(d.handy ? 'MAP: the city · HERO: change hero' : 'M: the city map · hold Tab: change hero', 6)); }
