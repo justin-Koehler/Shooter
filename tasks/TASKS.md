@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+1.1.: Raubzug „Blackout“ (Justin; `claude/project-thread-ujcx3h`; `quelle/blackout.js`, `blackoutspiel.js`, `blackoutbild.js`, Anschlüsse in `raubzugspiel.js`, `sammlerspiel.js`; zwei Shader-Zeilen in `brooklynstoff.js`, `brooklynzimmer.js`: im Stromausfall sind Fenster dunkel): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand** (Kämpfe und die beiden Fallen nicht selbst gespielt). Offen: Vertonung, Ton, Balance, Spieldauer, Gamepad.
 01.01.: Musik der ersten 20 Minuten (Justin; `claude/project-thread-m4uuss`; `quelle/erste_musik.js`, `musikdirektor.js`, `musik/fragil.mp3`, `titel.mp3`, eine Zeile in `offenspiel.js`): fertig. **Justin hört selbst** (Hörprobe `musik/erste-20-minuten-hoerprobe.mp3` in den Projektdateien). Offen: Musik aus Wohnungen und Straßenmusiker.
 
 01.01.: Grafik-Umbau Phase 4, Wahrzeichen je Viertel (Justin; `claude/project-thread-qhr4bo`; neu `quelle/stadt_wahrzeichen.js`, eine Zeile in `stadtteile.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand** (Schlot und Rakete sind Vorschlag; Klettern und Haken an den neuen Dingen nicht probiert).
