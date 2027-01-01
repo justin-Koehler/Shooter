@@ -153,13 +153,14 @@ def _ao(k):
 
 
 # ---------------------------------------------------------------- Strähnen
-def straehnen(t, n=48, m=44, ringe=11, seiten=8):
-    """Strähnen aus kopf_haar.straehne auf wenige Ringe; liefert Netz, Texturlage (Spalten zu je halber Blattbreite) und je Bildpunkt die Stelle im feinen Netz."""
-    V = t['V'].astype(float); je = n * m + 2; z = len(V) // je; r = np.unique(np.round(np.linspace(0, 1, ringe) ** .9 * (n - 1)).astype(int)); s = np.round(np.linspace(0, m, seiten + 1)).astype(int); zeilen = -(-z // 2); aus = dict(V=[], uv=[], T=[], G=[])
+def straehnen(t, n=48, m=44, ringe=11, seiten=8, spalten=2, lage=None):
+    """Strähnen aus kopf_haar.straehne auf wenige Ringe; liefert Netz, Texturlage und je Bildpunkt die Stelle im feinen Netz.
+    seiten: Anzahl oder die Stellen selbst (Nummern 0..m, für Querschnitte mit Kanten). lage = (Beginn, Höhe je Zeile) im Blatt, sonst füllen die Strähnen es ganz."""
+    V = t['V'].astype(float); je = n * m + 2; z = len(V) // je; assert z * je == len(V), 'Maße der Strähnen stimmen nicht'; r = np.unique(np.round(np.linspace(0, 1, ringe) ** .9 * (n - 1)).astype(int)); s = np.round(np.linspace(0, m, seiten + 1) if np.isscalar(seiten) else seiten).astype(int); y_, h_ = lage or (0, 1 / -(-z // spalten)); aus = dict(V=[], uv=[], T=[], G=[])
     o = 0
     for i in range(z):
-        q = V[i * je:][:n * m].reshape(n, m, 3); x0, y0 = .5 * (i % 2) + .004, (i // 2 + .04) / zeilen; R, S = np.meshgrid(r, s, indexing='ij')
-        aus['V'].append(q[R, S % m].reshape(-1, 3)); aus['uv'].append(np.stack([x0 + .492 * R / (n - 1), y0 + .92 / zeilen * S / m], -1).reshape(-1, 2)); aus['G'].append(np.stack([R + 0., S + 0., R * 0 + i], -1).reshape(-1, 3))
+        q = V[i * je:][:n * m].reshape(n, m, 3); x0, y0 = (i % spalten) / spalten + .004, y_ + (i // spalten + .04) * h_; R, S = np.meshgrid(r, s, indexing='ij')
+        aus['V'].append(q[R, S % m].reshape(-1, 3)); aus['uv'].append(np.stack([x0 + (1 / spalten - .008) * R / (n - 1), y0 + .92 * h_ * S / m], -1).reshape(-1, 2)); aus['G'].append(np.stack([R + 0., S + 0., R * 0 + i], -1).reshape(-1, 3))
         I = np.arange(R.size).reshape(R.shape) + o; a, b, c, d = I[:-1, :-1].ravel(), I[:-1, 1:].ravel(), I[1:, 1:].ravel(), I[1:, :-1].ravel(); aus['T'] += [np.c_[a, b, c], np.c_[a, c, d]]; o += R.size
     aus = {k: np.concatenate(v) for k, v in aus.items()}; N = normalen(V, dreiecke(t['F'])); Q = V[:n * m].reshape(n, m, 3); N = N * np.sign(((Q - Q.mean(1, keepdims=True)) * N[:n * m].reshape(n, m, 3)).sum()); g = aus['G'].astype(int); aus['N'] = N[g[:, 2] * je + g[:, 0] * m + g[:, 1] % m]
     f = aus['T'][0]; k = aus['V'][aus['T']]; kn = np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0]); falsch = (kn * aus['N'][aus['T']].mean(1)).sum() < 0
@@ -203,6 +204,15 @@ def folge(P, q, mitte, D, oben=True):
     r = augenrand(q, mitte); r = r[(q['V'][r][:, 2] > q['V'][r][:, 2].mean()) == oben]; d, i = cKDTree(q['V'][r]).query(P, k=3); w = 1 / (d + .02); w /= w.sum(1, keepdims=True); return np.einsum('ij,ijk->ik', w, D[r[i]])
 
 
+def fernhaut(V, N, F, U, ziel):
+    """Hautnetz für die Ferne: auf etwa ziel Dreiecke verkleinert, Texturlage bleibt. U = Ecken je Fläche."""
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+    me = bpy.data.meshes.new('f'); me.from_pydata(V.tolist(), [], F.tolist()); me.uv_layers.new(name='u'); me.uv_layers[0].data.foreach_set('uv', U.ravel()); o = bpy.data.objects.new('f', me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
+    d = o.modifiers.new('d', 'DECIMATE'); d.ratio = ziel / (2 * len(F)); d.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='d'); me = o.data
+    P = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3); i = np.zeros(len(me.loops), int); me.loops.foreach_get('vertex_index', i); u = np.zeros(len(me.loops) * 2); me.uv_layers[0].data.foreach_get('uv', u)
+    key, T = np.unique(np.c_[i, np.round(u.reshape(-1, 2), 6)], axis=0, return_inverse=True); v = P[key[:, 0].astype(int)]; return dict(V=v, N=N[cKDTree(V).query(v)[1]], uv=key[:, 1:], T=T.reshape(-1, 3))
+
+
 def augenkappe(mitte, r, weit=1.25, ringe=8, seiten=20):
     """Vordere Kappe des Augapfels; Texturlage = Blick von vorn."""
     w = np.linspace(0, weit, ringe + 1)[1:]; b = np.linspace(0, 2 * np.pi, seiten, endpoint=False); W, B = np.meshgrid(w, b, indexing='ij'); N = np.r_[[[0, -1, 0]], np.stack([np.sin(W) * np.cos(B), -np.cos(W), np.sin(W) * np.sin(B)], -1).reshape(-1, 3)]
@@ -222,13 +232,16 @@ def nach_aussen(V, T, von):
 
 
 # ---------------------------------------------------------------- Alles zusammen
-def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19.):
+def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19.,
+         schalen=('kurz', 'brauen'), straehnen_=(('schopf', 48, 44, 11, 8),), decke=('schopf',), spalten=2, mimik=None, ferne=None):
     """d = kopf.npz, T = Teile aus farbe.npz, augen = {'l': Teile aus kopf_malen.auge(mit_iris=False), 'r': ...}. ohne = [(Ort, Halbmaße)]: dort fallen Reste der Schalen weg. nase = (Ort, Halbmaß) eines Nasenlochs: dort wird Verdecktes dunkel und bleibt frei von Bart.
-    Liefert {'haut', 'auge', 'haar'}: je V, N, uv, T, ao (Umgebungslicht), formen {name: (dV, dN)}; dazu 'blatt', 'blatt_haar'."""
-    bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in ('kurz', 'brauen') if n in T]; T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
+    schalen = Teile, auf die die Haut angehoben wird. straehnen_ = [(Teil, Ringe, Seiten fein, Ringe, Seiten im Spiel, mehr)], mehr = {'platz': Höhe im Blatt, 'fern': (Ringe, Seiten)}. decke = Teile, unter denen die Kopfhaut wegfällt.
+    mimik = {Form: [(MakeHuman-Ziel, Gewicht), ...]}, wird hinten an formen gehängt. ferne = Zahl der Hautdreiecke in der Ferne.
+    Liefert {'haut', 'auge', 'haar'}: je V, N, uv, T, ao (Umgebungslicht), formen {name: (dV, dN)}; 'haar' dazu teil (Name je Punkt); mit ferne auch 'haut_fern', 'haar_fern'; dazu 'blatt', 'blatt_haar'."""
+    bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in schalen if n in T]; formen = tuple(formen) + tuple(mimik or ()); T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
     drin = lambda P: np.any([(np.abs((np.abs(P) * S[0] + P * S[1] - A(*o)) / A(*b)) < 1).all(1) for o, b in ohne] + [np.zeros(len(P), bool)], 0)
     for n in schalen: T[n] = T[n] | dict(F=T[n]['F'][~drin(T[n]['V'][T[n]['F']].mean(1))])
-    q = haut(d, T, schalen, ['schopf'], unten); V0, F = q['V'], q['F']; mitten = {'l': d['auge'] * 1., 'r': d['auge'] * [-1, 1, 1]}
+    q = haut(d, T, schalen, list(decke), unten); V0, F = q['V'], q['F']; mitten = {'l': d['auge'] * 1., 'r': d['auge'] * [-1, 1, 1]}
     ohr = np.exp(-(((np.abs(V0) * [1, 0, 0] + V0 * [0, 1, 1] - A(8, 7.7, -1.6)) / A(2, 3, 3.5)) ** 2).sum(1) ** 2); U = abwickeln(q, np.maximum(stufe(4, 0, V0[:, 1]) * stufe(-13, -10, V0[:, 2]), ohr)) * .985 + .006; U[..., 1] = 1 - U[..., 1]
     # Ecken mit eigener Texturlage trennen
     key, inv = np.unique(np.c_[F.reshape(-1, 1), np.round(U.reshape(-1, 2), 6)], axis=0, return_inverse=True); nr, uv, E = key[:, 0].astype(int), key[:, 1:], inv.reshape(-1, 4)
@@ -244,27 +257,35 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
     def platz(b, rand=10):                                                   # freie Ecke im Blatt
         zu = np.pad(B.da.astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0))); c = b + 2 * rand; s = zu[c:, c:] - zu[:-c, c:] - zu[c:, :-c] + zu[:-c, :-c]; y, x = np.argwhere(s == 0)[0]; return x + rand, y + rand
     teile = {'haut': [dict(V=Vh[nr], N=Nh[nr], uv=uv, T=T4)], 'auge': []}; F_ = {n: np.zeros((len(V0), 3)) for n in formen}; k = Kopf.__new__(Kopf); dazu = []
+    for name, L in (mimik or {}).items(): F_[name] = sum(form(k, z, q['alt'], w) for z, w in L)
     for s, name in (('l', 'Left'), ('r', 'Right')):
         zu, bo = lidschlag(k, q, mitten[s], r, name); F_['zu_' + s], F_['bogen_' + s] = zu, bo; a = augen[s]; m = mitten[s]
         x, y = platz(200); b = 200; Y, X = np.mgrid[y:y + b, x:x + b]; gx, gz = ((X - x + .5) / b * 2 - 1) * 1.02, (1 - (Y - y + .5) / b * 2) * 1.02; rr = np.hypot(gx, gz); f = np.minimum(1, .985 / np.maximum(rr, 1e-6)); gx, gz = gx * f, gz * f; D = np.stack([gx, -np.sqrt(np.maximum(1 - gx ** 2 - gz ** 2, 0)), gz], -1).reshape(-1, 3)
         ap = a['augapfel']; _, i = cKDTree(ap['V'] - m).query(D * r, k=3); B.male(np.c_[Y.ravel(), X.ravel()], ap['C'][i].mean(1), .2); v, nn, t, g = augenkappe(m, r); u = np.stack([x + (g[:, 0] / 1.02 + 1) / 2 * b, y + (1 - g[:, 1] / 1.02) / 2 * b], 1) / gr; teile['auge'].append(dict(V=v, N=nn, uv=u, T=nach_aussen(v, t, m)))
         for tn, netz_, oben in (('traene', sparsam(a['traene'], (len(a['traene']['V']) // 10, 10), 18, 4, True), False), ('karunkel', sparsam(a['karunkel'], (24, 32), 6, 8, True), None), ('wimpern', sparsam(a['wimpern'], (260, 5), 52, 3, False), True)):
-            v, t = netz_; t = nach_aussen(v, t, v.mean(0)) if tn != 'wimpern' else np.r_[t, t[:, ::-1]]; u = np.tile(B.fleck(*platz(20, 6), 20, a[tn]['C'][0][:3], a[tn]['rau'][0]), (len(v), 1)); fo = {} if oben is None else {'zu_' + s: folge(v, q, m, zu, oben), 'bogen_' + s: folge(v, q, m, bo, oben)}
-            dazu.append(dict(V=v, N=normalen(v, t), uv=u, T=t, fest=fo))
+            v, t = netz_; t = nach_aussen(v, t, v.mean(0)) if tn != 'wimpern' else np.r_[t, t[:, ::-1]]; u = np.tile(B.fleck(*platz(20, 6), 20, a[tn]['C'][0][:3], a[tn]['rau'][0]), (len(v), 1)); fo = {} if oben is None else {'zu_' + s: folge(v, q, m, zu, oben), 'bogen_' + s: folge(v, q, m, bo, oben)} | {n: folge(v, q, m, F_[n], oben) for n in mimik or ()}
+            dazu.append(dict(V=v, N=normalen(v, t), uv=u, T=t, fest=fo, art=tn))
     F_['glatt'] = V0 - Vh
     fo = {n: (D[nr], ((glatt0 if n == 'glatt' else norm(Nh + eigen(Vh + D) - eigen(Vh))) - Nh)[nr] * (np.abs(D[nr]).max(1) > 1e-4)[:, None]) for n, D in F_.items()}; teile['haut'][0]['formen'] = fo
     for t in dazu: t['formen'] = {n: (t['fest'].get(n, 0 * t['V']), 0 * t['V']) for n in formen}
     teile['haut'] += dazu
     # ---- Strähnen
-    S, fein = straehnen(T['schopf']); BH = Blatt(gr_haar); O, wer, w = rastern(S['uv'], S['T'], gr_haar); G = np.einsum('ij,ijk->ik', w, S['G'][S['T'][wer]]); C, ra, N = fein(G); n = norm(np.einsum('ij,ijk->ik', w, S['N'][S['T'][wer]])); BH.male(O, C, ra, relief(S['V'], S['uv'], S['T'], wer, n, N)); teile['haar'] = [dict(V=S['V'], N=S['N'], uv=S['uv'], T=S['T'])]
+    BH = Blatt(gr_haar); teile['haar'] = []; y = 0; mehr = lambda t: t[5] if len(t) > 5 else {}; hoch = lambda t: -(-(len(T[t[0]]['V']) // (t[1] * t[2] + 2)) // spalten) * mehr(t).get('platz', 1.); summe = sum(map(hoch, straehnen_))
+    if ferne: teile['haut_fern'] = [fernhaut(Vh, norm(Nh), F, uv[E], ferne)] + [{b: t[b] for b in ('V', 'N', 'uv', 'T')} for t in dazu if t['art'] == 'wimpern']; teile['haar_fern'] = []
+    for st in straehnen_:
+        name, n_, m_, ri, se = st[:5]; lage = (y, mehr(st).get('platz', 1.) / summe); y += hoch(st) / summe
+        S, fein = straehnen(T[name], n_, m_, ri, se, spalten, lage); O, wer, w = rastern(S['uv'], S['T'], gr_haar); G = np.einsum('ij,ijk->ik', w, S['G'][S['T'][wer]]); C, ra, N = fein(G); n = norm(np.einsum('ij,ijk->ik', w, S['N'][S['T'][wer]])); BH.male(O, C, ra, relief(S['V'], S['uv'], S['T'], wer, n, N)); teile['haar'].append(dict(V=S['V'], N=S['N'], uv=S['uv'], T=S['T'], name=name))
+        if ferne: S = straehnen(T[name], n_, m_, *mehr(st).get('fern', (5, 4)), spalten, lage)[0]; teile['haar_fern'].append(dict(V=S['V'], N=S['N'], uv=S['uv'], T=S['T'], name=name))
     # ---- Umgebungslicht, dann je Werkstoff ein Netz
-    alles = [dict(V=D['V'], F=D['F']) for D in [T['haut'], T['kurz'], T['schopf']]]; aus = {}
+    alles = [dict(V=D['V'], F=D['F']) for D in [T['haut']] + [T[n] for n in schalen] + [T[t[0]] for t in straehnen_]]; aus = {}
     for art, L in teile.items():
         o, z = 0, {k: [] for k in ('V', 'N', 'uv', 'T')}
         for t in L: [z[k].append(t[k]) for k in ('V', 'N', 'uv')]; z['T'].append(t['T'] + o); o += len(t['V'])
         z = {k: np.concatenate(v) for k, v in z.items()}; z['ao'] = np.ones(len(z['V'])) if art == 'auge' else stufe(-.1, .62, verdeckt(z['V'], z['N'], alles))
         if art == 'haut': z['ao'][len(nr):] = 1; i = z['ao'][:len(nr)]; m = np.bincount(nr, i, len(V0)) / np.maximum(np.bincount(nr, minlength=len(V0)), 1); m = .5 * m + .5 * (netz(V0, F)._nachbar() @ m); z['ao'][:len(nr)] = m[nr]
-        z['formen'] = {n: tuple(np.concatenate([t['formen'][n][a] for t in L]) for a in (0, 1)) for n in formen} if art == 'haut' else {}; aus[art] = z; print(art, len(z['T']), 'Dreiecke')
+        z['formen'] = {n: tuple(np.concatenate([t['formen'][n][a] for t in L]) for a in (0, 1)) for n in formen} if art == 'haut' else {}; aus[art] = z
+        if 'haar' in art: z['teil'] = np.concatenate([np.full(len(t['V']), t['name']) for t in L])
+        print(art, len(z['T']), 'Dreiecke')
     return aus | dict(blatt=B, blatt_haar=BH)
 
 
