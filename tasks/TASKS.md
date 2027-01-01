@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Erste 20 Minuten, Abschnitt 10 „HELIOS kommt“ mit CP07 (Justin; `claude/project-thread-ghxx6o`; `quelle/helios_kommt.js`, `erste_sekunden.js` zwischen Station und Zaun): fertig, Zeilen vertont. **Justin prüft von Hand** (Ton ungehört, Klettern auf den Transporter nicht probiert). Offen: Stadtbildschirme, Trümmer räumender Roboter, Aussteigen aus den Wagen, echtes Tragen.
+
 01.01.: Fotos als Einnahme, „The Brooklyn Signal“ (Justin; `claude/project-thread-eeat63`; `quelle/fotos.js`, `fotospiel.js`, Anschlüsse in `telefonspiel.js`, `offenspiel.js`, `offen.css`): fertig. **Justin prüft von Hand.** Offen: Gamepad, Demonstrationen, Korruption und verlassene Orte als Motive, Spieltag statt 45 Sekunden bis zum Bildschirm.
 01.01.: Gröbere Häuser auf Niedrig und Kartoffel (Justin; `claude/project-thread-7wr5yv`; `quelle/brooklynferne.js`, `stadtbild.js`, `brooklyn.js`): fertig. **Justin prüft von Hand.** Offen: beide Stufen weiter über dem Dreiecksbudget (Bäume, `bruch_fest`, `b_bewegt`, Menschen).
 1.1.: Tauben und Raben mit Fliegenhirn (Justin; `claude/project-thread-303zj2`; `quelle/fliegenhirn.js`, `stadttauben.js`, `unterwegs.js`): fertig. **Justin prüft von Hand.** Offen: Rabenruf, Drohnenflug mit demselben Netz (eigener Thread).
