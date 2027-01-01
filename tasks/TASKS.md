@@ -8,6 +8,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 01.01.: Neuer Storykanon ausgearbeitet (Justin; `claude/project-thread-mr8189`; `doku/story/`, `doku/vorgaben/storykanon-fracture.md`): fertig, nur Dokumente. **Justin prüft die Vorschläge.** Offen: Mission 1 bis 3 anpassen (doku/story/CAMPAIGN.md, letzter Abschnitt).
 
+01.01.: Spielanfang erneut am Stück durchgespielt (Justin; `claude/project-thread-d21lk7`; `versetze` in `quelle/main.js`): fertig, [Bericht](../reports/qa/erste-20-minuten.md). Laden unter der Hochbahn behoben. **Justin prüft von Hand.** Offen: Länge, Auftragstexte.
 01.01.: Mission 1, Paket F „Ton und Musik“ (Justin; `claude/project-thread-kqnaju`; `quelle/musik*.js`, `erste_musik.js`, neu `erste_klang.js`, `werkzeuge/musik_first.py`, `musik/`): fertig, Musikwechsel im Spiel per Skript geprüft, 1014 Tests grün. **Justin hört sich Musik und Geräusche an** (Hörprobe `sound/mission1-musik-hoerprobe.mp3` im Projektordner). Offen: Klopfgeräusch (Paket D); Foley an den Spind-Ablauf von Paket A anpassen.
 
 01.01.: Mission 1 nach neuer Produktionsvorgabe, Vergleich und Pakete (Justin; `claude/project-thread-3ihrcw`; nur `doku/`): fertig, kein Spielcode. Pakete A bis I in [MISSION_1_BESTAND](../doku/technical/MISSION_1_BESTAND.md).
