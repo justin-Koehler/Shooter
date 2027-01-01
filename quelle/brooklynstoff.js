@@ -147,7 +147,7 @@ export function bauStoff() {
           c = mix( vec3( 0.035, 0.07, 0.1 ), vec3( 0.13, 0.25, 0.33 ), smoothstep( 0.0, 0.7, y ) );
           float a1 = fract( s * 0.55 ); c = mix( c, vec3( 0.42, 0.6, 0.68 ), 0.5 * smoothstep( 0.6, 0.62, a1 ) * smoothstep( 0.76, 0.74, a1 ) + 0.3 * smoothstep( 0.82, 0.83, a1 ) * smoothstep( 0.88, 0.87, a1 ) );
           if ( hh > 0.45 ) c = mix( c, ( hz( w.zx + w.y * 2.3 ) > 0.6 ? vec3( 0.55, 0.2, 0.13 ) : hz( w.xz * 2.1 + w.y ) > 0.55 ? vec3( 0.25, 0.4, 0.42 ) : vec3( 0.62, 0.55, 0.42 ) ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
-          if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = lampe( hz( w.zx + w.y * 3.3 ) ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y );
+          if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = lampe( hz( w.zx + w.y * 3.3 ) ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y ) * step( 0.001, uAnteil );   // anteil 0: the power is out
           if ( uFenster > 0.0 ) innenLicht += lampe( hz( w.zx + w.y * 3.3 ) ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
           if ( raum > 0 ) glasraum( eigen, raum == 2, vWP, nn, c, innenLicht, rauhPlus );   // panes of scheibe(): a room behind the glass
         } else if ( stoff != 6 ) {
@@ -214,7 +214,7 @@ export function bauStoff() {
         if ( abs( det ) > 1e-12 ) normal = normalize( abs( det ) * normal - sign( det ) * ( dFdx( h ) * r1 + dFdy( h ) * r2 ) ); }
       #endif`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ float bd = bankDunkel( vWP ); reflectedLight.indirectDiffuse *= bd; reflectedLight.directDiffuse *= bd; }')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, normalize( vWN ) ) );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( uAnteil > 0.0 ? 0.95 + uFenster : 0.08 ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, normalize( vWN ) ) );')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif ( stoff != 6 ) raumFarbe( gl_FragColor.rgb, eigen, stoff, vWP, normalize( vWN ) );');   // rooms with a light of their own
   };
   m.customProgramCacheKey = () => 'brooklyn_bau';

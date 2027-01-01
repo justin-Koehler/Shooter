@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Raubzug „Blackout“** (Justin, 31.12.): das Brooklyn Power Plant unter der Stadt mit zwei Hebeln und dem Hauptschalter, dazu Lichtbögen zum Überspringen und Bodenhälften unter Strom; danach ist die ganze Stadt dunkel, bis bei Moth entschieden ist, wohin die Reservezelle geht (6.500, 4.000 oder 1.200 ₵). Angebot bei Moth nach The Collector. Im Stromausfall leuchten jetzt auch keine Fenster mehr (gilt auch für Mission 1).
 - **Raubzug „The Collector“** (Justin, 31.12.): ein Privatmuseum unter der Stadt mit drei verfluchten Stücken (eine Statue, die nur ungesehen läuft; eine Uhr, deren Ringe man überspringt; eine Spieluhr, die die Wache weckt), danach das Herz und sein Hüter. Bis 5.000 ₵. Bei Moth, nach Dead Freight. Noch ohne Vertonung.
 - **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch. Farben und Auswahl sind ein Vorschlag.
 - **Küchenbrand im Haus** (Justin, 1.1.): Der Feuerwehr-Einsatz „Kitchen Fire“ brennt nicht mehr auf der Fahrbahn, sondern in den Fenstern eines Backsteinhauses an der Willow Street. Ablauf und Bezahlung wie vorher.
