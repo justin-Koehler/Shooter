@@ -13,7 +13,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Eingabe, Gamepad | `quelle/eingabe.js`, `controller.js` | |
 | Leistung, Grafikstufen | `quelle/stufen.js`, `leistung.js`, `leistungsbild.js` | `technical/PERFORMANCE.md` |
 | F10, Training | `quelle/entwickler.js`, `training.js` | |
-| Koop | `quelle/koop.js`, `lobby.js`, `infinitykoop.js` | |
+| Koop (einladen, beitreten, Mitspieler) | `quelle/netz.js`, `mitspieler.js`, `koop.js` (Kampfbild), `infinitykoop.js` | `technical/KOOP.md` |
 
 ## Helden und Kampf
 | Bereich | Hier anfangen | Gilt |
