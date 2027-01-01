@@ -12,8 +12,8 @@ from kopf_ori_farbe import AUGE
 
 falz = lambda f, m=64: (lambda k: [0, k // 2, k, (k + m // 2) // 2, m // 2, m - (k + m // 2) // 2, m - k, m - k // 2, m])(round(np.arccos(f) / 2 / np.pi * m))      # Seiten eines Papierbands: Kanten und Falz
 STRAEHNEN = [('strang', 48, 44, 10, 7), ('bueschel', 48, 44, 11, 8), ('haarband', 90, 44, 17, 5, {'platz': .7, 'fern': (9, 4)}),
-             ('weiss1', 80, 64, 16, falz(.25), {'platz': 2.2, 'fern': (8, 4)}), ('weiss2', 48, 64, 11, falz(0), {'platz': 1.2}), ('klammern', 48, 44, 4, 6, {'platz': .6, 'fern': (2, 4)})]
-MIMIK = {'laecheln': [('mouthSmileLeft', 1.), ('mouthSmileRight', .8), ('cheekSquintLeft', .5), ('cheekSquintRight', .5)], 'staunen': [('browInnerUp', .8), ('browOuterUpLeft', .8), ('browOuterUpRight', .8)]}
+             ('weiss1', 80, 64, 16, falz(.25), {'platz': 2.2, 'fern': (12, 6)}), ('weiss2', 48, 64, 11, falz(0), {'platz': 1.2}), ('klammern', 48, 44, 4, 6, {'platz': .6, 'fern': (2, 4)})]
+MIMIK = {'laecheln': [('mouthSmileLeft', .8), ('mouthSmileRight', .65), ('cheekSquintLeft', .4), ('cheekSquintRight', .4)], 'staunen': [('browInnerUp', .8), ('browOuterUpLeft', .8), ('browOuterUpRight', .8)]}
 GLB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modelle', 'ori.glb')
 LAGE = dict(mitte=(-.0077, 1.903, .150), gier=0., nick=0., roll=0., s=.0100)          # Augenmitte in der stehenden Figur (m), Drehung (Grad), Meter je cm
 KOPF = ('kopf', 'knoten', 'locke', 'auge_l', 'auge_r')
@@ -82,5 +82,18 @@ def gewichte(z, brust):
 if __name__ == '__main__':
     t0 = time.time(); ordner = sys.argv[1]; d, T = lade(ordner); r = float(d['augr']) * 1.02
     K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, nase=NASE, gr_haar=1536, schalen=('schale', 'brauen'), straehnen_=STRAEHNEN, decke=(), spalten=3, mimik=MIMIK, ferne=2600, unten=-34., schulter=14.)
-    if 0: pass
-    import pickle; pickle.dump({k: v for k, v in K.items() if 'blatt' not in k} | {k: K[k].bilder() for k in ('blatt', 'blatt_haar')}, open('/tmp/k/K.pkl', 'wb')); print(round(time.time() - t0), 's')
+    for z in ('haut', 'haut_fern'): K[z]['formen'] = K[z].get('formen', {})
+    g = Glb(ziel := sys.argv[2] if len(sys.argv) > 2 else GLB); brust = Brust(g); nah, fern = (next(m for m in g.j['meshes'] if m['name'] == n) for n in ('leicht0', 'leicht0.001')); alter_kopf_weg(g, nah); alter_kopf_weg(g, fern)
+    for z in ('haut', 'haut_fern'): K[z] = brust.leg(K[z])
+    blatt = lambda n, B: [g.bild(n + e, b) for e, b in zip(('', '_n', '_r'), B.bilder())]; hb, sb = blatt('ori_gesicht', K['blatt']), blatt('ori_haar', K['blatt_haar']); haut, auge_, haar = g.stoff('haut_fffffa', hb), g.stoff('auge_fffffa', hb), g.stoff('haar_fffffa', sb)
+    s = LAGE['s']; me = spielmass(d['auge'][None], s)[0]; ort = np.array(LAGE['mitte']); formen = list(K['haut']['formen']); t = {k: AUGE[k] for k in ('weiss', 'rand', 'tief', 'mitte', 'hell', 'kranz')}
+    extras = {'kopf': {'formen': formen, 'lage': [*LAGE['mitte'], 0, 0, 0, 1], 'auge': [round(float(v), 5) for v in me], 'r': round(r * s, 5), 'iris': .385, 'pupille': .15, 'senk': 4., 'toene': t}}
+    wurzel = g.j['nodes'][g.knoten('held_ori')]
+    for name, z, stoff in (('kopfnah', 'haut', haut), ('augen', 'auge', auge_), ('haarnah', 'haar', haar), ('kopffern', 'haut_fern', haut), ('haarfern', 'haar_fern', haar)):
+        q = K[z]; w = {'kopf': np.ones(len(q['V']))} if z == 'auge' else {n: a for n, a in zip(brust.J, gewichte(q, brust).T) if a.any()}
+        m = {'name': name, 'primitives': [g.netz(name, q, stoff, s, ort, w)]}; n = {'name': name, 'mesh': len(g.j['meshes']), 'skin': 0}
+        if name == 'kopfnah': m['extras'] = {'targetNames': formen}; n['extras'] = extras
+        g.j['meshes'].append(m); i = g.knoten(name)
+        if i is None: i = len(g.j['nodes']); g.j['nodes'].append({}); wurzel['children'].append(i)
+        g.j['nodes'][i] = n
+    g.schreibe(ziel); print(round(time.time() - t0), 's')
