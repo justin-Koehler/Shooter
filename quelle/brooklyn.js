@@ -97,12 +97,15 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     const a = lage(h).a, f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); const tafeln = []; baueRest(zelle, schilder, glas, bilder, tafeln); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
+  baueHochbahn(zelle); const tafeln = [], nachRiss = new Form(); baueRest(zelle, schilder, glas, bilder, tafeln, nachRiss); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
   const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
+  const wachRiss = new THREE.Mesh(nachRiss.geometrie(), stoff); wachRiss.name = 'b_wachriss'; wachRiss.visible = false; wachRiss.receiveShadow = true; welt.add(wachRiss);   // what the rift did to Station 9: not before it
   const nah = [], nahe = (weit, nur) => { const f = new Form(); nah.push([f, weit, nur]); return f; }, feinTafeln = [];   // goods of a walkable room: own mesh, only drawn near it
   { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff, gruen, nahe, wandTafeln: tafeln, feinTafeln }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); baueOben(ort); baueUnten(ort); baueHof(ort); baueArena(ort); }
-  for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, 0, true)); }
+  for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false;
+    if (f.halte) { const fest = new Uint8Array(me.geometry.attributes.position.count); for (const [a, b] of f.halte) for (let i = a; i < b; i++) fest[f.i[i]] = 1; me.geometry.setAttribute('aFest', new THREE.BufferAttribute(fest, 1)); }   // parts the weak levels keep (brooklynferne.js)
+    welt.add(ferne.nimm(me, 0, true)); me.geometry.deleteAttribute('aFest'); }
   for (const [f, weit, nur] of nah) { const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_nah'; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, weit, false, nur)); }
   { const me = tafelNetz(feinTafeln); me.geometry.computeBoundingBox(); welt.add(ferne.nimm(me, 30, false, 'fein')); }   // the labels of the goods in the two rooms
   const stadt = KARTE.gross ? new Stadt(welt, { stoff, schilder, baeume: [2, 3].map((i) => ({ nah: baum(i), fern: baum(i, true) })), laub: ls }) : null; ferne.stadt = stadt;
@@ -157,7 +160,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const krumm = P.kaesten.filter((b) => b.anomalie), offen = park.liste.filter((w) => w.typ.endsWith('_offen')).map((w) => [w, w.typ]); let wild = true;
   return { welt, engine9, bilder, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: P.innen, zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
       if (this.ruhig) v = 0; STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
-      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, ruhig: false, besetzt: haelt === 'aegis', rissDa(da) { if (!haelt) { revier?.(da); hetze?.stelle(da); this.besetzt = da; } const an = da && !this.ruhig; if (an === wild) return; wild = an;
+      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, ruhig: false, besetzt: haelt === 'aegis', rissDa(da) { if (!haelt) { revier?.(da); hetze?.stelle(da); this.besetzt = da; } wachRiss.visible = da; const an = da && !this.ruhig; if (an === wild) return; wild = an;
       for (const o of [zug, schwebt, anomalien, ufer.userData.riss]) o.visible = an; ufer.userData.heil.visible = !an; zeichen.userData.wild(an);
       for (const b of krumm) b.aus = !an; for (const [w, typ] of offen) w.typ = an ? typ : typ.replace('_offen', ''); blickNeu(); }, fest, ferne, boden: new Bodenschatten(scene),
     schritt(dt, t) { this._t = t; hetze?.schritt(t); baender.userData.schritt(t); schwebt.position.y = Math.sin(t * 0.25) * 1.2; zug.position.y = Math.sin(t * 0.21) * 0.25; zug.userData.licht.visible = Math.sin(t * 1.3) + Math.sin(t * 7.1) * 0.6 > -0.5; zeichen.userData.schritt(dt, t); anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); taxiSteht(anomalien.children[0], STUFE.value); } };
