@@ -1,5 +1,7 @@
 # Mission 04 · The Last Job
 
+> **Seit 1.1.:** Arthur und die Wahl aus fünf Helden entfallen; es gilt Mission 04 der [Kampagne](../story/CAMPAIGN.md).
+
 Entwurf, 30.12.2026. Nichts davon ist gebaut oder getestet. Von Justin stammen Nummer, Titel, Startpunkt und Inhalt („Patch reaktivieren“, [Konzept, Abschnitt 5](../open-world-konzept.md)) sowie Patchs Geschichte mit Arthur ([Helden](../helden.md)). Alles andere ist Vorschlag.
 
 **Idee in einem Satz:** Arthurs letzter Auftrag war „Reparier einfach alles, was du kannst“. Patch hat ihn wörtlich genommen, bis sein Strom ausging.

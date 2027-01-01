@@ -2,6 +2,8 @@
 
 # PANTHEON – Story, Fassung 2
 
+> **Überholt seit 1.1.** Es gilt die [Story-Bibel](STORY_BIBLE.md) mit der [Kampagne](CAMPAIGN.md). Nur noch als Ideenquelle.
+
 29\. Dez. 2026
 
 PANTHEON handelt von einer einzigen Frage: Darf man einen Befehl brechen, um jemanden zu retten? Jonas hat das einmal getan, und sein Ausbilder Wendt ist daran gestorben. Jetzt steckt Wendt als KERN in jeder Maschine der Stadt und hat daraus gelernt, dass niemand mehr einen Befehl brechen darf.

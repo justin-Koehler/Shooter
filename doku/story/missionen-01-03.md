@@ -1,5 +1,7 @@
 # PANTHEON · Missionen 01–03 im Detail
 
+> **Überholt seit 1.1.** Es gilt die [Story-Bibel](STORY_BIBLE.md) mit der [Kampagne](CAMPAIGN.md). Nur noch als Ideenquelle.
+
 > **Hinweis (30.12.2026, 11:21):** Justins roter Faden ersetzt den Anfang. Mission 01 ist jetzt *First Response* ([Drehbuch](drehbuch-erste-zehn-minuten.md)). „Der verweigerte Befehl“ unten wird Mission 02, „Keine Verbindung“ geht in 01 und 02 auf, „Ersatzteile“ bleibt Mission 03. AEGIS ist eine Roboterarmee, die Fracture dauert sieben Sekunden um 08:42. Siehe Abschnitt 0 der [Kampagne](genesis-kampagne-funke.md).
 
 **Stand 30.12.2026 · Grundlage für den Bau.** Gehört zur [Kampagne](genesis-kampagne-funke.md) mit Justins Struktur aus drei Akten und 20 Missionen. Orte stehen in [offene-welt.md](../offene-welt.md) und im Stadtlayout (Station-9-Viertel, Station-9-Platz, Feuerwache im Südosten des Viertels). Spielbar ist nur **Funke**. Ballast und Patch sind als Helden pausiert und treten als Figuren auf. Dialoge sind englisch, weil sie so ins Spiel kommen; Funksätze haben höchstens 170 Zeichen. **(C)** heißt: Vorschlag, nicht von Justin.

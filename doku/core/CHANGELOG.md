@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Neuer Storykanon** (Justin, 1.1.): neun Story-Dokumente, alle 20 Missionen. Nur Planung, kein Spielcode.
+
 - **Sammlerstücke bei Pixel & Pappe** (Justin, Living Spaces, 1.1.): zwölf Stücke zum Aufstellen daheim, von der Sammlervitrine über den Automatenschrank „Paper Run“ bis zu Figuren von Funke, Ori und Chalk; gekauft an der Theke, ins Lager geliefert, mit X aufgestellt.
 - **Werkstattladen IRONWORKS** (Justin, Living Spaces, 1.1.): an der Orange Street, wo die Boulangerie Amélie war, gibt es eine begehbare Schmiede mit zwölf Werkbänken und Industriestücken, die ins Lager geliefert und daheim mit X aufgestellt werden.
 - **Engine 9 rückt aus** (1.1.): in First Response fährt das Löschfahrzeug mit Blaulicht aus der Wache, sobald Jonas seine Ausrüstung hat, und steht dann quer vor dem Unfall. Es bleibt dort, bis der Himmel gerissen ist, sonst steht es in seiner Halle. Auf Niedrig und Kartoffel hat es weniger Kleinteile.
