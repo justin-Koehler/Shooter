@@ -1,6 +1,7 @@
 // What a hero's face can do (Justin, 1 Jan, 11:18, chapter 12). The single movements are shapes of the model (werkzeuge/blender/kopf_mimik.py),
 // here they become feelings: MIMIK[hero][feeling] = { movement: 0..1 }. Feelings lie over each other and flow into one another.
 // Two are no shapes but turn the eyes: blick_ab casts them down, blick_seit throws one short glance aside while it rises to 1 (and while it fades).
+// 'lid' is no shape of its own: it lowers the lids for as long as the feeling lasts (heldenkopf.js).
 // A hero without an entry, or a head without the shapes, simply keeps still. Lids and gaze stay with heldenkopf.js.
 export const MIMIK = {
   // Funke: warm, a little cocky; his resting smile is already carved into the head
@@ -24,6 +25,19 @@ export const MIMIK = {
     entschlossen: { braue_tief: 0.7, braue_druck: 0.5, kneif_l: 0.4, kneif_r: 0.4, mund_press: 0.25 },
     schmerz: { braue_tief: 0.9, braue_innen: 0.3, braue_druck: 0.9, kneif_l: 1, kneif_r: 0.9, nase: 0.5, wange: 0.5, lippe_hoch: 0.35, lippe_runter: 0.5, mund_breit: 0.6, falte: 0.35 },   // through the teeth
     schmunzeln: { laecheln_l: 0.45, braue_l: 0.45, kneif_r: 0.3, kneif_l: 0.2, wange: 0.15, falte: 0.15 },
+  },
+  // Chalk: everything shows at once, and never quite even; the last two are hers alone (chalkleben.js)
+  chalk: {
+    freude: { laecheln_l: 0.8, laecheln_r: 0.7, wange: 0.7, kneif_l: 0.6, kneif_r: 0.7, lippe_hoch: 0.5, kiefer: 0.5, falte: 0.5, braue_l: 0.5, braue_r: 0.3 },                      // laughs with an open mouth
+    wut: { braue_tief: 0.85, kneif_l: 0.5, kneif_r: 0.7, lid: 0.12, nase: 0.55, lippe_hoch: 0.5, lippe_runter: 0.6, mund_breit: 0.5, kiefer: 0.2, falte: 0.5 },                    // straight out
+    trauer: { braue_innen: 1, braue_druck: 0.9, mund_tief: 0.7, mund_breit: 0.3, lippe_hoch: 0.3, kiefer: 0.28, kneif_l: 0.7, kneif_r: 0.8, lid: 0.28, nase: 0.2, falte: 0.3 },                  // loses hold of her face
+    angst: { braue_innen: 1, braue_l: 0.5, braue_r: 0.5, braue_druck: 0.7, weit: 1, mund_breit: 0.6, kiefer: 0.3, lippe_runter: 0.4, mund_tief: 0.3 },
+    ueberraschung: { braue_l: 1, braue_r: 0.9, braue_innen: 0.2, weit: 1, kiefer: 0.7, mund_rund: 0.5 },
+    entschlossen: { braue_tief: 0.5, braue_druck: 0.5, kneif_l: 0.5, kneif_r: 0.6, mund_press: 0.5, mund_spitz: 0.15, laecheln_l: 0.2 },
+    schmerz: { braue_tief: 0.85, braue_druck: 0.2, kneif_l: 1, kneif_r: 1, lid: 0.55, nase: 0.9, wange: 0.7, lippe_hoch: 0.7, lippe_runter: 0.7, mund_breit: 0.8, kiefer: 0.12, falte: 0.6 },
+    schmunzeln: { laecheln_l: 0.7, laecheln_r: 0.05, mund_winkel: 0.3, braue_l: 0.9, kneif_r: 0.4, kneif_l: 0.2, wange: 0.3, falte: 0.3 },
+    grinsen: { laecheln_l: 0.85, laecheln_r: 0.55, wange: 0.5, kneif_l: 0.45, kneif_r: 0.55, lippe_hoch: 0.55, kiefer: 0.12, falte: 0.4, braue_l: 0.6 },
+    kampfgrinsen: { laecheln_l: 0.9, laecheln_r: 0.35, braue_tief: 0.5, braue_druck: 0.3, braue_l: 0.3, kneif_l: 0.5, kneif_r: 0.6, lippe_hoch: 0.5, lippe_runter: 0.2, kiefer: 0.08, falte: 0.5 },
   },
 };
 // mouth shapes of speech

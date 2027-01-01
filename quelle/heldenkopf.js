@@ -95,7 +95,7 @@ export class Kopfleben {
     const U = this.auge && this.auge.material.userData.kopf;
     if (U) { const nah = kl(Math.atan(K.auge[0] / d), 0, 8 * G); for (const [i, seite] of [[0, 1], [1, -1]]) { const a = this.ist[0] * G - seite * nah, b = (this.ist[1] - (K.senk || 0)) * G; U.uKBlick.value[i].set(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)); } }   // both eyes meet at what he looks at
     if (this.t > this.naechster) { this.blinzle(r() < 0.12 ? 0.55 : 1); this.naechster = this.t + (r() < 0.14 ? 0.28 : 2 + 5 * r()); }
-    const folgt = this.ist[1] < 0 ? -this.ist[1] * 0.018 : -this.ist[1] * 0.006, w = kl(Math.max(lidkurve(this.t - this.lid) * this.tiefe, this.halt, 0) + folgt, -0.08, 1);   // the lid follows a look down
+    const folgt = this.ist[1] < 0 ? -this.ist[1] * 0.018 : -this.ist[1] * 0.006, w = kl(Math.max(lidkurve(this.t - this.lid) * this.tiefe, this.halt, this.regt.lid || 0) + folgt, -0.08, 1);   // the lid follows a look down
     this._formen(w, w); if (U) U.uKZu.value = this.haut && !this.haut.visible ? 0 : kl((w - 0.72) / 0.2, 0, 1);
   }
   _formen(l, r) {

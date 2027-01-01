@@ -138,7 +138,7 @@ void main() { ${F.bahn}
   zieh(dx) { this.zug += dx * 0.009; }
   naeher(k) { this.nah = Math.max(0, Math.min(1, (this.nah || 0) + k)); }   // wheel on the hero page: down to the weapon
   // the hero page asks him to show an ability (key as in heldenkonfig.js)
-  kraft(taste) { taste = taste.split(' ')[0]; this.vor2 = { taste, t: 0, d: taste === 'Q' ? 3.4 : 1.7 }; this.geste = null; mimikVon(this.figur)?.zeige(taste === 'Q' ? 'wut' : 'entschlossen', 1, this.vor2.d - 0.3, 10); if (this.zeigt === 'funke' && (taste === 'R' || taste === 'E')) this.dampfRest = 0.8; }
+  kraft(taste) { taste = taste.split(' ')[0]; this.vor2 = { taste, t: 0, d: taste === 'Q' ? 3.4 : 1.7 }; this.geste = null; if (this.zeigt !== 'chalk') mimikVon(this.figur)?.zeige(taste === 'Q' ? 'wut' : 'entschlossen', 1, this.vor2.d - 0.3, 10); if (this.zeigt === 'funke' && (taste === 'R' || taste === 'E')) this.dampfRest = 0.8; }
   _kraft(dt) {
     const w = this.vor2, F = this.figur, T = F.teil; F.scale.setScalar(1);
     if (!w) { if (this.stoffe.leucht) this.glut = 0; return; }

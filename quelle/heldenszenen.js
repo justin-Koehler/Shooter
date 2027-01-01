@@ -57,7 +57,7 @@ export const SZENEN = {
   boden({ o, prop }) {
     const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const bild = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 })); bild.rotation.set(-Math.PI / 2, 0, Math.PI); bild.position.set(0, 0.03, 0.95); prop(bild);
-    const P = [[50, 180], [40, 70], [95, 125], [128, 45], [161, 125], [216, 70], [206, 180], [50, 180], [58, 212], [198, 212]]; let n = 0;
+    const P = [[50, 180], [40, 70], [95, 125], [128, 45], [161, 125], [216, 70], [206, 180], [50, 180], [58, 212], [198, 212]]; let n = 0; mimikVon(o)?.ruhe().zeige('entschlossen', 0.8);
     return (t) => { const bis = Math.min(1, t / 3.8) * (P.length - 1);
       for (; n < bis * 12 | 0; n++) { const i = Math.min(P.length - 2, n / 12 | 0), f = n / 12 - i, a = P[i], b = P[i + 1]; if (i === 7) continue; k.fillStyle = '#e048ac'; k.beginPath(); k.arc(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 8, 0, 7); k.fill(); tex.needsUpdate = true; }
       beuge(o, 0.5, { l: [1.5, 1.9], r: [0.35, 2.0] }); o.leben._dreh('bauch', 0.35); o.leben._dreh('brust', 0.25); o.leben._dreh('kopf', 0.15);
