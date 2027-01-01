@@ -16,12 +16,12 @@ function lade(m, nr) {
 }
 
 test('CP01 to CP10 are safe points, in this order', () => {
-  assert.deepEqual(punkte.map((q) => q.s.cp), ['CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP08', 'CP09', 'CP10']);
+  assert.deepEqual(punkte.map((q) => q.s.cp), ['CP01', 'CP02', 'CP03', 'CP04', 'CP05', 'CP06', 'CP07', 'CP08', 'CP09', 'CP10']);
   assert.ok(punkte.every((q) => q.s.typ === 'sicher'));
 });
 
 test('loading a checkpoint goes on with the next step and the weapons of that moment', () => {
-  const waffen = { CP01: 'keine', CP02: 'axt', CP03: 'keine', CP04: 'keine', CP05: 'keine', CP06: 'alle', CP08: 'alle', CP09: 'alle', CP10: 'keine' };
+  const waffen = { CP01: 'keine', CP02: 'axt', CP03: 'keine', CP04: 'keine', CP05: 'keine', CP06: 'alle', CP07: 'alle', CP08: 'alle', CP09: 'alle', CP10: 'keine' };
   for (const { m, s, nr } of punkte) {
     const { K, log } = lade(m, nr);
     assert.equal(K.schrittNr, nr + 1, s.cp);

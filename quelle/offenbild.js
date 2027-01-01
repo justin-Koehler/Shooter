@@ -130,7 +130,7 @@ export class Offenbild {
       if (drohne) { drohne.position.set(-1.4 + Math.sin(q.t * 0.8) * 0.3, 2.4 + Math.sin(q.t * 2) * 0.08, 0.6); drohne.children[1].rotation.z = 0.6 + Math.sin(q.t * 2.4) * 0.25; }
     }, gruppe);
     d.balken = () => { balken.visible = true; balken.position.set(-0.35, 2.2, 0); hoch = 0.75; };
-    d.heben = () => { hoch = 1.25; traeger = feuerwehr('wehr2'); traeger.position.set(-5, 0, -0.35); traeger.rotation.y = Math.PI / 2; o.add(traeger); };
+    d.heben = () => { hoch = 1.25; traeger = feuerwehr('wehr2'); traeger.position.set(-5, 0, 0.35); traeger.rotation.y = Math.PI / 2; o.add(traeger); };
     d.abgeben = () => { hoch = 1.45; kind.userData.hocke && kind.userData.hocke(false); };
     d.drohne = () => {
       drohne = new THREE.Group(); const rumpf = kiste(0.45, 0.16, 0.45, stoff('#eef1f4', 0.5, 0.3)), strahl = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2, 16, 1, true).translate(0, -1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.7, 2.6), transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));

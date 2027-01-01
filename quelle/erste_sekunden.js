@@ -33,9 +33,18 @@ export const SEKUNDEN = {
     { typ: 'sicher' },
     { typ: 'kampf', waffen: 'alle', ort: [30, 30], text: 'Hold the forecourt', zugleich: 4, aufstellung: [['drifter', 18, 22]], gegner: { crawler: 4 }, zuFuss: [14, 28], taste: { k: ['LMB'], t: 'Rifle – R lets the heat out' },
       tipp: 'The Drifter steps through its own rift. Watch the far end, not the near one.' },
-    { typ: 'funk', wer: 'ruiz', text: 'HELIOS relief units. About time somebody came. Give them a hand, Keller.', ziel: 'Meet the relief team', ort: [29, 41], ereignis: [{ was: 'hilfe' }] },
-    { typ: 'funk', wer: 'relief', text: 'We are here to help. Please let us carry your injured.', ziel: 'Meet the relief team' },
-    { typ: 'tue', orte: [['mensch', 34, 33.5]], nach: [28.4, 40.6], text: 'Work with them: get the injured man to the tent', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
+    // HELIOS arrives (helios_kommt.js, section 10)
+    { typ: 'sicher', cp: 'CP07' },
+    { typ: 'geh', ort: [29, 40], radius: 4, text: 'Meet the relief team', ereignis: [{ was: 'helios' }],
+      dabei: [{ wer: 'ruiz', text: 'HELIOS relief units. About time somebody came. Give them a hand, Keller.' }, { wer: 'relief', text: 'This is HELIOS Relief. Help is here. Please stay calm.' }, { wer: 'medic', text: 'Walking wounded to the tent. Stretchers first, everybody move.' }] },
+    { typ: 'kampf', helios: 'kampf', waffen: 'alle', ort: [0, 48], text: 'Support the response team', zugleich: 2, vorhanden: true, gegner: { crawler: 1 }, zuFuss: [12, 24], ereignis: [{ was: 'heliosangriff' }],
+      tipp: 'Shots glance off bare metal. Slide to change sides. E throws the pressure bottle: shoot it.', dabei: [{ wer: 'ruiz', text: 'Their squad is pinned on the avenue. Keller, help them out!' }] },
+    { typ: 'sicher' },
+    { typ: 'funk', helios: 'danach', wer: 'voss', text: 'Good work, firefighter. We will take it from here.', ziel: 'Listen' },
+    { typ: 'funk', wer: 'funke', text: 'Then we could use a few more hands over there.', ziel: 'Listen' },
+    { typ: 'funk', wer: 'voss', text: 'On their way.', ziel: 'Listen', ereignis: [{ was: 'haende' }] },
+    { typ: 'funk', wer: 'relief', text: 'We are here to help. Please let us carry your injured.', ziel: 'Carry him together' },
+    { typ: 'tue', helios: 'tragen', orte: [['mensch', 34, 33.5]], nach: [28.4, 40.6], text: 'Work with them: get the injured man to the tent', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
     { typ: 'sicher' },
     ...GRENZE, ...ZUG, ...SCHLUSS,   // sections 11 to 13: erste_grenze.js, erster_zug.js, neues_brooklyn.js
   ],
@@ -47,7 +56,6 @@ export const ERSTE_SEKUNDEN = {
       // the wreck of First Response, also after loading
       B.unfall(2.4, 10, 0.4 - Math.PI / 2, 'dauer', 5); if (!S.kasten) S.d.raum.dazu(S.kasten = { x0: 1.1, x1: 3.7, z0: 8.1, z1: 11.9, y0: 0, y1: 1.4 });
     },
-    hilfe(S, e, still) { const B = S.bild; B.raeume('relief'); B.zelt(29, 41); S.relief = [[27, 37.5], [31.8, 38.5], [25.5, 41]].map(([x, z], i) => { const r = B.roboter(still ? x : 13 + i * 2, still ? z : 33 + i * 2.5, 0); r.ziel = still ? null : [x, z]; return r; }); },
     erwacht() {},   // Funke's awakening is told by the step itself
   },
 };

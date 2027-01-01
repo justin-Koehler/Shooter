@@ -8,8 +8,10 @@ import { Auftragspiel } from './auftragspiel.js';
 import { Dashspiel } from './dashspiel.js';
 import { Wandkunstspiel, SPEICHER as WANDKUNST } from './wandkunstspiel.js';
 import { SecondAlarmspiel } from './secondalarmspiel.js';
+import { Fotospiel, SPEICHER as FOTOS } from './fotospiel.js';
 import { Unterweltspiel, SPEICHER as UNTERWELT } from './unterweltspiel.js';
 import { Strassenspiel } from './strassespiel.js';
+import { Schrottspiel } from './schrottspiel.js';
 import { Raubzugspiel, SPEICHER as RAUBZUG } from './raubzugspiel.js';
 import { Wohnen } from './wohnungspiel.js';
 import { LOHN } from './geld.js';
@@ -30,6 +32,7 @@ import { GRENZTEIL } from './erste_grenze.js';
 import { ZUGTEIL } from './erster_zug.js';
 import { SCHLUSSTEIL } from './neues_brooklynbild.js';
 import { NACHRISSTEIL } from './nach_dem_riss.js';
+import { HELIOSTEIL } from './helios_kommt.js';
 import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
@@ -47,7 +50,7 @@ import { Introbild } from './introbild.js';
 import { viertelBei, hoeheBei, VIERTEL } from './stadtplan.js';
 import { REVIERTEIL } from './stadt_revier_lage.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL, HELIOSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
@@ -76,8 +79,8 @@ export class Offenspiel {
   static info(json) { if (!json) return null; const w = new OffeneWelt(liesStand(json)), n = w.naechstes(), f = Object.keys(w.s.fertig).length; return n ? `${w.s.aktiv ? 'Checkpoint' : 'Next'}: ${n.titel}${f ? ` · ${f} missions done` : ''}` : 'Brooklyn is yours'; }
 
   beginne({ neu = false } = {}) {
-    const d = this.d; if (neu) { d.merk.setz(SPEICHER, ''); d.merk.setz(ANSEHEN, ''); d.merk.setz(UNTERWELT, ''); d.merk.setz(RAUBZUG, ''); d.merk.setz(WANDKUNST, ''); } this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
-    this.handel = new Handel(this); this.auftraege = new Auftragspiel(this); this.wohnen = new Wohnen(this); this.dash = new Dashspiel(this); this.second = new SecondAlarmspiel(this); this.telefon = new Telefon(this); this.strasse = new Strassenspiel(this); this.ansehen = new Ansehenspiel(this); this.unterwelt = new Unterweltspiel(this); this.raubzug = new Raubzugspiel(this); this.kunst = new Wandkunstspiel(this); this._verbinde();
+    const d = this.d; if (neu) { d.merk.setz(SPEICHER, ''); d.merk.setz(ANSEHEN, ''); d.merk.setz(UNTERWELT, ''); d.merk.setz(RAUBZUG, ''); d.merk.setz(WANDKUNST, ''); d.merk.setz(FOTOS, ''); } this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
+    this.handel = new Handel(this); this.schrott = new Schrottspiel(this); this.auftraege = new Auftragspiel(this); this.wohnen = new Wohnen(this); this.dash = new Dashspiel(this); this.second = new SecondAlarmspiel(this); this.telefon = new Telefon(this); this.strasse = new Strassenspiel(this); this.ansehen = new Ansehenspiel(this); this.unterwelt = new Unterweltspiel(this); this.raubzug = new Raubzugspiel(this); this.kunst = new Wandkunstspiel(this); this.foto?.zu(); this.foto = new Fotospiel(this); this._verbinde();
     Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], streifen: new Streifen(), anfahrt: null, anrufe: 0, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
     this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu();
@@ -93,9 +96,9 @@ export class Offenspiel {
   art() { return this.an && this.d.lauf.art === 'offen'; }
   // the open world listens to the world events while it runs (weltfolgen.js)
   _verbinde() { const bus = this.d.spiel.bus; this.folgenAus?.(); bus.leere(); this.folgenAus = verbinde(this, bus); }
-  _sage(art, was) { return this.d.spiel.bus.sende(art, was); }
-  schluss() { if (!this.an) return; this.raubzug.halt(); this.intro.abbrechen(); this.film?.ab(); if (this.d.spiel.volk) this.d.spiel.volk.leben.ruf = 0; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.rissZug?.(); this.rissZug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
-  sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
+  _sage(art, was) { if (this.unterwelt?.pit.drin && /^AEGIS_/.test(art)) return; return this.d.spiel.bus.sende(art, was); }   // what happens in the pit stays there (pitspiel.js)
+  schluss() { if (!this.an) return; this.foto.zu(); this.raubzug.halt(); this.unterwelt.pit.halt(); this.intro.abbrechen(); this.film?.ab(); if (this.d.spiel.volk) this.d.spiel.volk.leben.ruf = 0; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.rissZug?.(); this.rissZug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
+  sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz && !this.unterwelt?.pit.drin) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
   _spaeter(t, tu) { this.spaeter.push({ t, tu }); }
   _funk(wer, text) { this.d.welt.funk(wer, text); }
 
@@ -121,7 +124,7 @@ export class Offenspiel {
   // ---------- missions ----------
   starteMission(id, { hier = false } = {}) {
     const d = this.d, m = OFFEN_MISSIONEN[id]; if (!m || !(this.w.starte(id) || this.w.fertig(id))) return false; const L = d.lauf, S = this.w.s;
-    this.raubzug.halt();
+    this.raubzug.halt(); this.unterwelt.pit.halt();
     if (this.w.s.aktiv !== id) this.w.s.aktiv = id;   // a finished one, once more from the wall
     this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission', 'drinnen', 'relief']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); d.leere(); this.karte.tafel(null); this.karte.griff(null);
     if (d.spiel.heldId !== 'funke') d.waehleHeld('funke');   // these are Funke's
@@ -146,6 +149,7 @@ export class Offenspiel {
   }
   abbrechen() { this.w.verlasse(); this.d.leere(); this._sperrenWeg(); this.bild.raeume('dauer'); this._frei(); this._stadt(); this.d.anzeige.hinweis('Mission left. It waits where you found it.', 3.5); if (this.w.phase === 'katastrophe') this.w.s.fertig = {}; }
   aufgestanden() {   // fell in the free city: back at the nearest safe place that is known
+    if (this.unterwelt.pit.halt()) { this.leben.auf(true); this.d.anzeige.hinweis('Bishop counted you out. Come back when you are ready.', 4); return; }
     this.raubzug.halt();
     this.leben.auf(true);
     const d = this.d, k = d.spieler.k, L = SICHER.filter((p) => p.id === 'wache' || (this.w.fertig('sekunden') && this.w.s.entdeckt.includes(p.id))).sort((a, b) => weg(a.ort, [k.x, k.z]) - weg(b.ort, [k.x, k.z])), p = L[0]; this.ein.ende(); this._raeumEinsatz(); this.second?.weg(); d.leere(); this._sperrenWeg(); this.alarm.neu(); d.spieler.setzeOrt(p.ort[0], p.ort[1], undefined, this.boden(...p.ort) + 0.3); d.anzeige.hinweis(`${p.name}. Somebody carried you here.`, 4); this.rennen = null; this.bild.raeume('rennen');
@@ -232,7 +236,7 @@ export class Offenspiel {
   // ---------- the wheel ----------
   _radGeht() {
     if (this.d.lauf.art !== 'offen') return 'Not during a mission'; if (!this.w.offen) return null; if (this.d.netz()) return 'In co-op everybody keeps their own hero';
-    if (this.d.gefecht.bosse.length) return 'Not now'; if (this.raubzug.beschaeftigt) return 'Finish the job first'; if (this.alarm.stufe >= 3) return 'AEGIS is on you. Lose them first'; if (this.rennen) return 'Finish the race first'; return true;
+    if (this.d.gefecht.bosse.length) return 'Not now'; if (this.raubzug.beschaeftigt) return 'Finish the job first'; if (this.unterwelt.pit.drin) return 'Finish the fight first'; if (this.alarm.stufe >= 3) return 'AEGIS is on you. Lose them first'; if (this.rennen) return 'Finish the race first'; return true;
   }
   _radSchritt(dt) {
     const e = this.d.eingabe, L = this.helden();
@@ -259,7 +263,7 @@ export class Offenspiel {
   zeit(dt) { return dt * this.tempo; }
   get __orte() { return HELDENORTE; }   // for the browser checks
   get __e() { return EINSAETZE; }
-  get ohneHaende() { return this.intro.an || !!this.film || this.wechsel.an || !!this.leben.sitz; }
+  get ohneHaende() { return this.intro.an || !!this.film || this.wechsel.an || !!this.leben.sitz || !!this.foto?.an; }
   // before the player moves: [F], the wheel, the map
   vor(dt) {
     this.amZeichen = null;
@@ -268,6 +272,7 @@ export class Offenspiel {
     if (this.wechsel.an) { if (druck || e.war('weiter')) this.wechsel.weiter(); e.einmal.clear(); return; }
     if (this.leben.vor(dt, druck)) return;
     if (d.lauf.tot) { this.karte.griff(null); this.karte.tafel(null); return; }
+    if (this.foto.an) { this.foto.vor(druck); this.karte.griff(null); this.karte.tafel(null); return; }
     this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('beutel')) { this.handel.oeffne('beutel'); return; } if (e.war('telefon')) { this.telefon.oeffne(); return; } this.handel.schritt(dt); if (e.war('wo')) { this.woFrage = true; } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
     const nimm = () => e.einmal.delete('schau');
     // 1. things to do with the key held
@@ -315,6 +320,7 @@ export class Offenspiel {
     if (h.gruppe === 'raubzug') { this.raubzug.getan(h); return; }
     if (h.gruppe === 'auftrag') { this.auftraege.getan(); return; }
     if (h.gruppe === 'strasse') { this.strasse.getan(); return; }
+    if (h.gruppe?.startsWith('schrott')) { this.schrott.getan(h); return; }
     if (h.gruppe === 'wehrruf') { this.second.getan(h); return; }
     if (h.gruppe === 'einsatz') { const n = this.ein.jetzt; this.bild.fertig(h, this._zuflucht([h.x, h.z])); if (n && !this.griffe.offen('einsatz')) this._einsatzFertig(n.e); } else this.bild.fertig(h, this.nach);
   }
@@ -338,7 +344,7 @@ export class Offenspiel {
     if ((this.langsam -= dt) <= 0) { this.langsam = 0.25; this._selten(0.25, ort, frei); }
     this.wohnen?.schritt(dt);
     if (!frei) this.second?.weg();
-    if (frei) { if (W.offen) this.second?.schritt(dt, ort); this.ansehen?.schritt(dt); this.auftraege?.schritt(dt, ort); this.dash?.schritt(dt); this.unterwelt?.schritt(dt, ort); this.strasse?.schritt(dt, ort); this.raubzug.schritt(dt, ort); this.kunst?.schritt(); if (!this.raubzug.haelt) { this._einsatz(dt, ort); this._alarm(dt, ort); } this._laufen(dt, ort); this._stimmen(dt, ort); this._ansage(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
+    if (frei) { if (W.offen) this.second?.schritt(dt, ort); this.ansehen?.schritt(dt); this.auftraege?.schritt(dt, ort); this.dash?.schritt(dt); this.unterwelt?.schritt(dt, ort); this.strasse?.schritt(dt, ort); this.schrott?.schritt(dt, ort); this.raubzug.schritt(dt, ort); this.kunst?.schritt(); this.foto.schritt(dt); if (!this.raubzug.haelt && !this.unterwelt.pit.drin) { this._einsatz(dt, ort); this._alarm(dt, ort); } this._laufen(dt, ort); this._stimmen(dt, ort); this._ansage(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
     this._flach(ort);
   }
   // the signs of missions, races and rescues in the world

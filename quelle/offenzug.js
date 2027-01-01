@@ -37,7 +37,7 @@ export class Zugkampf {
     this._weiter('finden'); this.M.bruecken = []; this.V = this.bild.versteck(); this.L.A.banner('THE GIRL', 'She is hiding between the seats', 3, 'blau'); this.L.K.marker(false); this._stelle();
   }
   _weiter(phase) { this.phase = phase; this.t = 0; }
-  _ort() { const Z = this.M.zug, q = Z.punkt(Z.n - 1, 3.6, 0); return { x: q.x, y: q.y, z: q.z, w: q.w }; }
+  _ort() { const Z = this.M.zug, q = Z.punkt(Z.n - 1, 4.8, 0.3); return { x: q.x, y: q.y, z: q.z, w: q.w }; }
   _stelle() { if (!this.V) return; const q = this._ort(); this.V.o.position.set(q.x, q.y, q.z); this.V.o.rotation.y = -q.w; }
   _beben() { this._weiter('beben'); this.V.balken(); const d = this.L.d; d.spieler.beben = 1.4; d.bild.schlag(); this.L.K.explosion(4, 0.6); d.welt.funk('funke', 'Get your head down!'); }
   // [F] on the train: kneel, lift, let go

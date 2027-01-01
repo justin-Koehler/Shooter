@@ -33,6 +33,7 @@ Was die Räume erzählen (`quelle/stadt_revier_erzaehlt.js`, Vorschlag): Zelle m
 Ausbau 31.12.: Carrier (`REVIER.carrier`), Drohnen-Ladeplattformen vorn auf dem Dach (`plattformen`), Ladestationen (`ladeplaetze`). Die Drohnen kommen aus `quelle/drohne.js`.
 Haus x 11..33, z -67..-51, Hof x 11..45, z -81..-67, Garagentrakt x 45..55, Ausfahrt zur Water Street x 33..41. Dafür weichen in der großen Karte die Kulissenhäuser o1, o2 und k4. Startpunkte für die Fahndung (Garagentore, Rolltor, Drohnenplattformen, Funkmast): `REVIER` in `quelle/stadt_revier.js`. Polizei oder AEGIS folgt dem Riss (`rissDa`).
 Leben im Haus (01.01.): Runden und Gesten in `GAENGE` (`stadt_revier.js`), Figuren `stadt_revier_leben.js`; Einsatztisch `stadt_revier_tisch.js`. Ab Fahndungsstufe 2 treten die Roboter aus den Ladestationen an die Ausfahrt (reine Darstellung, die Verstärkung selbst bleibt `anfahrt.js`).
+Fassade und Dach im Detail (01.01., `quelle/stadt_revier_fassade.js`): nichts davon ist fest; nur auf Mittel und Hoch (`aus(stufe)` in `stadt_revier_bild.js`). Aushang, Schild und Dach wechseln mit Polizei / AEGIS.
 
 ## Meridian Bank (31.12.)
 Haus x -26,8..-11, z -81..-57, Haupteingang zur Water Street, Hintertür zum Hof. In der großen Karte weichen dafür die Kulissenhäuser n1 und k1. Daten, Personen, Sätze, `tresorZu` und `alarm`: `BANK` in `quelle/stadt_bank.js`; Bild `stadt_bank_bild.js`, Einrichtung `stadt_bank_innen.js`, eigenes Licht `raumlicht_bank.js`, Leute `stadt_bank_leute.js`. Konto: `quelle/handel.js`.

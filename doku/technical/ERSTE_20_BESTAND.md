@@ -38,7 +38,7 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber; Zug steht und entgleist (echte Linie A), Spiegelung im Schaufenster, Blick auf die Hand, fünf Stimmen | Musik, Mundbewegung des Spiegelbilds, andere Innenräume in Fenstern |
 | 08 Nach dem Riss (fertig) | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
 | 09 Erstes Hollow | Ben hinter der Werbetafel, eigener Gegner `erster`, Zögern beim Namen, fünf Hinweise, Ausweis (`erstes_hollow.js`); danach Crawler aus der U-Bahn | Stimmen, eigenes Geräusch und Atmung, sichtbare Spuren der Verwandlung |
-| 10 HELIOS | Zelt, Roboter, gemeinsames Tragen | Fahrzeuge, mitkämpfender Trupp, Voss |
+| 10 HELIOS (fertig) | Transporter, Zelt, Sanitäter, Drohnen, Absperrungen, mitkämpfender Trupp, Voss, Mann gemeinsam zum Zelt (`helios_kommt.js`) | Stadtbildschirme, Roboter räumt Trümmer, echtes Tragen zu zweit, Aussteigen aus den Wagen |
 | 11 Grenze | Zaun, Frau, Umschwung | Mutter und Tochter als Weg-Aufgabe, Voss' Gründe, gewaltfreie erste Stufe |
 | 12 Zug | Zugkampf aus FRACTURE, Kapsel | Kletterweg (heute Sprung aufs Dach), Mädchen im Waggon, Gespräch, Lastübergabe, Drohne |
 | 13 Schluss | Funkzeilen, Banner `BROOKLYN` | Kamerafahrt, Elias' Stimme, Titel |
@@ -72,7 +72,7 @@ Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckfl
 
 ## Phase 2: kleine Aufträge
 
-P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow) ist gesetzt; CP08 bis CP10 sind gesetzt; CP07 und die fünf Weltzustände fehlen noch.
+P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow), CP07 (Ankunft von HELIOS) und CP08 bis CP10 sind gesetzt; die fünf Weltzustände fehlen noch.
 
 | Auftrag | Ziel | Eigene Dateien |
 |---|---|---|
@@ -91,7 +91,6 @@ Abschnitt 09 ist gebaut. Jede Zeile ist ein eigener Thread; die Reihenfolge ist 
 | Auftrag | Ziel | Checkpoint | Eigene Dateien |
 |---|---|---|---|
 | 08 Nach dem Riss | Aufstehen von Asphalt-Höhe, Steuerung stufenweise, Menschen von vorher wiedererkennen, optionale Rettungen (Hund, Feuerlöscher, Ladentür, Familie) mit späteren Folgen | keiner neu | `erste_sekunden.js`, neu `nach_dem_riss.js` |
-| 10 HELIOS kommt | Fahrzeuge treffen ein, AEGIS-Trupp kämpft mit (Deckung, Stellungswechsel), Kampf 02 mit Höhe, Umweg, Druckflasche, Abprallern; Voss erstmals am Funk | CP07 | `erste_sekunden.js`, neu `helios_kommt.js` |
 | 11 Die erste Grenze | Fertig (`erste_grenze.js`): Zaun, Mutter, Voss mit Gründen, „Reach the girl“ über Wrack, lose Platte (Axt) oder ums Ende; erst zwei Warnungen, dann ein Stoß ohne Schaden | CP08 | |
 | 12 Der Zug | Fertig (`erster_zug.js`, `offenzug.js`): Aufstieg über die Stationstreppe, Dachkampf, Gespräch, Last mit zweimal Klopfen, kurzer Kampf, Drohnenscan. Offen: Kletterweg über Wagen, Mauer und Steg; Rutschdach | CP09, CP10 | |
 | 13 Das neue Brooklyn | Fertig (`neues_brooklyn.js`, `neues_brooklynbild.js`): 34 s Abschlussszene, Elias am Funk, Titel, freie Stadt | über das Missionsende, kein eigener `cp:` | |
