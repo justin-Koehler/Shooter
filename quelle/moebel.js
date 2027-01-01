@@ -14,6 +14,16 @@ export const KATALOG = {
   tasse: m('Mug', 8, 0.12, 0.12, 0.11, ['#f6f2ea', '#a8382c', '#2f6a7a', '#d8962e'], 'klein'), platte: m('Record player', 130, 0.46, 0.36, 0.16, HOLZ, 'klein'),
   poster: m('Poster', 25, 0.6, 0.03, 0.85, ['#e8468a', '#4ae0e8', '#ffd23e', '#7a4a8c'], 'wand'), bild: m('Framed picture', 40, 0.8, 0.05, 0.6, HOLZ, 'wand'),
 };
+// Used and industrial pieces: only at RESTWERT's counter (handel.js), delivered to storage
+const LEDER = ['#7a4228', '#3a2a24', '#5a2a2a', '#2f4a3a'], LACK = ['#2f5a5a', '#a8382c', '#5a6a58', '#c8862e'];
+const RESTWERT = {
+  ledersofa: m('Worn leather sofa', 240, 1.8, 0.85, 0.85, LEDER), kinositze: m('Two cinema seats', 150, 1.2, 0.65, 0.95, STOFF),
+  spind: m('Old locker', 110, 0.8, 0.5, 1.8, LACK), rohrregal: m('Pipe shelf', 95, 1.2, 0.35, 1.7, HOLZ),
+  trommel: m('Cable-drum table', 55, 0.8, 0.8, 0.5, HOLZ), koffer: m('Stack of suitcases', 45, 0.7, 0.45, 0.66, LEDER),
+  roehre: m('Tube television', 70, 0.55, 0.42, 0.44, HOLZ, 'klein'), emaille: m('Enamel sign', 35, 0.7, 0.04, 0.5, LACK, 'wand'),
+};
+for (const [id, q] of Object.entries(RESTWERT)) KATALOG[id] = { ...q, laden: 'restwert' };
+export const LAGER = 200;   // pieces one can own, placed and stored
 export const HOECHSTENS = 30;   // pieces per flat
 export const DREH = Math.PI / 12, RASTER = 0.25;
 const WAND_NAH = 0.3;   // this close to a wall a piece goes flush against it

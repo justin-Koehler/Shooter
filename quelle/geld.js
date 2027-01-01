@@ -1,7 +1,7 @@
 // Money, bag and loot (Justin, 31.12.): pure rules. One purse for all heroes. Cash and account are credits (₵); loot has to be sold
 // first. `besitz` is what stays for good (looks, collectables; later flats with their level). The pages and counters: handel.js.
 import { WAREN, ANKAUF, FUNDSTUECKE, ERSATZTEIL, REPARIERT_PLUS } from './waren.js';
-import { pruefe as moebelOk } from './moebel.js';
+import { pruefe as moebelOk, KATALOG, LAGER } from './moebel.js';
 import { ARBEITEN } from './renovieren.js';
 
 export const STARTGELD = 40;
@@ -31,7 +31,7 @@ const liste = (o, gibt) => Object.fromEntries(Object.entries(o || {}).filter(([i
 export function lies(json) {
   try {
     const s = JSON.parse(json);
-    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(Array.isArray(s.buch) && { buch: s.buch.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])).slice(0, BUCH) }), ...(Array.isArray(s.gekauft?.ids) && { gekauft: { woche: zahl(s.gekauft.woche), ids: s.gekauft.ids.filter((i) => BEUTE[i]) } }), ...(Array.isArray(s.schau) && { schau: s.schau.filter((i) => BEUTE[i]).slice(0, SCHAU) }), ...(Array.isArray(s.moebel) && { moebel: s.moebel.filter(moebelOk).slice(0, 200) }), ...(s.renoviert && { renoviert: Object.fromEntries(Object.keys(ARBEITEN).filter((id) => Array.isArray(s.renoviert[id])).map((id) => [id, s.renoviert[id].filter((was) => ARBEITEN[id][was])])) }), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
+    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(Array.isArray(s.buch) && { buch: s.buch.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])).slice(0, BUCH) }), ...(Array.isArray(s.gekauft?.ids) && { gekauft: { woche: zahl(s.gekauft.woche), ids: s.gekauft.ids.filter((i) => BEUTE[i]) } }), ...(Array.isArray(s.schau) && { schau: s.schau.filter((i) => BEUTE[i]).slice(0, SCHAU) }), ...(Array.isArray(s.moebel) && { moebel: s.moebel.filter(moebelOk).slice(0, LAGER) }), ...(s.renoviert && { renoviert: Object.fromEntries(Object.keys(ARBEITEN).filter((id) => Array.isArray(s.renoviert[id])).map((id) => [id, s.renoviert[id].filter((was) => ARBEITEN[id][was])])) }), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
   } catch { return leer(); }
 }
 
@@ -62,6 +62,11 @@ const nimmBeute = (s, id) => { if (!--s.beute[id]) delete s.beute[id]; };
 export function repariere(s, id) {
   const teil = ERSATZTEIL[id]; if (!teil || !s.beute[id] || !s.beute[teil]) return false;
   nimmBeute(s, id); nimmBeute(s, teil); finde(s, `${id}+`); return true;
+}
+// a used piece of furniture from a shop: paid at the counter, waits in storage for any home → false: no money or no room
+export function kaufeMoebel(s, id, preis = KATALOG[id]?.preis) {
+  const q = KATALOG[id]; if (!q?.laden || (s.moebel?.length || 0) >= LAGER || !zahle(s, preis, q.name)) return false;
+  (s.moebel ||= []).push({ id, f: 0, o: null, x: 0, y: 0, z: 0, g: 0 }); return true;
 }
 // from the loot bag onto the table at home, and back
 export function stelleAus(s, id) { const L = (s.schau ||= []); if (!s.beute[id] || L.length >= SCHAU) return false; nimmBeute(s, id); L.push(id); return true; }
