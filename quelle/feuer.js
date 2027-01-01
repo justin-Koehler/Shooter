@@ -131,7 +131,8 @@ const RAUCH_F = `
   float fbm( vec2 p ) { return n( p ) * 0.55 + n( p * 2.1 + 3.1 ) * 0.3 + n( p * 4.7 ) * 0.15; }
   void main() {
     float d = length( vQ ); if ( d > 1.0 || vD.x <= 0.0 ) discard;
-    vec2 p = vR * 2.1 + vD.z * 23.0;
+    float dampf = step( vD.z, 0.0 );
+    vec2 p = vR * 2.1 + abs( vD.z ) * 23.0;
     float w = fbm( p + fbm( p * 0.8 + uZeit * 0.11 ) * 1.6 );
     float form = smoothstep( 1.0, 0.62, d + ( w - 0.5 ) * 0.95 );
     if ( form <= 0.01 ) discard;
@@ -143,7 +144,8 @@ const RAUCH_F = `
     float nahFeuer = uFeuer * ( 1.0 - smoothstep( 0.3, 5.5, hoch ) ), unten = smoothstep( 0.55, -0.55, vQ.y + ( w - 0.5 ) * 1.3 );
     c = mix( c, vec3( 0.11, 0.05, 0.028 ), nahFeuer * 0.75 );
     c += ${F.aussen} * nahFeuer * unten * 0.9;
-    float a = form * smoothstep( 0.0, 0.4, vD.x ) * smoothstep( 0.0, 0.07, alter ) * mix( 0.93, 0.5, smoothstep( 3.0, 22.0, hoch ) );
+    c = mix( c, vec3( 0.66, 0.68, 0.74 ) * mix( 0.78, 1.18, oben ), dampf );
+    float a = form * smoothstep( 0.0, 0.4, vD.x ) * smoothstep( 0.0, 0.07, alter ) * mix( 0.93, 0.5, smoothstep( 3.0, 22.0, hoch ) ) * mix( 1.0, 0.6, dampf );
     gl_FragColor = vec4( c, 1.0 );
     ${ENDE}
     gl_FragColor = vec4( gl_FragColor.rgb * a, a );
@@ -214,12 +216,18 @@ export class Feuer {
 
     this.zungen = []; this.funken = []; this.ballen = [];
     this.schub = zz(2, 5); this.schubAn = 0; this.rest = { funke: 0, rauch: 0, asche: 0 };
+    this.dampfJetzt = 0; this.nachT = this.nach = 0;   // steam per call of dampfen, and the afterglow of a fire put out
     this.zahl = 0; partikelTopf(() => this.zahl);
     this.flimmer = new THREE.Vector4();
     this._p = new THREE.Vector3();
   }
 
   setStaerke(s) { this.ziel = Math.max(0, Math.min(1, s)); }
+
+  // water on the hot metal: menge 0..1, call every frame while it hisses
+  dampfen(menge) { this.dampfJetzt = Math.max(this.dampfJetzt, Math.min(1, menge)); }
+  // just put out: embers glow and the last steam rises for `sekunden`
+  glimmen(sekunden = 12) { this.nachT = this.nach = sekunden; }
 
   weg() {
     this.scene.remove(this.gruppe); this.licht.visible = false; this.zahl = 0;
@@ -323,6 +331,13 @@ export class Feuer {
           g: (0.2 + 0.5 * s) / Math.sqrt(Q.rauch) * zz(0.8, 1.2), wachs: (0.14 + 0.28 * s) * zz(0.7, 1.3), t: d, d, dreh: zz(0, 6.28), rot: zz(-0.5, 0.5), saat: Math.random() });
       }
     }
+    const rest = this.nachT > 0 ? this.nach / this.nachT : 0, dampf = Math.max(this.dampfJetzt, rest * 0.55);
+    if (dampf > 0) for (let k = this._neu('dampf', dt, 16 * dampf * Q.rauch); k > 0 && R.length < N_RAUCH; k--) {
+      const o = this.orte[Math.floor(Math.random() * Math.min(2, this.orte.length))], d = zz(0.9, 1.8);
+      R.push({ x: o.x + zz(-1, 1) * o.r * 0.7, y: o.y + zz(0, 0.3), z: o.z + zz(-1, 1) * o.r * 0.7, y0: o.y, vx: zz(-0.3, 0.3), vy: zz(0.7, 1.5), vz: zz(-0.3, 0.3),
+        g: zz(0.12, 0.24), wachs: zz(0.3, 0.55), t: d, d, dreh: zz(0, 6.28), rot: zz(-0.9, 0.9), saat: -0.01 - Math.random() * 0.99 });
+    }
+    this.dampfJetzt = 0;
     const rp = this.rauch.A.aP, rd = this.rauch.A.aD; n = 0;
     for (let i = R.length - 1; i >= 0; i--) { R[i].t -= dt; if (R[i].t <= 0) R.splice(i, 1); }
     R.sort((a, b) => b.y - a.y);   // oben zuerst, die dichten Ballen am Feuer liegen davor
@@ -350,7 +365,8 @@ export class Feuer {
     this._funkenUndRauch(dt, orte, Q);
 
     const flacker = 0.82 + 0.1 * Math.sin(t * 11.3) * Math.sin(t * 4.7 + 1) + 0.08 * Math.sin(t * 23.1 + 2) + (this.schubAn > 0 ? 0.15 : 0);
-    this.orte.forEach((o, i) => { const e = orte.find((x) => x.o === o); this.glut[i].visible = !!e; if (e) this.glut[i].material.uniforms.uStark.value = e.an * s; });
+    this.nach = Math.max(0, this.nach - dt); const glimmt = this.nachT > 0 ? this.nach / this.nachT : 0;
+    this.orte.forEach((o, i) => { const e = orte.find((x) => x.o === o), stark = Math.max(e ? e.an * s : 0, i === 0 ? glimmt * 0.06 : 0); this.glut[i].visible = stark > 0; if (stark > 0) this.glut[i].material.uniforms.uStark.value = stark; });
     this.schein.visible = s > 0; this.schein.scale.setScalar(1.5 + 5 * s); this.schein.material.uniforms.uStark.value = Math.min(1, 0.25 + s) * flacker * (s > 0 ? Math.min(1, s * 6) : 0);
     this.licht.visible = Q.licht && s > 0;
     this.licht.intensity = (4 + 38 * s) * flacker * Math.min(1, s * 6); this.licht.distance = 6 + 12 * s;
