@@ -21,7 +21,7 @@ export const KAFFEE = ['Coffee was just getting cold enough to drink.', 'Oh well
 export const ZURUFE = [[12, 'Keller, you coming?'], [35, 'We are leaving you here if you still want breakfast.']];
 export const NACHBARIN = [18, 32];
 export const GRUSS_NACHBARIN = [['alte', 'Jonas! My lamp is still broken!'], ['funke', 'Friday! This time for real!']];
-export const NACHSATZ = ['alte', 'You said that last Friday too!'];   // no voice yet (MISSION_1_BESTAND, package I)
+export const NACHSATZ = ['alte', 'You said that last Friday too!'];
 const BRAND = [2.4, 10];   // where the car burns (autobrand in erste_first.js)
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -94,4 +94,4 @@ export function wacheTakt(S, dt) {
 }
 
 // every line said from here, not from a mission step (for the voices, werkzeuge/figuren_liste.mjs)
-export const WACHE_ZEILEN = [...UMSEHEN.flatMap((u) => u[3]), ...KAFFEE.map((text) => ['funke', text]), ...ZURUFE.map(([, text]) => ['diaz', text]), ...GRUSS_NACHBARIN];
+export const WACHE_ZEILEN = [...UMSEHEN.flatMap((u) => u[3]), ...KAFFEE.map((text) => ['funke', text]), ...ZURUFE.map(([, text]) => ['diaz', text]), ...GRUSS_NACHBARIN, NACHSATZ];

@@ -14,6 +14,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 
 | Schwere | Fehler | Bereich | Zustand |
 |---|---|---|---|
+| P4 | Mission 1, Hoch und Mittel: die große Neun an Station 9 geht in der Morgensonne fast im Hell auf (Blick von der Straße Richtung Wache) | Stadt | offen |
 | P3 | Hound schwebt rund 0,5 m über dem Boden und springt nicht richtig hoch: `a.flug` (Sprungdauer) macht ihn in `bewege()` in `aegis.js` zum Flieger (aus dem Code gelesen, in The Pit gesehen; dort gleicht `boden0` die Höhe aus) | Gameplay | offen |
 | P4 | Der Plattenladen ragt hinten bis zu 2,8 m schräg in Brick & Bean (`brooklynplan.js`: Café zurückgesetzt und gedreht). Innen als Ziegelwand gestaltet; das Café ist dadurch hinten rechts enger | Stadt | offen |
 | P4 | Grafikstufe Kartoffel: am Auslauf der Kaffeemaschine in der Wache dunkle Zacken (im Intro nah zu sehen) | Stadt | offen |
