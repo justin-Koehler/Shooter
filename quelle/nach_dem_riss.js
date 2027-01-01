@@ -11,7 +11,7 @@ import { drall } from './brooklynplan.js';
 
 export const SPRECHER = {
   radlerin: { name: 'Cyclist', farbe: '#9fe07a' }, musiker: { name: 'Street musician', farbe: '#c9a0ff' }, lena: { name: 'Lena', farbe: '#ffb0c8' },
-  laden: { name: 'Shopkeeper', farbe: '#e8c070' }, halter: { name: 'Dog owner', farbe: '#8fc8ff' }, passant: { name: 'Passer-by', farbe: '#d8d0c0' },
+  laden: { name: 'Shopkeeper', farbe: '#e8c070' }, arbeiter1: { name: 'Worker', farbe: '#ffb45a' }, arbeiter2: { name: 'Second worker', farbe: '#ffd23e' }, halter: { name: 'Dog owner', farbe: '#8fc8ff' }, passant: { name: 'Passer-by', farbe: '#d8d0c0' },
 };
 
 // who stands where before the rift (on the way to the car) and after it
