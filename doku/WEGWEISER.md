@@ -54,15 +54,17 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
 | Wind, Tiere, bewegte Kleinigkeiten | `quelle/stadt_regung.js`, Bewegungsarten in `brooklynriss.js` | |
 | Hunde an der Leine, Ratten; Tauben | `quelle/stadt_vierbeiner.js`, `stadttauben.js`, Anschluss in `unterwegs.js` | |
+| Häuser je Viertel A1 bis C3 (Backstein, Fenster, Gesims, Sockel) | `quelle/stadt_viertel.js`, Bauteile `brooklynhaus.js` (`fenster`, `kranz`), `stadthaus.js` | `art/ART_BIBLE.md` |
+| Tierstimmen; Spark und Miso in Feuerwache 9 | `quelle/tierklang.js`, `stadt_wachtiere.js` | |
 | Häuser mit Eigenheiten, kleine Geschichten | `quelle/stadt_geschichten.js` | |
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |
-| Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js`, `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_innen.js` (Einrichtung), `raumlicht_revier.js` (Licht und bemalte Flächen je Raum) | `world/ikonische-stadt-bestand.md` |
+| Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js`, `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_innen.js` (Einrichtung), `raumlicht_revier.js` (Licht und bemalte Flächen je Raum), `stadt_revier_erzaehlt.js` (was die Räume erzählen) | `world/ikonische-stadt-bestand.md` |
 | Meridian Bank (Halle, Tresor, Konto) | `quelle/stadt_bank.js`, `stadt_bank_bild.js`, `stadt_bank_innen.js` (Einrichtung), `raumlicht_bank.js` (Licht und gemalte Flächen), `stadt_bank_leute.js`; Konto in `handel.js` | `world/ikonische-stadt-bestand.md` |
 | Geräusche der kleinen Stadt je Ecke | `quelle/stadt_klang.js`, `brooklynklang.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
-| Spontane Straßenereignisse (Brieftasche, Automat, Dieb, Sturz) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Spontane Straßenereignisse (alle 14 aus Abschnitt 9; `?ereignis=hund` zum Ausprobieren) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
@@ -95,7 +97,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner) | `vorgaben/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |

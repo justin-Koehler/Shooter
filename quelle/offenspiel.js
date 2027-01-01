@@ -25,6 +25,7 @@ import { ERSTE_SEKUNDEN } from './erste_sekunden.js';
 import { RISSSEQUENZ } from './risssequenz.js';
 import { RETTUNGSTEIL } from './rettung.js';
 import { HOLLOWTEIL } from './erstes_hollow.js';
+import { NACHRISSTEIL } from './nach_dem_riss.js';
 import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
@@ -41,12 +42,12 @@ import { Intro } from './intro.js';
 import { Introbild } from './introbild.js';
 import { viertelBei, hoeheBei, VIERTEL } from './stadtplan.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
 // AEGIS only: Hollow do not report to anybody
-const vonAegis = (g) => !g.a.hollow && !g.friedlich;
+const vonAegis = (g) => !g.a.hollow && !g.friedlich && !g.defekt;   // defekt: a robot gone wrong (strassespiel.js), nobody's unit
 // In the free city AEGIS leaves you alone until you do something to it (Justin, 31 Dec): peaceful while nobody is wanted and you
 // have not touched that robot. Missions and arenas are not the free city.
 const HOERT = 22;   // metres a unit at peace hears a shot
@@ -247,7 +248,7 @@ export class Offenspiel {
   // after painting Chalk must not stare at a wall: the longest open line of sight, away from the painted board (+z)
   _freierBlick([x, z]) { const y = this.boden(x, z) + 1.4; let best = 0, weit = -1; for (let i = -3; i <= 3; i++) { const g = i * Math.PI / 8, t = this.d.raum.strahl(x, y, z, -Math.sin(g), 0, -Math.cos(g), 40)?.t ?? 40; if (t > weit) { weit = t; best = g; } } return best; }
   _heldFrei() { const d = this.d; document.body.classList.remove('film'); d.spieler.gesperrt = false; d.eingabe.einmal.clear(); d.held.neu(); this._stadt(); this.spaeter.push({ t: 12, tu: () => this.bild.raeume('heldszene') }); this.sichere(); }
-  kamera(dt) { if (this.intro.an) this.intro.schritt(dt); else if (this.wechsel.an) this.wechsel.schritt(dt); else this.leben.kamera(dt); }
+  kamera(dt) { if (this.intro.an) this.intro.schritt(dt); else if (this.wechsel.an) this.wechsel.schritt(dt); else this.leben.kamera(dt); for (const t of TEILE) t.kamera?.(this, dt); }
 
   // ---------- every picture ----------
   zeit(dt) { return dt * this.tempo; }

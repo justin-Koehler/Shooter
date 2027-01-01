@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Form, F, lcg } from './brooklynform.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
+import { wahl } from './farben.js';
 
 const STREIFEN = [[24, 52], [-40, -12], [-104, -76], [-146, -118], [-188, -160], [-230, -202], [-272, -244], [-316, -288]], BLOECKE = [[-250, -192], [-180, -122], [-110, -52], [-28, 30], [42, 100], [112, 170], [182, 240], [252, 310]];
 const ZIEGEL = ['#c4543c', '#b5472f', '#cf6a48', '#d98b5c', '#e2b078', '#a8412f', '#c98a72', '#b8604e', '#8f4a52'], DACH = F('#8d7484'), STEIN = F('#ead2b4'), DUNKEL = F('#4a3f58'), HOLZ = F('#9c6238'), TUERKIS = F('#2f8f90');
@@ -39,7 +40,7 @@ export function fernStoff(stadt = false) {
         // haze lies in the streets and thickens with the distance: every row stands a little lighter behind the one before
         // roofs far off are dark slate; the haze is cool blue, never pink, and leaves the middle distance its colour
         if ( s == 1 && n.y > 0.7 ) c *= mix( vec3( 1.0 ), vec3( 0.5, 0.56, 0.72 ), smoothstep( 60.0, 190.0, weit ) );
-        float hoehe = 1.0 - 0.85 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 90.0, 520.0, weit ) * hoehe; c = mix( c, mix( vec3( 0.16, 0.23, 0.4 ), vec3( 0.36, 0.49, 0.78 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * 0.58 + ( 0.03 + d * 0.22 ) * hoehe * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, 0.66 ) );
+        float hoehe = 1.0 - 0.85 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 90.0, 520.0, weit ) * hoehe; c = mix( c, mix( vec3( 0.16, 0.23, 0.4 ), vec3( 0.36, 0.49, 0.78 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * ${wahl('0.38', '0.58')} + ( 0.03 + d * ${wahl('0.14', '0.22')} ) * hoehe * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, ${wahl('0.45', '0.66')} ) );
         gl_FragColor = vec4( c * uLicht, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
