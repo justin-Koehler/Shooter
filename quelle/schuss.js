@@ -100,40 +100,59 @@ export function bolzenNetz(n, farbe, breit = 1) {
   };
 }
 
+// Funken als gezeichnete Striche: spitz nach hinten, dick am Kopf, drei harte Farbflächen und ein Tuscherand (keine weichen Leuchtpunkte)
 const FUNKEN_V = `
-attribute float aLeben; attribute vec3 aFarbe;
-varying float vL; varying vec3 vF;
+attribute float aLeben; attribute vec3 aFarbe; attribute vec3 aTempo;
+varying float vL; varying vec3 vF; varying vec2 vR; varying float vStreck; varying float vPx;
 uniform float uHoehe;
 void main() {
   vec4 mv = viewMatrix * vec4( position, 1.0 );
+  vec4 c = projectionMatrix * mv, h = projectionMatrix * viewMatrix * vec4( position - aTempo * 0.045, 1.0 );
+  vec2 d = ( c.xy / c.w - h.xy / max( h.w, 0.1 ) ) * vec2( projectionMatrix[1][1] / projectionMatrix[0][0], 1.0 );
   vL = aLeben; vF = aFarbe;
-  gl_PointSize = clamp( uHoehe * ( 0.02 + 0.05 * aLeben ) / max( - mv.z, 0.3 ), 1.0, 40.0 ) * step( 0.001, aLeben );
-  gl_Position = projectionMatrix * mv;
+  vPx = clamp( uHoehe * ( 0.05 + 0.12 * aLeben ) / max( - mv.z, 0.3 ), 2.0, 72.0 );
+  vR = length( d ) > 1e-5 ? normalize( d ) : vec2( 0.0, 1.0 );
+  vStreck = clamp( length( d ) * uHoehe * 0.5 / vPx, 0.0, 1.0 );
+  gl_PointSize = vPx * step( 0.001, aLeben );
+  gl_Position = c;
 }`;
 const FUNKEN_F = `
-varying float vL; varying vec3 vF;
+varying float vL; varying vec3 vF; varying vec2 vR; varying float vStreck; varying float vPx;
 void main() {
-  float d = length( gl_PointCoord - 0.5 );
-  float a = smoothstep( 0.5, 0.0, d ) * vL;
-  if ( a < 0.01 ) discard;
-  gl_FragColor = vec4( mix( vF, vec3( 1.0 ), smoothstep( 0.6, 1.0, vL ) * 0.7 ) * a * 2.4, 1.0 );
+  vec2 p = vec2( gl_PointCoord.x - 0.5, 0.5 - gl_PointCoord.y );
+  float t = dot( p, vR ) + 0.5, q = dot( p, vec2( - vR.y, vR.x ) );
+  float kopf = 1.0 - smoothstep( 0.74, 1.0, t );
+  float halb = mix( 0.42 - abs( t - 0.5 ) * 0.84, 0.2 * min( t / 0.74, 1.0 ) * sqrt( max( kopf, 0.0 ) ), vStreck ) * ( 0.45 + 0.55 * vL );
+  float r = abs( q ) / max( halb, 0.001 );
+  if ( r > 1.0 || halb <= 0.0 ) discard;
+  vec3 f = pow( vF, vec3( 2.2 ) );   // die Farbe ist wie gesehen gemeint, das Bild rechnet linear
+  vec3 c = r < 0.24 && vL > 0.6 ? mix( f, vec3( 1.0 ), 0.5 ) * 1.4 : f * 1.15;
+  if ( vPx > 7.0 && r > 0.72 ) c = vec3( 0.11, 0.05, 0.18 );
+  gl_FragColor = vec4( c, min( 1.0, vL * 4.0 ) );
 }`;
 const FLECK_V = `
 attribute float aStart;
 uniform float uZeit;
-varying vec2 vQ; varying float vAlter;
+varying vec2 vQ; varying float vAlter; varying float vSaat;
 void main() {
-  vQ = uv; vAlter = uZeit - aStart;
+  vQ = uv; vAlter = uZeit - aStart; vSaat = fract( aStart * 7.31 ) * 6.283;
   gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 );
 }`;
+// Einschlag als Tuschespritzer: ungleiche Zacken, ein paar Tropfen daneben, kurz ein harter Glutstern in der Mitte
 const FLECK_F = `
-varying vec2 vQ; varying float vAlter;
+varying vec2 vQ; varying float vAlter; varying float vSaat;
 void main() {
-  float d = length( vQ - 0.5 ) * 2.0;
-  float russ = smoothstep( 1.0, 0.25, d ) * 0.78 * smoothstep( 14.0, 9.0, vAlter );
-  float glut = smoothstep( 0.55, 0.0, d ) * exp( - vAlter * 1.6 );
-  vec3 c = mix( vec3( 0.015 ), vec3( 1.0, 0.75, 0.45 ) * 3.0 + vec3( 0.2, 0.9, 1.6 ), glut );
-  float a = max( russ, glut );
+  vec2 p = ( vQ - 0.5 ) * 2.0;
+  float d = length( p ), w = atan( p.y, p.x ) + vSaat;
+  float zacke = pow( abs( sin( w * 4.0 ) ), 5.0 ) * ( 0.5 + 0.5 * sin( w * 3.0 + vSaat ) );
+  float kleck = step( d, 0.44 + 0.46 * zacke );
+  vec2 z = p * 4.5, i = floor( z );
+  float h = fract( sin( dot( i, vec2( 127.1, 311.7 ) ) + vSaat ) * 43758.5453 );
+  float tropfen = step( 0.82, h ) * step( length( fract( z ) - 0.5 ), 0.28 ) * step( d, 0.98 );
+  float a = max( kleck, tropfen ) * 0.8 * smoothstep( 14.0, 9.0, vAlter );
+  float glut = exp( - vAlter * 1.6 );
+  vec3 c = vec3( 0.045, 0.02, 0.085 );
+  if ( glut > 0.04 && d < ( 0.2 + 0.34 * zacke ) * glut + 0.08 ) { c = d < 0.2 * glut ? vec3( 3.2, 2.8, 1.8 ) : vec3( 2.6, 0.9, 0.12 ); a = max( a, glut ); }
   if ( a < 0.01 || vAlter < 0.0 ) discard;
   gl_FragColor = vec4( c, a );
 }`;
@@ -344,9 +363,10 @@ export class Schuss {
     this.fAttrP = new THREE.BufferAttribute(this.fPos, 3).setUsage(THREE.DynamicDrawUsage);
     this.fAttrL = new THREE.BufferAttribute(this.fLeben, 1).setUsage(THREE.DynamicDrawUsage);
     this.fAttrF = new THREE.BufferAttribute(this.fFarbe, 3).setUsage(THREE.DynamicDrawUsage);
-    fg.setAttribute('position', this.fAttrP); fg.setAttribute('aLeben', this.fAttrL); fg.setAttribute('aFarbe', this.fAttrF);
+    this.fAttrV = new THREE.BufferAttribute(this.fVel, 3).setUsage(THREE.DynamicDrawUsage);
+    fg.setAttribute('position', this.fAttrP); fg.setAttribute('aTempo', this.fAttrV); fg.setAttribute('aLeben', this.fAttrL); fg.setAttribute('aFarbe', this.fAttrF);
     this.uF = { uHoehe: { value: 800 } };
-    this.funken = new THREE.Points(fg, new THREE.ShaderMaterial({ uniforms: this.uF, vertexShader: FUNKEN_V, fragmentShader: FUNKEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.funken = new THREE.Points(fg, new THREE.ShaderMaterial({ uniforms: this.uF, vertexShader: FUNKEN_V, fragmentShader: FUNKEN_F, transparent: true, depthWrite: false, fog: false }));
     this.funken.frustumCulled = false; this.funken.renderOrder = 7;
     scene.add(this.funken);
 
@@ -812,7 +832,7 @@ export class Schuss {
       this.fPos[i * 3] += this.fVel[i * 3] * dt; this.fPos[i * 3 + 1] += this.fVel[i * 3 + 1] * dt; this.fPos[i * 3 + 2] += this.fVel[i * 3 + 2] * dt;
       if (this.fPos[i * 3 + 1] < 0.03) { this.fPos[i * 3 + 1] = 0.03; this.fVel[i * 3 + 1] *= -0.35; }
     }
-    if (lebt || this.funkenLief) { this.fAttrP.needsUpdate = true; this.fAttrL.needsUpdate = true; this.fAttrF.needsUpdate = true; }
+    if (lebt || this.funkenLief) { this.fAttrP.needsUpdate = true; this.fAttrV.needsUpdate = true; this.fAttrL.needsUpdate = true; this.fAttrF.needsUpdate = true; }
     this.funkenLief = lebt > 0; this.funken.material.visible = lebt > 0; this.fZahl = lebt;
   }
 
@@ -862,7 +882,7 @@ function hexTextur() {
   x.restore(); x.strokeStyle = '#fff'; x.lineWidth = 6; hex(64, 64, 58); x.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function comicBlitz(zacken, saat) {
+export function comicBlitz(zacken, saat) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const x = c.getContext('2d'); let r = saat; const z = () => (r = (r * 16807) % 2147483647) / 2147483647;
   const lang = Array.from({ length: zacken }, () => 0.62 + 0.38 * z()), schief = Array.from({ length: zacken }, () => (z() - 0.5) * 0.3);
