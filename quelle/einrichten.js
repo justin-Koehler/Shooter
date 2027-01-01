@@ -2,6 +2,7 @@
 // follows the eyes, turn, place, take up again, put away, undo. Rules: moebel.js; picture: moebelbild.js; keys: eingabe.js.
 import { WOHNUNGEN, stufe } from './wohnung.js';
 import { zahle } from './geld.js';
+import { ARBEITEN, fertig } from './renovieren.js';
 import { KATALOG, DREH, HOECHSTENS, Verlauf, kasten, etage, deckeDer, traeger, stellPlatz } from './moebel.js';
 import { bauMoebel, bauGeist } from './moebelbild.js';
 import { lokalGA } from './stadt_grandavenue.js';
@@ -63,12 +64,17 @@ export class Einrichten {
     const s = this.s, K = (o, w, titel, unter, aus) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${unter}</small></span></button>`;
     const liste = (klein) => Object.entries(KATALOG).filter(([, q]) => !!(q.klein || q.wand || q.flach) === klein).map(([i, q]) => K('w-m-neu', i, `${q.name} · ${q.preis} ₵`, q.klein ? 'Goes on tables and shelves' : q.wand ? 'Hangs on the wall' : q.flach ? 'Lies on the floor' : 'Stands on the floor', s.bar + s.konto < q.preis)).join('');
     const lager = (s.moebel || []).map((p, i) => (p.o === null ? K('w-m-lager', i, KATALOG[p.id].name, 'Yours: place it here') : '')).join('');
+    const R = Object.entries(ARBEITEN[this.id] || {});
+    const arbeit = R.map(([i, q]) => (fertig(s, this.id, i) ? '' : K('w-m-reno', i, `${q.name} · ${q.preis} ₵`, q.text, s.bar + s.konto < q.preis))).join('');
+    const funde = R.map(([i, q]) => (q.fund && fertig(s, this.id, i) ? `<p><b>${q.fund[0]}</b><br><small>${q.fund[1]}</small></p>` : '')).join('');
+    const renovieren = R.length ? `<section><h3>Renovate</h3>${arbeit || '<p>Everything is done. It looks like a home.</p>'}${funde ? `<h3>Found here</h3>${funde}` : ''}</section>` : '';
     this.o.karte._seite('handel', 'Decorate', `Cash ${s.bar} ₵ · Account ${s.konto} ₵ · ${this.liste(this.id).length} of ${HOECHSTENS} placed`,
-      `<div class="spalten"><section><h3>Furniture</h3>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section><section><h3>In storage</h3>${lager || '<p>Nothing. What you put away waits here, for any of your homes.</p>'}</section></div>`);
+      `<div class="spalten">${renovieren}<section><h3>Furniture</h3>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section><section><h3>In storage</h3>${lager || '<p>Nothing. What you put away waits here, for any of your homes.</p>'}</section></div>`);
   }
   wahl(a, v) {
     if (!this.id) return;
-    if (a === 'w-m-neu' && KATALOG[v]) { this.o.schliesse(); this._nimm({ id: v, f: 0, o: this.id, x: 0, y: 0, z: 0, g: this._zuMir() }); }
+    if (a === 'w-m-reno') { this.W.renoviere(this.id, v); this.zeigeKatalog(); }
+    else if (a === 'w-m-neu' && KATALOG[v]) { this.o.schliesse(); this._nimm({ id: v, f: 0, o: this.id, x: 0, y: 0, z: 0, g: this._zuMir() }); }
     else if (a === 'w-m-lager') { const p = this.s.moebel?.[+v]; if (p && p.o === null) { this.o.schliesse(); this._nimm({ ...p, g: this._zuMir() }, p); } }
   }
 
@@ -133,7 +139,7 @@ export class Einrichten {
   schritt() {
     const d = this.o.d, e = d.eingabe, hier = this.hier();
     if (!this.id) {
-      if (hier && this.gesagt !== hier) d.anzeige.hinweis(e.touch ? 'Tap DECORATE to set up your place' : 'Press X to decorate', 3);
+      if (hier && this.gesagt !== hier) d.anzeige.hinweis(e.touch ? 'Tap DECORATE to set up and renovate your place' : 'Press X to decorate and renovate', 3);
       this.gesagt = hier;
       if (e.war('einrichten') && hier) this.ein();
       this._leisteZeigen(hier); return;
