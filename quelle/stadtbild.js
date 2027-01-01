@@ -21,7 +21,7 @@ import { baueSpuren } from './stadt_spuren.js';
 import { baueRegung } from './stadt_regung.js';
 import { rasen, UX0, UZ0, UZ1 } from './stadt_ufer.js';
 import { grundStoff } from './brooklynstoff.js';
-import { sortiere, zerlege, abHoehe, FEIN, BODEN } from './brooklynferne.js';
+import { sortiere, zerlege, abHoehe, FEIN, BODEN, GROB, grenzeBei } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
 import { RING } from './stadt_bahn.js';
 import { WOHNUNGEN, grube } from './wohnung.js';
@@ -29,7 +29,7 @@ import { WOHNUNGEN, grube } from './wohnung.js';
 const TEIL = { kartoffel: 45, hoch: 170, mittel: 110, niedrig: 60 }, WEIT = { kartoffel: 15, hoch: 62, mittel: 40, niedrig: 20 }, KLEIN = { kartoffel: 34, hoch: 95, mittel: 65, niedrig: 42 };
 const KASTEN = 270;   // the far city in fields of this size
 // weak levels: the far houses keep only walls, roofs and what is at least this high (no aerials, tank legs, parapets)
-const FERN = { mittel: 0.3, niedrig: 0.7, kartoffel: 1.1 };
+const FERN = { mittel: 0.3, niedrig: 1.3, kartoffel: 1.8 };
 
 // ground of the whole city, the hand-made block left out
 function boden() {
@@ -147,10 +147,10 @@ export class Stadt {
   }
   setzeStufe(s) { if (s === this.stufe) return; this.stufe = s; this.spuren.setzeStufe(s); this.regung.setzeStufe(s); this.baumfern.geometry.setDrawRange(0, s === 'kartoffel' ? this.baumKern : Infinity); for (const { geo, h } of this.fernteile) geo.setDrawRange(0, abHoehe(h, FERN[s] || 0) * 3); blickNeu(); }
   _teile(o, weit, grund, fein) {
-    for (const { T, nr, me, stuecke } of this.teile) { const d = Math.hypot(Math.max(T.x0 - o.x, 0, o.x - T.x1), Math.max((T.nord ?? T.z0) - o.z, 0, o.z - T.z1)), da = d < weit + (me.visible ? 8 : 0) && !(T.aus && T.aus()); me.visible = da; this.nahFeld[nr >> 2].setComponent(nr & 3, da ? 1 : 0); if (!da) continue; for (const { x, h, box } of stuecke) { const e = Math.hypot(Math.max(box.min.x - o.x, 0, o.x - box.max.x), Math.max(box.min.z - o.z, 0, o.z - box.max.z)), grenze = grund + Math.max(0, e - 6) * fein; let a = 0, b = h.length; while (a < b) { const m = (a + b) >> 1; if (h[m] >= grenze) a = m + 1; else b = m; } x.geometry.setDrawRange(0, a * 3); } }
+    for (const { T, nr, me, stuecke } of this.teile) { const d = Math.hypot(Math.max(T.x0 - o.x, 0, o.x - T.x1), Math.max((T.nord ?? T.z0) - o.z, 0, o.z - T.z1)), da = d < weit + (me.visible ? 8 : 0) && !(T.aus && T.aus()); me.visible = da; this.nahFeld[nr >> 2].setComponent(nr & 3, da ? 1 : 0); if (!da) continue; const grob = !/ufer|spielplatz|rand/.test(T.id) && GROB[this.stufe] || 1; for (const { x, h, box } of stuecke) { const e = Math.hypot(Math.max(box.min.x - o.x, 0, o.x - box.max.x), Math.max(box.min.z - o.z, 0, o.z - box.max.z)), grenze = grenzeBei(e, grund, fein, grob); let a = 0, b = h.length; while (a < b) { const m = (a + b) >> 1; if (h[m] >= grenze) a = m + 1; else b = m; } x.geometry.setDrawRange(0, a * 3); } }
   }
   _nah(o, weite) { this.felder.forEach((f, i) => { const d = Math.hypot(Math.max(f.x0 - o.x, 0, o.x - f.x1), Math.max(f.z0 - o.z, 0, o.z - f.z1)), war = this.nahFeld[i >> 2].getComponent(i & 3) > 0.5; this.nahFeld[i >> 2].setComponent(i & 3, d < weite + (war ? 6 : 0) ? 1 : 0); }); }
-  _eigen(o, grund, fein) { for (const { b, me, h } of this.eigen) { me.visible = this.istNah(b); if (!me.visible) continue; const f = this.felder[b], d = Math.hypot(Math.max(f.x0 - o.x, 0, o.x - f.x1), Math.max(f.z0 - o.z, 0, o.z - f.z1)), grenze = grund + Math.max(0, d - 6) * fein; let u = 0, v = h.length; while (u < v) { const m = (u + v) >> 1; if (h[m] >= grenze) u = m + 1; else v = m; } me.geometry.setDrawRange(0, u * 3); } }
+  _eigen(o, grund, fein) { for (const { b, me, h } of this.eigen) { me.visible = this.istNah(b); if (!me.visible) continue; const f = this.felder[b], d = Math.hypot(Math.max(f.x0 - o.x, 0, o.x - f.x1), Math.max(f.z0 - o.z, 0, o.z - f.z1)), grenze = grenzeBei(d, grund, fein, GROB[this.stufe] || 1); let u = 0, v = h.length; while (u < v) { const m = (u + v) >> 1; if (h[m] >= grenze) u = m + 1; else v = m; } me.geometry.setDrawRange(0, u * 3); } }
   istNah(i) { return this.nahFeld[i >> 2].getComponent(i & 3) > 0.5; }
   blick(o, sieht) {
     const st = this.stufe || 'hoch'; this.baumAb.value = KLEIN[st] * 0.8; this._nah(o, WEIT[st]); this._teile(o, TEIL[st], BODEN[st] || 0, FEIN[st] || FEIN.hoch); this._fuelle(o, sieht, KLEIN[st], BODEN[st] || 0, FEIN[st] || FEIN.hoch);
