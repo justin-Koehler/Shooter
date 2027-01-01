@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **The Pit: 2 gegen 2, Turniere, Ton** (Justin, 31.12.): drei Paarkämpfe mit Tin Lou an deiner Seite, Street Cup und Team Cup über drei Runden, dazu Menge, Glocke und Anzählen.
+
 - **Zaun, Zug, Schluss** (01.01., erste 20 Minuten, Abschnitte 11 bis 13): Mutter und Tochter am Sicherheitszaun, Voss am Funk, mehrere Wege zum Mädchen; der Zugkampf endet mit Gespräch, Last und zweimal Klopfen und einem Drohnenscan; Abschlussszene mit Titel, danach die freie Stadt. Die alten Zeilen zur Rückblende auf Mia und der Feuergefecht-Schritt am Zaun sind entfallen. Ungehört.
 - **Second Alarm, drei weitere Einsätze** (Justin, 31.12.): Explosion im HELIOS-Büro, gerissene Stromleitung an der Hochbahn, eingeklemmter Hund. Der gerettete Fahrer und der Mensch aus der Werkstatt geben bei Pixel & Pappe und RESTWERT 15 % Nachlass. Am Einsatzort hört man Feuer, Klopfen, Strom und Bellen.
 - **Gröbere Grand Avenue und Menschen auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel sind Kästen ohne Fasen, runde Dinge haben weniger Ecken, Körper der Bewohner sind gröber (Gesichter bleiben). Mittel und Hoch wie bisher.
