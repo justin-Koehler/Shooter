@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Der Riss hat einen Klang** (Justin, 1.1.): Die Risswände saugen sich rückwärts an, brechen mit Glas, Knistern, tiefem Schlag und verbogener Glocke hervor (alles kurz danach ein zweites Mal, verstimmt), dröhnen ab und zu, solange sie stehen, und schnappen beim Verschwinden zu. Ungehört; Hörprobe liegt bei.
+- **Nach dem Riss** (01.01., erste 20 Minuten, Abschnitt 08): Jonas steht vom Asphalt auf, erst die Geräusche der Straße, dann kommt die Steuerung zurück. Die Menschen vom Hinweg sind wieder da; vier freiwillige Rettungen (Hund, Feuerlöscher, Ladentür, Lena), an die sich die Stadt später erinnert.
 - **Klarere Ferne** (Justin, 31.12.): weniger heller Schleier über weit entfernten Häusern, der Dunst ist kühler und die Stadt behält Farbe, von Dächern und aus der Luft am deutlichsten. Mit `?farben=alt` wie vorher.
 - **Häuser je Viertel** (Grafik-Umbau Phase 4, 31.12.): A1 dunkelroter Backstein mit Rundbogenfenstern und grünem Gesims, A3 Gelb und Rot mit Fensterläden und Giebeln, B1 Sandtöne mit Zahnfries und Ecksteinen, B3 Werksfenster mit Zinnen und gelbem Band, C1 heller Stein mit Balustrade
 - **Zehn neue Straßenereignisse** (Justin, 31.12.): entlaufener Hund, vermisstes Kind, Fuchs fotografieren, Straßenmusiker (neuer Kontakt), eingeklemmter Wagen, Rissfragment, verrückt gewordener Roboter, geheime Auktion, verletzte AEGIS-Kraft, Händler in der Gasse.
