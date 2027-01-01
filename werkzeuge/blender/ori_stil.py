@@ -4,7 +4,6 @@ python3 ori_stil.py ausgabeordner [alle]   Entwurf, nicht im Spiel. Kragen und K
 import sys
 from ori_form import *
 
-aus = sys.argv[1]; os.makedirs(aus, exist_ok=True)
 V, T = kopf()
 # ---------------------------------------------------------------- Haut: warm, leicht gebraeunt, glatt rasiert
 m = Malen(V, T); S = m.S; x, y, z = S.T
@@ -141,10 +140,12 @@ kranich((9.7, 5.6, -15.9), 1.45)
 def neigen(grad):
     a = np.radians(grad); R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); c = A(0, 5, -3)
     return {n: ((v - c) @ R.T + c, t, f_, w) for n, (v, t, f_, w) in teile.items()}
-K = dict(brenn=2400, hoehe=-2.4)
-zeige(neigen(-4), {'vorn': 0}, aus, proben=32, **K); zeige(teile, {'seite': 90}, aus, proben=32, **K); zeige(neigen(12), {'schraeg': 32}, aus, proben=32, **K)
-if 'alle' in sys.argv:
-    zeige(teile, {'rechts': -90, 'hinten': 180}, aus, proben=16, **K); zeige(neigen(25), {'oben': 25}, aus, proben=16, **K); zeige(neigen(-25), {'unten': 25}, aus, proben=16, **K)
-    ton = {n: (v, t, np.full(v.shape, .25 if n.startswith('auge') else .60), w) for n, (v, t, c, w) in teile.items()}
-    zeige(ton, {'ton-haar-vorn': 0, 'ton-haar-schraeg': 35}, aus, proben=16, **K)
-print('Teile', len(teile), 'Dreiecke', sum(len(t[1]) for t in teile.values()))
+if __name__ == '__main__':
+    aus = sys.argv[1]; os.makedirs(aus, exist_ok=True)
+    K = dict(brenn=2400, hoehe=-2.4)
+    zeige(neigen(-4), {'vorn': 0}, aus, proben=32, **K); zeige(teile, {'seite': 90}, aus, proben=32, **K); zeige(neigen(12), {'schraeg': 32}, aus, proben=32, **K)
+    if 'alle' in sys.argv:
+        zeige(teile, {'rechts': -90, 'hinten': 180}, aus, proben=16, **K); zeige(neigen(25), {'oben': 25}, aus, proben=16, **K); zeige(neigen(-25), {'unten': 25}, aus, proben=16, **K)
+        ton = {n: (v, t, np.full(v.shape, .25 if n.startswith('auge') else .60), w) for n, (v, t, c, w) in teile.items()}
+        zeige(ton, {'ton-haar-vorn': 0, 'ton-haar-schraeg': 35}, aus, proben=16, **K)
+    print('Teile', len(teile), 'Dreiecke', sum(len(t[1]) for t in teile.values()))

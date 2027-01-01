@@ -36,7 +36,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
 | FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_bosse.js` | `infinity-fracture.md` |
 
-| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/erste-20-minuten.md` (Abschnitt 06), `technical/ERSTE_20_BESTAND.md` |
+| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js`, Brand und Ladung davor `unfallbrand.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/erste-20-minuten.md` (Abschnitt 06), `technical/ERSTE_20_BESTAND.md` |
 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
@@ -77,6 +77,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Raubzug „Heavy Metal“ (AEGIS-Transporter; hängt in `raubzugspiel.js`; `?raub=metall`) | `quelle/schwermetall.js`, `schwermetallspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „Dead Freight“ (Güterzug auf Line A; hängt in `raubzugspiel.js`, Angebot nach Heavy Metal; `?raub=fracht`) | `quelle/gueterzug.js`, `gueterzugspiel.js`, Wagen `gueterbild.js`, Ton `gueterklang.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „The Collector“ (Privatmuseum Ashby; Angebot bei Moth nach Dead Freight, hängt in `raubzugspiel.js`; `?raub=museum`) | `quelle/sammler.js`, `sammlerspiel.js`, Halle und Tür `sammlerbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „Blackout“ (Kraftwerk; Angebot bei Moth nach The Collector, hängt in `raubzugspiel.js`; `?raub=strom`) | `quelle/blackout.js`, `blackoutspiel.js`, Halle und Tor `blackoutbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen, 2 gegen 2, Turniere) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
@@ -90,6 +91,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
+| FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
 | Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
@@ -118,7 +120,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Menü, Heldenauswahl (Kulisse je Held in `menuebuehne.js`; Tafelbilder: `werkzeuge/kartenbilder.mjs`) | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
 | HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |
-| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py` | `sound-und-musik.md` |
+| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js` | `sound-und-musik.md` |
 | Stimmen, Erzähler | `quelle/stimme.js`, `werkzeuge/stimmen.py` | `erzaehler.md` |
 
 ## Werkzeuge und Ablage

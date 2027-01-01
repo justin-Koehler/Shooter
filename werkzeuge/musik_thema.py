@@ -157,6 +157,17 @@ def menue():
     p.note('sirene', 40, 57, 18, 56); return p
 
 
+FRAGIL_TAKTE = 16
+
+
+def fragil():                                                            # after the seven seconds: the motif, broken into single notes
+    p = Spur(); N = p.note
+    for s, n, d, v in ((2, 69, 3, 58), (6, 74, 8, 52), (20, 76, 2, 46), (23, 77, 9, 50), (37, 77, 3, 44), (42, 76, 2, 40), (44, 74, 10, 46),
+                       (66, 69, 3, 50), (70, 74, 6, 48), (78, 81, 10, 38), (94, 77, 3, 42), (98, 76, 9, 44), (112, 72, 4, 38), (117, 74, 9, 42)): N('altklavier', s, n, d, v)
+    for s, n in ((0, 38), (32, 34), (64, 41), (96, 36)): N('altklavier', s, n + 12, 14, 30); N('bratschen', s, n + 24, 30, 22)
+    return p
+
+
 # ---------------------------------------------------------------- rendering
 SPUREN = {   # the separate stems of the theme
     'stadt': ('stadt', 'knister', 'gleis', 'zug', 'sirene'), 'klavier': ('altklavier', 'klavier', 'epiano', 'glocken'), 'schlagzeug': ('kick', 'snare', 'geist', 'hut', 'toms', 'crash', 'esnare', 'ekick', 'effekt'),
@@ -170,6 +181,9 @@ def mache(name, ziel, ex, tmp, step, _spur, MP3, schleifen):
         p = menue(); g = {k: {s: p.ev[s] for s in v if s in p.ev} for k, v in SPUREN.items()}; roh, L, r = schleifen(ex, {k: v for k, v in g.items() if v}, MENUE_TAKTE * T, step, kicks(p)); x = sum(roh.values()); n = len(x)
         x = meister(np.vstack([x[:L + r], x[r:r + L], x[r:]]), -19, tmp)[L + r - r:L + r - r + L + 2 * r]     # mastered in the middle of three passes: the seam stays exact
         schreibe(x, f'{ziel}/thema_menue.mp3', (*MP3, '-b:a', '128k')); return f'menue: Schleife {L / SR:.3f} s'
+    if name == 'fragil':
+        p = fragil(); roh, L, r = schleifen(ex, {'alles': p.ev}, FRAGIL_TAKTE * T, step, ()); x = roh['alles']; x = meister(np.vstack([x[:L + r], x[r:r + L], x[r:]]), -24, tmp)[L:2 * L + 2 * r]
+        schreibe(x, f'{ziel}/fragil.mp3', (*MP3, '-b:a', '128k')); return f'fragil: Schleife {L / SR:.3f} s'
     p = noten(); n = 56 * T * step; k = kicks(p); g = {q: {s: p.ev[s] for s in v if s in p.ev} for q, v in SPUREN.items()}; fehlt = set(p.ev) - {s for v in SPUREN.values() for s in v}; assert not fehlt, fehlt
     s = {q: v.astype(float) for q, v in zip(g, ex.map(_spur, [(v, n, 9999, step, 1, k, {a: b for a, b in LAUT.items() if a in v}) for v in g.values()]))}
     b0 = 28 * T * step; riss = np.zeros((n, 2)); v = sum(s.values()); f = int(.25 * SR)
@@ -182,4 +196,6 @@ def mache(name, ziel, ex, tmp, step, _spur, MP3, schleifen):
         h = .8 / np.abs(sum(s.values())).max()
         for q, y in s.items(): schreibe(begrenze(y * h * 1.6, .95), f'{ziel}/{q}.mp3', (*MP3, '-b:a', '160k'))
         return 'spuren: ' + ' '.join(s)
-    x = meister(sum(s.values()), -15, tmp); stille(x, step); schreibe(x, f'{ziel}/thema.mp3', (*MP3, '-b:a', '160k')); return f'thema: {n / SR:.1f} s'
+    x = meister(sum(s.values()), -15, tmp); stille(x, step); schreibe(x, f'{ziel}/thema.mp3', (*MP3, '-b:a', '160k'))
+    t = x[34 * T * step:][:15 * SR].copy(); t[:SR // 20] *= np.linspace(0, 1, SR // 20)[:, None]; t[-4 * SR:] *= np.linspace(1, 0, 4 * SR)[:, None]; schreibe(t, f'{ziel}/titel.mp3', (*MP3, '-b:a', '160k'))   # the title card
+    return f'thema: {n / SR:.1f} s'

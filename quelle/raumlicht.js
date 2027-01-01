@@ -70,7 +70,7 @@ export const LAMPEN_AYDIN = [
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -142,7 +142,35 @@ const ANSTRICH_AYDIN = () => ({
         c *= 1.0 - 0.18 * smoothstep( 0.55, 0.8, rrausch( q * 1.1 ) ) - 0.12 * smoothstep( 2.6, 3.9, p.y ); if ( p.y < 1.23 ) c = vec3( 0.22, 0.09, 0.05 ); }
       else { vec2 f = vec2( fract( q.x / 0.62 ), q.y ); float feld = step( 0.14, f.x ) * step( f.x, 0.86 ) * step( 0.22, f.y ) * step( f.y, 0.98 ); c = vec3( 0.42, 0.12, 0.06 ) * ( 0.85 + 0.25 * rrausch( q * vec2( 4.0, 6.0 ) ) ) * ( 1.0 + 0.18 * feld ); if ( p.y < 0.1 ) c = vec3( 0.16, 0.07, 0.04 ); }`,
 });
+// FORMA: a calm showroom. Herringbone oak, limewash in warm white with painted arches (sage, terracotta) behind the
+// arrangements, an ink blue back wall with oak slats, a smooth white ceiling.
+const ANSTRICH_FORMA = () => ({
+  boden: `{ vec2 t = p.xz / 0.11; float s = floor( t.x / 4.0 ), hin = mod( s, 2.0 ) * 2.0 - 1.0, br = t.y + hin * t.x, i = floor( br / 1.4 ); vec2 h = vec2( i, s );
+      c = mix( vec3( 0.4, 0.22, 0.1 ), vec3( 0.62, 0.4, 0.2 ), rzahl( h ) ) * ( 1.0 + 0.18 * ( rrausch( vec2( br * 9.0, t.x * 0.7 + i ) ) - 0.5 ) );
+      c *= mix( 0.6, 1.0, smoothstep( 0.0, 0.1, fract( br / 1.4 ) ) * smoothstep( 0.0, 0.08, fract( t.x / 4.0 ) ) ); glanz = 0.35; }`,
+  decke: `c = vec3( 0.8, 0.74, 0.62 ) * ( 0.94 + 0.1 * rrausch( p.xz * 1.4 ) );`,
+  wand: `( p.x < 0.32 || p.x > 8.28 || p.z < -12.68 || p.z > -0.32 )`,
+  waende: `
+      float putz = 0.9 + 0.2 * rrausch( q * vec2( 2.2, 3.0 ) ) * rrausch( q * 0.7 + 5.0 ) + 0.06 * rrausch( q * 14.0 );
+      c = vec3( 0.74, 0.65, 0.5 ) * putz;
+      if ( p.z < -12.68 ) { c = vec3( 0.05, 0.1, 0.17 ) * putz; if ( p.x > 4.75 && p.y < 2.9 ) { float l = fract( p.x / 0.12 ); c = mix( vec3( 0.08, 0.045, 0.025 ), vec3( 0.5, 0.29, 0.13 ) * ( 0.85 + 0.3 * rrausch( vec2( p.x * 40.0, p.y * 2.0 ) ) ), smoothstep( 0.22, 0.32, l ) * smoothstep( 1.0, 0.9, l ) ); } }
+      if ( abs( n.x ) > 0.5 ) {   // the arches
+        bool links = p.x < 4.0; float m = links ? -3.0 : -2.5, b = links ? 1.45 : 1.1, k = 2.15;
+        float d = length( vec2( p.z - m, max( p.y - k, 0.0 ) ) ); if ( abs( p.z - m ) < b && d < b ) c = ( links ? vec3( 0.22, 0.3, 0.17 ) : vec3( 0.5, 0.17, 0.08 ) ) * putz;
+        m = links ? -7.3 : -7.0; b = links ? 1.2 : 1.25; k = 1.75; d = length( vec2( p.z - m, max( p.y - k, 0.0 ) ) ); if ( abs( p.z - m ) < b && d < b ) c = ( links ? vec3( 0.5, 0.17, 0.08 ) : vec3( 0.22, 0.3, 0.17 ) ) * putz; }
+      if ( p.y < 0.12 ) c = vec3( 0.2, 0.14, 0.09 );`,
+});
+export const LAMPEN_FORMA = [   // [x, y, z, colour, strength]: stadt_forma_innen.js hangs or stands something at every one of these
+  [1.55, 1.85, -4.1, [1.0, 0.72, 0.42], 1.0], [2.0, 2.35, -7.25, [1.0, 0.74, 0.44], 1.5, 0.15], [6.1, 2.9, -5.5, [1.0, 0.85, 0.62], 1.6, 0.7], [7.7, 1.15, -4.0, [1.0, 0.66, 0.36], 0.6],
+  [6.0, 2.7, -10.2, [1.0, 0.72, 0.42], 1.0], [7.2, 2.3, -11.1, [1.0, 0.68, 0.38], 0.9], [4.7, 3.05, -9.4, [1.0, 0.76, 0.46], 1.4, 0.2], [4.3, 3.35, -2.6, [1.0, 0.86, 0.66], 1.1], [4.3, 3.35, -8.4, [1.0, 0.86, 0.66], 1.0],
+];
 export const RAEUME = [{
+  haus: 'forma', anstrich: ANSTRICH_FORMA, x: [0.29, 8.31], z: [-12.72, -0.28], staub: 0.02, lampen: LAMPEN_FORMA,
+  schatten: [[0.12, 0.11, 0.17], [0.3, 0.28, 0.32]], himmel: [[0.02, 0.04, 0.08], [0.44, 0.44, 0.46]], sonne: [2.0, 1.4, 0.75],
+  fenster: [[0.55, 3.1, 0.65, 3.1], [5.5, 8.05, 0.65, 3.1], [3.5, 5.1, 0.0, 2.8]],
+  moebel: [Q.theke, Q.nische, Q.sofa, Q.tisch, Q.sessel, Q.beistell, Q.sideboard, Q.podest, Q.sofa2, Q.regal],
+  weg: [[4.3, -0.4], [2.6, -9.6]],
+}, {
   haus: 'aydin', anstrich: ANSTRICH_AYDIN, x: [0.29, 7.21], z: [-11.71, -0.28], lampen: LAMPEN_AYDIN.map(([x, y, zz, k, f]) => [ayX(zz), y, ayZ(x), f, k]),
   schatten: [[0.07, 0.07, 0.15], [0.2, 0.15, 0.24]], himmel: [[0.02, 0.03, 0.07], [0.34, 0.3, 0.3]], sonne: [2.4, 1.5, 0.7],
   fenster: [[0.55, 2.6, 0.65, 3.1], [5.0, 6.95, 0.65, 3.1], [3.0, 4.6, 0.0, 2.8]],
