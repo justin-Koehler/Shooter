@@ -60,6 +60,6 @@ export class Unterwegs {
   // next stop in the train, next train on the platform
   _ansage(k, dt) {
     const z = this.bahn.fahrt(); this.uhr = (this.uhr || 0) - dt; if (z) { const h = z.halt && z.zustand === 'fahrt' ? z.halt : null; if (h && h !== this.halt) { this.halt = h; this.hinweis(`Line A · next stop ${h.name}`, 3); } return; } this.halt = null; if (this.uhr > 0) return; this.uhr = 1;
-    let da = null; if (k.y > HB.geh - 0.3 && k.y < HB.geh + 1.2) for (const h of this.bahn.orte) if (Math.hypot(h.x - k.x, h.z - k.z) < h.l + 3) da = h; if (da === this.steig) return; this.steig = da; const t = da ? this.bahn.wartet(da.name) : Infinity; if (t < 400) this.hinweis(t < 1 ? `${da.name} · Line A is here` : `${da.name} · next train in ${Math.max(5, Math.round(t / 5) * 5)} s`, 3);
+    let da = null; if (k.y > HB.geh - 0.3 && k.y < HB.geh + 1.2) for (const h of this.bahn.orte) if (Math.hypot(h.x - k.x, h.z - k.z) < h.l + 3) da = h; if (da === this.steig) return; this.steig = da; if (da && this.bahn.durch) { this.hinweis(`${da.name} · Line A is not stopping here`, 3); return; } const t = da ? this.bahn.wartet(da.name) : Infinity; if (t < 400) this.hinweis(t < 1 ? `${da.name} · Line A is here` : `${da.name} · next train in ${Math.max(5, Math.round(t / 5) * 5)} s`, 3);
   }
 }

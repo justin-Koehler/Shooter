@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Stadt reagiert auf höchste Fahndung (Justin; `claude/project-thread-k7sphi`; neu `quelle/stadtalarm.js`, `stadtalarmbild.js`; dazu `volk.js`, `hochbahn.js`, `unterwegs.js`, `offenspiel.js`): fertig, auf allen vier Stufen angesehen. Ab welcher Stufe was geschieht, ist unsere Lesart. **Justin prüft von Hand.** Offen: Vertonung der Evakuierungs-Durchsage (Thread „Neue Zeilen vertonen“), Goliath.
+
 01.01.: Fahndungsstufe 6 mit Warden und Überwachungskameras (Justin; `claude/project-thread-v6ophs`; neu `quelle/kameras.js`, `kamerabild.js`; dazu `offenplan.js` ALARM, `offenwelt.js` Alarm, `einsatz.js`, `fahndungswelt.js`, `offenspiel.js`): fertig, auf allen vier Stufen angesehen. Werte in `ALARM` und `KAMERA` sind Vorschlag. **Justin prüft von Hand** (Ton, Bildrate). Offen: Evakuierung und Rollläden, Züge halten nicht, Goliath, vertonte Durchsagen.
 
 01.01.: Niedrig näher ans Dreiecksbudget (Justin; `claude/project-thread-wzowkh`; `quelle/brooklynferne.js`, `stadtbild.js`, `stadt_ga_bild.js`, `brooklynform.js`, eine Zeile in `main.js`): fertig. Am Laden 26.000 bis 39.000 Dreiecke weniger, Median weiter über dem Budget ([PERFORMANCE](../doku/technical/PERFORMANCE.md)). **Justin prüft die Bildrate von Hand.**
