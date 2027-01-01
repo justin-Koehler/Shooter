@@ -1,5 +1,6 @@
 // HELIOS arrives (vorgaben/erste-20-minuten.md, section 10): two white and gold transporters drive up the avenue, a response
-// team with tent, medics, drones and barriers. The squad is attacked by Hollow and fights beside Jonas (cover, changing
+// team with tent, medics, drones and barriers. The screens
+// of the street come back on, one robot clears heavy rubble, and the wounded man is carried on a stretcher by two. The squad is attacked by Hollow and fights beside Jonas (cover, changing
 // places); then Voss is on the radio for the first time and a robot helps to carry a wounded man.
 // A part of the story (offenspiel.js TEILE): ereignisse and takt. The three robots in S.relief go on to the fence
 // (erste_grenze.js: zaun, umschwung).
@@ -9,6 +10,8 @@ import { schraegerKasten } from './kollision.js';
 import { ladeFahrzeuge, fahrzeugStoff, Wagenpark } from './fahrzeuge.js';
 import { baueDrohne } from './drohne.js';
 import { alsGegner } from './erstes_hollow.js';
+import { HAEUSER } from './brooklynplan.js';
+import { wand } from './stadt_propaganda.js';
 
 export const SPRECHER = { voss: { name: 'Commander Voss', farbe: '#ffd27a' }, medic: { name: 'Paramedic', farbe: '#a8e0d0' } };
 
@@ -20,6 +23,19 @@ export const SPERREN = [[-3.4, 47, 2.6, 0.95], [3.6, 43.5, 2.6, 0.95], [0.6, 51.
 export const STUFEN = [[-1.75, 55.6, 1.1], [-1.75, 57, 2.2]];
 // places the squad fights from; it moves between them
 export const DECKUNG = [[-3.4, 48.6], [3.6, 45.2], [0.6, 53], [-5.4, 52], [5.2, 50], [-1, 59], [-4.5, 42], [2.5, 39.5]];
+// the big screens on the house fronts along the avenue: [house, metres along the front]
+export const SCHIRME = [['buch', 7], ['bodega', 7]];
+export const SCHIRMTEXTE = [['HELIOS', 'WE ARE HERE TO HELP'], ['STAY CALM', 'HELP IS ON THE WAY'], ['HELIOS ENERGY', 'FREE FOR EVERYONE']];
+// fallen slabs on the avenue [x, z], where the robot stacks them [x, z, height], and their size [long, high, wide]
+export const BROCKEN = [[-1.4, 42.8], [0.4, 44.6], [-1.2, 46.4]], HAUFEN = [[-4.2, 45.2, 0], [-4.1, 45.3, 0.55], [-4.3, 45.1, 1.1]], BLOCK = [1.9, 0.55, 1.1];
+// the stretcher: where the man lies at first, how far ahead of Jonas its two ends are, how fast two can walk
+export const BAHRE = { ort: [34, 33.5], nah: 0.65, fern: 2.65, tempo: 0.5, da: 2.6 };
+// the two ends of the stretcher in front of somebody at k who holds it towards gier -> { nah, mitte, fern, traeger }
+export function bahrePunkte(k, gier) {
+  const vx = -Math.sin(gier), vz = -Math.cos(gier), p = (l) => [k.x + vx * l, k.z + vz * l];
+  return { nah: p(BAHRE.nah), mitte: p((BAHRE.nah + BAHRE.fern) / 2), fern: p(BAHRE.fern), traeger: p(BAHRE.fern + 0.4) };
+}
+
 export const TRUPP = { takt: 1.3, schaden: 7, weit: 30, wechsel: [4, 7], abstand: 4 };
 // the Hollow that go for the squad: three who were people a minute ago; the fast one is a crawler (the step's own)
 export const ANGREIFER = [[-5, 39], [1.5, 37], [5.5, 38]];
@@ -58,6 +74,62 @@ function wagen(S, still) {
   };
   return d;
 }
+// the screens of the street: dark, then one after the other they flicker and stay on, changing what they promise
+function schirme(S, still) {
+  const rahmen = stoff('#2a2e3a', 0.5, 0.4);
+  SCHIRME.forEach(([id, u], i) => {
+    const haus = HAEUSER.find((h) => h.id === id), o = new THREE.Group(), kasten = kiste(5.24, 2.84, 0.16, rahmen); if (!haus) return;
+    o.matrix.copy(wand(haus)); o.matrixAutoUpdate = false; kasten.position.set(u, 5.7, 0.45);
+    const bilder = SCHIRMTEXTE.map(([a, b]) => tafel(a, b)), flaechen = bilder.map((m) => { m.scale.set(1.92, 4, 1); m.position.set(u, 5.7, 0.54); m.material.toneMapped = false; return m; });
+    o.add(kasten, ...flaechen);
+    const d = ding(S, o, 0, 0); o.position.set(0, 0, 0); d.eigen = true;
+    let t = still ? 9 : -i * 0.7;
+    d.lauf = (q, dt) => { t += dt; const an = t > 1.2 || (t > 0 && Math.sin(t * 40) > 0.2), nr = (Math.floor(Math.max(0, t) / 5) + i) % flaechen.length; flaechen.forEach((m, n) => { m.visible = n === nr; m.material.color.setScalar(an ? 1 : 0.03); }); };
+    d.lauf(d, 0);
+  });
+}
+
+const fest = (S, x, z, unten) => schraegerKasten(x, z, BLOCK[0], BLOCK[2], 0, S.bild.boden(x, z) + unten, S.bild.boden(x, z) + unten + BLOCK[1], { ding: true, deckung: false, prall: true, art: 'stein' });
+// a broken piece of floor slab: the corners pushed out of true, steel sticking out of the ends
+function bruchstueck(nr) {
+  const o = new THREE.Group(), g = new THREE.BoxGeometry(...BLOCK, 4, 1, 2), p = g.attributes.position, eisen = stoff('#6a3a28', 0.7, 0.4);
+  const wurf = (a, b, c) => { const v = Math.sin(a * 91.7 + b * 47.3 + c * 13.1 + nr * 5.9) * 43758.5; return v - Math.floor(v) - 0.5; };
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x + wurf(x, z, y) * 0.22, y + wurf(z, y, x) * 0.14, z + wurf(y, x, z) * 0.24); }
+  const beton = stoff(nr % 2 ? '#a39c90' : '#8f8a82', 0.95); beton.flatShading = true; g.computeVertexNormals();
+  const a = new THREE.Mesh(g, beton); a.position.y = BLOCK[1] / 2; a.castShadow = a.receiveShadow = true; o.add(a);
+  for (const [x, y, z, k] of [[1.05, 0.34, 0.2, 0.25], [1.0, 0.2, -0.3, -0.4], [-1.05, 0.3, -0.1, 0.3]]) { const e = kiste(0.45, 0.035, 0.035, eisen); e.position.set(x, y, z); e.rotation.set(0, k, k); o.add(e); }
+  return o;
+}
+// one robot takes the slabs off the avenue one by one and stacks them at the kerb; a lifted slab is not solid
+function raeumer(S, still) {
+  const y = (x, z) => S.bild.boden(x, z);
+  const teile = BROCKEN.map(([x, z], i) => {
+    const o = bruchstueck(i);
+    const [hx, hz, h] = HAUFEN[i]; if (still) { ding(S, o, hx, hz, 0, h); return { o, box: fest(S, hx, hz, h) }; }
+    ding(S, o, x, z, 0.5 - i * 0.6); return { o, box: fest(S, x, z, 0) };
+  });
+  const r = S.bild.roboter(still ? -4.6 : 1.5, still ? 44 : 40, 0); let n = still ? teile.length : 0, warte = 2, traegt = false;
+  const lauf = r.lauf;
+  r.lauf = (q, dt) => {
+    lauf(q, dt); const T = teile[n]; if (!T) return;
+    const p = r.o.position, [bx, bz] = BROCKEN[n], [hx, hz, h] = HAUFEN[n];
+    if (traegt) { T.o.position.set(p.x + Math.cos(r.o.rotation.y) * 0.75, y(p.x, p.z) + 0.75, p.z - Math.sin(r.o.rotation.y) * 0.75); T.o.rotation.y = r.o.rotation.y + Math.PI / 2; }
+    if (r.ziel || (warte -= dt) > 0) return;
+    const bei = (x, z) => Math.hypot(p.x - x, p.z - z) < 1.6;
+    if (!traegt) {
+      if (!bei(bx, bz)) { r.ziel = [bx, bz - 1]; r.blick = [bx, bz]; return; }
+      traegt = r.traegt = true; warte = 0.9; S.d.raum.raus(T.box); S.heliosKaesten = S.heliosKaesten?.filter((b) => b !== T.box);
+      ton(S, 'sawtooth', 60, 40, 0.5, 0.12, { tp: 300 });
+    } else {
+      if (!bei(hx, hz)) { r.ziel = [hx - 1.2, hz - 0.4]; r.blick = [hx, hz]; return; }
+      traegt = r.traegt = false; warte = 1.2; T.o.position.set(hx, y(hx, hz) + h, hz); T.o.rotation.y = n * 0.12;
+      T.box = fest(S, hx, hz, h); S.d.raum.dazu(T.box); S.heliosKaesten?.push(T.box); n++;
+      ton(S, 'sine', 90, 35, 0.35, 0.3);
+    }
+  };
+  return teile.map((T) => T.box);
+}
+
 // solid things of the arrival: metal, so shots glance off and the heroes can take cover or climb
 function kaesten(S) {
   const y = (x, z) => S.bild.boden(x, z), k = (x, z, w, d, h) => schraegerKasten(x, z, w, d, 0, y(x, z), y(x, z) + h, { ding: true, deckung: h >= 0.9, prall: true, stahl: true, art: 'stahl' });
@@ -66,11 +138,12 @@ function kaesten(S) {
 
 function aufbauen(S, still) {
   const B = S.bild, weiss = stoff('#eef1f4', 0.7), gold = stoff('#d6a23c', 0.4, 0.5);
-  B.raeume('relief'); B.zelt(...ZELT); wagen(S, still);
+  B.raeume('relief'); B.zelt(...ZELT); wagen(S, still); schirme(S, still);
+  S.heliosSchutt = raeumer(S, still);
   for (const [x, z, w, h] of SPERREN) { const o = new THREE.Group(), a = kiste(w, h, 0.4, weiss), b = kiste(w + 0.02, 0.12, 0.42, gold); a.position.y = h / 2; b.position.y = h - 0.18; o.add(a, b); ding(S, o, x, z); }
   for (const [x, z, h] of STUFEN) { const o = new THREE.Group(), a = kiste(1.4, h, 1.4, weiss), b = kiste(1.42, 0.1, 1.42, gold); a.position.y = h / 2; b.position.y = h - 0.05; o.add(a, b); ding(S, o, x, z); }
   // the screen by the tent comes alive again
-  const schirm = new THREE.Group(), fuss = kiste(0.12, 2.4, 0.12, stoff('#4a515c', 0.5)), bild = tafel('HELIOS', 'WE ARE HERE TO HELP'); fuss.position.y = 1.2; bild.position.y = 2.7; bild.material.side = THREE.DoubleSide; schirm.add(fuss, bild); ding(S, schirm, 24.5, 39, 0.5);
+  const schirm = new THREE.Group(), fuss = kiste(0.12, 2.4, 0.12, stoff('#4a515c', 0.5)), bild = tafel('HELIOS', 'WE ARE HERE TO HELP'); fuss.position.y = 1.2; bild.position.y = 2.7; bild.material.side = THREE.DoubleSide; schirm.add(fuss, bild); const s = ding(S, schirm, 24.5, 39, 0.5); let an = still ? 9 : 0; s.lauf = (q, dt) => { an += dt; bild.material.color.setScalar(an > 2 || (an > 0.9 && Math.sin(an * 40) > 0.2) ? 1 : 0.03); }; s.lauf(s, 0);
   // medics kneel by the wounded, the one in charge stands
   for (const [x, z] of [[28.2, 40.4], [30.4, 40]]) { const m = B.mensch(x, z, 2, { gruppe: 'relief', gier: 2.6, farbe: '#eef1f4' }), w = B.mensch(x + 0.7, z - 0.6, 5, { gruppe: 'relief', gier: -0.6, farbe: '#7a6a5a' }); m.fig.userData.hocke?.(true); w.fig.userData.hocke?.(true); }
   B.steht(B.mensch(26.4, 40, 4, { gruppe: 'relief', gier: Math.PI, farbe: '#d6a23c' }), Math.PI);
@@ -88,6 +161,50 @@ function angriff(S, still) {
     d.gefecht.setze('erster', x, z, { y: B.boden(x, z), figur: () => alsGegner(fig) });
   });
 }
+
+// the wounded man on the stretcher (group 'mission': it goes when the step is left or started again)
+function bahreBauen(S) {
+  const holz = stoff('#c9ced6', 0.4, 0.6), tuch = stoff('#e8782c', 0.85), o = new THREE.Group(), flaeche = kiste(0.62, 0.05, 1.85, tuch);
+  o.add(flaeche); for (const x of [-0.34, 0.34]) { const s = kiste(0.05, 0.05, 2.25, holz); s.position.x = x; o.add(s); }
+  const mann = S.bild.mensch(0, 0, 3, { gruppe: 'mission', farbe: 0x7a4a3a }), f = mann.fig;
+  S.bild.g.remove(f); o.add(f); f.position.set(0, 0.17, 0.85); f.rotation.set(-Math.PI / 2, 0, 0);
+  const d = S.bild._dazu(o, null, 'mission'); d.eigen = true;
+  return d;
+}
+const legen = (S, d, [x, z], gier, hoch) => { d.o.position.set(x, S.bild.boden(x, z) + hoch, z); d.o.rotation.y = gier; };
+
+// carried by two: a robot takes one end, Jonas the other; he steers, but no faster than two can walk
+const BAHRENSZENE = {
+  an(S, s) {
+    s.traegt = false; s.t = 0; s.gier = null; s.bahre = bahreBauen(S); legen(S, s.bahre, BAHRE.ort, 0.7, 0.12);
+    S.d.lauf.kampagne.w.marke(BAHRE.ort);
+    const r = S.relief?.[1]; if (r) { r.ziel = [BAHRE.ort[0] + 0.9, BAHRE.ort[1] + 1.1]; r.blick = [...BAHRE.ort]; r.g.az = 'marsch'; }
+  },
+  vor(S, s, druck) {
+    const k = S.d.spieler.k; if (s.traegt || Math.hypot(k.x - BAHRE.ort[0], k.z - BAHRE.ort[1]) > 2.6) return false;
+    S.karte.griff('Take the stretcher');
+    if (druck) { s.traegt = true; s.gier = S.d.spieler.gier; S.karte.griff(null); S.d.klang.blech?.(0.25, false); S.d.spieler.beben = Math.max(S.d.spieler.beben, 0.25); S.d.lauf.kampagne.w.marke(s.d.ort); }
+    return true;
+  },
+  schritt(S, s, dt) {
+    if (!s.traegt) return false;
+    const sp = S.d.spieler, k = sp.k, r = S.relief?.[1]; s.t += dt;
+    s.gier += Math.atan2(Math.sin(sp.gier - s.gier), Math.cos(sp.gier - s.gier)) * Math.min(1, 5 * dt);   // it turns later than he does
+    S.tempoF = BAHRE.tempo; if (sp.slide) sp.slideEnde();
+    const P = bahrePunkte(k, s.gier), wippen = -Math.abs(Math.sin(s.t * 5)) * 0.025;
+    legen(S, s.bahre, P.mitte, s.gier, 0.92 + wippen);
+    if (r) {
+      const p = r.o.position, weg = Math.hypot(P.traeger[0] - p.x, P.traeger[1] - p.z), q = weg > 0.7 ? Math.min(1, 6 * dt) : Math.min(1, 14 * dt);
+      p.x += (P.traeger[0] - p.x) * q; p.z += (P.traeger[1] - p.z) * q; r.ziel = null; r.blick = [k.x, k.z]; r.traegt = true; r.tempo = weg > 0.02 ? 1.4 : 0;
+    }
+    if (Math.hypot(P.mitte[0] - s.d.ort[0], P.mitte[1] - s.d.ort[1]) > BAHRE.da) return false;
+    this.ab(S); legen(S, s.bahre, s.d.ort, 1.2, 0.5); s.bahre.gruppe = 'nach'; ton(S, 'sine', 120, 50, 0.2, 0.25);
+    return true;
+  },
+  // hands free again, the robot back to its place
+  ab(S) { S.tempoF = 1; const r = S.relief?.[1]; if (r?.traegt) { r.traegt = false; r.tempo = 0; r.blick = null; r.ziel = [...PLATZ[1]]; } },
+};
+const bahre = (S) => { const s = schritt(S); return s && s.d.szene === 'bahre' ? s : null; };
 
 // the squad fights: to cover, fire at the nearest Hollow, on to another place
 function trupp(S, dt) {
@@ -125,15 +242,18 @@ export const HELIOSTEIL = {
     // one of the squad comes over to help carry
     haende(S, e, still) { const r = S.relief?.[1]; if (!r) return; if (still) r.o.position.set(35, r.hoch, 34.2); else r.ziel = [35, 34.2]; r.blick = [34, 33.5]; r.g.az = 'marsch'; },
   },
+  szeneAn(S, d, s) { if (d.szene === 'bahre') BAHRENSZENE.an(S, s); },
+  szene(S, d, s, dt) { return d.szene === 'bahre' ? BAHRENSZENE.schritt(S, s, dt) : undefined; },
+  vor(S, dt, druck) { const s = bahre(S); return !!s && BAHRENSZENE.vor(S, s, druck); },
   takt(S, dt) {
     // the solid things stand exactly as long as their pictures
     const da = S.bild.dinge.some((q) => q.gruppe === 'relief' && q.o.children.some((c) => c.userData.w));
     if (da && !S.heliosKaesten) { S.heliosKaesten = kaesten(S); for (const b of S.heliosKaesten) S.d.raum.dazu(b); }
+    if (da && S.heliosSchutt) { for (const b of S.heliosSchutt) { S.d.raum.dazu(b); S.heliosKaesten.push(b); } S.heliosSchutt = null; }
     if (!da && S.heliosKaesten) { for (const b of S.heliosKaesten) S.d.raum.raus(b); S.heliosKaesten = null; }
     const s = schritt(S); if (!s) return;
     if (s.d.helios === 'kampf') trupp(S, dt);
     else if (s.d.helios === 'danach' && !s.heim) { s.heim = true; S.relief?.forEach((r, i) => { r.ziel = [...PLATZ[i]]; r.blick = null; r.g.az = 'marsch'; if (r.spur) r.spur.visible = false; }); }
-    // carried together: the robot walks beside him to the tent
-    else if (s.d.helios === 'tragen' && !s.heim && !S.griffe.liste.some((h) => h.gruppe === 'mission' && !h.fertig)) { s.heim = true; const r = S.relief?.[1]; if (r) { r.ziel = [29.6, 40.6]; r.blick = null; } }
+    if (S.relief?.[1]?.traegt && !bahre(S)) BAHRENSZENE.ab(S);   // the mission was left or started again while carrying
   },
 };

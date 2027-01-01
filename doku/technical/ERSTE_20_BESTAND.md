@@ -38,7 +38,7 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber; Zug steht und entgleist (echte Linie A), Spiegelung im Schaufenster, Blick auf die Hand, fünf Stimmen | Musik, Mundbewegung des Spiegelbilds, andere Innenräume in Fenstern |
 | 08 Nach dem Riss (fertig) | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
 | 09 Erstes Hollow | Ben hinter der Werbetafel, eigener Gegner `erster`, Zögern beim Namen, fünf Hinweise, Ausweis (`erstes_hollow.js`); danach Crawler aus der U-Bahn | Stimmen, eigenes Geräusch und Atmung, sichtbare Spuren der Verwandlung |
-| 10 HELIOS (fertig) | Transporter, Zelt, Sanitäter, Drohnen, Absperrungen, mitkämpfender Trupp, Voss, Mann gemeinsam zum Zelt (`helios_kommt.js`) | Stadtbildschirme, Roboter räumt Trümmer, echtes Tragen zu zweit, Aussteigen aus den Wagen |
+| 10 HELIOS (fertig) | Transporter, Zelt, Sanitäter, Drohnen, Absperrungen, mitkämpfender Trupp, Voss (`helios_kommt.js`); Bildschirme an zwei Häusern (Texte sind Vorschlag), ein Roboter räumt drei Brocken an den Rand, Verletzter auf der Trage zu zweit (Aufnehmen mit F) | Aussteigen aus den Wagen, zerstörbare Dinge am Kampfplatz |
 | 11 Grenze | Zaun, Frau, Umschwung | Mutter und Tochter als Weg-Aufgabe, Voss' Gründe, gewaltfreie erste Stufe |
 | 12 Zug | Zugkampf aus FRACTURE, Kapsel | Kletterweg (heute Sprung aufs Dach), Mädchen im Waggon, Gespräch, Lastübergabe, Drohne |
 | 13 Schluss | Funkzeilen, Banner `BROOKLYN` | Kamerafahrt, Elias' Stimme, Titel |

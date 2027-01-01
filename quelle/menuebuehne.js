@@ -10,6 +10,8 @@ import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import { Figurenschatten } from './figurenschatten.js';
 import { baueDepot } from './depotszene.js';
+import { TAFELN } from './stadt_ga_tafeln.js';
+import './stadt_hof_bild.js';   // hangs Chalk's painted wall into TAFELN
 
 const G = Math.PI / 180, ein = (x) => x * x * (3 - 2 * x), klemm = (x) => Math.max(0, Math.min(1, x));
 // up, hold, down: 0..1 over the time of a gesture
@@ -18,10 +20,10 @@ const huelle = (t, d, rein = 0.5, raus = 0.6) => ein(klemm(Math.min(t / rein, (d
 // where each hero stands. fuss: his feet; hoch: his height; az: where the camera looks (degrees, 180 = down the street, less =
 // right); riss: where the menu hangs the rift [azimuth, elevation]; dreh: how far he is turned from the camera (degrees)
 export const SZENEN = {
-  funke: { fuss: [39.6, 0.15, 34.8], hoch: 1.98, az: 331, auge: 1.15, fov: 52, riss: [301, 24], dreh: -22, blaetter: true },
+  funke: { fuss: [39.6, 0.15, 34.8], hoch: 1.98, az: 331, auge: 1.15, fov: 52, riss: [301, 24], dreh: -22, flug: 'funken' },
   ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true },
-  chalk: { fuss: [40.6, 0.15, 24.6], hoch: 1.9, az: 200, auge: 1.2, fov: 50, riss: [170, 26], dreh: -18, blaetter: true },
-  ori: { fuss: [47, 0.15, 33], hoch: 1.95, az: 163, auge: 1.0, fov: 46, riss: [150, 28], dreh: -10, blaetter: true, gross: 0.99, unscharf: 0.22, runter: 0.9 },
+  chalk: { fuss: [36, 0.15, 27], hoch: 1.9, az: 250, auge: 1.2, fov: 50, riss: [220, 26], dreh: -18, flug: 'blaetter', wand: true },
+  ori: { fuss: [47, 0.15, 33], hoch: 1.95, az: 163, auge: 1.0, fov: 46, riss: [150, 28], dreh: -10, flug: 'kraniche', gross: 0.99, unscharf: 0.22, runter: 0.9 },
 };
 // per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
 const SICHT = {
@@ -39,7 +41,7 @@ export class Menuebuehne {
     Object.assign(this, { quelle, ori, werfe, klang, t: 0, zug: 0, geste: null, naechste: 7, ereignis: 6, seite: 'haupt', bereit: false });
     this.stoffe = {}; this.cam = { p: new THREE.Vector3(), az: 350, nick: 5, fov: 42, scharf: 0.24, d: 3 }; this.neu = true; this.S = SZENEN.funke; this.vor = new THREE.Vector3(0, 0, 1); this.quer = new THREE.Vector3(-1, 0, 0);
     const g = this.gruppe = new THREE.Group(); g.name = 'menuebuehne'; g.visible = false; scene.add(g);
-    this.schatten = new Figurenschatten(g, sonne); this._dampf(); this._drohne(); this._stueck(); this._blaetter();
+    this.schatten = new Figurenschatten(g, sonne); this._dampf(); this._drohne(); this._stueck(); this.uB = { value: 0 }; this.flugOrt = new THREE.Vector3(); this.schwarm = {};
   }
 
   // steam from the valve: a few soft puffs
@@ -60,16 +62,44 @@ export class Menuebuehne {
     for (let i = 0; i < 12; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(...(i < 4 ? [0.9 + r(), 0.6 + 0.8 * r(), 0.5 + 0.4 * r()] : [0.24, 0.12, 0.14]).map((x) => x * (0.8 + 0.4 * r()))), m[i === 1 ? 2 : i % 2]); k.position.set((r() - 0.5) * 1.6, i < 4 ? (r() - 0.5) * 1.3 : -1 - 2.4 * r(), (r() - 0.5) * 0.7); k.rotation.set(r() * 0.5, r() * 0.6, r() * 0.7); g.add(k); }
     g.visible = false; this.gruppe.add(g);
   }
-  // autumn leaves that drift through the picture; the shader moves them
-  _blaetter() {
-    const n = 34, r = rng(5), g = new THREE.InstancedBufferGeometry(), a = [], b = []; g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.5, 0.32, 0.06, 0, 0, 0, 0.5, -0.32, 0.06, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-    for (let i = 0; i < n; i++) { a.push(r(), r(), r(), r()); b.push(...[[0.96, 0.68, 0.22], [0.9, 0.42, 0.16], [0.78, 0.24, 0.16]][i % 3]); }
-    g.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute('aF', new THREE.InstancedBufferAttribute(new Float32Array(b), 3)); g.instanceCount = n;
-    this.uB = { value: 0 }; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uZeit: this.uB, uOrt: { value: this.blattOrt = new THREE.Vector3() }, uVor: { value: this.vor }, uQuer: { value: this.quer } }, vertexShader: `attribute vec4 aA; attribute vec3 aF; uniform float uZeit; uniform vec3 uOrt, uVor, uQuer; varying vec3 vF;
-void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZeit * ( 1.2 + 2.0 * aA.w ) + aA.z * 40.0, c = cos( w ), s = sin( w );
-  vec3 p = position * ( 0.07 + 0.05 * aA.y ); p.yz = mat2( c, s, -s, c ) * p.yz; p.xy = mat2( cos( w * 0.6 ), sin( w * 0.6 ), -sin( w * 0.6 ), cos( w * 0.6 ) ) * p.xy;
-  vec3 o = uOrt + uQuer * mix( 7.0, -7.0, t ) + uVor * ( 1.4 + 9.0 * aA.w * aA.w ) + vec3( 0.0, 0.3 + 3.4 * aA.z + 0.5 * sin( t * 9.0 + aA.w * 6.0 ), 0.0 ); vF = aF * ( 0.75 + 0.6 * abs( s ) ); gl_Position = projectionMatrix * viewMatrix * vec4( o + p, 1.0 ); }`,
-      fragmentShader: 'varying vec3 vF; void main() { gl_FragColor = vec4( vF, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; this.gruppe.add(this.laub = m);
+  // what drifts through the picture, one kind per hero (the shader moves it): autumn leaves for Chalk, sparks rising for
+  // Funke, small folded paper cranes for Ori. Only decoration of the menu, no ability.
+  _flug(art) {
+    if (this.schwarm[art]) return this.schwarm[art];
+    const F = FLUG[art], r = rng(5), g = new THREE.InstancedBufferGeometry(), a = [], b = [];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(F.ecken, 3)); g.setIndex(F.flaechen);
+    for (let i = 0; i < F.zahl; i++) { a.push(r(), r(), r(), r()); b.push(...F.farben[i % F.farben.length]); }
+    g.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute('aF', new THREE.InstancedBufferAttribute(new Float32Array(b), 3)); g.instanceCount = F.zahl;
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uZeit: this.uB, uOrt: { value: this.flugOrt }, uVor: { value: this.vor }, uQuer: { value: this.quer } }, vertexShader: `attribute vec4 aA; attribute vec3 aF; uniform float uZeit; uniform vec3 uOrt, uVor, uQuer; varying vec3 vF;
+void main() { ${F.bahn}
+  gl_Position = projectionMatrix * viewMatrix * vec4( o + p, 1.0 ); }`,
+      fragmentShader: 'varying vec3 vF; void main() { gl_FragColor = vec4( vF, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; this.gruppe.add(m); return (this.schwarm[art] = m);
+  }
+  // Chalk's wall behind her: bricks painted by hand and on them the picture from the yard behind Nora's kiosk
+  _wand() {
+    if (this.wand) return this.wand;
+    const [w, h, male] = TAFELN.chalkwand, c = document.createElement('canvas'), r = rng(9); c.width = w + 320; c.height = h + 220; const x = c.getContext('2d');
+    x.fillStyle = '#6a2f3e'; x.fillRect(0, 0, c.width, c.height);
+    for (let j = 0, y = 0; y < c.height; j++, y += 34) for (let i = (j % 2) * -46; i < c.width; i += 92) { x.fillStyle = ['#a8483f', '#b4503e', '#94403a', '#b95c46', '#8c3a44'][(r() * 5) | 0]; x.fillRect(i + 3, y + 3, 86, 28); x.fillStyle = 'rgba(255,190,140,0.18)'; x.fillRect(i + 8, y + 5, 30 + 40 * r(), 5); }
+    // a washed coat of paint under the picture, brushed in strokes, so that it reads against the bricks
+    for (let i = 0; i < 260; i++) { const y = 150 + r() * (h - 80), a = 140 + r() * (w - 260); x.strokeStyle = ['rgba(52,38,92,0.5)', 'rgba(72,52,116,0.42)', 'rgba(40,66,96,0.4)'][i % 3]; x.lineWidth = 22 + 40 * r(); x.lineCap = 'round'; x.beginPath(); x.moveTo(a, y); x.lineTo(a + 60 + 160 * r(), y - 14 + 28 * r()); x.stroke(); }
+    x.save(); x.translate(160, 120); male(x, w, h); x.restore();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const g = this.wand = new THREE.Group(), st = (o) => new THREE.MeshStandardMaterial({ roughness: 0.92, ...o }), B = 8.4, H = B * c.height / c.width;
+    const bild = new THREE.Mesh(new THREE.PlaneGeometry(B, H), st({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.16 })); bild.position.y = H / 2; g.add(bild);
+    const kasten = (f, bx, by, bz, px, py, pz, ry = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(bx, by, bz), st({ color: f })); k.position.set(px, py, pz); k.rotation.y = ry; k.receiveShadow = true; g.add(k); return k; };
+    kasten(0xd9c4a6, B + 0.3, 0.18, 0.4, 0, H + 0.09, -0.05);   // the coping
+    kasten(0x4a3348, B, 0.22, 0.12, 0, 0.11, 0.06);   // the plinth
+    for (const s of [-1, 1]) { kasten(0x2a2438, 0.06, 0.06, 0.6, s * 2.2, H - 0.25, 0.3); const l = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.9) })); l.position.set(s * 2.2, H - 0.36, 0.6); g.add(l); }
+    for (let i = 0; i < 2; i++) kasten(0xb98a5a, 1.1, 0.14, 0.7, -2.3, 0.07 + i * 0.15, 0.55, i * 0.12);   // pallets to sit on
+    const dose = new THREE.CylinderGeometry(0.055, 0.055, 0.24, 10); for (const [i, f] of [0x42dccb, 0xe048ac, 0xffd86a, 0xfff0d2, 0x42dccb].entries()) { const d = new THREE.Mesh(dose, st({ color: f, roughness: 0.35, metalness: 0.4 })); d.position.set(i < 3 ? -2.6 + i * 0.16 : 1.5 + i * 0.14, i < 3 ? 0.41 : 0.12, 0.45 + (i % 2) * 0.18); g.add(d); }
+    this.gruppe.add(g); return g;
+  }
+  _kulisse(S) {
+    for (const n in this.schwarm) this.schwarm[n].visible = false;
+    if (S.flug) this._flug(S.flug).visible = true;
+    if (this.wand) this.wand.visible = false;
+    if (S.wand) { const w = this._wand(), az = S.az * G; w.visible = true; w.position.set(S.fuss[0] + 3.4 * Math.sin(az), S.fuss[1], S.fuss[2] + 3.4 * Math.cos(az)); w.rotation.y = az + Math.PI; }
   }
 
   _stoff(art) {
@@ -94,7 +124,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
     for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
-    this.laub.visible = !!this.S.blaetter; if (this.S.depot) { this._depot(); this.halle.szene.add(F); } else this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
+    this._kulisse(this.S); if (this.S.depot) { this._depot(); this.halle.szene.add(F); } else this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
   }
   // Ballast's train depot is a scene of its own: the city is not drawn while it shows
   _depot() {
@@ -177,7 +207,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     const g = (c.az + 0.3 * Math.sin(t * 0.17)) * G, n = (c.nick + 0.2 * Math.sin(t * 0.13)) * G;
     kamera.rotation.set(0, 0, 0); kamera.lookAt(kamera.position.x + Math.sin(g) * Math.cos(n), kamera.position.y + Math.sin(n), kamera.position.z + Math.cos(g) * Math.cos(n));
     if (Math.abs(kamera.fov - c.fov) > 0.01) { kamera.fov = c.fov; kamera.updateProjectionMatrix(); }
-    this.weit = d; this.blick = Math.atan2(kamera.position.x - S.fuss[0], kamera.position.z - S.fuss[2]) + S.dreh * G; this.blattOrt.copy(kamera.position).setY(S.fuss[1]);
+    this.weit = d; this.blick = Math.atan2(kamera.position.x - S.fuss[0], kamera.position.z - S.fuss[2]) + S.dreh * G; this.flugOrt.copy(kamera.position).setY(S.fuss[1]);
   }
 
   // a place seen from the camera: so far ahead, so far right, so high
@@ -195,4 +225,22 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     const d = this.drohne; if (this.flug !== undefined) { this.flug += dt / 9; const f = this.flug; d.visible = f < 1; if (f >= 1) this.flug = undefined; else { this._fern(d, 24 + 6 * Math.sin(f * 3.1), 14 - 12 * f + 1.5 * Math.sin(f * 9), 11 + 2.4 * Math.sin(f * 5)); d.rotation.set(0.12, 0.6 + Math.sin(f * 6) * 0.9, -0.25 * Math.cos(f * 7)); } }
   }
 }
+// position: corners of one piece; bahn: GLSL that sets o (where it is), p (the corner) and vF (colour) from aA (random), aF
+const FLUG = {
+  blaetter: { zahl: 34, ecken: [0, 0, -0.5, 0.32, 0.06, 0, 0, 0, 0.5, -0.32, 0.06, 0], flaechen: [0, 1, 2, 0, 2, 3], farben: [[0.96, 0.68, 0.22], [0.9, 0.42, 0.16], [0.78, 0.24, 0.16]],
+    bahn: `float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZeit * ( 1.2 + 2.0 * aA.w ) + aA.z * 40.0, c = cos( w ), s = sin( w );
+  vec3 p = position * ( 0.07 + 0.05 * aA.y ); p.yz = mat2( c, s, -s, c ) * p.yz; p.xy = mat2( cos( w * 0.6 ), sin( w * 0.6 ), -sin( w * 0.6 ), cos( w * 0.6 ) ) * p.xy;
+  vec3 o = uOrt + uQuer * mix( 7.0, -7.0, t ) + uVor * ( 1.4 + 9.0 * aA.w * aA.w ) + vec3( 0.0, 0.3 + 3.4 * aA.z + 0.5 * sin( t * 9.0 + aA.w * 6.0 ), 0.0 ); vF = aF * ( 0.75 + 0.6 * abs( s ) );` },
+  funken: { zahl: 46, ecken: [0, -1, 0, 0.35, 0, 0, 0, 1, 0, -0.35, 0, 0], flaechen: [0, 1, 2, 0, 2, 3], farben: [[3.2, 1.4, 0.25], [2.8, 0.8, 0.15], [3.4, 2.2, 0.7]],
+    bahn: `float t = fract( aA.x + uZeit * ( 0.07 + 0.08 * aA.y ) ), s = sin( uZeit * ( 1.0 + aA.w ) + aA.z * 40.0 );
+  vec3 p = position * ( 0.035 + 0.035 * aA.y ) * ( 1.0 - 0.8 * t ); p = uQuer * p.x + vec3( 0.0, p.y, 0.0 );
+  vec3 o = uOrt + uQuer * ( ( aA.z - 0.5 ) * 11.0 + 0.35 * s + t * 0.8 ) + uVor * ( 1.6 + 5.0 * aA.w ) + vec3( 0.0, t * t * 1.2 + t * 2.6, 0.0 ); vF = aF * ( 0.7 + 0.3 * sin( uZeit * 7.0 + aA.w * 30.0 ) );` },
+  // body with neck and tail, then the two wings; x = along the wing, so that they can beat
+  kraniche: { zahl: 16, ecken: [0, 0, 0.35, 0, -0.14, 0, 0, 0, -0.35, 0, 0.42, 0.75, 0, 0.34, 0.92, 0, 0.36, -0.8, 0, 0, 0.22, 0.9, 0, -0.08, 0, 0, -0.22, 0, 0, 0.22, -0.9, 0, -0.08, 0, 0, -0.22],
+    flaechen: [0, 1, 2, 0, 3, 1, 3, 4, 0, 2, 1, 5, 6, 7, 8, 9, 10, 11], farben: [[0.95, 0.92, 0.84], [0.95, 0.92, 0.84], [0.82, 0.2, 0.16]],
+    bahn: `float t = fract( aA.x + uZeit * ( 0.018 + 0.014 * aA.y ) ), schlag = sin( uZeit * ( 4.0 + 2.0 * aA.w ) + aA.z * 40.0 );
+  vec3 q = position; q.y += abs( q.x ) * ( 0.25 + 0.55 * schlag ); q *= 0.15 + 0.09 * aA.y;
+  vec3 p = uQuer * -q.z + ( uVor * 0.85 + uQuer * 0.5 ) * q.x + vec3( 0.0, q.y, 0.0 );
+  vec3 o = uOrt + uQuer * mix( -8.0, 8.0, t ) + uVor * ( 3.2 + 5.0 * aA.w ) + vec3( 0.0, 0.7 + 1.9 * aA.z + 0.5 * t + 0.12 * schlag, 0.0 ); vF = aF * ( position.y > 0.1 || abs( position.x ) > 0.1 ? 1.0 : 0.72 );` },
+};
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0), BRUST = new THREE.Vector3(-0.02, 0.44, 0);

@@ -44,7 +44,7 @@ export const SEKUNDEN = {
     { typ: 'funk', wer: 'funke', text: 'Then we could use a few more hands over there.', ziel: 'Listen' },
     { typ: 'funk', wer: 'voss', text: 'On their way.', ziel: 'Listen', ereignis: [{ was: 'haende' }] },
     { typ: 'funk', wer: 'relief', text: 'We are here to help. Please let us carry your injured.', ziel: 'Carry him together' },
-    { typ: 'tue', helios: 'tragen', orte: [['mensch', 34, 33.5]], nach: [28.4, 40.6], text: 'Work with them: get the injured man to the tent', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
+    { typ: 'szene', szene: 'bahre', helios: 'tragen', ort: [28.4, 40.6], waffen: 'keine', text: 'Carry the injured man to the tent together', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
     { typ: 'sicher' },
     ...GRENZE, ...ZUG, ...SCHLUSS,   // sections 11 to 13: erste_grenze.js, erster_zug.js, neues_brooklyn.js
   ],
