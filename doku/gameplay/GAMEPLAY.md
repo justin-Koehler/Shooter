@@ -23,6 +23,8 @@ Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.
 
 Bezahlte Aufträge in der offenen Stadt: Paket für Nora (Angebot an ihrer Theke) und Kopfgeld auf eine AEGIS-Einheit (bei RESTWERT, erst wenn die Stadt besetzt ist). Ziele und Beträge: `quelle/auftraege.js`; im Spiel: `quelle/auftragspiel.js`. Ein laufender Auftrag wird nicht gespeichert.
 
+Schrott: in der freien Stadt liegen Fundstücke, mit F bergen (kein Marker), bei RESTWERT verkaufen; auch geschlagene AEGIS-Maschinen lassen Teile fallen. Jede Kalenderwoche zahlt RESTWERT für eine Sorte mehr (**Lesart**, das Spiel hat noch keine Tage). Orte und Häufigkeit (**Vorschlag**): `quelle/schrott.js`; Preise: `quelle/waren.js`.
+
 **Second Alarm** ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): sobald die Stadt frei ist, am Funkposten vor Feuerwache 9 einen Einsatz annehmen, hinfahren, fragen oder suchen, frei räumen (Funke auch mit der Axt), Leute rausholen, löschen. Chalk kann den Rettungsweg markieren (mehr Lohn). Ori hat dort nichts Zusätzliches (Papierdrohnen wären eine neue Fähigkeit). Vier der acht Einsatzarten; Zahlen in `quelle/secondalarm.js`.
 
 Lieferdienst DASH ([Vorgabe](../vorgaben/wirtschaft-und-lieferdienst.md), Abschnitt 3): am Posten bei Rosas Wagen bestellen, beim Lokal abholen, zu Fuß oder über die Dächer bringen. Lohn, Trinkgeld nach Zeit und Sterne: `quelle/dash.js`; im Spiel: `quelle/dashspiel.js`. Gespeichert wird nur die Bewertung.
@@ -33,11 +35,17 @@ Spontane Straßenereignisse (Abschnitt 9 derselben Vorgabe): beim freien Herumla
 
 **Smartphone** (Vorgabe, Abschnitt 12): Taste J, am Handy der Knopf PHONE; die Welt hält dabei an. Apps nur für das, was es gibt: MAPS (Stadtkarte), DASH (Bestellung annehmen, abbrechen, Ziel zeigen; der Posten bleibt), BOUNTY (Kopfgeld annehmen, Paket verfolgen), VAULT (Konto, Bargeld, Beute, letzte Buchungen). Code: `quelle/telefonspiel.js`; eine neue App (als Nächstes NEST) ist ein Eintrag in `APPS` und eine Methode. **Lesart:** Einzahlen und Abheben bleibt an Bank und Automat, Noras Paket holt man an ihrer Theke. Offen: Bedienung mit dem Gamepad.
 
+**Straßenkunst** (Vorgabe „Make Your Mark“): nur Chalk, nur in der freien Stadt. Fünf Hausbesitzer suchen ein Wandbild (F an der Wand): malen mit Farben, Pinsel, Schablonen, Füllen, Signatur. Das Bild bleibt an der Wand und bringt ₵ und Ruf; mit mehr Werken fragen größere Wände bis zur ganzen Fassade. Drei AEGIS-Plakatwände lassen sich unerlaubt übermalen: kein Geld, Ruf in der Unterwelt, AEGIS reagiert, wenn eine Einheit nah ist. Wände und Zahlen (**Vorschlag**): `quelle/wandkunst.js`; im Spiel: `quelle/wandkunstspiel.js`. **Lesart:** „Helios-Werbung“ sind die AEGIS-Plakate der besetzten Stadt. Offen: Gamepad, Schulen und Ladenfronten als Auftraggeber.
+
 ## Ruf bei den Gruppen
 Sieben Gruppen (Bevölkerung, Helios, AEGIS, Unterwelt, Händler, Künstler, Rissforscher), ein Stand für alle Helden, keine Anzeige und keine Gut-Böse-Leiste (Justin, 31.12.). Taten, Werte und Schwellen (**Vorschlag**): `quelle/ansehen.js`; im Spiel: `quelle/ansehenspiel.js`. Sichtbar: Bewohner grüßen oder weichen aus, Sätze im Vorbeigehen, Kreidebilder auf dem Gehweg, Preise, Ankauf bei RESTWERT, ein Kaffee von Nora, scannende Roboter. Zum Ausprobieren lokal: `?ansehen=volk:60,aegis:-60`.
 
 ## Unterwelt
 Sieben Kontakte an ihren Ecken (Justin, 31.12.): Moth, Rook, Mint, June, Bishop, Echo, Mother Mercy. Jeder hat ein eigenes Interesse, drei Vertrauensstufen und je Stufe einen Satz seiner Geschichte. Moth gibt DEAD-LETTER-Pakete mit Frist, die man beim Kunden oder bei jemand anderem abgibt; Rook kauft bestimmte Teile, Mint die Beute teurer als RESTWERT; June stoppt einen Lauf; Echo verkauft Tipps und verwischt die Fahndung; Mercy nimmt Spenden und gibt Suppe. GHOST im Smartphone zeigt Kontakte und Laufendes. Nur in der freien Stadt. Geschichten, Orte und Zahlen (**Vorschlag**): `quelle/unterwelt.js`; im Spiel: `quelle/unterweltspiel.js`. Noch nicht gebaut: Rooks Fahrzeugaufträge, Junes Fahrzeugrennen, Bishops Arena (THE PIT).
+
+## Raubzug: Heavy Metal
+
+Angeboten bei Moth, sobald „The Last Withdrawal“ entschieden ist. Echo → Water Street → Fahrt auf dem Dach (der Held fährt mit, Aufsteigen mit [F], jeder Held ist an einem der drei Schlösser doppelt so schnell) → Halt und Boss → Kiste → Flucht → Entscheidung bei Moth. Zahlen: `quelle/schwermetall.js`. Nur Justins 1.800 ₵ sind vorgegeben; Texte, Orte, Ruf und die beiden kleineren Beträge sind ein Vorschlag.
 
 ## Raubzug: The Last Withdrawal
 Bei Moth (Justin, 31.12.), nur in der freien Stadt, einmal je Spielstand. Fünf Kapitel: drei Betroffene, Teamplan in Feuerwache 9 (man wählt, wer zuerst hineingeht), Einbruch in die Meridian Bank, Tresor, Entscheidung. Drinnen wechselt man für die drei Heldenaufgaben an Ort und Stelle; das Zahlenrad folgt aus den Sätzen der Betroffenen. Danach zu Fuß raus und die Fahndung abschütteln. Wer fällt oder die Bank vorher verlässt, beginnt wieder an der Tür. Sätze, Orte und Ruf-Werte (**Vorschlag**): `quelle/raubzug.js`; im Spiel: `quelle/raubzugspiel.js`.
