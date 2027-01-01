@@ -40,7 +40,7 @@ function kollege(B, wer, ort, gier, gruss) {
 }
 
 // Mrs. Alvarez: her own painted head and clothes (very old, white bun, shawl, long skirt), a little stooped, a stick in her right hand
-function alte(B, ort, gier) {
+export function alte(B, ort, gier, gruppe = 'dauer') {
   const f = figurNetz(0x8a5a86, B.leute, null, 3, 'alvarez', { fein: true }), T = f.children[0].teil || {};
   f.scale.setScalar(0.92);
   if (T.rumpf) T.rumpf.rotation.x = -0.2;
@@ -51,7 +51,7 @@ function alte(B, ort, gier) {
   stock.position.set(-0.27, 0.43, 0.19); griff.position.set(-0.27, 0.86, 0.14); griff.rotation.y = Math.PI / 2;
   f.add(stock, griff); f.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   B.ort(f, ...ort, gier);
-  return B.steht(Object.assign(B._dazu(f, null, 'dauer'), { fig: f }), gier);
+  return B.steht(Object.assign(B._dazu(f, null, gruppe), { fig: f }), gier);
 }
 
 // a small folded paper crane, red (nothing is said about it)
