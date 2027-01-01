@@ -6,7 +6,7 @@ import { kiste, stoff, maltafel } from './offenbild.js';
 
 export const BEN = [5.6, 24], FRAU = [8, 25.6];
 const TAFEL = [6.4, 23];
-// all new lines; they have no recorded voice yet
+// voiced: werkzeuge/figuren_liste.mjs
 export const ZEILEN = {
   ben: ['frau', 'Ben?'],
   hallo: ['funke', 'Hey. You all right over there?'],
