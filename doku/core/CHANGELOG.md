@@ -5,6 +5,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Second Alarm, drei weitere Einsätze** (Justin, 31.12.): Explosion im HELIOS-Büro, gerissene Stromleitung an der Hochbahn, eingeklemmter Hund. Der gerettete Fahrer und der Mensch aus der Werkstatt geben bei Pixel & Pappe und RESTWERT 15 % Nachlass. Am Einsatzort hört man Feuer, Klopfen, Strom und Bellen.
+- **Wohnungen selbst einrichten** (Justin, 31.12.): in Basement, Myrtle Apartment und Engine House 09 öffnet X den Einrichtungsmodus; 16 Möbel kaufen, drehen, Farbe wählen, auf Tische stellen, an Wände hängen, ins Lager legen, rückgängig machen.
+- **Raubzug „Dead Freight“** (Justin, 31.12.): Güterzug auf der Hochbahn; bei Station 9 aufspringen, sich Wagen für Wagen nach vorn kämpfen, Tresorkiste öffnen, am Bremsrad anhalten, fliehen. Bis 3.500 ₵. Bei Moth, nach Heavy Metal.
+- **Heldenwechsel mit Übergängen** (Justin, 31.12.): Funke, Ori und Chalk werden bei neuen Dingen angetroffen (Kaffee, Liegestütze, Schlauch; Falten, Papierdrachen; Krone auf den Boden, Dose werfen). Wen man verlässt, der bleibt in der Nähe dieser Stelle, geht ein paar Schritte, macht etwas und lässt sich ansprechen. Die Kamera fliegt am Ende in seine Augen.
 - **Hintergründe der Heldenauswahl** (Justin, 31.12.): Chalk steht vor ihrer gemalten Wand, bei Funke steigen Funken auf, bei Ori ziehen Papierkraniche vorbei. Die drei Auswahltafeln sind mit den heutigen Figuren neu aufgenommen.
 - **HELIOS, Rest von Abschnitt 10** (01.01.): die Bildschirme an zwei Häusern gehen wieder an, ein Roboter räumt drei Betonbrocken von der Straße, und den Verletzten trägt Jonas mit einem Roboter auf der Trage ins Zelt.
 - **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.

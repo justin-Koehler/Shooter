@@ -1,5 +1,6 @@
 // The open world in the game: puts missions, events, alert, trust, safe places and the change of hero together. The rules are in
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
+import * as THREE from 'three';
 import { Zugkampf } from './offenzug.js';
 import { Handel } from './handel.js';
 import { Telefon } from './telefonspiel.js';
@@ -33,6 +34,7 @@ import { HELIOSTEIL } from './helios_kommt.js';
 import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
+import { merke } from './heldenalltag.js';
 import { Leben } from './offenleben.js';
 import { Streifen } from './streifen.js';
 import { Sperren, rollen, abfangpunkt, EINSATZ } from './einsatz.js';
@@ -66,7 +68,7 @@ export class Offenspiel {
     this.jagd = new Drohnenjagd(); this.sperren = new Sperren(); this.sperrbild = new Sperrbild(d.scene, d.raum);
     this.fahndung = new Fahndungswelt(d.scene, this.boden, d.klang);
     this.bild = new Offenbild(d.scene, { leute: d.leute, helden: d.helden, figurStoff: d.figurStoff, boden: this.boden, funken: d.funken, stufe: () => d.spiel.stufe, kamera: d.kamera || d.spiel.kamera, wirkung: d.bild.wirkung });
-    this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
+    this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, raum: d.raum, stand: () => this.w.s, auge: () => this._auge(), da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
     this.introbild = new Introbild(this); this.intro = new Intro(this.introbild);
     this.leben = new Leben(this); this.toene = this.leben.klang; this.karte.wahl = (a, w) => this._wahl(a, w); this.finger = {}; this.karte.hand = (id, an) => { if (id === 'of-hand') { this.finger.f = an; if (an) this.fDruck = true; } else if (id === 'of-plan') { if (an) this.oeffneKarte(); } else if (id === 'of-wer') { if (an) this.radTipp = true; } else if (id === 'of-rad' && this.rad) { if (an === null) this.radTipp = true; else this.radFinger = an; } };
     addEventListener('keydown', (e) => { if (!this.karte.offen || e.repeat) return; if (['Escape', 'KeyM', 'Tab', 'KeyI', 'KeyJ'].includes(e.code)) { e.preventDefault(); this.schliesse(); } }); this.an = false; this.himmel = null;
@@ -94,7 +96,7 @@ export class Offenspiel {
   // the open world listens to the world events while it runs (weltfolgen.js)
   _verbinde() { const bus = this.d.spiel.bus; this.folgenAus?.(); bus.leere(); this.folgenAus = verbinde(this, bus); }
   _sage(art, was) { if (this.unterwelt?.pit.drin && /^AEGIS_/.test(art)) return; return this.d.spiel.bus.sende(art, was); }   // what happens in the pit stays there (pitspiel.js)
-  schluss() { if (!this.an) return; this.foto.zu(); this.raubzug.halt(); this.unterwelt.pit.halt(); this.intro.abbrechen(); if (this.d.spiel.volk) this.d.spiel.volk.leben.ruf = 0; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.rissZug?.(); this.rissZug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
+  schluss() { if (!this.an) return; this.wohnen?.einrichten.aus(); if (this.wohnen) this.wohnen.einrichten.leiste.hidden = true; this.foto.zu(); this.raubzug.halt(); this.unterwelt.pit.halt(); this.intro.abbrechen(); if (this.d.spiel.volk) this.d.spiel.volk.leben.ruf = 0; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.rissZug?.(); this.rissZug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
   sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz && !this.unterwelt?.pit.drin) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
   _spaeter(t, tu) { this.spaeter.push({ t, tu }); }
   _funk(wer, text) { this.d.welt.funk(wer, text); }
@@ -248,12 +250,17 @@ export class Offenspiel {
   }
   wechsle(h, wo = null) {
     const d = this.d; this._raeumEinsatz(); this.ein.ende(); d.leere(); this._sperrenWeg(); this.alarm.neu(); d.eingabe.einmal.clear(); this.karte.griff(null); this.karte.tafel(null);
+    if (d.lauf.art === 'offen' && !this.leben.sitz && !this.unterwelt?.pit.drin) merke(this.w.s, d.spiel.heldId, d.spieler.k);   // he stays here
+    this.leben.fort(); this.bild.raeume('halle');
     if (!this.wechsel.starte(h, [d.spieler.k.x, d.spieler.k.z], wo)) return false; document.body.classList.add('film'); d.spieler.gesperrt = true; d.eingabe.feuer = false; d.klang.schwung(true); return true;
   }
-  _heldDa(h) { const d = this.d; d.waehleHeld(h.held); d.spieler.setzeOrt(h.ort[0], h.ort[1], h.szene === 'wand' ? this._freierBlick(h.ort) : Math.PI, this.boden(...h.ort) + 0.1); d.anzeige.rede(d.name(h.held), h.satz, 3.6); }
+  _heldDa(h) { const d = this.d; d.waehleHeld(h.held); const gier = h.frei ? h.dreh + Math.PI : h.szene === 'wand' ? this._freierBlick(h.ort) : Math.PI; d.spieler.setzeOrt(h.ort[0], h.ort[1], gier, (h.hoehe ?? this.boden(...h.ort)) + 0.1); d.spieler.nick = 0; d.anzeige.rede(d.name(h.held), h.satz, 3.6); }
+  // where the eyes of the new hero are: the scene's camera ends there
+  _auge() { const S = this.d.spieler, k = S.k, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, S.gier, 0, 'YXZ')); return { p: new THREE.Vector3(k.x, k.y + S.auge, k.z), q }; }
   // after painting Chalk must not stare at a wall: the longest open line of sight, away from the painted board (+z)
   _freierBlick([x, z]) { const y = this.boden(x, z) + 1.4; let best = 0, weit = -1; for (let i = -3; i <= 3; i++) { const g = i * Math.PI / 8, t = this.d.raum.strahl(x, y, z, -Math.sin(g), 0, -Math.cos(g), 40)?.t ?? 40; if (t > weit) { weit = t; best = g; } } return best; }
-  _heldFrei() { const d = this.d; document.body.classList.remove('film'); d.spieler.gesperrt = false; d.eingabe.einmal.clear(); d.held.neu(); this._stadt(); this.spaeter.push({ t: 12, tu: () => this.bild.raeume('heldszene') }); this.sichere(); }
+  _heldFrei(h) { const d = this.d; if (['kaffee', 'schlauch', 'falten', 'drache'].includes(h?.szene)) this.bild.raeume('heldszene');   // nothing of it may hang in the air
+    document.body.classList.remove('film'); d.spieler.gesperrt = false; d.eingabe.einmal.clear(); d.held.neu(); this._stadt(); this.spaeter.push({ t: 12, tu: () => this.bild.raeume('heldszene') }); this.sichere(); }
   kamera(dt) { if (this.intro.an) this.intro.schritt(dt); else if (this.wechsel.an) this.wechsel.schritt(dt); else this.leben.kamera(dt); for (const t of TEILE) t.kamera?.(this, dt); }
 
   // ---------- every picture ----------

@@ -1,6 +1,7 @@
 // Money, bag and loot (Justin, 31.12.): pure rules. One purse for all heroes. Cash and account are credits (₵); loot has to be sold
 // first. `besitz` is what stays for good (looks, collectables; later flats with their level). The pages and counters: handel.js.
 import { WAREN, ANKAUF, FUNDSTUECKE, ERSATZTEIL, REPARIERT_PLUS } from './waren.js';
+import { pruefe as moebelOk } from './moebel.js';
 
 export const STARTGELD = 40;
 // what legal work pays (proposals after Justin's table)
@@ -29,7 +30,7 @@ const liste = (o, gibt) => Object.fromEntries(Object.entries(o || {}).filter(([i
 export function lies(json) {
   try {
     const s = JSON.parse(json);
-    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(Array.isArray(s.buch) && { buch: s.buch.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])).slice(0, BUCH) }), ...(Array.isArray(s.gekauft?.ids) && { gekauft: { woche: zahl(s.gekauft.woche), ids: s.gekauft.ids.filter((i) => BEUTE[i]) } }), ...(Array.isArray(s.schau) && { schau: s.schau.filter((i) => BEUTE[i]).slice(0, SCHAU) }), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
+    return { bar: zahl(s.bar), konto: zahl(s.konto), tasche: liste(s.tasche, (i) => WARE[i]), beute: liste(s.beute, (i) => BEUTE[i]), besitz: liste(s.besitz, () => true), ...(Array.isArray(s.buch) && { buch: s.buch.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])).slice(0, BUCH) }), ...(Array.isArray(s.gekauft?.ids) && { gekauft: { woche: zahl(s.gekauft.woche), ids: s.gekauft.ids.filter((i) => BEUTE[i]) } }), ...(Array.isArray(s.schau) && { schau: s.schau.filter((i) => BEUTE[i]).slice(0, SCHAU) }), ...(Array.isArray(s.moebel) && { moebel: s.moebel.filter(moebelOk).slice(0, 200) }), ...(s.kuehl && { kuehl: liste(s.kuehl, (i) => WARE[i] && verbrauch(WARE[i])) }) };
   } catch { return leer(); }
 }
 
