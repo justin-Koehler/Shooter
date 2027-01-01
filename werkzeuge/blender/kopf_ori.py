@@ -55,6 +55,8 @@ def bauen(roh=False):
     K([(0, -4.9), (0, -5.4), (0, -5.95)], .05, .24, wulst=0, voll=1.5)                                                   # Philtrum
     K([(-1.2, -8.55), (0, -8.75), (1.2, -8.55)], .06, .36, wulst=.2)                                 # unter der Unterlippe
     k.nase(spitze=(0, -3.72, -3.85), rs=(.66, .56, .58), fluegel=(1.06, -2.75, -4.12), rf=(.44, .85, .50), steg=.23, loch=.27, weich=(.6, .42), tief=.75)
+    k.schub((.92, -3.05, -4.62), (.25, .42, .6), (0, .12, .9), hart=4)                               # Nasenlöcher wirklich hohl
+    k.glaetten_einfach(4, np.exp(-(((k.V - A(0, -3.0, -4.8)) / A(1.5, 1.6, .55)) ** 2).sum(1) ** 2))       # Ränder rund
     # Hals: Kopfwender, Schlüsselbein, Kehlkopf
     K([(6.0, 7.0, -4.5), (5.3, 5.0, -9), (3.6, 2.6, -13.5), (1.8, 1.2, -16.6)], -.36, .85, wulst=-.25, voll=.5)
     K([(2.4, -17.4), (5.5, -16.9), (10, -15.9), (14, -15.4)], -.30, .6, wulst=-.3)
