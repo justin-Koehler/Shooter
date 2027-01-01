@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leer, lies, zahle } from '../quelle/geld.js';
+import { leer, lies, zahle, kaufeMoebel } from '../quelle/geld.js';
 import { WOHNUNGEN } from '../quelle/wohnung.js';
 import { KATALOG, Verlauf, kasten, stellPlatz, fenster } from '../quelle/moebel.js';
 
@@ -40,4 +40,12 @@ test('buying is saved, undone with the money back and done again', () => {
   assert.ok(v.undo(s)); assert.equal(s.bar, 200); assert.equal(s.moebel.length, 0);
   assert.ok(v.redo(s)); assert.equal(s.bar, 20); assert.equal(s.moebel.length, 1);
   assert.equal(lies(JSON.stringify({ ...s, moebel: [{ id: 'nichts' }] })).moebel.length, 0);
+});
+test('used furniture is bought at the counter into storage, and survives the save', () => {
+  const s = leer(); s.bar = 100;
+  assert.ok(!kaufeMoebel(s, 'ledersofa'));   // too dear
+  assert.ok(!kaufeMoebel(s, 'sessel'));   // not a shop piece
+  assert.ok(kaufeMoebel(s, 'trommel'));
+  assert.equal(s.bar, 100 - KATALOG.trommel.preis);
+  assert.deepEqual(lies(JSON.stringify(s)).moebel.map((p) => [p.id, p.o]), [['trommel', null]]);
 });
