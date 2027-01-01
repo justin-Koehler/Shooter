@@ -8,6 +8,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 01.01.: Neuer Storykanon ausgearbeitet (Justin; `claude/project-thread-mr8189`; `doku/story/`, `doku/vorgaben/storykanon-fracture.md`): fertig, nur Dokumente. **Justin prüft die Vorschläge.** Offen: Mission 1 bis 3 anpassen (doku/story/CAMPAIGN.md, letzter Abschnitt).
 
+01.01.: Mission 1 nach neuer Produktionsvorgabe, Vergleich und Pakete (Justin; `claude/project-thread-3ihrcw`; nur `doku/`): fertig, kein Spielcode. Pakete A bis I in [MISSION_1_BESTAND](../doku/technical/MISSION_1_BESTAND.md).
+
 01.01.: Sammlerstücke bei Pixel & Pappe (Justin, Living Spaces; `claude/project-thread-25pv1a`; `quelle/moebel.js`, `moebelbild.js`, `pixelfiguren.js`, `handel.js`, `einrichten.js`, `stadt_pixel_innen.js`): fertig, aufgestellt in Engine House 09 auf allen vier Stufen angesehen, Kauf an der Theke im Spiel geprüft. **Justin prüft von Hand** (Preise und Auswahl sind Vorschlag). Offen: Aufstellen mit X nicht im Spiel geprüft; Automat nicht spielbar; NEST Home.
 
 01.01.: Laden IRONWORKS (Justin, Living Spaces; `claude/project-thread-z2dvoe`; `quelle/stadt_ironworks_innen.js`, `moebel.js`, `moebelbild.js`, `handel.js`, `raumlicht.js`, `stadt_laeden*.js`, Haus `ironworks` in `stadt_grandavenue.js`): fertig, auf allen vier Stufen angesehen, Gang durch die Tür und Kauf an der Theke im Spiel geprüft. **Justin prüft von Hand** (Preise, Auswahl und Haus sind Vorschlag; der Laden sitzt im Haus der früheren Boulangerie Amélie). Offen: Aufstellen mit X daheim nicht im Spiel geprüft; Werkbank und Waffenständer sind nur Möbel, ohne Funktion; Schmiedeton; Pixel & Pappe, NEST Home.
