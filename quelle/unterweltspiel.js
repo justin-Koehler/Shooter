@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Unterwelt, KONTAKTE, KONTAKT, STUFEN, STUFENNAME, MINT, RENNEN, TIPP, VERWISCHEN, SPENDE, rennzeit, BAHN } from './unterwelt.js';
 import { zahle, finde, verkaufe, BEUTE } from './geld.js';
 import { fuss } from './offenkarte.js';
+import { Pitspiel } from './pitspiel.js';
 
 export const SPEICHER = 'unterwelt';
 // which bystander stands for whom (leute.js)
@@ -13,7 +14,7 @@ const knopf = (w, titel, unter = '', aus = false) => `<button data-o="u-tu" data
 
 export class Unterweltspiel extends Unterwelt {
   // o: the open world (offenspiel.js)
-  constructor(o) { super(o.d.merk.hol(SPEICHER)); this.o = o; this.leute = []; this.da = null; this.bei = null; }
+  constructor(o) { super(o.d.merk.hol(SPEICHER)); this.o = o; this.leute = []; this.da = null; this.bei = null; this.pit = new Pitspiel(o, this); }
   sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify(this.stand())); }
   // somebody the underworld takes for a HELIOS lapdog gets soup and nothing else (ansehen.js)
   get gemieden() { return (this.o.ansehen?.stufe('unterwelt') ?? 0) <= -2; }
@@ -36,6 +37,7 @@ export class Unterweltspiel extends Unterwelt {
   // the [F] prompt where the player stands, or null
   nah(k) {
     if (this.o.d.lauf.art !== 'offen') return null;
+    if (this.pit.drin) return this.pit.nah(k);
     const da = (o) => Math.hypot(k.x - o[0], k.z - o[1]) < NAH && Math.abs(k.y - this.o.boden(o[0], o[1])) < 2.5;
     const z = this._ziele().find((q) => q.text && da(q.ort));
     if (z) return { text: z.text, tu: () => (z.id === 'uw-tipp' ? this._fund() : this._gib(z.id === 'uw-sonst')) };
@@ -67,7 +69,7 @@ export class Unterweltspiel extends Unterwelt {
       return tipp + weg;
     }
     if (id === 'mercy') return knopf('spende', `Give ${c(SPENDE.preis)}`, this.pause.spende > 0 ? 'Later again' : 'For the people behind the door', geld < SPENDE.preis || this.pause.spende > 0) + (st >= 1 ? knopf('suppe', 'A bowl of soup', 'Free. Full health.') : '');
-    return '<p>No fights yet.</p>';
+    return this.pit.angebot();
   }
   _mint() { return MINT[this.stufe('mint')] * (this.o.ansehen?.beutefaktor() ?? 1); }
   zeige() {
@@ -77,7 +79,9 @@ export class Unterweltspiel extends Unterwelt {
     this.o.karte._seite('unterwelt', k.name, vertrauen, `<div class="spalten">${innen}</div>`);
   }
   wahl(a, w) {
-    const [was, x] = w.split(':'), o = this.o, d = o.d, h = o.handel, zu = (text) => { o.schliesse(); d.klang.marker(true); d.anzeige.hinweis(text, 3.5); this.sichere(); };
+    const [was, x] = w.split(':'), o = this.o, d = o.d, h = o.handel;
+    if (was === 'pit') { this.pit.tu(x); return; }
+    const zu = (text) => { o.schliesse(); d.klang.marker(true); d.anzeige.hinweis(text, 3.5); this.sichere(); };
     if (was === 'brief') { const q = this.nimmBrief(); if (!q) return; o.zielZeichen = 'uw-kunde'; o.marke = null; if (q.b.heiss && o.w.offen) d.spiel.bus.sende('SUSPICIOUS_ACTIVITY', { ort: d.spieler.k }); zu(`For the ${q.b.wer}. You have ${q.soll} seconds`); return; }
     if (was === 'lauf') { if (h.s.bar + h.s.konto < RENNEN.einsatz || !this.starte()) return; zahle(h.s, RENNEN.einsatz, 'Race with June'); h.sichere(); o.zielZeichen = 'uw-lauf'; o.marke = null; zu(`Go! ${this.lauf.soll} seconds`); return; }
     if (was === 'tipp') { if (h.s.bar + h.s.konto < TIPP.preis || !this.tipp()) return; zahle(h.s, TIPP.preis, 'Tip from Echo'); h.sichere(); o.zielZeichen = 'uw-tipp'; o.marke = null; zu('Marked. Follow the marker'); return; }
@@ -122,7 +126,7 @@ export class Unterweltspiel extends Unterwelt {
   _person(ort, i, gruppe) { const B = this.o.bild; return B.steht(B.mensch(ort[0], ort[1], i, { gruppe })); }
   // only while the city is free
   schritt(dt, ort) {
-    super.schritt(dt); const B = this.o.bild, q = this.lauf;
+    super.schritt(dt); this.pit.schritt(dt); const B = this.o.bild, q = this.lauf;
     if (!this.leute.length || !B.dinge.includes(this.leute[0])) this.leute = KONTAKTE.flatMap((k) => [this._person(k.ort, FIGUR[k.id], 'unterwelt'), this._ecke(k)]);   // a mission or a new run clears the figures
     if (q?.art === 'brief' && (!this.da || !B.dinge.includes(this.da[0]))) this.da = [q.b, ...(q.b.sonst.kontakt ? [] : [q.b.sonst])].map((z, i) => this._person(z.ort, i + 5, 'unterwelt-ziel'));
     const r = this.rennschritt(ort);
