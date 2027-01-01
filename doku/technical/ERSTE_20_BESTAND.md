@@ -36,7 +36,7 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Becher, FIZZ!-Mango (nur andere Sorten), Foto, Rauchsäule als Ziel |
 | 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Tragen, Daniel als gespeicherte Person |
 | 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber; Zug steht und entgleist (echte Linie A), Spiegelung im Schaufenster, Blick auf die Hand, fünf Stimmen | Musik, Mundbewegung des Spiegelbilds, andere Innenräume in Fenstern |
-| 08 Nach dem Riss | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
+| 08 Nach dem Riss (fertig) | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
 | 09 Erstes Hollow | Ben hinter der Werbetafel, eigener Gegner `erster`, Zögern beim Namen, fünf Hinweise, Ausweis (`erstes_hollow.js`); danach Crawler aus der U-Bahn | Stimmen, eigenes Geräusch und Atmung, sichtbare Spuren der Verwandlung |
 | 10 HELIOS | Zelt, Roboter, gemeinsames Tragen | Fahrzeuge, mitkämpfender Trupp, Voss |
 | 11 Grenze | Zaun, Frau, Umschwung | Mutter und Tochter als Weg-Aufgabe, Voss' Gründe, gewaltfreie erste Stufe |

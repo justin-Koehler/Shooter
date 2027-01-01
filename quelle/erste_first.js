@@ -10,7 +10,7 @@ export const FIRST = {
   schritte: [
     { typ: 'sicher', cp: 'CP01' },   // control in the station (vorgaben/erste-20-minuten.md, section 25)
     { typ: 'tue', zuruf: true, waffen: 'keine', orte: [['nimm', 32.9, 49, 'Take your gear']], text: 'Get ready: your gear is in your locker', ereignis: [{ was: 'wache' }] },
-    { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
+    { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }, { was: 'vorher' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
     { typ: 'sicher', cp: 'CP02' },   // at the crash site
     ...RETTUNG,   // flames, door, driver (rettung.js)
     { typ: 'sicher', cp: 'CP03', ereignis: [{ was: 'daniel' }] },   // the driver is free

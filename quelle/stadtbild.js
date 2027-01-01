@@ -7,6 +7,7 @@ import { ARTEN, STRASSEN, BLOECKE, GRENZE_S, KERN, LAND, BORD_S, DIAGONALEN, sta
 import { GEH, BORDSTEIN, HUEGEL, BRUCH_X, BRUCH_Z, strassenHoehe, seiten, versetzt, stuecke, ohneStueck } from './gelaende.js';
 import { eigenNah, eigenFern, mauernNah } from './stadt_eigen.js';
 import { baueNah, baueFern } from './stadthaus.js';
+import { viertelVon, imViertel } from './stadt_viertel.js';
 import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';
 import { ORTE, belegt, umlandOrt } from './umland.js';
@@ -104,9 +105,9 @@ export class Stadt {
     // buildings: detail as instances, signs once for all, far blocks
     this.fernteile = [];
     const fern = new Map(), nach = {}, fs = fernStoff(true); this.nahFeld = fs.uniforms.uNah.value;
-    for (const h of P.haeuser) (nach[h.art] || (nach[h.art] = [])).push(h);
-    for (const [id, L] of Object.entries(nach)) {
-      const A = ARTEN[id], f = new Form(), tafeln = []; baueNah(f, A, id, f, tafeln); this._gruppe(id, f, L.map((h) => { const m = M(h.x, h.y, h.z, h.a, h.s), cx = (h.box.x0 + h.box.x1) / 2, cz = (h.box.z0 + h.box.z1) / 2; for (const t of tafeln) schilder.push({ ...t, m: m.clone().multiply(t.m) }); return { m, x: cx, y: h.y + A.h / 2, z: cz, r: Math.hypot(A.w, A.h, A.d) / 2, block: h.block }; }), 0, true);
+    for (const h of P.haeuser) { const k = h.art + '@' + (h.viertel = viertelVon((h.box.x0 + h.box.x1) / 2, (h.box.z0 + h.box.z1) / 2)); (nach[k] || (nach[k] = [])).push(h); }
+    for (const L of Object.values(nach)) {
+      const id = L[0].art, A = imViertel(ARTEN[id], id, L[0].viertel), f = new Form(), tafeln = []; baueNah(f, A, id, f, tafeln); this._gruppe(id, f, L.map((h) => { const m = M(h.x, h.y, h.z, h.a, h.s), cx = (h.box.x0 + h.box.x1) / 2, cz = (h.box.z0 + h.box.z1) / 2; for (const t of tafeln) schilder.push({ ...t, m: m.clone().multiply(t.m) }); return { m, x: cx, y: h.y + A.h / 2, z: cz, r: Math.hypot(A.w, A.h, A.d) / 2, block: h.block }; }), 0, true);
       for (const h of L) { const k = Math.floor(h.x / KASTEN) + ',' + Math.floor(h.z / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, h.y, h.z, h.a, h.s), () => baueFern(g.f, A, id)); while (g.b.length < g.f.s.length) g.b.push(h.block); }
     }
     // landmarks: one mesh each near by, in the far mesh of their field otherwise
