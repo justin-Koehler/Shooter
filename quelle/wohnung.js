@@ -138,7 +138,7 @@ export const WOHNUNGEN = {
   myrtle: MYRTLE,
   engine: ENGINE,
   zimmer: wohnung({
-    name: 'Room over the Barber', haus: 'friseur', hoch: 4.5, raum: [0.35, 5.65, -7.5, -0.35], decke: 3.0, tuer: [4.55, 0.7],
+    name: 'Room over VOLT', haus: 'volt', hoch: 4.5, raum: [0.35, 5.65, -7.5, -0.35], decke: 3.0, tuer: [4.55, 0.7],
     stufen: stufen(1500, 'A mattress, a table, a roof that holds. Sleep and save here.', 600, 'A real bed, sofa, kitchen, rug, plants and warm light.'),
   }),
   // the plan's Iron District and Downtown lie beyond this map (Justin, 31.12.: do not widen it): the loft stands on a warehouse
