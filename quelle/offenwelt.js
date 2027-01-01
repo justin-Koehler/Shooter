@@ -17,6 +17,7 @@ export function liesStand(json) {
   for (const v of VIERTEL_OFFEN) if (g.vertrauen && zahl(g.vertrauen[v])) s.vertrauen[v] = klemm(g.vertrauen[v], 0, 100);
   if (typeof g.aktiv === 'string' && MISSION[g.aktiv] && MISSION[g.aktiv].gebaut) { s.aktiv = g.aktiv; if (g.sicher && Number.isInteger(g.sicher.schritt) && Array.isArray(g.sicher.ort) && g.sicher.ort.every(zahl)) s.sicher = g.sicher; }
   if (Array.isArray(g.ort) && g.ort.length >= 2 && g.ort.every(zahl)) s.ort = g.ort;
+  if (g.helden && typeof g.helden === 'object') for (const [h, o] of Object.entries(g.helden)) if (Array.isArray(o) && o.length === 3 && o.every(zahl)) (s.helden ||= {})[h] = o;   // where heroes were left
   for (const k of ['held', 'zeit']) if (typeof g[k] === 'string') s[k] = g[k];
   return s;
 }

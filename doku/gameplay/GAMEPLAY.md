@@ -49,6 +49,10 @@ Sieben Kontakte an ihren Ecken (Justin, 31.12.): Moth, Rook, Mint, June, Bishop,
 
 **The Pit** (Vorgabe „Untergrundkämpfe“): bei Bishop, erst in der freien Stadt. Sechs Ränge mit Justins Preisgeldern, je ein Champion mit Name und Geschichte, danach Überlebenswellen, deren Topf verloren geht, wenn man fällt. Champions, Aufstellungen, Wellengeld und Sätze sind **Vorschlag**: `quelle/pit.js`; im Spiel: `quelle/pitspiel.js`. **Lesart:** die Champions sind umgebaute Maschinen, noch keine eigenen Menschenfiguren. Offen: 2 gegen 2, Mannschaftsturnier, Kampf ohne Fähigkeiten, Risseffekte, Champions als Verbündete, Ton.
 
+## Raubzug: Dead Freight
+
+Heist 03, bei Moth, sobald Heavy Metal erledigt ist. Mint verkauft den Fahrplan und hilft auf eine von zwei Arten. Auf dem Bahnsteig von Station 9 aufspringen; der Zug fährt auf Line A (Fahrgastzüge ruhen so lange). Drei Wagen mit Wachen, dann die Tresorkiste (Funke doppelt schnell), dann das Bremsrad an der Lok (Chalk doppelt schnell) gegen drei Drohnen. Der Zug rollt in Station 9 ein (die Runde um die Stadt liegt hinter einer Abblende), danach AEGIS abschütteln und entscheiden. Wer vom Zug fällt, beginnt am Bahnsteig neu. Zahlen in `quelle/gueterzug.js`. Geschichte, Wagen und die zwei kleineren Auszahlungen sind Vorschläge.
+
 ## Raubzug: Heavy Metal
 
 Angeboten bei Moth, sobald „The Last Withdrawal“ entschieden ist. Echo → Water Street → Fahrt auf dem Dach (der Held fährt mit, Aufsteigen mit [F], jeder Held ist an einem der drei Schlösser doppelt so schnell) → Halt und Boss → Kiste → Flucht → Entscheidung bei Moth. Zahlen: `quelle/schwermetall.js`. Nur Justins 1.800 ₵ sind vorgegeben; Texte, Orte, Ruf und die beiden kleineren Beträge sind ein Vorschlag.
@@ -64,6 +68,8 @@ Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem 
 **Myrtle Apartment** (zweite Immobilie): Dachgeschoss auf dem Backsteinhaus an der Myrtle Avenue mit Schlafzimmer, offener Küche und echten Fenstern zur Straße. Unten an der Tür besichtigen oder kaufen. Die Feuerleiter ist begehbar: vom Gehweg bis unter die Fenster, von den Balkonenden auf die Dächer; von innen durch das große Fenster hinaus. Sonst wie The Basement, nachts spiegeln sich die Leuchtreklamen an der Decke. Code: `quelle/myrtle_bild.js`, `quelle/daheimspiel.js`.
 
 **Engine House 09** (dritte Immobilie, 17.500 ₵): eigenes, stillgelegtes Spritzenhaus an der Station Street, nicht die Feuerwache 9. Halle mit zwei Stellplätzen hinter roten Toren, alten Spinden, Einsatzkarte, Werkbank und Gemeinschaftsküche; Treppe in den Schlafraum, weiter aufs Dach, Rutschstange zurück in die Halle. Besichtigen, kaufen und bewohnen wie die anderen. Die Tore bleiben zu, es gibt noch keine fahrbaren Fahrzeuge. Code: `quelle/stadt_enginehouse.js` (Bild), `quelle/wohnung.js` (Daten, Kollision), `quelle/daheimspiel.js`.
+
+**Einrichten** (Basement, Myrtle, Engine House): daheim X (am Handy die Taste DECORATE). Im Katalog wählen, das Möbel folgt dem Blick, grün heißt Platz. F oder Klick stellt und bezahlt, R oder Mausrad dreht in 15-Grad-Schritten, C Farbe, G Raster, Z und Y rückgängig und wiederholen, Rechtsklick bricht ab oder legt ins Lager (für jede eigene Wohnung). Kleines steht auf Möbeln, Bilder hängen an der Wand, nicht vor Fenstern. Die mitgelieferte Einrichtung bleibt stehen. Preise sind ein **Vorschlag** (`quelle/moebel.js`).
 
 **Lesart:** Der Plan nennt für Loft und Penthouse Iron District und Downtown. Beide liegen außerhalb der heutigen Karte, die nicht wachsen soll, deshalb die Häuser oben. Offen: Kleiderschrank, Heldenwechsel in der Wohnung, Tageszeit, Fernseher, Vitrinen, frei stellbare Möbel.
 
