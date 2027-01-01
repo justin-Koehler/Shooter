@@ -138,18 +138,18 @@ export const WOHNUNGEN = {
   myrtle: MYRTLE,
   engine: ENGINE,
   zimmer: wohnung({
-    name: 'Room over VOLT', haus: 'volt', hoch: 4.5, raum: [0.35, 5.65, -7.5, -0.35], decke: 3.0, tuer: [4.55, 0.7],
+    name: 'Room over VOLT', info: 'One room above the electronics shop on Grand Avenue.', haus: 'volt', hoch: 4.5, raum: [0.35, 5.65, -7.5, -0.35], decke: 3.0, tuer: [4.55, 0.7],
     stufen: stufen(1500, 'A mattress, a table, a roof that holds. Sleep and save here.', 600, 'A real bed, sofa, kitchen, rug, plants and warm light.'),
   }),
   // the plan's Iron District and Downtown lie beyond this map (Justin, 31.12.: do not widen it): the loft stands on a warehouse
   // roof, the penthouse on the highest roof the fights do not use. kern: a house of the block round Station 9 (brooklynplan.js)
   loft: wohnung({
-    name: 'The Canvas', schild: 'CANVAS', haus: 'h3', kern: true, dach: true, raum: [5.2, 16.0, -11.4, -1.4], decke: 3.6, tuer: [13.0, 0.8],
+    name: 'The Canvas', schild: 'CANVAS', qm: 85, info: 'A painter’s hall on a warehouse roof, windows onto the city.', haus: 'h3', kern: true, dach: true, raum: [5.2, 16.0, -11.4, -1.4], decke: 3.6, tuer: [13.0, 0.8],
     mehr: { esstisch: [9.6, 11.8, -6.8, -5.6, 0.75], regal: [5.2, 5.7, -8.8, -6.2, 2.2] },
     stufen: stufen(9500, 'A bare hall on the roof with windows onto the city.', 2000, 'Bed, sofa, kitchen, a long table, bookshelves, iron lamps.'),
   }),
   penthouse: wohnung({
-    name: 'Meridian Heights', schild: 'MERIDIAN', haus: 'k3', kern: true, dach: true, raum: [3.0, 13.0, -12.8, -5.6], decke: 3.4, tuer: [12.0, 0.8],
+    name: 'Meridian Heights', schild: 'MERIDIAN', qm: 240, info: 'The highest roof with a door: windows all round and a terrace.', haus: 'k3', kern: true, dach: true, raum: [3.0, 13.0, -12.8, -5.6], decke: 3.4, tuer: [12.0, 0.8],
     terrasse: true, mehr: { esstisch: [7.6, 9.8, -10.0, -8.8, 0.75], fluegel: [10.6, 12.0, -11.0, -9.4, 1.0] },
     stufen: stufen(85000, 'The highest roof with a door: windows all round and a terrace.', 5000, 'Bed, sofa, kitchen, a grand piano, loungers and lights on the terrace.'),
   }),

@@ -64,6 +64,13 @@ test('VOLT sells electronics and light into storage too', () => {
   assert.equal(Object.values(KATALOG).filter((q) => q.laden === 'volt').length, 12);
 });
 
+test('NEST Home sends bedroom and kitchen pieces into storage', () => {
+  const s = leer(); s.bar = 100;
+  assert.ok(kaufeMoebel(s, 'nachttisch'));
+  assert.equal(s.bar, 100 - KATALOG.nachttisch.preis);
+  assert.equal(Object.values(KATALOG).filter((q) => q.laden === 'nest').length, 10);
+});
+
 test('IRONWORKS sells workshop fittings into storage too', () => {
   const s = leer(); s.bar = 100;
   assert.ok(kaufeMoebel(s, 'hocker'));
