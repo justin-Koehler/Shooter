@@ -24,6 +24,7 @@ const TATEN = {
     if (e.daten.ruf) return e.daten.ruf;   // the underworld says itself who minds (unterwelt.js)
     const id = String(e.targetId);
     if (id.startsWith('dash_') || id.startsWith('liefern_')) return { haendler: 4, volk: 1 };
+    if (id.startsWith('kunst_')) return { kuenstler: 6, volk: 2 };
     if (id.startsWith('wehr_')) return { volk: 4, haendler: 2 };
     if (MISSIONEN[id]) return { volk: 3, forscher: 5 };   // STATION 9: the capsule
     return { volk: 3, aegis: 2, helios: 1 };
