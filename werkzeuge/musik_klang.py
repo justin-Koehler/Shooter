@@ -16,6 +16,8 @@ STIMMEN = {
     # keys and colour
     'altklavier': ('gm:m0', -15, -.05, .1, .35, 'tasten', {}), 'klavier': ('gm:m0', -15, -.1, .1, .3, 'tasten', {}), 'epiano': ('gm:m4', -23, .1, .2, .12, 'tasten', {}),
     'chor': ('gm:m52', -21, 0, 0, .8, 'chor', {}), 'chor2': ('gm:f52', -22, 0, 0, .8, 'chor', {}), 'glocken': ('gm:m9', -26, .3, 0, .6, 'tasten', {}), 'dumpf': ('gm:m59', -20, .2, .15, .35, 'tasten', {}),
+    # First Response: a steel-string acoustic guitar and a plucked upright bass
+    'akustik': ('gm:m25', -16, -.25, .16, .2, 'tasten', {}), 'zupfbass': ('gm:m32', -13, .05, .05, .08, 'bass', {}),
     # guitars: chops, palm mutes, distorted (left and right are two different takes), one singing string
     'funk': ('gm:m27', -15, .45, .12, .05, 'gitarre', {}), 'stopp': ('gm:m28', -23, -.35, .1, .03, 'gitarre', {}), 'stoppR': ('gm:f28', -25, .5, .1, .03, 'gitarre', {}),
     'wandL': ('gm:m27', -17, -.75, .1, .08, 'gitarre', {}), 'wandR': ('gm:f27', -17, .75, .1, .08, 'gitarre', {}), 'saite': ('gm:m27', -22, -.15, .1, .45, 'gitarre', {}),
