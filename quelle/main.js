@@ -166,7 +166,7 @@ async function start() {
     if (!STUFEN[stufe]) { probe2 = leistungstest(probe); stufe = startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory, ...probe2 }); merk.setz('profil2', stufe); }
   }
   const S = STUFEN[stufe];
-  leichteFiguren(stufe === 'kartoffel'); fernStufe(stufe); if (S.spar) { sparshader({ kartoffel: stufe === 'kartoffel' }); ohneKleidMalerei(); Form.grob = true; }   // Form.grob: no bevels, rounder things with fewer corners
+  leichteFiguren(stufe === 'kartoffel'); fernStufe(stufe); if (S.spar) { sparshader({ kartoffel: stufe === 'kartoffel' }); ohneKleidMalerei(); Form.grob = true; Form.nieMehr = stufe === 'niedrig'; }   // Form.grob: no bevels, rounder things with fewer corners
   document.body.classList.toggle('handy', handy);
 
   // die Modelle kommen als eigene Datei und laden schon, während die Texturen entstehen

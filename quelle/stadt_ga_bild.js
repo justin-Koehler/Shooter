@@ -14,6 +14,7 @@ import { BLOECKE } from './stadtplan.js';
 import { innen, oeffnungen } from './stadt_ga_innen.js';
 import { aussenSpaetschicht, aussenRestwert, aussenPixel, aussenForma, aussenGreenhouse, aussenVolt, keeperGruppe } from './stadt_laeden_innen.js';
 import { wohnungen } from './stadt_kiosk.js';
+import { RAEUME } from './raumlicht.js';
 import { aussenAydin } from './stadt_s9raeume_innen.js';
 import { strasse } from './stadt_ga_strasse.js';
 import { hofBild } from './stadt_hof_bild.js';
@@ -168,4 +169,6 @@ function fern(f) {
   const z = HAUS_GA.zeitung.S[0]; lokalAuf(f, z, HAUS_GA.zeitung.y, () => kreis(f, z.l / 2, 9.4, 0.4, 2.1, F('#ffe9b8'), LEUCHT, 14)); const k = HAUS_GA.kino; lokalAuf(f, k.S[0], k.y, () => { f.k(5.9, 6.5, 5.5, 15.2, 0.2, 1.9, F('#a8283a'), GLATT); f.k(1.2, 11.2, 3.5, 4.7, 0, 2.7, F('#fff0d0'), LEUCHT); });
 }
 void DECKE; void ave; void W_AVE; void DUNKEL;
-Object.assign(GRANDAVENUE, { nah, fern });
+// the rooms behind the shop windows, for the weak levels (brooklynferne.js zimmer)
+const raeume = RAEUME.filter((r) => HAUS_GA[r.haus]).map((r) => { const h = HAUS_GA[r.haus], s = h.S[0]; return { a: s.a, w: s.w, x: r.x, z: r.z, y: h.y }; });
+Object.assign(GRANDAVENUE, { nah, fern, raeume });
