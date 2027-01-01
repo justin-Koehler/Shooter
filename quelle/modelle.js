@@ -132,6 +132,9 @@ function mitBild(m, bild) {
 const GEMALT = new Set(['held_chalk', 'held_ori']);   // Figuren mit gemaltem Gesicht (doku/art/gemalter-stil.md)
 const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
 let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; }, istLeicht = () => LEICHT;   // schwache PCs: immer das leichte Netz
+// The heads change to their far stage at WEIT; on weak PCs already at KOPFNAH, closer than that the face is the real one, feelings and all.
+const KOPFNAH = 3.5, abstand = (o, kam) => _o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) / 0.7;   // metres as seen at the usual field of view
+const kopfWeit = (d, war) => d > (LEICHT ? KOPFNAH : WEIT) * (war ? 0.92 : 1);   // a little slack, so it never flickers at the border
 function skelettModell(gltf) {
   const wurzel = gltf.scene.children.find((k) => { let b = false; k.traverse((o) => { b = b || o.isBone; }); return b; }), name = wurzel.name;
   gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = /fern$/.test(o.name) || !!(o.parent && /fern$/.test(o.parent.name)); o.geometry.computeBoundingBox(); } });
@@ -163,9 +166,9 @@ function mitSkelett(modell, mat) {
   }
   for (const x of netze) if (!/^(haut|haar|auge)$/.test(x.userData.art)) { x.material = mitKarten(mat('bild'), x.material, GEMALT.has(modell.name)); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
   const nah = netze.filter((x) => !x.userData.fern && x !== augen), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
-  // weit weg oder auf schwachen PCs das leichte Netz; stufe(true) erzwingt es
-  const stufe = (weit) => { const f = fern.length > 0 && (weit || LEICHT); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };
-  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) { const vor = x === augen && x.onBeforeRender; x.onBeforeRender = vor ? (...a) => { vor(...a); pruefe(...a); } : pruefe; } stufe(false);
+  // weit weg oder auf schwachen PCs das leichte Netz; d = Abstand
+  const amKopf = (x) => x.userData.art === 'haut' || x.userData.art === 'haar', stufe = (d) => { const f = fern.length > 0 && (LEICHT || d > WEIT), k = fern.length > 0 && kopfWeit(d, o.kopffern); o.kopffern = k; for (const x of nah) x.visible = !(amKopf(x) ? k : f); for (const x of fern) x.visible = amKopf(x) ? k : f; };
+  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(abstand(o, kam)); }; for (const x of netze) { const vor = x === augen && x.onBeforeRender; x.onBeforeRender = vor ? (...a) => { vor(...a); pruefe(...a); } : pruefe; } stufe(0);
   const L = LEBEN[modell.name]; if (L) o.leben = new L(o);
   return o;
 }
@@ -187,9 +190,15 @@ export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name), kopf 
     o.add(k); o.teil[n] = k;
     for (const u in k.teil) if (!(u in o.teil)) o.teil[u] = k.teil[u];
   }
-  if (modell.extras?.kopf) o.kopfleben = new Kopfleben(K, o.children.find((m) => m.userData.art === 'haut'), o.teil.augapfel?.children[0]);
+  if (modell.extras?.kopf) { o.kopfleben = new Kopfleben(K, o.children.find((m) => m.userData.art === 'haut'), o.teil.augapfel?.children[0]); if (o.teil.kopffern) kopfstufen(o); }
   gesicht(o, false);
   return o;
+}
+// Funke's head, a part of its own: near and far stage (werkzeuge/blender/kopf_fern.py). Far hair hangs on the near one, so helmet and mask hide both
+function kopfstufen(o) {
+  const L = o.kopfleben, T = o.teil, netze = (g) => g.children.filter((m) => m.isMesh), nah = [L.haut, ...netze(T.schopf)], fern = [...netze(T.kopffern), ...netze(T.schopffern)]; L.fernhaut = fern[0];
+  const stufe = (d) => { const f = o.kopffern = kopfWeit(d, o.kopffern); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };
+  for (const x of [L.haut, L.fernhaut]) { x.frustumCulled = false; x.onBeforeRender = (r, s, kam) => { L.bild(kam, L.haut.matrixWorld); if (kam.isPerspectiveCamera) stufe(abstand(o, kam)); }; } stufe(0);
 }
 // the face of a figure (mimik.js): mimikVon(o)?.zeige('freude', 1, 2), .rede(3); undefined for figures without one
 export const mimikVon = (o) => o && (o.teil?.offen?.kopfleben || o.kopfleben)?.mimik;

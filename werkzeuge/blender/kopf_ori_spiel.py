@@ -98,6 +98,14 @@ def gewichte(z, brust):
     d, i = cKDTree(brust.V).query(V, k=4); w = 1 / (d + .05); w /= w.sum(1, keepdims=True); B = np.einsum('ij,ijk->ik', w, brust.W[i]); m = z.get('brust', np.zeros(len(V)))[:, None]; return G * (1 - m) + B * m
 
 
+def brust_zurueck(g, netz_, tief=.0035):
+    """Die grobe Brusthaut des leichten Körpers unter dem neuen Hals tief m nach innen: auf Kartoffel sitzt aus der Nähe der feine Hals darauf, sonst stoßen einzelne Ecken als helle Splitter durch."""
+    p = netz_['primitives'][0]; at = p['attributes']; J = [g.j['nodes'][i]['name'] for i in g.j['skins'][0]['joints']]; V = g.lies(at['POSITION']).copy(); T = roh(g, p['indices']).reshape(-1, 3).astype(int); c = inseln_(V, T)
+    h = next(m for m in g.j['meshes'] if m['name'] == 'kopfnah')['primitives'][0]; H = g.lies(h['attributes']['POSITION']); d, i = cKDTree(H).query(V); N = g.lies(h['attributes']['NORMAL'])[i]; tiefe = ((H[i] - V) * N).sum(1)
+    hals = np.where(roh(g, at['JOINTS_0'], 4) == J.index('hals'), roh(g, at['WEIGHTS_0'], 4), 0).sum(1); n = np.bincount(c); k = np.argmax(np.bincount(c, hals) / n * (n > 40) * (np.bincount(c, d) / n < .03)); m = (c == k) & (d < .02) & (tiefe < tief)
+    V[m] -= N[m] * (tief - tiefe[m])[:, None]; at['POSITION'] = g.feld(V.astype('<f4'), 'VEC3'); print('Brust', (c == k).sum(), 'Punkte, zurück:', m.sum())
+
+
 if __name__ == '__main__':
     t0 = time.time(); ordner = sys.argv[1]; d, T = lade(ordner); lippen_zu(d, T); MITTEN = [d['auge'] * [s, 1, 1] for s in (1, -1)]; r = float(d['augr']) * 1.02
     K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, nase=NASE, gr_haar=1536, schalen=('schale', 'brauen'), straehnen_=STRAEHNEN, decke=(), spalten=3, mimik=MIMIK, ferne=2600, unten=-34., schulter=14., gesicht=ZIELE, zaehne=((0, .2, .1), (0, .25, -.06)), nachform=nachform)
@@ -115,4 +123,4 @@ if __name__ == '__main__':
         g.j['meshes'].append(m); i = g.knoten(name)
         if i is None: i = len(g.j['nodes']); g.j['nodes'].append({}); wurzel['children'].append(i)
         g.j['nodes'][i] = n
-    g.schreibe(ziel); print(round(time.time() - t0), 's')
+    brust_zurueck(g, fern); g.schreibe(ziel); print(round(time.time() - t0), 's')

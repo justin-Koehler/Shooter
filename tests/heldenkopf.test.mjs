@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import { ladeGlb, alsObjekt, gesicht } from '../quelle/modelle.js';
+import { ladeGlb, alsObjekt, gesicht, leichteFiguren } from '../quelle/modelle.js';
 import { lidkurve, Kopfleben } from '../quelle/heldenkopf.js';
 import { Mimik, MIMIK } from '../quelle/mimik.js';
 
@@ -75,4 +75,21 @@ test('Ori: sad eyes are cast down, surprise is one short glance aside that comes
   const L = await oris(), vorn = new THREE.Vector3(0, L.K.auge[1], 2); L.schaut = true; const lauf = (t, f = () => {}) => { for (let i = 0; i < t * 60; i++) { L.wende = 9; L.ruhe = 9; L.schritt(1 / 60, vorn); f(); } };
   lauf(0.5); const ruhe = [...L.ist]; L.mimik.zeige('trauer'); lauf(1.5); assert.ok(L.ist[1] < ruhe[1] - 12); L.mimik.ruhe(); lauf(2);
   let weit = 0; L.mimik.zeige('ueberraschung'); lauf(2, () => { weit = Math.max(weit, L.ist[0] - ruhe[0]); }); assert.ok(weit > 10, String(weit)); assert.ok(Math.abs(L.ist[0] - ruhe[0]) < 2, 'looks back');
+});
+
+// what is drawn with the camera that many metres away
+const aus = (o, teil, m) => { o.updateMatrixWorld(true); const k = new THREE.PerspectiveCamera(70, 1, 0.1, 100); k.position.setFromMatrixPosition(o.matrixWorld).add(new THREE.Vector3(0, 0, m)); k.updateMatrixWorld(); teil.onBeforeRender(null, null, k); };
+test('Funke: close the real head, far away a lean one that wears mask and helmet too', () => {
+  const L = O.kopfleben, T = F.teil, zahl = (g) => { let a = 0; g.traverseVisible((m) => { if (m.isMesh) a += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return a; };
+  gesicht(F, true); aus(O, haut, 2); const nah = zahl(O); assert.ok(haut.visible && !L.fernhaut.visible); aus(O, haut, 30); const fern = zahl(O); assert.ok(!haut.visible && L.fernhaut.visible); assert.ok(fern < nah / 3, `${nah} ${fern}`);
+  gesicht(F, false); assert.equal(L.fernhaut.morphTargetInfluences[0], 1); assert.ok(!T.schopf.visible && T.schopffern.parent === T.schopf); gesicht(F, true); assert.equal(L.fernhaut.morphTargetInfluences[0], 0);
+  aus(O, L.fernhaut, 2); assert.ok(haut.visible && !L.fernhaut.visible, 'and back');
+});
+test('weak PCs: close up the real face on the light body, from a few metres all light', async () => {
+  const o = await alsObjekt((await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/ori.glb', import.meta.url))))).held_ori, () => new THREE.MeshStandardMaterial()), da = () => [...o.nah, ...o.fern].filter((x) => x.visible).map((x) => (o.fern.includes(x) ? 'fern ' : 'nah ') + x.userData.art).sort();
+  try { leichteFiguren(true); aus(o, o.nah[0], 2.2); assert.deepEqual(da(), ['fern bild', 'nah haar', 'nah haut']); aus(o, o.nah[0], 8); assert.deepEqual(da(), ['fern bild', 'fern haar', 'fern haut']); leichteFiguren(false); aus(o, o.nah[0], 8); assert.deepEqual(da(), ['nah bild', 'nah haar', 'nah haut']); } finally { leichteFiguren(false); }
+});
+test('Ori: no dark spot on the far face, its shade is that of the near one', async () => {
+  const o = alsObjekt((await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/ori.glb', import.meta.url))))).held_ori, () => new THREE.MeshStandardMaterial()), f = o.fern.find((x) => x.userData.art === 'haut').geometry.attributes, K = o.kopfleben.K; let n = 0;
+  for (let i = 0; i < f.position.count; i++) { const [x, y, z] = ['getX', 'getY', 'getZ'].map((g, k) => f.position[g](i) - K.lage[k]); if (Math.abs(x) < 0.05 && y > 0.015 && y < 0.06 && z > -0.01) { n++; assert.ok(f.color.getX(i) > 0.8, `${x} ${y} ${f.color.getX(i)}`); } } assert.ok(n > 20, String(n));
 });

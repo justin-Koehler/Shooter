@@ -77,7 +77,7 @@ export class Kopfleben {
   bild(kamera, raum) { const j = performance.now() / 1000, dt = Math.min(0.1, j - (this.alt ?? j)); this.alt = j; if (dt > 0 || !this.an) { this.an = true; this.schritt(dt, kamera && kamera.isPerspectiveCamera ? _v.setFromMatrixPosition(kamera.matrixWorld).applyMatrix4(_m.copy(raum).invert()) : null); } }
   blinzle(tiefe = 1) { this.lid = this.t; this.tiefe = tiefe; }
   zu(x) { this.halt = x; }
-  glatt(ja) { this.platt = ja ? 1 : 0; this.mimik.maske = !!ja; this._formen(0, 0); }
+  glatt(ja) { this.platt = ja ? 1 : 0; if (this.fernhaut) this.fernhaut.morphTargetInfluences[0] = this.platt; this.mimik.maske = !!ja; this._formen(0, 0); }
   // auf: where the camera is, in the head's own space (null: unknown)
   schritt(dt, auf) {
     this.regt = this.mimik.schritt(dt); if (this.haut && !this.haut.visible) this.regt = {};   // the far stage has no lids and brows, so its eyes stay calm too
