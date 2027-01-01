@@ -1,7 +1,8 @@
 // The underworld (Justin, 31.12., doku/vorgaben/wirtschaft-und-lieferdienst.md, section 5 and DEAD LETTER in section 6): seven
 // contacts under the tracks and in the yards, each with a story, an interest of their own and a level of trust, and the jobs
 // they give. Pure rules, no picture; unterweltspiel.js puts them into the game, tests/unterwelt.test.mjs checks them.
-// Everything said here and every number is a first proposal. Not here yet: Rook's cars, June's vehicle races, Bishop's pit.
+// Everything said here and every number is a first proposal. Not here yet: Rook's cars, June's vehicle races.
+// Bishop's pit is in pit.js; nr.pit: titles won, nr.wellen: best survival run, nr.fahrt: pots carried out.
 
 export const STUFEN = [0, 3, 8];                              // points of trust from which the next level counts
 export const STUFENNAME = ['Stranger', 'Known', 'Trusted'];
@@ -12,7 +13,7 @@ export const KONTAKTE = [
   { id: 'rook', name: 'Rook', kurz: 'Rook', rolle: 'Vehicle dealer and mechanic', ort: [-66, -31.5], will: 'Parts. Good ones.', geschichte: ['No wheels for sale. No roof for them either. Bring me parts and we talk.', 'I built patrol drones once. Then they flew one over my daughter’s school.', 'When I have a garage again, you get the first car out of it.'] },
   { id: 'mint', name: 'Silas “Mint” Ward', kurz: 'Mint', rolle: 'Buys rare things, no questions', ort: [-33, 14.5], will: 'Things with a history.', geschichte: ['RESTWERT weighs it. I look at it. That is why I pay more.', 'Every watch I buy, I wind. Somebody should.', 'My mother’s ring went through three fences before mine. I still look for it in every bag.'] },
   { id: 'june', name: 'June', kurz: 'June', rolle: 'Runs the night races', ort: [-165, 29.5], will: 'A good race, clean or not.', geschichte: ['Cars are later. Legs are now. Fifty in, winner takes the purse.', 'AEGIS took my bike and my license in one evening. They did not take my stopwatch.', 'You run like somebody who has been chased. Me too.'] },
-  { id: 'bishop', name: 'Bishop', kurz: 'Bishop', rolle: 'Holds the underground fights', ort: [-96.5, -62], will: 'Fighters who get up again.', geschichte: ['The pit is not open. When it is, you will hear it.', 'I fought for money until a man did not get up. Now I count, and I stop it in time.', 'The ring lights are old work lamps from the station. They still buzz. So do I.'] },
+  { id: 'bishop', name: 'Bishop', kurz: 'Bishop', rolle: 'Holds the underground fights', ort: [-96.5, -62], will: 'Fighters who get up again.', geschichte: ['The pit is open. Come down when you want to find out what you are.', 'I fought for money until a man did not get up. Now I count, and I stop it in time.', 'The ring lights are old work lamps from the station. They still buzz. So do I.'] },
   { id: 'echo', name: 'Echo', kurz: 'Echo', rolle: 'Trades in information', ort: [-173.5, -48.5], will: 'To know before anyone else.', geschichte: ['I sell what I hear. You pay, I talk. Simple.', 'HELIOS listens to everything. I only listen to HELIOS.', 'My real name is in their files. I check every week that it is still spelled wrong.'] },
   { id: 'mercy', name: 'Mother Mercy', kurz: 'Mercy', rolle: 'Looks after the people down here', ort: [-40, 66], will: 'Soup for whoever is cold.', geschichte: ['Sit if you are tired. Give if you can.', 'I was a nurse until HELIOS decided who counts as a patient.', 'Forty people sleep behind this door. You did not see it.'] },
 ];
@@ -46,7 +47,7 @@ export const briefFrist = (von, nach) => Math.round(40 + weg(von, nach) / 3);
 export class Unterwelt {
   constructor(json) {
     let s = {}; try { s = JSON.parse(json) || {}; } catch { /* nothing kept yet */ }
-    this.v = {}; this.kennt = []; this.nr = { brief: 0, teil: 0, tipp: 0 }; this.lauf = null; this.pause = { brief: 0, tipp: 0, spende: 0 };
+    this.v = {}; this.kennt = []; this.nr = { brief: 0, teil: 0, tipp: 0, pit: 0, wellen: 0, fahrt: 0 }; this.lauf = null; this.pause = { brief: 0, tipp: 0, spende: 0 };
     for (const { id } of KONTAKTE) { if (s.v?.[id] > 0) this.v[id] = Math.floor(s.v[id]); if (s.kennt?.includes(id)) this.kennt.push(id); }
     for (const a in this.nr) if (s.nr?.[a] > 0) this.nr[a] = Math.floor(s.nr[a]);
   }
