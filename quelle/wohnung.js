@@ -5,6 +5,7 @@
 // the city. One gets in and out at the street (short fade, as in GTA).
 // Places and boxes are in the frame of the house's first side: x along the front, z < 0 inwards.
 import { zahle } from './geld.js';
+import { ohne } from './kollision.js';
 
 // one layout for every room, from its walls: bed back left, kitchen back right, sofa on the left wall, plan board on the right,
 // the door front right. The same footprints in every level, only the looks change: [x0, x1, z0, z1, height]
@@ -83,9 +84,57 @@ export function planMyrtle(w, k) {
   for (const q of feuerleiter(w)) welt(...q, { art: 'stahl', tritt: true });
 }
 
+// Engine House 09 (Justin, 31.12., "Living Spaces" 04): a small fire house nobody has used in years, on Station Street south of
+// the garage yard. Hall with two bays on the ground floor, the bunk room above, a terrace on the roof; all of it is walked, the
+// stairs and the hole of the fire pole too. Its picture: stadt_enginehouse.js. x along the front (north to south), z < 0 inwards
+// (east), y over the hall floor. oben: floor of the bunk room, dach2: the roof; hoehen: what stands upstairs.
+const ENGINE = {
+  name: 'Engine House 09', schild: 'ENGINE HOUSE', engine: true, daheim: true, boden: 0.14, s: { a: [-80, 77], dx: 0, dz: 1, nx: -1, nz: 0, w: -Math.PI / 2 },
+  hin: 'Go into', raus: 'Out to the street', klopfen: 'Talk to the caretaker', blick: [6, -5], sitz: { p: [6.3, -8.95], g: -Math.PI / 2 }, dumpf: [2600, 14000],
+  angebot: ['Station Street. A small engine house, shut for years: two red bay doors, the old lockers, the pole, a bunk room upstairs and a terrace on the roof. 140 m².', 'Cold, the roof leaks, the dispatch maps are still on the wall. Room for two vehicles.'],
+  qm: 140, raum: [0.3, 13.7, -9.7, -0.3], decke: 4.0, oben: 4.3, deckeOben: 3.1, dach2: 7.7, tuer: [11.0, 0.9], innen: [11.0, -1.1],
+  // windows upstairs in the front wall [x0, x1, sill, head] over the bunk floor, and the one beside the door below
+  luken: [[1.0, 2.6, 0.9, 2.5], [3.6, 5.2, 0.9, 2.5], [6.2, 7.8, 0.9, 2.5], [8.8, 10.4, 0.9, 2.5], [11.4, 13.0, 0.9, 2.5]], lukeUnten: [12.0, 13.3, 1.1, 2.6],
+  pfahl: [8.0, -5.0], lochPfahl: [7.25, 8.75, -5.75, -4.25], lochUnten: [8.2, 12.76, -9.7, -8.6], lochDach: [8.8, 13.0, -8.6, -7.5],
+  bett: [2.7, -8.4, 0.8], plan: [9.0, -2.6, 0.9],
+  orte: { fernseher: [6.3, -2.0], sofa: [6.3, -8.1], kuehlschrank: [12.6, -2.75], schrank: [1.3, -1.7], werkbank: [6.0, -8.45], fenster: [9.6, -0.9] },
+  hoehen: { bett: 4.3, fernseher: 4.3, sofa: 4.3, schrank: 4.3, fenster: 4.3 },
+  moebel: {   // the hall
+    spinde: [0.3, 4.3, -9.7, -9.1, 2.1], werkbank: [4.9, 7.3, -9.7, -9.0, 0.95], kueche: [13.05, 13.7, -6.6, -3.2, 0.95], kuehlschrank: [13.05, 13.7, -3.1, -2.4, 1.8],
+    tisch: [10.5, 11.7, -6.2, -3.4, 0.8], regal: [13.3, 13.7, -2.2, -0.7, 1.5],
+  },
+  oben_moebel: {
+    bett: [0.3, 2.2, -9.7, -7.5, 0.6], bett2: [0.3, 2.2, -5.9, -3.7, 0.6], trennwand: [3.6, 3.72, -9.7, -3.4, 3.1], spind: [0.3, 0.95, -2.7, -0.7, 2.0],
+    sofa: [5.1, 7.5, -9.7, -8.9, 0.55], tisch: [5.8, 6.9, -7.6, -6.9, 0.42], fernseher: [5.7, 6.9, -0.85, -0.3, 0.95], bett3: [11.8, 13.7, -4.4, -2.2, 0.6],
+  },
+  stufen: [{ name: 'The keys', preis: 17500, text: '140 m² with two bays, the pole, bunks and the roof. As the last crew left it.' }],
+};
+// the two flights along the back wall as treads [x0, x1, z0, z1, y1]: hall to bunk room going south, bunk room to roof going back
+export function treppen(w) {
+  const L = [], T = 0.38, flug = (x, s, z0, z1, y0, y1, n) => { for (let i = 0; i < n; i++) { const a = x + s * i * T, b = a + s * T; L.push([Math.min(a, b), Math.max(a, b), z0, z1, y0 + (i + 1) * (y1 - y0) / n]); } };
+  flug(8.2, 1, -9.7, -8.6, 0, w.oben, 12); flug(12.6, -1, -8.6, -7.5, w.oben, w.dach2, 10);
+  return L;
+}
+// walls, floors, stairs, rails and furniture; k(x0, x1, z0, z1, y0, y1, options) in the frame of the house, y over the hall floor
+export function planEngine(w, k) {
+  const wand = { haus: true, art: 'ziegel' }, stahl = { art: 'stahl', deckung: true }, o = w.oben, D = w.dach2, [x0, x1, z0, z1] = w.raum;
+  for (const q of [[0, x0, -10, 0], [x1, 14, -10, 0], [x0, x1, -10, z0], [x0, x1, z1, 0]]) k(...q, -w.boden, D - 0.3, wand);
+  const [a0, a1, b0, b1] = w.lochPfahl;   // the floor ends a little behind the rails, or one would rest on the edge and not drop
+  for (const q of ohne(w.raum, [[a0, a1 + 0.1, b0 - 0.1, b1 + 0.1], w.lochUnten])) k(...q, o - 0.3, o, { ...wand, tritt: true });
+  for (const q of ohne([0, 14, -10, 0], [w.lochDach])) k(...q, D - 0.3, D, { ...wand, tritt: true });
+  for (const [a, b, c, d, y] of treppen(w)) k(a, b, c, d, y - 0.12, y, { art: 'stahl', tritt: true });
+  const [p0, p1, q0, q1] = w.lochPfahl, [u0, u1, v0, v1] = w.lochUnten, [r0, r1, s0, s1] = w.lochDach;
+  // the pole is entered from the west, the stairs from their ends
+  for (const q of [[p0, p1, q0 - 0.06, q0], [p0, p1, q1, q1 + 0.06], [p1, p1 + 0.06, q0, q1], [u0, u1 - 0.3, v1, v1 + 0.05], [u0 - 0.06, u0, v0, v1]]) k(...q, o, o + 1.0, stahl);
+  for (const q of [[r0, r1, s0 - 0.05, s0], [r0, r1, s1, s1 + 0.05], [r1, r1 + 0.06, s0, s1]]) k(...q, D, D + 1.0, stahl);
+  for (const q of [[0, 14, -0.15, 0], [0, 14, -10, -9.85], [0, 0.15, -9.85, -0.15], [13.85, 14, -9.85, -0.15]]) k(...q, D, D + 1.05, stahl);
+  for (const [M, y] of [[w.moebel, 0], [w.oben_moebel, o]]) for (const [a, b, c, d, h] of Object.values(M)) k(a, b, c, d, y, y + h, { art: 'holz', deckung: true });
+}
+
 export const WOHNUNGEN = {
   keller: KELLER,
   myrtle: MYRTLE,
+  engine: ENGINE,
   zimmer: wohnung({
     name: 'Room over the Barber', haus: 'friseur', hoch: 4.5, raum: [0.35, 5.65, -7.5, -0.35], decke: 3.0, tuer: [4.55, 0.7],
     stufen: stufen(1500, 'A mattress, a table, a roof that holds. Sleep and save here.', 600, 'A real bed, sofa, kitchen, rug, plants and warm light.'),

@@ -1,6 +1,6 @@
 // Materials of the Brooklyn block: one painted material for everything built (number per corner, brooklynform.js S),
 // one for the ground, leaves with their own light, and the sign atlas.
-import { BODENFELD, LICHTNETZ, WIESE, bodenfeldAn } from './bodenfeld.js';
+import { BODENFELD, LICHTNETZ, WIESE, WEIT, bodenfeldAn } from './bodenfeld.js';
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
@@ -261,6 +261,43 @@ export function grundStoff() {
         c *= 0.93 + 0.13 * smoothstep( 0.4, 0.58, rz( vec2( q.x * 1.3, q.y * 7.0 ) + h * 30.0 ) ); c = mix( c, c * vec3( 0.8, 0.85, 0.95 ), step( 0.86, neu ) );
         float fl = rz( q * 0.42 + 70.0 ) + 0.16 * mittel; c = mix( c, c * vec3( 0.76, 0.74, 0.86 ), 0.8 * smoothstep( 0.66, 0.675, fl ) ); c = mix( c, c * vec3( 1.1, 1.07, 1.0 ), smoothstep( 0.35, 0.34, fl ) );
         float an = step( 0.45, hs ), rs = riss( q * 0.9 + 5.0 ) * an; return c * ( 1.0 - 0.5 * rs ) * ( 1.0 + 0.22 * riss( q * 0.9 + 5.01 ) * an * ( 1.0 - rs ) * nah );
+      }
+      // pavement (visual overhaul, section 10): mended slabs and iron covers set into single slabs. p: metres from the slab's middle, g: its size, id: its number
+      float kiste( vec2 p, vec2 h ) { vec2 d = abs( p ) - h; return max( d.x, d.y ); }
+      vec3 flicken( vec3 c, vec3 stein, vec2 q, vec2 p, vec2 g, vec2 id, float aa ) {
+        float h = hz( id + 53.0 );
+        if ( h > 0.95 ) {   // cast anew: pale and smooth, cut round with the saw
+          float d = kiste( p, g * 0.5 - 0.09 ); vec3 neu = stein * vec3( 1.1, 1.1, 1.12 ) * ( 0.95 + 0.1 * rz( q * vec2( 7.0, 1.5 ) ) );
+          c = mix( c, neu, smoothstep( aa, -aa, d ) ); c *= 1.0 - 0.45 * smoothstep( 0.022 + aa, 0.012, abs( d ) );
+        } else if ( h > 0.9 ) {   // a trench filled with asphalt, its edge torn
+          vec2 halb = g * vec2( 0.16 + 0.2 * hz( id + 54.0 ), 0.2 + 0.2 * hz( id + 55.0 ) ); float d = kiste( p - ( g * 0.5 - halb - 0.1 ) * ( vec2( hz( id + 56.0 ), hz( id + 57.0 ) ) * 2.0 - 1.0 ), halb ) + 0.1 * ( rz( q * 6.0 ) - 0.5 );
+          vec3 teer = vec3( 0.14, 0.14, 0.17 ) * ( 1.0 + 0.5 * step( 0.72, rz( q * 17.0 ) ) );
+          c = mix( c, teer, smoothstep( aa, -aa, d ) ); c = mix( c, vec3( 0.04, 0.035, 0.05 ), 0.8 * smoothstep( 0.03 + aa, 0.015, abs( d ) ) );
+        }
+        return c;
+      }
+      vec3 deckel( vec3 c, vec2 p, vec2 g, vec2 id, float aa ) {
+        float art = hz( id + 47.0 ), r = min( 0.36, g.y * 0.34 ); if ( hz( id + 43.0 ) < 0.93 || g.x < 0.9 ) return c;
+        vec3 eisen = vec3( 0.12, 0.105, 0.11 ), rost = vec3( 0.24, 0.13, 0.08 ), licht = vec3( 0.42, 0.37, 0.34 ); float d, rille;
+        if ( art < 0.5 ) { float l = length( p ); d = l - r;   // round manhole: rim ring, a field of studs, two holes for the hook
+          vec2 z = fract( p / 0.085 ) - 0.5; rille = max( smoothstep( 0.016 + aa, 0.008, abs( l - r + 0.055 ) ), step( max( abs( z.x ), abs( z.y ) ), 0.24 ) * step( l, r - 0.1 ) * -1.0 );
+          rille = max( rille, step( length( vec2( abs( p.x ) - r * 0.55, p.y ) ), 0.028 ) ); }
+        else if ( art < 0.8 ) { d = kiste( p, vec2( r * 1.25, r * 0.85 ) );   // two lids of a cable shaft
+          rille = max( smoothstep( 0.012 + aa, 0.006, abs( p.x ) ), step( kiste( vec2( abs( p.x ) - r * 0.6, p.y ), vec2( 0.06, 0.016 ) ), 0.0 ) ); rille = max( rille, -step( 0.6, fract( ( p.x + p.y ) / 0.11 ) ) * step( d, -0.05 ) ); }
+        else { vec2 k = p - vec2( g.x * 0.22, 0.0 ); d = length( k ) - 0.13; rille = smoothstep( 0.012 + aa, 0.006, abs( d + 0.04 ) ); }   // a valve cap
+        float nah = clamp( 1.5 - aa * 14.0, 0.0, 1.0 ); vec3 m = mix( eisen, rost, 0.6 * step( 0.55, rz( p * 9.0 + id ) ) );
+        m = mix( m, licht * 0.8, max( -rille, 0.0 ) * 0.75 * nah ); m = mix( m, vec3( 0.025, 0.02, 0.035 ), max( rille, 0.0 ) * nah );
+        m = mix( m, licht, smoothstep( 0.03, 0.012, abs( d + 0.018 ) ) * step( 0.0, p.y - p.x * 0.4 ) * nah );
+        c *= 1.0 - 0.4 * smoothstep( 0.05 + aa, 0.02, abs( d - 0.025 ) );   // the dark gap of its bed
+        return mix( c, m, smoothstep( aa, -aa, d ) );
+      }
+      // what gathers at the foot of the houses: grainy brown dust, a darker line in the corner, moss and leaves. haus: metres to the wall
+      vec3 hausfuss( vec3 c, vec2 q, float haus, float nah ) {
+        if ( haus > 1.7 ) return c;
+        float s = haus + 0.6 * ( rz( q * 1.7 + 71.0 ) - 0.5 ) + 0.3 * ( rz( q * 7.0 ) - 0.5 ), korn = 0.55 + 0.45 * step( 0.42, rz( q * 19.0 ) * 0.6 + rz( q * 5.0 ) * 0.4 );
+        c = mix( c, c * vec3( 0.84, 0.74, 0.62 ), korn * smoothstep( 1.1, 0.55, s ) ); c = mix( c, c * vec3( 0.76, 0.69, 0.64 ), smoothstep( 0.5, 0.34, s ) );
+        c = mix( c, vec3( 0.12, 0.17, 0.07 ), 0.6 * smoothstep( 0.55, 0.3, s ) * step( 0.6, rz( q * 3.3 + 9.0 ) ) * step( 0.4, rz( q * 13.0 ) ) );
+        return laub( q, c, smoothstep( 0.8, 0.15, s ) * 0.2 * nah );
       }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int stoff = int( vStoff + 0.5 ); float nassen = 0.0, ufer = 0.0, glatt = 0.0; vec3 risslicht = vec3( 0.0 );
@@ -302,7 +339,9 @@ export function grundStoff() {
             float z = hz( vec2( id.y, 3.0 ) ); f.x = q.x / g.x + z * 3.0; id.x = floor( f.x ); float o0 = 0.5 * hz( id ), o1 = 1.0 + 0.5 * hz( id + vec2( 1.0, 0.0 ) ), x = f.x - id.x; if ( x < o0 ) { id.x -= 1.0; o1 = o0 + 1.0; x += 1.0; o0 = 0.5 * hz( id ); }
             g.x *= o1 - o0; f.x = ( x - o0 ) / ( o1 - o0 ); if ( hz( id + 31.0 ) > 0.72 ) { f.y *= 2.0; id.y += 0.37 * floor( f.y ) + 0.11; f.y = fract( f.y ); g.y *= 0.5; }
           }
-          float d = platte( f, g, stoff == 1 ? 0.07 : 0.02 ), h = hz( id ), aa = length( fwidth( q ) ), fuge = mix( 1.0, smoothstep( 0.012 - aa * 0.5, 0.03 + aa * 0.5, d ), clamp( 1.6 - aa * 14.0, 0.25, 1.0 ) );
+          float d = platte( f, g, stoff == 1 ? 0.07 : 0.02 ), h = hz( id ), aa = length( fwidth( q ) );
+          if ( stoff == 1 ) d -= 0.09 * smoothstep( 0.6, 0.7, rz( q * 5.5 + 50.0 ) ) * smoothstep( 0.5, 0.62, rz( q * 0.8 + 12.0 ) );   // chips off the edges
+          float fuge = mix( 1.0, smoothstep( 0.012 - aa * 0.5, 0.03 + aa * 0.5, d ), clamp( 1.6 - aa * 14.0, 0.25, 1.0 ) );
           c *= ( h > 0.93 ? 1.17 : h > 0.8 ? 1.08 : h < 0.08 ? 0.74 : h < 0.2 ? 0.87 : h < 0.35 ? 0.95 : 1.0 ) * mix( 0.95, 1.05, ton ); if ( h < 0.08 ) c *= vec3( 0.96, 0.97, 1.06 );
           if ( stoff == 1 ) {
             float hs = hz( id + 17.0 ), senk = step( 0.93, hs ), bruch = step( 0.9, hz( id + 23.0 ) );
@@ -313,6 +352,9 @@ export function grundStoff() {
             c = beton( c, q, h, hz( id + 37.0 ), hs, mittel, nah );
             float rd = smoothstep( 0.17, 0.05, d + 0.22 * ( rz( q * 3.1 + 15.0 ) - 0.3 ) ); c = mix( c, c * mix( vec3( 0.72, 0.66, 0.74 ), vec3( 0.62, 0.74, 0.5 ), step( 0.66, rz( q * 0.31 + 44.0 ) ) ), 0.75 * rd * nah );
             c *= 1.0 + 0.2 * nah * smoothstep( 0.075, 0.05, d ) * ( step( f.x * g.x, 0.09 ) + step( f.y * g.y, 0.09 ) ) * step( 0.35, rz( q * 2.7 + 8.0 ) );   // painted light on the rims that look at the sun
+            float haus = feldBei( q ).x * ${WEIT.toFixed(1)}; vec2 p = ( f - 0.5 ) * g;
+            if ( dot( raumlicht( vWP ), vec3( 1.0 ) ) < 0.01 ) {   // not on the floors of rooms
+              c = flicken( c, diffuseColor.rgb, q, p, g, id, aa ); if ( haus > 0.9 ) c = deckel( c, p, g, id, aa ); c = hausfuss( c, q, haus, nah ); }
           }
           cNaht = 1.0 - fuge; c = mix( c * ${v3([0.5, 0.5, 0.54], [0.5, 0.46, 0.62])}, c * ( 1.0 + 0.13 * smoothstep( 0.1, 0.05, d ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
         } else if ( stoff == 2 ) {   // plaza: cells laid with one to four stones each, round corners
