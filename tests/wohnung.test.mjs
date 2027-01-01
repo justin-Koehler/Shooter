@@ -11,6 +11,10 @@ test('a flat: buy, furnish, done; no money, nothing happens; it stays in the sav
   s.konto = 9999; assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'fertig');
   assert.equal(stufe(lies(JSON.stringify(s)), 'zimmer'), 4);
 });
+test('a room above a house of Grand Avenue names a house that exists', async () => {
+  const { HAUS_GA } = await import('../quelle/stadt_grandavenue.js');
+  for (const w of Object.values(WOHNUNGEN).filter((q) => !q.kern && !q.keller && !q.daheim)) assert.ok(HAUS_GA[w.haus], w.haus);
+});
 test('furniture and the places one stands at lie inside the room', () => {
   for (const w of Object.values(WOHNUNGEN)) {
     const [x0, x1, z0, z1] = w.raum, drin = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;

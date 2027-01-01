@@ -28,6 +28,6 @@ test('what you say decides: suspicion, the coat, the waiter', () => {
 
 test('jeder Gast hat ein Abendkleidungs-Modell in gala.glb', () => {
   const glb = fs.readFileSync(new URL('../modelle/gala.glb', import.meta.url)), namen = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))).nodes.map((n) => n.name);
-  for (const g of GAESTE) assert.ok(GALA.includes(`gala_${g.id}`), g.id);
+  for (const g of M.GAESTE) assert.ok(GALA.includes(`gala_${g.id}`), g.id);
   for (const n of GALA) assert.ok(namen.includes(n), n);
 });

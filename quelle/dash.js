@@ -9,14 +9,14 @@ export const LOKALE = {
   diner: { name: 'the diner', ort: [-102.2, 28.4], ware: 'Soup of the day' },
   slice: { name: 'Lucky Slice', ort: [-134.8, -23.1], ware: 'One large pizza' },
 };
-// `dach`: waits on a roof (the barber's, up the iron stair in the yard behind it); height comes from the house
+// `dach`: waits on a roof (the one over VOLT, up the iron stair in the yard behind it); height comes from the house
 export const KUNDEN = [
   { id: 'wache', wer: 'Firefighter', ort: [36, 43], satz: 'Still warm. You are hired, forever.' },
   { id: 'bank', wer: 'Teller', ort: [-18.8, -53], satz: 'Lunch at the desk. Again. Thank you.' },
   { id: 'karussell', wer: 'Attendant', ort: [77.6, 82.5], satz: 'Perfect. The horses can wait.' },
   { id: 'willow', wer: 'Mrs. Abara', ort: [-174, -62], satz: 'All the way out here? Bless you.' },
   { id: 'court', wer: 'Coach', ort: [-164, 49], satz: 'Food is here. Two minutes, everybody!' },
-  { id: 'dach', wer: 'Sunbather', ort: [-135.7, -6.4], dach: 'friseur', satz: 'Up the stairs and everything. Respect.' },
+  { id: 'dach', wer: 'Sunbather', ort: [-135.7, -6.4], dach: 'volt', satz: 'Up the stairs and everything. Respect.' },
 ];
 export const ARTEN = ['', 'adresse', '', 'stamm'];   // what happens on the way: nothing, a wrong address, a regular who asks you in
 export const PAUSE = 8;
