@@ -16,6 +16,7 @@ Aus der alten Liste entfallen: „Missing“ (geht in 08 auf), „A Thousand Wis
 # Akt I · Der Zusammenbruch
 
 ## 01 · First Response [G]
+Für Mission 1 gilt ausführlich die neuere [Produktionsvorgabe](../vorgaben/mission-1-first-response.md) (Justin, 1.1., 11:08).
 - **Spielbar:** Funke
 - **Schauplatz:** Feuerwache 9, Fulton Avenue
 - **Ausgangslage:** Normaler Morgen, HELIOS kündigt seine Präsentation an.
