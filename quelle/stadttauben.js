@@ -145,14 +145,29 @@ export function netz([g1, d1, h1, s1] = ['#9aa0b4', '#4a4a63', '#3f9c8f', '#e2a1
   const grau = new THREE.Color(g1), dunkel = new THREE.Color(d1), hals = new THREE.Color(h1), schnabel = new THREE.Color(s1);
   const tri = (a, b, c, f, fl = [0, 0, 0]) => { [a, b, c].forEach((p, i) => { P.push(...p); C.push(f.r, f.g, f.b); F.push(fl[i]); }); };
   const raute = (m, rx, ry, rz, f) => { const [x, y, z] = m, o = [x, y + ry, z], u = [x, y - ry, z], l = [x - rx, y, z], r = [x + rx, y, z], v = [x, y, z + rz], h = [x, y, z - rz]; for (const [a, b] of [[v, r], [r, h], [h, l], [l, v]]) { tri(o, a, b, f); tri(u, b, a, f); } };
-  raute([0, 0.13, -0.01], 0.075, 0.075, 0.15, grau);
-  raute([0, 0.19, 0.085], 0.05, 0.085, 0.07, hals);
-  raute([0, 0.25, 0.125], 0.04, 0.045, 0.05, grau);
-  if (rabe) { raute([0, 0.248, 0.19], 0.018, 0.026, 0.07, schnabel); tri([-0.06, 0.12, -0.2], [0.06, 0.12, -0.2], [0, 0.14, -0.35], dunkel); }   // thick beak, long tail
-  else tri([-0.01, 0.255, 0.17], [0.01, 0.255, 0.17], [0, 0.245, 0.205], schnabel);
-  tri([-0.05, 0.13, -0.12], [0.05, 0.13, -0.12], [0, 0.15, -0.26], dunkel);
-  for (const s of [-1, 1]) { tri([s * 0.07, 0.15, 0.06], [s * 0.07, 0.15, -0.1], [s * 0.1, 0.13, -0.16], dunkel, [0, 0, s]); tri([s * 0.015, 0.06, 0], [s * 0.035, 0.06, 0], [s * 0.025, 0, 0.02], schnabel); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aFluegel', new THREE.Float32BufferAttribute(F, 1)); g.computeVertexNormals(); return g;
+  // the raven is one round body from tail to beak tip [z, y, half width, half height, colour]
+  const rumpf = (R, n = 8) => { for (let i = 1; i < R.length; i++) for (let j = 0; j < n; j++) { const q = (k, l) => { const [z, y, rx, ry] = R[k], a = l / n * 6.2832; return [Math.cos(a) * rx, y + Math.sin(a) * ry, z]; }, a = q(i - 1, j), b = q(i - 1, j + 1), c = q(i, j + 1), d = q(i, j), f = R[i][4]; tri(a, b, c, f); tri(a, c, d, f); } };
+  if (rabe) {
+    rumpf([[-0.16, 0.135, 0.015, 0.012, grau], [-0.09, 0.128, 0.052, 0.05, grau], [-0.01, 0.14, 0.074, 0.076, grau], [0.06, 0.17, 0.062, 0.07, grau], [0.1, 0.22, 0.042, 0.046, hals], [0.135, 0.253, 0.045, 0.045, hals], [0.172, 0.25, 0.026, 0.029, grau], [0.2, 0.244, 0.015, 0.019, schnabel], [0.255, 0.23, 0.001, 0.001, schnabel]]);
+    for (const [a, b] of [[-0.055, -0.018], [-0.018, 0.018], [0.018, 0.055]]) tri([a * 0.5, 0.14, -0.13], [b * 0.5, 0.14, -0.13], [(a + b) * 0.85, 0.125, a * b < 0 ? -0.33 : -0.3], dunkel);   // long fanned tail
+    for (const s of [-1, 1]) { const vorn = [s * 0.062, 0.19, 0.06], oben = [s * 0.075, 0.17, -0.06], unten = [s * 0.068, 0.11, -0.03], spitze = [s * 0.04, 0.15, -0.22]; tri(vorn, unten, oben, dunkel, [0, 0, 0]); tri(oben, unten, spitze, dunkel, [0, 0, s]); }
+  } else {
+    raute([0, 0.13, -0.01], 0.075, 0.075, 0.15, grau);
+    raute([0, 0.19, 0.085], 0.05, 0.085, 0.07, hals);
+    raute([0, 0.25, 0.125], 0.04, 0.045, 0.05, grau);
+    tri([-0.01, 0.255, 0.17], [0.01, 0.255, 0.17], [0, 0.245, 0.205], schnabel);
+    tri([-0.05, 0.13, -0.12], [0.05, 0.13, -0.12], [0, 0.15, -0.26], dunkel);
+    for (const s of [-1, 1]) tri([s * 0.07, 0.15, 0.06], [s * 0.07, 0.15, -0.1], [s * 0.1, 0.13, -0.16], dunkel, [0, 0, s]);
+  }
+  for (const s of [-1, 1]) tri([s * 0.015, 0.06, 0], [s * 0.035, 0.06, 0], [s * 0.025, 0, 0.02], schnabel);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aFluegel', new THREE.Float32BufferAttribute(F, 1)); g.computeVertexNormals(); if (rabe) rund(g); return g;
+}
+
+// corners at the same place share one normal: no facets
+function rund(g) {
+  const p = g.attributes.position, n = g.attributes.normal, S = new Map(), wo = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(4)).join();
+  for (let i = 0; i < p.count; i++) { const k = wo(i), v = S.get(k) || S.set(k, new THREE.Vector3()).get(k); v.x += n.getX(i); v.y += n.getY(i); v.z += n.getZ(i); }
+  for (let i = 0; i < p.count; i++) { const v = S.get(wo(i)).clone().normalize(); n.setXYZ(i, v.x, v.y, v.z); }
 }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();

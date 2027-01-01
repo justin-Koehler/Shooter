@@ -18,7 +18,8 @@ import { wunderBewegt } from './stadt_wunder.js';
 
 const FELD = 90, WEIT = { kartoffel: 30, niedrig: 45, mittel: 70, hoch: 110 };
 const LAUBF = ['#e9a52c', '#cf7a22', '#f0c04a', '#a8501e', '#c4602a'], EISEN = '#26333a', PETROL = '#1f5a5e';
-const blatt = (f, x, y, z, s, c) => { f.quad([x - s, y, z], [x, y + s * 0.2, z - s * 0.55], [x + s, y, z], [x, y - s * 0.1, z + s * 0.55], F(c), S.stoff, [0, 1, 0]); };
+// a leaf with an outline and a curled tip, not a square card (audit F7)
+const blatt = (f, x, y, z, s, c) => { const p = (u, v, h = 0) => [x + u * s * 0.75, y + h * s, z + v * s * 0.75]; for (const n of [1, -1]) f.quad(p(-1, 0), p(-0.45, 0.6 * n, 0.14), p(0.35, 0.42 * n, 0.14), p(1.15, 0, 0.22), F(c, n > 0 ? 1 : 0.86), S.stoff, [0, 1, 0]); };
 
 // ---- what the wind does
 function baeume(dazu) {   // single leaves falling from the crowns, more where the tree is red or gold
@@ -27,7 +28,9 @@ function baeume(dazu) {   // single leaves falling from the crowns, more where t
 }
 const WEHEN = [[-92.5, -96], [-87.5, -66], [-177.5, -90], [-60, -38], [-130, 34], [-145, -52], [-117, -90], [-92, 70], [-140, 112], [3, -100], [68, -20], [66, 40]];
 function laubwehen(dazu) {
-  WEHEN.forEach(([x, z], i) => { const r = lcg(40 + i); dazu(x, z, (f) => { for (let k = 0; k < 14; k++) { const px = x + (r() - 0.5) * 3.5, pz = z + (r() - 0.5) * 3.5, p = [px, Math.max(hoeheBei(px, pz), x > 57 ? 0.18 : 0) + 0.04, pz]; f.weg(B.wehen, r(), 0, 3 + r() * 3, p, () => blatt(f, ...p, 0.08 + r() * 0.06, LAUBF[r() * 5 | 0])); } }); });
+  WEHEN.forEach(([x, z], i) => { const r = lcg(40 + i); dazu(x, z, (f) => { for (let k = 0; k < 14; k++) { const px = x + (r() - 0.5) * 3.5, pz = z + (r() - 0.5) * 3.5, p = [px, Math.max(hoeheBei(px, pz), x > 57 ? 0.18 : 0) + 0.04, pz]; f.weg(B.wehen, r(), 0, 3 + r() * 3, p, () => blatt(f, ...p, 0.08 + r() * 0.06, LAUBF[r() * 5 | 0])); }
+    // a sheet of newspaper goes with the leaves here and there
+    if (i % 2 === 0) { const p = [x + 0.6, Math.max(hoeheBei(x + 0.6, z - 0.4), x > 57 ? 0.18 : 0) + 0.06, z - 0.4]; f.weg(B.wehen, r(), 0, 4 + r() * 2, p, () => { const [u, v, w] = p; f.quad([u - 0.2, v, w - 0.14], [u + 0.2, v + 0.03, w - 0.14], [u + 0.2, v, w + 0.14], [u - 0.2, v + 0.05, w + 0.14], F('#e9e2cf'), S.stoff, [0, 1, 0]); for (let j = -1; j < 2; j++) f.quad([u - 0.16, v + 0.045, w + j * 0.07], [u + 0.13, v + 0.045, w + j * 0.07], [u + 0.13, v + 0.045, w + j * 0.07 + 0.018], [u - 0.16, v + 0.045, w + j * 0.07 + 0.018], F('#5a5660'), S.stoff, [0, 1, 0]); }); } }); });
 }
 
 // ---- things that hang, flap and swing

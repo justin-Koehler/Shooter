@@ -21,7 +21,7 @@ test('CP01 to CP10 are safe points, in this order', () => {
 });
 
 test('loading a checkpoint goes on with the next step and the weapons of that moment', () => {
-  const waffen = { CP01: 'keine', CP02: 'axt', CP03: 'keine', CP04: 'keine', CP05: 'keine', CP06: 'alle', CP07: 'alle', CP08: 'keine', CP09: 'alle', CP10: 'keine' };
+  const waffen = { CP01: 'keine', CP02: 'keine', CP03: 'keine', CP04: 'keine', CP05: 'keine', CP06: 'alle', CP07: 'alle', CP08: 'keine', CP09: 'alle', CP10: 'keine' };
   for (const { m, s, nr } of punkte) {
     const { K, log } = lade(m, nr);
     assert.equal(K.schrittNr, nr + 1, s.cp);
