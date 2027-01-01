@@ -25,7 +25,8 @@ export function handPose(szene, s, t, nah) {
     const aus = k < 0.6 ? weich(k / 0.6) : 1 - weich((k - 0.6) / 0.4);
     return { l: L, r: plus(TRAGEN.r, [-0.09 * aus, z - 0.06 * aus, 0.12 * aus, -0.5 * aus]) };
   }
-  if (szene === 'trage') {
+  if (szene === 'sammel' && !s.traegt) return null;
+  if (szene === 'trage' || szene === 'sammel') {
     if (!s.traegt) {
       if (!nah) return null;
       const w = weich(klemm(s.zug)), zurueck = [0, -0.04 * w, 0.22 * w, 0.25 * w];

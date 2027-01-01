@@ -95,7 +95,7 @@ export function zieht(S, zug) {
 }
 
 // his body while he is held: one arm over Jonas' shoulder, the head down, one leg that barely carries
-function haengt(f, an, t = 0, handgelenk) {
+export function haengt(f, an, t = 0, handgelenk) {
   const T = f.children[0].teil; if (!T?.arm_l) return;
   if (!an) { T.arm_l.rotation.set(0, 0, 0); T.arm_r.rotation.set(0, 0, 0); if (T.kopf) T.kopf.rotation.set(0, 0, 0); return; }
   const a = T.arm_l; a.parent.updateWorldMatrix(true, false);
