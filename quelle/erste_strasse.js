@@ -11,7 +11,7 @@ import { drall } from './brooklynplan.js';
 import { tierLaut } from './tierklang.js';
 
 export const ORTE = {
-  rauch: [2.4, 10], polizei: [5.2, 2.6], lieferwagen: [[11.2, 31], [8.4, 26]], radweg: [[7.6, 40], [7.8, 31], [5.2, 27], [5.4, 23.5], [10.2, 20]],
+  rauch: [2.4, 10], polizei: [5.2, 2.6], lieferwagen: [[6.4, 26], [4.4, 23]], radweg: [[3.8, 40], [4, 30], [1.8, 26], [1.8, 22], [6.8, 18]],
   imbiss: [14.2, 36.6], kinder: [12.6, 22.4], arbeiter: [[27.2, 28.5], [28.7, 28.3]], kasten: [27.8, 27.2], bahnsteig: [17, 26],
 };
 const NAH = { rad: 24, laden: 30, musik: 26, arbeiter: 24 };
