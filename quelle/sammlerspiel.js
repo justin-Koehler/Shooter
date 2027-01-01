@@ -1,6 +1,7 @@
 // HEIST 04 in the free city: Echo's price, the door of the Ashby Collection, the three cursed exhibits, the heart and its keeper,
 // the way out on foot and Moth's table. Rules in sammler.js, the hall in sammlerbild.js. It hangs in the first heist
 // (raubzugspiel.js) like Heavy Metal and Dead Freight.
+import { sage } from './raubsprache.js';
 import * as THREE from 'three';
 import { Sammler, HILFEN, STELLEN, HEILIGE, RING, WAHLEN, gesehen, ringWeite, ringTrifft } from './sammler.js';
 import { halle, tuerNetz, markenOrt, BREIT, TIEF, HOCH } from './sammlerbild.js';
@@ -56,13 +57,13 @@ export class Sammlerspiel extends Sammler {
   tu(w) {
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Echo knows a way in. Find Echo'); d.klang.marker(true); return; }
-    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Echo', HILFEN[x].satz, 4); this._weiter('Go to the Ashby Collection'); return; }
+    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); sage(d, 'Echo', HILFEN[x].satz, 4); this._weiter('Go to the Ashby Collection'); return; }
     if (was !== 'wahl') return;
     const q = this.entscheide(x); if (!q) return;
     o.schliesse(); o.raubzug._frei(); o.raubzug.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_museum_${x}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    sage(d, 'Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
   _weiter(text) { this.o.raubzug._weiter(text); }
 
@@ -72,7 +73,7 @@ export class Sammlerspiel extends Sammler {
     o.raubzug._frei(); o.raubzug.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu();
     this._raumAuf();
     d.spieler.setzeOrt(...EINGANG, 0, BODEN + 0.1); d.klang.donner(false);
-    d.anzeige.rede('Echo', STELLEN.heilige.satz, 5);
+    sage(d, 'Echo', STELLEN.heilige.satz, 5);
   }
   _raumAuf() {
     const d = this.o.d, raum = d.raum, kasten = (x0, x1, z0, z1, y0 = BODEN, y1 = BODEN + HOCH) => { const b = { x0, x1, z0, z1, y0, y1, art: 'beton' }; raum.dazu(b); this.kaesten.push(b); };
@@ -101,7 +102,7 @@ export class Sammlerspiel extends Sammler {
   _hinaus() {
     if (!this.hinaus()) return;
     const o = this.o, d = o.d; this._raumZu(); this._vorDieTuer(); o.alarm.tat(ALARM[3].ab + 6);
-    d.anzeige.rede('Echo', 'Ashby pays AEGIS for nights like this. Lose them on foot!', 4.5);
+    sage(d, 'Echo', 'Ashby pays AEGIS for nights like this. Lose them on foot!', 4.5);
   }
   halt() {
     const drin = this.stufe === 'drin'; if (!this.abbruch()) return false;
@@ -117,11 +118,11 @@ export class Sammlerspiel extends Sammler {
   _naechste() {
     const d = this.o.d, q = STELLEN[this.phase];
     d.klang.geschafft(); this.uhrZeit = 0;
-    if (q) d.anzeige.rede('Echo', q.satz, 5);
+    if (q) sage(d, 'Echo', q.satz, 5);
     if (this.phase === 'dose' && this.hilfe !== 'schluessel') { this._setze('hound', X + 3, Z - 10); this._setze('trooper', X - 2, Z - 12); this._setze('trooper', X + 4, Z - 6); d.klang.warnung(3); }
     if (this.phase === 'kurator') {
       this._setze('warden', X, Z - 9); d.klang.donner(true); d.spieler.beben = 1.2;
-      d.anzeige.rede('Echo', 'The Curator is awake, and so is the Saint. Put the keeper down!', 4.5);
+      sage(d, 'Echo', 'The Curator is awake, and so is the Saint. Put the keeper down!', 4.5);
     }
   }
   // the saint walks while nobody looks
@@ -142,7 +143,7 @@ export class Sammlerspiel extends Sammler {
 
   schritt(dt) {
     const o = this.o, d = o.d, k = d.spieler.k;
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) sage(d, 'Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
     // the door stands in the street once Echo has named it
     if (this.stufe && this.stufe !== 'spur' && !o.bild.dinge.includes(this.tuer)) {
       const t = tuerNetz(); t.position.set(TUER[0], o.boden(...TUER), TUER[1]); t.rotation.y = TUERDREH; this.tuer = o.bild._dazu(t, null, 'museum-tuer'); this.tuer.eigen = true;
@@ -162,7 +163,7 @@ export class Sammlerspiel extends Sammler {
     R.deckel.rotation.z = ['heilige', 'uhr', 'dose'].includes(this.phase) ? 1.9 : 0;
     if (this.phase === 'dose' && (this.ton -= dt) <= 0) { this.ton = 0.34; d.klang._ton?.('triangle', MELODIE[this.note], MELODIE[this.note] * 0.995, 0.3, 0.05); this.note = (this.note + 1) % MELODIE.length; }
     R.marke.visible = !!ort; if (ort) { R.marke.position.set(ort[0], BODEN + 0.05, ort[1]); R.marke.rotation.z += dt; }
-    if (this.phase === 'kurator' && this.besiegt(lebend)) { d.klang.geschafft(); this._heiligeHeim(); d.anzeige.rede('Echo', 'It is over. Back to the door, before Ashby wakes.', 4.5); return; }
+    if (this.phase === 'kurator' && this.besiegt(lebend)) { d.klang.geschafft(); this._heiligeHeim(); sage(d, 'Echo', 'It is over. Back to the door, before Ashby wakes.', 4.5); return; }
     if (!q) return;
     if (this.phase === 'dose' && lebend > 0) { this.halten = 0; return; }
     if (this.halte(dt, k.x - X, k.z - Z, d.spiel.heldId)) { d.funken(k.x, k.y + 1, k.z); this._naechste(); }

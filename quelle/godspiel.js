@@ -1,6 +1,7 @@
 // HEIST 07 in the free city: Echo's price, the door of the research centre, three experiments (they split, blink and heal), the
 // data core, Subject Zero, the way out on foot and Moth's table. Rules in godcomplex.js, the hall in godbild.js. It hangs in the
 // first heist (raubzugspiel.js) like the other jobs.
+import { sage } from './raubsprache.js';
 import { GodComplex, HILFEN, WELLEN, SAETZE, TEILE, ZERO_REST, PANZER, KERN, ZERO, VERSUCHE, WAHLEN, sprungZiel } from './godcomplex.js';
 import { labor, laborNetz, BREIT, TIEF, HOCH, ROEHREN } from './godbild.js';
 import { KONTAKT } from './unterwelt.js';
@@ -54,13 +55,13 @@ export class Godspiel extends GodComplex {
   tu(w) {
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Echo knows a door. Find Echo'); d.klang.marker(true); return; }
-    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Echo', HILFEN[x].satz, 4); this._weiter('Go to the HELIOS Research Centre'); return; }
+    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); sage(d, 'Echo', HILFEN[x].satz, 4); this._weiter('Go to the HELIOS Research Centre'); return; }
     if (was !== 'wahl') return;
     const q = this.entscheide(x); if (!q) return;
     o.schliesse(); o.raubzug._frei(); o.raubzug.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_god_${x}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    sage(d, 'Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
   _weiter(text) { this.o.raubzug._weiter(text); }
 
@@ -70,7 +71,7 @@ export class Godspiel extends GodComplex {
     o.raubzug._frei(); o.raubzug.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu();
     this._raumAuf();
     d.spieler.setzeOrt(...EINGANG, 0, BODEN + 0.1);
-    d.anzeige.rede('Echo', SAETZE.teilt, 5);
+    sage(d, 'Echo', SAETZE.teilt, 5);
   }
   _raumAuf() {
     const d = this.o.d, raum = d.raum, kasten = (x0, x1, z0, z1, y0 = BODEN, y1 = BODEN + HOCH) => { const b = { x0, x1, z0, z1, y0, y1, art: 'beton' }; raum.dazu(b); this.kaesten.push(b); };
@@ -96,7 +97,7 @@ export class Godspiel extends GodComplex {
   _hinaus() {
     if (!this.hinaus()) return;
     const o = this.o, d = o.d; this._raumZu(); this._vorDieTuer(); o.alarm.tat(ALARM[3].ab + 6);
-    d.anzeige.rede('Echo', 'HELIOS just sent everything it has. Lose them on foot!', 4.5);
+    sage(d, 'Echo', 'HELIOS just sent everything it has. Lose them on foot!', 4.5);
   }
   halt() {
     const drin = this.stufe === 'drin'; if (!this.abbruch()) return false;
@@ -130,7 +131,7 @@ export class Godspiel extends GodComplex {
     const d = this.o.d, p = this.phase; this.gestellt = p;
     for (const [art, x, z] of WELLEN[p]) this._setze(art, X + x, Z + z, p);
     d.klang.warnung(3); if (p === 'subjekt') { d.klang.donner(true); d.spieler.beben = 1.2; }
-    d.anzeige.rede('Echo', SAETZE[p], 5);
+    sage(d, 'Echo', SAETZE[p], 5);
   }
   _tricks(dt) {
     const d = this.o.d, k = d.spieler.k;
@@ -148,7 +149,7 @@ export class Godspiel extends GodComplex {
 
   schritt(dt) {
     const o = this.o, d = o.d, k = d.spieler.k;
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) sage(d, 'Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
     // the door stands in the street once Echo has named it
     if (this.stufe && this.stufe !== 'tipp' && !o.bild.dinge.includes(this.tuer)) {
       const t = laborNetz(); t.position.set(TUER[0], o.boden(...TUER), TUER[1]); t.rotation.y = TUERDREH; this.tuer = o.bild._dazu(t, null, 'labor-tuer'); this.tuer.eigen = true;
@@ -166,7 +167,7 @@ export class Godspiel extends GodComplex {
     const besondere = this.feinde.filter((g) => g.versuch);
     R.ringe.forEach((m, i) => { const g = besondere[i]; m.visible = !!g; if (!g) return; m.material = R.farben[g.versuch]; m.position.set(g.k.x, BODEN + 0.04, g.k.z); m.scale.setScalar(Math.max(1, g.a.r * 1.8)); });
     // all machines of a chamber down: the next one starts by itself, the core and the way out are announced
-    if (lebend === 0 && this.besiegt(0)) { d.klang.geschafft(); if (!WELLEN[this.phase]) d.anzeige.rede('Echo', SAETZE[this.phase], 5); }
+    if (lebend === 0 && this.besiegt(0)) { d.klang.geschafft(); if (!WELLEN[this.phase]) sage(d, 'Echo', SAETZE[this.phase], 5); }
     if (!q) return;
     const fertig = this.halte(dt, k.x - X, k.z - Z, d.spiel.heldId);
     if (fertig) { d.funken(k.x, k.y + 1, k.z); d.klang.geschafft(); d.anzeige.hinweis(fertig === 'tank' ? 'The tank is dry. They stop healing' : 'Core copied', 3); }

@@ -2,6 +2,7 @@
 // train, the strongbox, the brake wheel, the stop at the station and the way out. Rules in gueterzug.js. The train runs on Line A
 // (hochbahn.js), which is closed to passengers meanwhile; the hero is carried like in any car (mitfahrt.js), the guards by mitnehmen().
 // It hangs in the first heist (raubzugspiel.js) like Heavy Metal.
+import { sage } from './raubsprache.js';
 import * as THREE from 'three';
 import { wagenNetz, kollision } from './gueterbild.js';
 import { gueterKlang } from './gueterklang.js';
@@ -62,13 +63,13 @@ export class Gueterspiel extends Gueterzug {
   tu(w) {
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Mint knows the timetable. Find Mint'); d.klang.marker(true); return; }
-    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Mint', HILFEN[x].satz, 4); this._weiter('Wait for the freight on the Station 9 platform'); return; }
+    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); sage(d, 'Mint', HILFEN[x].satz, 4); this._weiter('Wait for the freight on the Station 9 platform'); return; }
     if (was !== 'wahl') return;
     const q = this.entscheide(x); if (!q) return;
     o.schliesse(); o.raubzug._frei(); o.raubzug.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_fracht_${x}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    sage(d, 'Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
   _weiter(text) { this.o.raubzug._weiter(text); }
 
@@ -86,7 +87,7 @@ export class Gueterspiel extends Gueterzug {
     const s = d.spieler, k = s.k, w = this.wagen[EINSTIEG].k;
     k.x = w.x; k.z = w.z; k.y = w.y + DECK + 0.05; k.vy = 0; s.vx = s.vz = 0; s.augeY = k.y + s.auge; s.gier = Math.atan2(-Math.cos(w.a), -Math.sin(w.a));
     d.spiel.unterwegs.mitfahrt.auf = w;
-    this.ton = gueterKlang(d.klang); this.ton.horn(); d.anzeige.rede('Mint', 'You are on. Walk forward, wagon by wagon. Do not fall off!', 4.5);
+    this.ton = gueterKlang(d.klang); this.ton.horn(); sage(d, 'Mint', 'You are on. Walk forward, wagon by wagon. Do not fall off!', 4.5);
   }
   _stelle(dt) {
     const a = {}, b = {};
@@ -132,7 +133,7 @@ export class Gueterspiel extends Gueterzug {
 
   schritt(dt) {
     const o = this.o, d = o.d, k = d.spieler.k;
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) sage(d, 'Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
     if (!this.wagen) return;
     const weit = Math.min(...this.wagen.map((q) => Math.hypot(k.x - q.k.x, k.z - q.k.z)));
     if (this.stufe === 'flucht') {
@@ -162,17 +163,17 @@ export class Gueterspiel extends Gueterzug {
       // a wagon's guards come up when the hero reaches the one behind it
       for (const i of Object.keys(WACHEN).map(Number)) if (!this.wagen[i].wache && auf >= 0 && auf <= i + 1) this._wache(i);
       const offen = Object.keys(WACHEN).filter((i) => !this.wagen[i].wache).length;
-      if (this.frei(this._lebend(), offen)) { d.anzeige.rede('Mint', 'Wagons are clear. The strongbox is the next one up. Open it.', 4); d.klang.geschafft(); }
+      if (this.frei(this._lebend(), offen)) { sage(d, 'Mint', 'Wagons are clear. The strongbox is the next one up. Open it.', 4); d.klang.geschafft(); }
     } else if (q) {
       const w = this.wagen[q.wagen].k, da = auf === q.wagen;
       if (this.halte(dt, da ? w.u(k) : null, da ? w.v(k) : null, d.spiel.heldId)) {
         d.funken(k.x, k.y + 1, k.z); d.klang.geschafft(); d.spieler.beben = 0.8; if (this.stufe === 'bremse') this.ton.auf(); else { this.ton.zu(); this.ton.horn(lok); }
-        if (this.stufe === 'bremse') { d.anzeige.rede('Mint', 'Got it. Now stop the thing: the brake wheel is on the back of the engine. Drones incoming!', 4.5); this._drohnen(3); } else { d.anzeige.rede('Mint', 'Brakes are on. It will roll into Station 9. Hold tight.', 4.5); if (this._rest() > ANROLLEN + 5) o._blende(() => this._heran()); }
+        if (this.stufe === 'bremse') { sage(d, 'Mint', 'Got it. Now stop the thing: the brake wheel is on the back of the engine. Drones incoming!', 4.5); this._drohnen(3); } else { sage(d, 'Mint', 'Brakes are on. It will roll into Station 9. Hold tight.', 4.5); if (this._rest() > ANROLLEN + 5) o._blende(() => this._heran()); }
       } else if (this.halten > 0) { this.ton.arbeit(dt, q === BREMSE); const rad = this.wagen[q.wagen].netz.userData.rad; rad.rotation.x += dt * (q === BREMSE ? 4 : 1.5); if (Math.random() < dt * 12) d.funken(k.x, k.y + 0.4, k.z); d.anzeige.hinweis(`${q.was} · ${Math.ceil(this.dauer(d.spiel.heldId) - this.halten)}`, 0.3); }
       else if ((this.sagUhr = (this.sagUhr || 0) - dt) <= 0) { this.sagUhr = 7; d.anzeige.hinweis(`${q.was}: stand at the glowing mark`, 2.5); }
     } else if (halt && this._rest() < 0.1 && this.angekommen()) {
       this.ton.steht(nahe); o.alarm.tat(ALARM[3].ab + 6);
-      d.anzeige.rede('Mint', 'Station 9. AEGIS saw the whole thing. Get off and lose them!', 4.5);
+      sage(d, 'Mint', 'Station 9. AEGIS saw the whole thing. Get off and lose them!', 4.5);
     }
   }
 }

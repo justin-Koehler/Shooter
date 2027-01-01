@@ -52,6 +52,23 @@ const VOLT = {
   neonblitz: m('Neon bolt', 110, 0.6, 0.06, 0.95, NEON, 'wand'), lichtleiste: m('Backlight bar', 60, 1.4, 0.08, 0.12, NEON, 'wand'), lichterkette: m('String lights', 30, 1.6, 0.08, 0.35, ['#ffd86a', '#ff8ab0', '#8ae0f0', '#fff4dc'], 'wand'),
 };
 for (const [id, q] of Object.entries(VOLT)) KATALOG[id] = { ...q, laden: 'volt' };
+// What shines (Justin, 31.12., Living Spaces): [x, y, z of the light in the piece's frame, strength, colour; without one, the piece's own]
+const WARM = '#ffc47a';
+for (const [id, l] of Object.entries({
+  stehlampe: [0, 1.44, 0, 1.2, WARM], tischlampe: [0, 0.33, 0, 0.7, WARM], bogenlampe: [0.5, 1.47, 0, 1.4, WARM], kugellampe: [0, 0.23, 0, 0.8], feuerschale: [0, 0.55, 0, 1.0, '#ff8a2a'],
+  stativlampe: [0, 1.58, 0.15, 1.4, '#ffe2a8'], lichtsaeule: [0, 0.9, 0, 1.1], lavalampe: [0, 0.25, 0.08, 0.6], schreiblampe: [0.1, 0.32, 0, 0.7, WARM],
+  neonblitz: [0, 0.48, 0.15, 0.9], lichtleiste: [0, 0.06, 0.12, 0.8], lichterkette: [0, 0.15, 0.15, 0.7],
+})) KATALOG[id].licht = l;
+// the light sources of the placed pieces of one flat (frame of the flat): where, and colour times strength
+export function lichter(liste) {
+  const aus = [];
+  for (const p of liste) {
+    const q = KATALOG[p.id]; if (!q?.licht) continue;
+    const [dx, dy, dz, k, farbe = q.farben[p.f % q.farben.length]] = q.licht, c = Math.cos(p.g), s = Math.sin(p.g), v = parseInt(farbe.slice(1), 16);
+    aus.push({ x: p.x + c * dx + s * dz, y: p.y + dy, z: p.z - s * dx + c * dz, farbe: [(v >> 16) / 255 * k, (v >> 8 & 255) / 255 * k, (v & 255) / 255 * k] });
+  }
+  return aus;
+}
 export const LAGER = 200;   // pieces one can own, placed and stored
 export const HOECHSTENS = 30;   // pieces per flat
 export const DREH = Math.PI / 12, RASTER = 0.25;

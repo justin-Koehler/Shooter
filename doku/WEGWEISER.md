@@ -89,7 +89,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, The Canvas = `loft`, Meridian Heights = `penthouse`) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js`; Engine House 09: `stadt_enginehouse.js` | `gameplay/GAMEPLAY.md` |
-| Wohnungen selbst einrichten (X; Katalog, Stellregeln, Rückgängig) | `quelle/moebel.js` (Daten, Regeln), `einrichten.js` (Steuerung), `moebelbild.js`; Tasten `BAU` in `eingabe.js` | `gameplay/GAMEPLAY.md` |
+| Wohnungen selbst einrichten (X; Katalog, Stellregeln, Rückgängig) | `quelle/moebel.js` (Daten, Regeln), `einrichten.js` (Steuerung), `moebelbild.js`; Tasten `BAU` in `eingabe.js`; Lampenlicht: `licht` in `moebel.js`, Schleife in `raumlicht.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen renovieren (Arbeiten, Preise, Funde; Wände und Böden malt `raumlicht.js` über `RENO`) | `quelle/renovieren.js`, `renovierbild.js`, Seite in `einrichten.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
@@ -122,6 +122,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen), `erste_sammelpunkt.js` (zwei Verletzte zur Wache); Dauer: `node werkzeuge/dauer.mjs` | `vorgaben/erste-20-minuten.md` |
+| Feuerwache 9 nach Seven Seconds (Abschnitt 18) | `quelle/wache_danach.js`, `wache_danachbild.js` | `vorgaben/erste-20-minuten.md` (Abschnitt 18) |
 | Engine 9 (steht in der Wache, fährt in First Response zum Brand) | `quelle/engine9.js`, Weg `engine9weg.js`, Modell `brooklynloeschzug.js` | |
 | Stadtleben auf dem Weg zum ersten Einsatz (Rauch, Radlerin, Hund, Kinder, Arbeiter) | `quelle/erste_strasse.js`, Personen aus `nach_dem_riss.js` `vorher` | `vorgaben/erste-20-minuten.md` (Abschnitt 06) |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
@@ -133,6 +134,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |
 | Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js` | `sound-und-musik.md` |
 | Stimmen, Erzähler | `quelle/stimme.js`, `werkzeuge/stimmen.py` | `erzaehler.md` |
+| Figurenstimmen (Qwen); gesprochene Raubzug-Sätze mit `sage(d, Name, …)` | `werkzeuge/figuren_stimmen.py`, `figuren_liste.mjs`, `quelle/raubsprache.js` | `sound-und-musik.md` |
 
 ## Werkzeuge und Ablage
 | Bereich | Hier anfangen | Gilt |

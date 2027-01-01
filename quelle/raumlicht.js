@@ -15,6 +15,8 @@ import { REVIER_LICHT } from './raumlicht_revier.js';
 import { BANK_GLSL } from './raumlicht_bank.js';
 import { STUDIO_RAUM } from './raumlicht_studio.js';
 
+export const EIGENE_LAMPEN = 8;   // placed lamps that light at once (world places, colour times strength)
+
 // The Basement: worn boards, old brick with what is left of the plaster, joists overhead
 const ANSTRICH_KELLER = (r) => ({
   boden: BODEN_DIELEN(r, [13.75, -1.0], [10.6, -3.4]) + `
@@ -48,7 +50,7 @@ const ANSTRICH_ENGINE = (boden) => (r) => ({
       else c *= 0.8 + 0.2 * rrausch( q * 3.0 ) - 0.4 * smoothstep( 0.5, 0.74, rrausch( q * vec2( 1.6, 0.5 ) + 5.0 ) );`,   // damp streaks
 });
 const engine = (y, decke, moebel, lampen, fenster, boden) => ({
-  h: { y, S: [E.s] }, decke, anstrich: ANSTRICH_ENGINE(boden), extra: `licht *= 0.75 + 0.4 * uRenoE.z;`, x: [E.raum[0] - 0.01, E.raum[1] + 0.01], z: [E.raum[2] - 0.01, E.raum[3] + 0.01], staub: 0.04,
+  h: { y, S: [E.s], heim: true }, decke, anstrich: ANSTRICH_ENGINE(boden), extra: `licht *= 0.75 + 0.4 * uRenoE.z;`, x: [E.raum[0] - 0.01, E.raum[1] + 0.01], z: [E.raum[2] - 0.01, E.raum[3] + 0.01], staub: 0.04,
   schatten: [[0.11, 0.11, 0.19], [0.3, 0.3, 0.38]], himmel: [[0.03, 0.05, 0.1], [0.36, 0.4, 0.46]], sonne: [1.8, 1.25, 0.65],
   lampen, fenster, moebel: Object.values(moebel),
 });
@@ -269,7 +271,7 @@ export const RAEUME = [STUDIO_RAUM, {
   fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.45, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
   moebel: [...R.regale, R.theke, R.bank, R.wuehl, R.tvs, R.schraenke, R.hinten, R.verboten, R.automat],
 }, {   // Myrtle Apartment: morning sun through the big windows, warm lamps, the neon of the shops across on the ceiling at night
-  h: { y: Y.boden, S: [Y.s] }, decke: Y.decke, anstrich: ANSTRICH_MYRTLE, x: [Y.raum[0] - 0.01, Y.raum[1] + 0.01], z: [Y.raum[2] - 0.01, Y.raum[3] + 0.01], staub: 0.04,
+  h: { y: Y.boden, S: [Y.s], heim: true }, decke: Y.decke, anstrich: ANSTRICH_MYRTLE, x: [Y.raum[0] - 0.01, Y.raum[1] + 0.01], z: [Y.raum[2] - 0.01, Y.raum[3] + 0.01], staub: 0.04,
   lampen: [[5.1, 1.6, -2.3, [1.0, 0.64, 0.32], 1.2], [3.35, 1.1, -6.0, [1.0, 0.62, 0.34], 0.8], [7.25, 2.5, -3.55, [1.0, 0.72, 0.42], 1.2, 0.3], [8.6, 2.3, -5.4, [1.0, 0.8, 0.55], 0.9, 0.35]],
   schatten: [[0.13, 0.11, 0.19], [0.34, 0.3, 0.38]], himmel: [[0.03, 0.05, 0.11], [0.42, 0.42, 0.46]], sonne: [2.0, 1.35, 0.66],
   fenster: Y.luken.vorn.map(([a, b, u, o]) => [a + Y.raum[0], b + Y.raum[0], u, o]), moebel: Object.values(Y.moebel),
@@ -277,7 +279,7 @@ export const RAEUME = [STUDIO_RAUM, {
     if ( n.y < -0.5 ) { float nacht = 1.0 - tag, an = step( 0.3, fract( uUhr * 0.21 ) ), weit = smoothstep( -4.0, -0.6, p.z );   // the signs across the street
       licht += nacht * weit * ( vec3( 1.0, 0.2, 0.55 ) * smoothstep( 0.9, 0.0, abs( p.x - 4.0 + p.z * 0.4 ) ) * ( 0.25 + 0.45 * an ) + vec3( 0.15, 0.85, 0.9 ) * smoothstep( 0.7, 0.0, abs( p.x - 8.0 - p.z * 0.3 ) ) * ( 0.7 - 0.45 * an ) ); }`,
 }, {   // The Basement: dim, warm by the sofa, a tube that will not make up its mind, headlights wandering over the ceiling
-  h: { y: K.boden, S: [K.s] }, decke: K.decke, anstrich: ANSTRICH_KELLER, x: [K.raum[0] - 0.01, K.raum[1] + 0.01], z: [K.raum[2] - 0.01, K.raum[3] + 0.01], staub: 0.03,
+  h: { y: K.boden, S: [K.s], heim: true }, decke: K.decke, anstrich: ANSTRICH_KELLER, x: [K.raum[0] - 0.01, K.raum[1] + 0.01], z: [K.raum[2] - 0.01, K.raum[3] + 0.01], staub: 0.03,
   lampen: [[12.75, 1.45, -4.55, [1.0, 0.62, 0.3], 1.3], [9.05, 1.15, -4.7, [1.0, 0.66, 0.36], 0.7], [13.4, 1.75, -4.55, [1.0, 0.78, 0.5], 0.9], [13.8, 2.25, -2.6, [0.85, 0.9, 1.0], 0.7], [9.2, 1.6, -1.3, [1.0, 0.7, 0.4], 0.8, 0.45]],
   schatten: [[0.11, 0.09, 0.14], [0.22, 0.2, 0.24]], himmel: [[0.03, 0.04, 0.09], [0.3, 0.3, 0.32]], sonne: [1.8, 1.2, 0.6],
   fenster: K.fenster, moebel: Object.values(K.moebel),
@@ -339,6 +341,8 @@ function raum(r, i) {
     float nl = dot( n, L ); if ( nl > 0.0 && sonne > 0.0 ) { vec3 q = p + n * 0.015; float s = fenster${i}( q, L ); if ( s > 0.001 ) licht += ${v3(r.sonne)} * s * moebel${i}( q, L ) * ( 0.35 + 0.65 * nl ) * sonne; }
     vec3 spitze = vec3( 0.0 );
     ${r.lampen.map(([x, y, zz, f, k, eng]) => `{ vec3 w = ${v3([x, y - 0.12, zz])} - p; float e = dot( w, w ); w *= inversesqrt( e + 1e-4 ); vec3 li = ${v3(f)} * ( ${z(k)} / ( 1.0 + e * 0.85 ) ) * ${eng ? `smoothstep( ${z(eng)}, ${z(eng + 0.12)}, w.y )` : '( 0.18 + 0.82 * smoothstep( -0.25, 0.55, w.y ) )'}; licht += li * ( 0.3 + 0.7 * max( dot( n, w ), 0.0 ) ) * ( 1.15 - 0.3 * tag ); spitze += li * pow( max( dot( n, normalize( w + v ) ), 0.0 ), 40.0 ); }`).join('\n    ')}
+    ${r.h?.heim ? `for ( int i = 0; i < ${EIGENE_LAMPEN}; i++ ) { if ( i >= uLampen ) break; vec3 o = uLampOrt[ i ]; if ( o.y < ${z(h.y - 0.05)} || o.y > ${z(h.y + DECKE)} ) continue;   // lamps one has put up (einrichten.js), not through the floor
+      vec3 w = o - wp; float e = dot( w, w ); licht += uLampFarbe[ i ] / ( 1.0 + e * 0.7 ) * ( 0.3 + 0.7 * max( dot( wn, w * inversesqrt( e + 1e-4 ) ), 0.0 ) ) * ( 1.15 - 0.3 * tag ); }` : ''}
     ${r.extra || ''}
     ${r.kalt ? `{ vec3 w = vec3( clamp( p.x, ${z(r.kalt[0])}, ${z(r.kalt[1])} ), clamp( p.y, 0.3, 1.9 ), ${z(r.kalt[2])} ) - p; float e = dot( w, w ); vec3 li = vec3( 0.16, 0.75, 0.78 ) * 1.1 / ( 1.0 + e * 1.7 ); licht += li * ( p.z > ${z(r.kalt[2] - 0.02)} ? 0.35 + 0.65 * max( dot( n, w * inversesqrt( e + 1e-4 ) ), 0.0 ) : 0.9 ); }` : ''}
     // corners and feet of things
@@ -354,6 +358,7 @@ function raum(r, i) {
 }
 export const RAUMFARBE = `
   uniform float uRegen, uUhr; uniform vec3 uRenoK, uRenoE;
+  uniform int uLampen; uniform vec3 uLampOrt[ ${EIGENE_LAMPEN} ], uLampFarbe[ ${EIGENE_LAMPEN} ];
   float rzahl( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
   float rrausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rzahl( i ), rzahl( i + vec2( 1, 0 ) ), f.x ), mix( rzahl( i + vec2( 0, 1 ) ), rzahl( i + vec2( 1, 1 ) ), f.x ), f.y ); }
   ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}${REVIER_LICHT}
@@ -363,7 +368,8 @@ export const RAUMFARBE = `
 `;
 // walls, floor, light of the two run-down flats: 1 where renovated (renovierbild.js)
 export const RENO = { keller: { value: [0, 0, 0] }, engine: { value: [0, 0, 0] } };
-export const raumUniforms = (sh) => { sh.uniforms.uRenoK = RENO.keller; sh.uniforms.uRenoE = RENO.engine; sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uUhr = GM.uZeit; };
+export const LAMPEN_EIGEN = { n: { value: 0 }, ort: { value: new Float32Array(EIGENE_LAMPEN * 3) }, farbe: { value: new Float32Array(EIGENE_LAMPEN * 3) } };
+export const raumUniforms = (sh) => { sh.uniforms.uLampen = LAMPEN_EIGEN.n; sh.uniforms.uLampOrt = LAMPEN_EIGEN.ort; sh.uniforms.uLampFarbe = LAMPEN_EIGEN.farbe; sh.uniforms.uRenoK = RENO.keller; sh.uniforms.uRenoE = RENO.engine; sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uUhr = GM.uZeit; };
 // a textured material (signs, labels) under the same light: stands in the room like painted enamel
 export function raumStoff(m) {
   m.onBeforeCompile = (sh) => {

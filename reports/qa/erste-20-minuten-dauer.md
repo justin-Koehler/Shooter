@@ -19,4 +19,6 @@ Gerechnet mit `node werkzeuge/dauer.mjs`, **nicht von einem Menschen gestoppt**.
 
 Die Zeile 12 enthält den Rückweg zur Mutter. Am unsichersten sind die Kämpfe.
 
+In Zeile 13 zählt die veränderte Wache (Abschnitt 18) nicht mit: sie ist nach Justins Abschnitt 13 freiwillig.
+
 Am größten bleibt die Lücke in Abschnitt 06. Alles, was der Text dort verlangt, ist gebaut; mehr Länge käme nur aus Strecken.
