@@ -93,7 +93,7 @@ export class Alarm {
     if (!this.stufe) return this.hitze > 0 ? 'COOLDOWN' : 'IDLE';
     if (!this.gesehen && this.stufe === 1) return 'INVESTIGATING';
     if (!this.gesehen) return this.kuehlt ? 'COOLDOWN' : 'SEARCHING';
-    return ['SUSPICIOUS', 'PURSUIT', 'CONTAINMENT', 'LOCKDOWN', 'LOCKDOWN'][this.stufe - 1];
+    return ['SUSPICIOUS', 'PURSUIT', 'CONTAINMENT', 'LOCKDOWN', 'LOCKDOWN', 'LOCKDOWN'][this.stufe - 1];
   }
   // something looked odd nearby: up to Suspicion, never beyond it
   verdacht() { this.hitze = Math.max(this.hitze, ALARM[1].ab + 4); this.ruhig = 0; }

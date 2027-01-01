@@ -5,7 +5,7 @@ import { STRASSEN } from './stadtplan.js';
 
 export const EINSATZ = {
   // per wanted level: how many posts, how far from where you were last seen, who mans one, whether the road is closed
-  sperre: { 4: { zahl: 2, weit: 78, arten: ['bulwark', 'trooper'], zu: false }, 5: { zahl: 3, weit: 80, arten: ['bulwark', 'marksman'], zu: true } },
+  sperre: { 4: { zahl: 2, weit: 78, arten: ['bulwark', 'trooper'], zu: false }, 5: { zahl: 3, weit: 80, arten: ['bulwark', 'marksman'], zu: true }, 6: { zahl: 5, weit: 85, arten: ['bulwark', 'marksman'], zu: true } },
   nah: 35, fern: 75,   // m: a post never appears nearer than nah, and not in view within fern
   weg: 120,            // m from the last known spot: a post this far behind is given up
   pause: 40,           // s until a post you have shot down is manned again

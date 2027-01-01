@@ -6,6 +6,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 - **Werkstattladen IRONWORKS** (Justin, Living Spaces, 1.1.): an der Orange Street, wo die Boulangerie Amélie war, gibt es eine begehbare Schmiede mit zwölf Werkbänken und Industriestücken, die ins Lager geliefert und daheim mit X aufgestellt werden.
 - **Engine 9 rückt aus** (1.1.): in First Response fährt das Löschfahrzeug mit Blaulicht aus der Wache, sobald Jonas seine Ausrüstung hat, und steht dann quer vor dem Unfall. Es bleibt dort, bis der Himmel gerissen ist, sonst steht es in seiner Halle. Auf Niedrig und Kartoffel hat es weniger Kleinteile.
+- **Helios-Protokoll und Überwachungskameras** (1.1.): neue höchste Fahndungsstufe mit Warden, schwarzen Bildschirmen, Suchscheinwerfern, Durchsage und Sperren. Acht Kameras an Kreuzungen melden den Gesuchten und sind abschießbar. Orte und Zahlen sind Vorschlag.
 - **Niedrig etwas leichter** (1.1.): ferne Ladeneinrichtungen und Baumkronen werden auf der Grafikstufe Niedrig gröber gezeichnet; andere Stufen unverändert.
 - **Raubzüge vertont** (1.1.): „The Last Withdrawal“, „Dead Freight“, „The Collector“, „Blackout“, „High Society“ und „God Complex“ sprechen jetzt. Neue Stimmen (Vorschlag) für Rook, Mint, Mr. Okafor, Rosalind, Mrs. Lind, Holm, Teo und Vale. Erzählende Untertitel und die Texte auf den Menüseiten bleiben stumm, außer den Fragen von Holm und Vale.
 - **Lampen erhellen die Wohnung** (1.1.): Aufgestellte Lampen machen Wände, Boden und Möbel um sich sichtbar heller, in ihrer Farbe. Stärken sind Vorschlag.
