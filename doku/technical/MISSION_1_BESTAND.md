@@ -66,7 +66,7 @@ Regeln für alle Pakete:
 
 ## Lesarten und offene Punkte
 
-- **Sprache:** Die Zeilen der Vorgabe sind deutsch, das Spiel ist durchgehend englisch. Vorschlag: englisch bleiben. Justin ist gefragt.
+- **Sprache:** Die Zeilen der Vorgabe sind deutsch, das Spiel ist durchgehend englisch. Justin hat am 01.01. entschieden: **englisch wie bisher**; seine Sätze werden übertragen.
 - **Jonas’ Kleidung:** Dunkelblau sind Hose und Shirt. Für die Jacke nennt die Vorgabe keine Farbe, sie bleibt also orange.
 - **„Ich hör gar nichts“** steht bei Jonas, gemeint ist vermutlich Ruiz.
 - **Materialkarten (2.3) und Budgets (17.3):** Das Spiel malt seine Oberflächen im Shader statt mit Texturkarten je Objekt, und die Dreiecksbudgets sind schon überschritten ([KNOWN_BUGS](../../tasks/KNOWN_BUGS.md)). Vorschlag: die Werte als Zielbild für den Shader nehmen, keine neue Texturkette.
