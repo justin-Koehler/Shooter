@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Sammlerstücke bei Pixel & Pappe** (Justin, Living Spaces, 1.1.): zwölf Stücke zum Aufstellen daheim, von der Sammlervitrine über den Automatenschrank „Paper Run“ bis zu Figuren von Funke, Ori und Chalk; gekauft an der Theke, ins Lager geliefert, mit X aufgestellt.
 - **Werkstattladen IRONWORKS** (Justin, Living Spaces, 1.1.): an der Orange Street, wo die Boulangerie Amélie war, gibt es eine begehbare Schmiede mit zwölf Werkbänken und Industriestücken, die ins Lager geliefert und daheim mit X aufgestellt werden.
 - **Engine 9 rückt aus** (1.1.): in First Response fährt das Löschfahrzeug mit Blaulicht aus der Wache, sobald Jonas seine Ausrüstung hat, und steht dann quer vor dem Unfall. Es bleibt dort, bis der Himmel gerissen ist, sonst steht es in seiner Halle. Auf Niedrig und Kartoffel hat es weniger Kleinteile.
 - **Die Stadt reagiert auf hohe Fahndung** (1.1.): Läden lassen die Rollläden herunter, Bewohner gehen in die Häuser, Line A fährt an Station 9 durch; nach der Fahndung kommt der Alltag zurück. Stufen und Zeiten sind Vorschlag.

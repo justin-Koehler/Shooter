@@ -106,7 +106,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
 | Leben im Lager unter Station 9 und im Plattenstudio (Bewohner, Ton; Dampf innen `Dunst.brodem`) | `quelle/stadt_unten_leben.js`, `stadt_unten_klang.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
-| Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
+| Pixel & Pappe innen (Licht in `raumlicht.js`); Sammlerfiguren auch fürs Zuhause: `pixelfiguren.js` | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
 | Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js`; Frau Aydins Einrichtung in `stadt_aydin_innen.js`; Redaktion: `stadt_pulse_innen.js`, Licht `raumlicht_pulse.js` | |
 | AEGIS-Propaganda (Plakate, Banner, Bildschirme, Durchsagen) | `quelle/stadt_propaganda.js`; Stimme: `werkzeuge/figuren_stimmen.py zeilen aegis` | `world/marken-und-waren.md` |

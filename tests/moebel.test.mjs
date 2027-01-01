@@ -71,6 +71,13 @@ test('IRONWORKS sells workshop fittings into storage too', () => {
   assert.equal(Object.values(KATALOG).filter((q) => q.laden === 'ironworks').length, 12);
 });
 
+test('Pixel & Pappe sells comics and collectibles into storage too', () => {
+  const s = leer(); s.bar = 100;
+  assert.ok(kaufeMoebel(s, 'spielestapel'));
+  assert.equal(s.bar, 100 - KATALOG.spielestapel.preis);
+  assert.equal(Object.values(KATALOG).filter((q) => q.laden === 'pixel').length, 12);
+});
+
 test('GREENHOUSE plants are bought into storage too', () => {
   const s = leer(); s.bar = 100;
   assert.ok(kaufeMoebel(s, 'kraeuter'));

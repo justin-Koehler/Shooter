@@ -96,6 +96,7 @@ export class Handel {
       if (id === 'greenhouse') innen += spalte('Plants and garden', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'volt') innen += spalte('Electronics and light', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'ironworks') innen += spalte('Workshop fittings', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
+      if (id === 'pixel') innen += spalte('Collectibles for your home', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'forma') innen += spalte('Designer furniture', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'restwert') {
         innen = spalte('Used furniture', '<p>At home, press X to place it.</p>' + M.join('')) + innen;
