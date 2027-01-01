@@ -5,7 +5,7 @@
 // Positions below are in metres of the build (werkzeuge/blender/leute_buerger.py, leute_story.py): z = height above ground,
 // u = arc length from the middle of the front.
 
-export const FIGUREN = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d', 'buerger_e', 'buerger_f', 'nora', 'aydin', 'mara', 'ben', 'kommissar', 'polizist', 'techniker', 'alvarez'];
+export const FIGUREN = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d', 'buerger_e', 'buerger_f', 'nora', 'aydin', 'mara', 'ben', 'kommissar', 'polizist', 'techniker', 'alvarez', 'gala_holm', 'gala_teo', 'gala_vale', 'gala_herr', 'gala_dame', 'gala_lady'];
 export const BREITE = 1024, ZEILE = 192;
 // part: column in the atlas [px from, px wide], radius of the limb (m), node-local height [from, to], build height of the node's origin
 export const TEILE = {
@@ -13,7 +13,7 @@ export const TEILE = {
   arm: { x: 512, w: 256, r: 0.055, y: [-0.68, 0.08], z0: 1.39 },
   bein: { x: 768, w: 256, r: 0.078, y: [-0.96, 0.08], z0: 0.92 },
 };
-const GROESSE = { buerger_a: 1.80, buerger_b: 1.70, buerger_c: 1.88, buerger_d: 1.62, buerger_e: 1.64, buerger_f: 1.74, nora: 1.70, aydin: 1.62, mara: 1.64, ben: 1.80, kommissar: 1.80, polizist: 1.82, techniker: 1.74, alvarez: 1.62 };
+const GROESSE = { buerger_a: 1.80, buerger_b: 1.70, buerger_c: 1.88, buerger_d: 1.62, buerger_e: 1.64, buerger_f: 1.74, nora: 1.70, aydin: 1.62, mara: 1.64, ben: 1.80, kommissar: 1.80, polizist: 1.82, techniker: 1.74, alvarez: 1.62, gala_holm: 1.62, gala_teo: 1.80, gala_vale: 1.80, gala_herr: 1.80, gala_dame: 1.70, gala_lady: 1.62 };
 
 const DUNKEL = [0.56, 0.52, 0.66], HELL = [1.34, 1.29, 1.18];     // shadows lean violet, lights lean warm
 const klemm = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -203,6 +203,20 @@ const KLEID = {
       M.ton(-0.6, 0.6, 1.38, 1.47, HELL, 0.2); }],
     arm: ['leinen', (M) => { aermel(M); M.ton(-0.07, 0.07, 1.05, 1.19, HELL, 0.45); M.tasche(0.17, 1.09, 0.10, 0.12, false); }], bein: ['denim', (M) => { hose(M, 'denim', { nieten: true }); schuh(M); }] },
 };
+// evening dress (gala.glb): satin with long falls, dinner jackets with a pressed trouser stripe
+function robe(M, unten) {
+  for (const [x, dx] of [[-0.16, -0.03], [-0.09, 0.012], [-0.02, -0.01], [0.05, 0.015], [0.12, 0.028], [0.18, 0.04]]) M.falte([[x + dx, unten + 0.03], [x + dx * 0.4, (unten + 0.88) / 2], [x * 0.7, 0.87]], 0.02, 0.62);
+  M.naht([[-M.umfang / 2, unten + 0.035], [M.umfang / 2, unten + 0.035]], { stich: false, s: 0.5 });
+}
+const mieder = (M) => { rumpfGrund(M, 0.82); for (const s of [-1, 1]) { M.naht([[s * 0.07, 0.86], [s * 0.05, 1.10], [s * 0.11, 1.34]], { stich: false, s: 0.6 }); M.falte([[s * 0.02, 1.08], [s * 0.10, 1.13], [s * 0.20, 1.12]], 0.013, 0.5); M.falte([[s * 0.03, 1.02], [s * 0.12, 1.06]], 0.011, 0.45); } };
+const smoking = (M) => { rumpfGrund(M, 0.79); for (const s of [-1, 1]) { M.naht([[s * 0.10, 0.88], [s * 0.20, 0.89]], { stich: false }); M.naht([[s * 0.07, 0.80], [s * 0.012, 0.93], [s * 0.012, 1.10]], { stich: false, s: 0.6 }); } };
+const buegelfalte = (M) => { const h = M.umfang / 2; M.strich([[h * 0.5, 0.14], [h * 0.5, 0.88]], 0.009, HELL, 0.9); M.strich([[-h * 0.5, 0.14], [-h * 0.5, 0.88]], 0.009, HELL, 0.9); hose(M, 'stoff'); schuh(M); };
+const ABEND = {
+  herr: { rumpf: ['glatt', smoking], arm: ['glatt', (M) => aermel(M)], bein: ['wolle', buegelfalte] },
+  kleid: (unten) => ({ rumpf: ['glatt', mieder], arm: ['glatt', (M) => M.falte([[-0.05, 1.12], [0.05, 1.125]], 0.01, 0.35)], bein: ['glatt', (M) => robe(M, unten)] }),
+};
+KLEID.gala_teo = KLEID.gala_vale = KLEID.gala_herr = ABEND.herr;
+KLEID.gala_holm = ABEND.kleid(0.04); KLEID.gala_dame = ABEND.kleid(0.04); KLEID.gala_lady = ABEND.kleid(0.10);
 const SONST = {   // the police, Hartmann, Oskar: seams and folds, their own parts are modelled
   rumpf: ['leinen', (M) => { rumpfGrund(M); M.naht([[0.014, 0.82], [0.014, 1.44]]); }],
   arm: ['leinen', (M) => aermel(M)], bein: ['leinen', (M) => { hose(M, 'stoff'); schuh(M); }],
