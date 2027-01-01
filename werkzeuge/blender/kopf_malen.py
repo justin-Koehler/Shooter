@@ -83,8 +83,9 @@ def _kappe(mitte, blick, W, n2, R):
     I = np.arange(w.size).reshape(w.shape); J = np.roll(I, -1, 1); return V, np.stack([I[:-1], I[1:], J[1:], J[:-1]], -1).reshape(-1, 4), w.ravel(), b.ravel()
 
 
-def auge(V, F, mitte, r, toene, blick=(0, -1, -.1), iris=.44, pupille=.17, wimpern=.26, saat=1, licht=(-.36, .30)):
+def auge(V, F, mitte, r, toene, blick=(0, -1, -.1), iris=.44, pupille=.17, wimpern=.26, saat=1, licht=(-.36, .30), mit_iris=True):
     """Ein Auge in der Lidspalte von (V, F). toene = dict(weiss, rand, tief, mitte, hell, kranz, wimper, rosa). licht = Ort des gemalten Lichtpunkts in Irisradien.
+    mit_iris=False: nur Augenweiß mit Lidschatten, für das Spiel (dort zeichnet der Shader die Iris).
     Liefert Teile: Augapfel mit vertiefter Iris, gewölbte Hornhaut, Tränenlinie, Tränenkarunkel, Wimpernkranz."""
     t = {k: hexf(v) for k, v in toene.items()}; s = np.sign(mitte[0]); rand = lidrand(V, F, mitte, r); n = len(rand); z = np.random.default_rng(saat)
     oben, unten = rand[:n // 2 + 1], np.r_[rand[n // 2:], rand[:1]]
@@ -99,7 +100,7 @@ def auge(V, F, mitte, r, toene, blick=(0, -1, -.1), iris=.44, pupille=.17, wimpe
     I = mix(np.broadcast_to(t['mitte'], P.shape), t['hell'], stufe(.25, -.95, hoch) * .85); I = mix(I, t['tief'], stufe(.0, .9, hoch) * .75)
     I = mix(I, t['hell'], stufe(.05, .6, st) * .55 * stufe(1, .5, u)); I = mix(I, t['tief'], stufe(.0, .6, -st2) * .5); I = mix(I, t['kranz'], stufe(.42 + .16 * st, .05, u) * .6)
     I = mix(I, t['rand'], stufe(.70 + .08 * st2, .95, u) * .92); I = mix(I, hexf('0d0a0b'), stufe(pupille + .012, pupille - .012, w))
-    C = mix(C, I, stufe(iris + .025, iris - .02, w)); vorn = P[:, 1] < mitte[1]
+    C = mix(C, I, stufe(iris + .025, iris - .02, w) * mit_iris); vorn = P[:, 1] < mitte[1]
     # Schatten des Oberlids, am Lidrand fest
     o = np.argsort(oben[:, 0]); zo = np.interp(P[:, 0], oben[o, 0], oben[o, 2]); sch = stufe(.62, .0, zo - P[:, 2]) * vorn; C = C * (1 - sch[:, None] * A(.60, .64, .60))
     o = np.argsort(unten[:, 0]); zu = np.interp(P[:, 0], unten[o, 0], unten[o, 2]); C = mix(C, C * A(.80, .66, .62), stufe(.14, .0, P[:, 2] - zu) * vorn)

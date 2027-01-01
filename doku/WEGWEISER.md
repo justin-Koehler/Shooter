@@ -144,7 +144,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Blender-Modelle | `werkzeuge/blender/`, `werkzeuge/figuren/`, `modellierung/` | `modelle.md` |
 | Fahndungsdrohne | `quelle/drohne.js`, `werkzeuge/blender/fahndungsdrohne.py` | `art/gemalter-stil.md` |
-| Neue Heldenköpfe: gemeinsames Grundnetz und ein Rezept je Figur, Funke (bemalt), Chalk und Ori als graue Skulptur, nicht im Spiel | `werkzeuge/blender/kopf_funke.py`, `kopf_chalk.py`, `kopf_ori.py`, `kopf_basis.py`; Haar, Bart, Brauen: `kopf_funke_haar.py`, `kopf_ori_haar.py`, `kopf_haar.py`; Haut, Augen, Haarfarbe: `kopf_funke_farbe.py`, `kopf_malen.py` | `tasks/TASKS.md` |
+| Neue Heldenköpfe: gemeinsames Grundnetz und ein Rezept je Figur, Funke im Spiel, Chalk und Ori noch nicht | `werkzeuge/blender/kopf_funke.py`, `kopf_chalk.py`, `kopf_ori.py`, `kopf_basis.py`; Haar, Bart, Brauen: `kopf_funke_haar.py`, `kopf_ori_haar.py`, `kopf_haar.py`; Haut, Augen, Haarfarbe: `kopf_funke_farbe.py`, `kopf_malen.py`; ins Spiel: `kopf_funke_spiel.py`, `kopf_spiel.py`; Shader, Blinzeln, Blick: `quelle/heldenkopf.js` | `art/gemalter-stil.md` |
 | Gemalter Figurenstil | `werkzeuge/blender/stil_figur.py`, `werkzeuge/blender/funke_grau_farbe.py` | `art/gemalter-stil.md` |
 | Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
 | Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |

@@ -165,6 +165,22 @@ ShaderChunk.opaque_fragment = `
 		// rim: only where a form turns away, warm towards the light, cool in the shade
 		float mR = smoothstep( 0.3, 0.75, pow( 1.0 - saturate( dot( mN, mV ) ), 3.5 ) ) * smoothstep( 0.25, 1.2, length( fwidth( mN ) ) * 90.0 ), mG = mW * smoothstep( -0.35, 0.4, dot( mN, mL ) );
 		mC += mix( ${v3([0.13, 0.3, 0.42], [0.18, 0.24, 0.46])}, vec3( 1.0, 0.48, 0.22 ), mG ) * mR * float( COMIC_RAND ) * ( 0.45 + 0.9 * mG );
+		#ifdef COMIC_KOPF   // PantheonStylizedSkinMaterial (heldenkopf.js; Justin, 1 Jan, 11:18, chapter 7): soft steps, light that wraps round the form and glows red where it ends, shade in the skin's own colour
+		{
+			float kN = dot( mN, mL ), kX = clamp( ( kN + 0.28 ) / 1.28, 0.0, 1.0 ) * mix( 0.5, 1.0, mW ), kS = mix( smoothstep( 0.0, 1.0, kX ), ( cMeister( kX ) - 0.32 ) / 0.68, 0.45 );
+			mF *= pow( max( mF, 0.001 ), vec3( 0.2 ) );   // the picture's tone curve pales skin: a little deeper here
+			mC = mF * mix( ${v3([0.32, 0.29, 0.34], [0.34, 0.27, 0.35])}, vec3( 1.06, 0.97, 0.86 ) * mTon, kS );
+			#ifdef COMIC_STRANG   // combed hair: a broad soft shine, broken by the grooves
+				mC += ( vec3( 0.5, 0.3, 0.16 ) * 0.12 + mF * 0.8 ) * pow( max( dot( mN, normalize( mL + mV ) ), 0.0 ), 14.0 ) * mix( 0.15, 0.6, mW );
+			#else
+				mC += mF * vec3( 0.15, 0.025, 0.0 ) * exp( - pow( ( kN - 0.05 ) / 0.3, 2.0 ) ) * mix( 0.35, 1.0, mW );
+			#endif
+			mC += ${v3([0.16, 0.26, 0.38], [0.18, 0.23, 0.42])} * ( 1.0 - kS ) * ( 0.03 + 0.05 * ( vec4( mN, 0.0 ) * viewMatrix ).y ) * ( 0.4 + mHell );   // cool sky in the shade, only a breath
+			float kG = pow( max( dot( mN, normalize( mL + mV ) ), 0.0 ), exp2( mix( 8.0, 2.5, mRau ) ) );
+			mC += vec3( 1.0, 0.88, 0.72 ) * smoothstep( 0.35, 0.85, kG ) * 0.2 * smoothstep( 0.72, 0.3, mRau ) * mW * ( 0.3 + 0.7 * mF );
+			mC += mix( ${v3([0.13, 0.3, 0.42], [0.18, 0.24, 0.46])}, vec3( 1.0, 0.48, 0.22 ), mG ) * mR * 0.12 * ( 0.45 + 0.9 * mG );
+		}
+		#endif
 		#if ! defined( COMIC_SPAR ) && ! defined( COMIC_GEMALT )   // dots in the shade, on the figure itself; 7 px apart at 1080 lines, the grid doubles with the distance
 		if ( uComic.z > 0.0 && cWeit < 14.0 ) {
 			vec3 mA = abs( vCNorm ); vec2 mP = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * ( mA.y > max( mA.x, mA.z ) ? vCOrt.xz : ( mA.x > mA.z ? vCOrt.zy : vCOrt.xy ) );
@@ -215,7 +231,11 @@ ShaderChunk.opaque_fragment = `
 	#endif
 	// violet light of the rift: it fills the shadows on everything that faces it
 	float cR = saturate( dot( geometryNormal, uRissLicht.xyz ) * 0.85 + 0.15 );
-	cEigen += uRissLicht.w * cAn * cR * cR * ( 0.12 + 0.88 * cSchatten ) * ${v3([0.26, 0.13, 0.46], [0.46, 0.16, 1.0])} * ( 0.12 + diffuseColor.rgb * 0.8 );
+	cEigen += uRissLicht.w * cAn * cR * cR * ( 0.12 + 0.88 * cSchatten ) * ${v3([0.26, 0.13, 0.46], [0.46, 0.16, 1.0])} * ( 0.12 + diffuseColor.rgb * 0.8 )
+	#ifdef COMIC_KOPF   // dark hair must not turn violet
+		* 0.3
+	#endif
+		;
 	#ifdef COMIC_BUEHNE   // the hero in the menu: a warm key from the left where the sun stands, sky from above, violet from the rift behind, a golden edge; the value of the define is the strength
 	{
 		vec3 bn = geometryNormal, bf = diffuseColor.rgb; float bk = saturate( dot( bn, normalize( vec3( -0.7, 0.5, 0.52 ) ) ) );
@@ -224,7 +244,9 @@ ShaderChunk.opaque_fragment = `
 		#endif
 		float bg = 1.0 - saturate( dot( bn, geometryViewDir ) );
 		cEigen += smoothstep( 0.52, 0.7, bg ) * ( smoothstep( 0.1, 0.5, bn.x + 0.35 * bn.y ) * vec3( 0.85, 0.32, 1.9 ) + smoothstep( 0.2, 0.6, -bn.x + 0.3 * bn.y ) * vec3( 2.1, 1.35, 0.6 ) ) * ( 0.3 + 0.7 * bf ) * float( COMIC_BUEHNE )
-		#ifdef COMIC_MEISTER
+		#ifdef COMIC_KOPF
+			* ( 0.03 + 0.25 * bf )
+		#elif defined( COMIC_MEISTER )
 			* 0.5
 		#endif
 			;
