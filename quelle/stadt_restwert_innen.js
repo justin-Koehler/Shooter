@@ -7,6 +7,8 @@ import { DING } from './brooklynauslage.js';
 import { TAFELN, satz, grund, kreis, eck } from './stadt_ga_tafeln.js';
 import { LAMPEN_RESTWERT } from './raumlicht.js';
 import { schrift } from './schrift.js';
+import { male } from './moebelbild.js';
+import { KATALOG } from './moebel.js';
 
 const PI = Math.PI, HAND = '"Comic Sans MS", "Segoe Print", "Barlow Condensed", cursive';
 const PETROL = '#1f5f66', ROST = '#c4622a', BRAUN = '#4a2e1c', BRAUN2 = '#6a4228', SENF = '#e0b030', WEISS = '#d8d2c0', VIOLETT = '#9a5ae8', MESSING = '#d8a848', EISEN = '#23262b', CHROM = '#c9d0da', CREME = '#fff0d2';
@@ -17,6 +19,7 @@ const KISTEN = ['CABLES', 'TUBES', 'KNOBS', 'FUSES', 'LENSES', 'MISC.', 'MOTORS'
 Object.assign(TAFELN, {
   ...Object.fromEntries(KISTEN.map((t, i) => [`rw_kiste${i}`, zettel(160, 80, '#e8d8b0', [[t, 42, 36]])])),
   ...Object.fromEntries([3, 8, 15, 30, 45, 90].map((n) => [`rw_p${n}`, zettel(96, 56, '#e8b82c', [[`${n}.-`, 30, 34]])])),
+  ...Object.fromEntries(['ledersofa', 'kinositze', 'trommel'].map((id) => [`rw_m_${id}`, zettel(192, 110, '#e8b82c', [['USED', 30, 30], [`${KATALOG[id].preis} ₵`, 78, 46]])])),
   rw_rausch: [128, 96, (x, w, h) => { grund(x, w, h, '#384850'); for (let i = 0; i < 900; i++) { x.fillStyle = `rgb(${(i * 97) % 190 + 50},${(i * 97) % 190 + 60},${(i * 97) % 190 + 70})`; x.fillRect((i * 53) % w, (i * 31 + (i >> 4)) % h, 3, 2); } }],
   rw_test: [128, 96, (x, w, h) => { ['#e8e8e0', '#e8d830', '#30c8d0', '#40c050', '#c848c0', '#d83830', '#3048c0'].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * w / 7, 0, w / 7 + 1, h); }); x.fillStyle = '#141418'; x.fillRect(0, h * 0.68, w, h * 0.32); satz(x, 'STAND BY', w, h, { y: h * 0.84, c: '#e8e8e0', gr: 20 }); }],
   rw_wetter: [128, 96, (x, w, h) => { grund(x, w, h, '#1a3a6a'); satz(x, 'METRO 9', w, h, { y: 16, c: '#fff', gr: 18 }); kreis(x, 40, 52, 16, '#ffd23e'); satz(x, '21°', w, h, { y: 54, c: '#fff', gr: 34 }); x.fillStyle = '#c4322c'; x.fillRect(0, 76, w, 20); satz(x, 'RIFT: QUIET', w, h, { y: 86, c: '#fff', gr: 15 }); }],
@@ -143,6 +146,10 @@ export function restwertRaum(f, M, r0, ort, { tresen }) {
     const klein = [() => kamera('#3a3a44'), () => kamera('#8a4a2c'), () => radio(WEISS, 0.26), () => radio(ROST, 0.24), () => spule(EISEN, 0.08), () => spule('#d83830', 0.08), konsole, () => { f.k(-0.13, 0.13, 0, 0.05, -0.08, 0, F(EISEN), S.lack, 'u', 0.02); for (const s of [-1, 1]) f.kugel(s * 0.11, 0.05, -0.04, 0.04, 7, F(EISEN), S.lack); }];
     for (let i = 0; i < 16; i++) f.in(x0 + 0.28 + (i % 4) * 0.33 + (r() - 0.5) * 0.08, 0.55 + r() * 0.12, z0 + 0.3 + (i >> 2) * 0.33 + (r() - 0.5) * 0.08, (r() - 0.5) * 2.5, () => f.mit(f.m.clone().identity().makeRotationZ((r() - 0.5) * 0.7), () => klein[(i * 3 + (i >> 2)) % klein.length]()));
     for (const x of [x0 + 0.15, x1 - 0.15]) f.stab([x, h, z1 - 0.04], [x, h + 0.42, z1 - 0.04], 0.03, F(BRAUN2), S.holz); f.k(x0 + 0.1, x1 - 0.1, h + 0.22, h + 0.55, z1 - 0.055, z1 - 0.025, F(BRAUN), S.holz, '', 0.01); tafel('rw_alles', m, h + 0.385, z1 - 0.022, 0.86, 0.24); }
+  // ---- used furniture for sale, on a pallet along the right side; the counter sells it (handel.js)
+  for (let i = 0; i < 6; i++) f.k(5.15, 6.75, 0.012, 0.07, -9.25 + i * 0.68, -8.59 + i * 0.68, F('#8a5a34', 0.75 + (i % 3) * 0.1), S.holz, 'u', 0.008);
+  for (const [id, x, y, z, g, fb] of [['ledersofa', 6.25, 0.07, -8.3, -PI / 2, 0], ['trommel', 5.55, 0.07, -7.0, 0, 1], ['roehre', 5.55, 0.57, -7.0, -PI / 2 + 0.3, 0], ['kinositze', 6.35, 0.07, -6.2, -PI / 2, 0], ['koffer', 5.6, 0.07, -5.75, -PI / 2 - 0.25, 0]]) male(f, { id, x, y, z, g, f: fb });
+  for (const [n, x, y, z] of [['rw_m_ledersofa', 5.8, 1.08, -8.3], ['rw_m_kinositze', 5.95, 1.18, -6.2], ['rw_m_trommel', 5.22, 0.33, -6.85]]) f.in(x, y, z, -PI / 2, () => { f.stab([0, -0.3, -0.01], [0, 0, -0.01], 0.012, F(EISEN), S.metall); tafel(n, 0, 0, 0, 0.3, 0.17); });
   // ---- the old vending machine
   { const [x0, x1, z0, z1, H] = M.automat, m = (x0 + x1) / 2; f.k(x0, x1, 0, H, z0, z1, F(PETROL), S.lack, 'u', 0.12); f.k(x0 + 0.12, x1 - 0.3, 0.7, H - 0.3, z1, z1 + 0.02, F('#d8e8c8'), S.leucht, 'h'); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) f.kugel(x0 + 0.22 + i * 0.19, 0.85 + j * 0.23, z1 + 0.04, 0.05, 6, F([ROST, SENF, PETROL, '#8a2a24'][(i + j) % 4]), S.lack); f.k(x1 - 0.22, x1 - 0.08, 0.9, 1.3, z1, z1 + 0.05, F(MESSING), S.metall); f.k(x0 + 0.1, x1 - 0.1, 0.2, 0.5, z1, z1 + 0.015, F(EISEN), S.metall, 'h'); schrift(f, 'FIXIT', m, H - 0.22, z1 + 0.02, 0.03, F(SENF), S.leucht, 0.02); }
   // ---- the floor: a worn runner, a mat at the door, cable and boxes where nobody tidied

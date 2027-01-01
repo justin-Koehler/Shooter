@@ -18,6 +18,7 @@ export const dachHoehe = (h) => H0 + h.n * HS + 0.35;
 export const STEIG = 8.2;                                  // platform and floor of the train
 export const PLATTFORM = { z0: 46, z1: 30.6, q0: 3.62, q1: 8.0, dach: 11.15 };
 export const WAGEN_O = { z: 50.8, q: 2, l: 8, b: 1.45, rechts: [[5.1, 6.6], [-0.75, 0.75], [-6.6, -5.1]], links: [[-0.75, 0.75], [-6.6, -5.1]] };   // open car: middle, half length, half width, doors
+export const KLETTER = { q0: 5.6, q1: 7.2, y: 2.4, mauer: 56, fuss: 53.6, stufen: 19, wrack: 57.6 };   // offsets right of the line, z of wall, stair foot and the wreck of the mission
 export const GLEIS = { sued: 64, nord: -8.6 };              // gate and wreck close the track here
 const BR = { u: 2.9, z: -2.6, halb: 0.95, stufen: 11, lauf: 0.42 };
 
@@ -111,7 +112,13 @@ export function teile() {
   lauf(G, o, t, 9.56, 10.96, BORD, y4, 10, [9.56, 10.96], 1); blech(G, o + 9 * t, o + 9 * t + 1.4, 8.1, 10.96, y4); quer(G, o + 9 * t + 1.37, 8.1, 10.96, y4, 1); gel(G, o + 9 * t, o + 9 * t + 1.4, 10.96, y4, y4, 1); gel(G, o + 9 * t, o + 9 * t + 1.4, 8.1, y4, y4, 1);
   lauf(G, o + 9 * t, -t, 8.1, 9.5, y4, STEIG, 10, [8.1, 9.5], 1); blech(G, o - 1.45, o, 7.7, 9.5, STEIG); quer(G, o - 1.42, 8.0, 9.5, STEIG, 1); gel(G, o - 1.42, o, 9.5, STEIG, STEIG, 1);
   for (const [u, q, y] of [[o + 9 * t + 1.3, 10.86, y4], [o + 9 * t + 1.3, 8.2, STEIG], [o - 1.35, 9.4, STEIG], [o, 9.53, STEIG], [o + 9 * t, 10.86, y4]]) dazu(G, u - 0.09, u + 0.09, q - 0.09, q + 0.09, 0.31, y - 0.14, 'pfosten', { art: 'stahl', stahl: true });
-  { const g = (a, b) => { const { F, l } = sehne(a, b); gel(F, -l, l, 7.95, STEIG, STEIG, 1); }; g(46, 43.1); g(39.55, 36); g(36, 33.3); g(33.3, 30.6); quer(gleis(30.6), 0.03, 5.05, 7.95, STEIG, 1); quer(gleis(46), -0.03, 5.05, 7.95, STEIG, 1); }
+  { const g = (a, b) => { const { F, l } = sehne(a, b); gel(F, -l, l, 7.95, STEIG, STEIG, 1); }; g(46, 43.1); g(39.55, 36); g(36, 33.3); g(33.3, 30.6); quer(gleis(30.6), 0.03, 5.05, 7.95, STEIG, 1); quer(gleis(46), -0.03, 5.05, KLETTER.q0, STEIG, 1); quer(gleis(46), -0.03, KLETTER.q1, 7.95, STEIG, 1); }
+  // --- the second way up, south of the platform: low wall, maintenance walkway, service stair
+  { const G = gleis(PLATTFORM.z0), K = KLETTER, u = (z) => PLATTFORM.z0 - z, st = (STEIG - K.y) / K.stufen;
+    dazu(G, u(K.mauer + 0.6), u(K.mauer), K.q0 - 0.3, K.q1 + 0.3, 0, K.y, 'mauer', { art: 'ziegel' });
+    blech(G, u(K.mauer), u(K.fuss), K.q0, K.q1, K.y); for (const v of [K.q0, K.q1]) gel(G, u(K.mauer), u(K.fuss), v, K.y, K.y, 1);
+    const e = lauf(G, u(K.fuss), (-u(K.fuss) - 0.4) / (K.stufen - 1), K.q0, K.q1, K.y, STEIG, K.stufen, [K.q0, K.q1], 1); blech(G, e, 0.05, K.q0, K.q1, STEIG);
+    for (const [z, y] of [[K.mauer - 0.2, K.y], [K.fuss, K.y], [PLATTFORM.z0 + 3.2, K.y + st * 11]]) for (const v of [K.q0 + 0.1, K.q1 - 0.1]) dazu(G, u(z) - 0.08, u(z) + 0.08, v - 0.08, v + 0.08, 0.31, y - 0.35, 'pfosten', { art: 'stahl', stahl: true }); }
   for (const z of [44.6, 40.4, 36.2, 32]) dazu(gleis(z), -0.11, 0.11, 6.75, 6.97, STEIG, P.dach, 'saeule', { art: 'stahl', stahl: true });
   for (const z of [45.2, 31.4]) dazu(gleis(z), -0.2, 0.2, 7.3, 7.7, 0, STEIG - 0.3, 'fuss', { art: 'stahl', stahl: true });
   for (const z of [37.6, 33.8]) dazu(gleis(z), -0.95, 0.95, 7.25, 7.8, STEIG, STEIG + 0.5, 'bank', { art: 'holz' });
