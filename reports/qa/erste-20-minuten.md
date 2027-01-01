@@ -20,7 +20,7 @@ Alle Abschnitte sind schaffbar, vom Intro bis zur freien Stadt. Kein JavaScript-
 2. **Deutlich kürzer als verlangt** (siehe oben). Eigene Aufgabe je Abschnitt.
 
 ### Mittel
-3. **Zug: Absturzschleife.** In einem Anlauf kam während der Suche nach dem Mädchen 36 s lang alle 2 s „Stay on the train!“, bis Jonas fiel. Das Skript lief dabei stur geradeaus; ob das einem Menschen passiert, ist offen. (`infinity_zug.js`, Zug-Thread.)
+3. Nachgeprüft, **kein Spielfehler:** Die Folge von „Stay on the train!“ kam vom Skript, das die Vorwärtstaste hielt und dabei die Blickrichtung drehte. Ohne Eingabe blieb Jonas nach dem Zurücksetzen rund 40 s auf dem Dach stehen, vor und nach dem Kampf.
 4. **Nach jedem Sturz am Zug wieder die Treppe hoch.** *Vorschlag:* Checkpoint oben am Steig.
 5. **Intro länger als verlangt** (36 s statt höchstens 25).
 6. **Kampfzähler passen nicht zum Ton:** „DOUBLE KILL“ bis „RAMPAGE“ gegen Verwandelte und AEGIS-Leute, „CHAIN FINISHER“ beim Aufbrechen der Autotür.
