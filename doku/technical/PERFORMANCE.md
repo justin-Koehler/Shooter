@@ -63,6 +63,16 @@ Auf Niedrig und Kartoffel ist eine ferne Person ein einziges grobes Netz (`quell
 
 Noch offen: je Häuserfeld ein Aufruf (`b_bau`) und grobe Häuser für die Nähe; die Fahrer in den Autos sind noch in voller Fassung.
 
+## Gröbere Häuser (01.01.2027)
+Auf Niedrig und Kartoffel fallen dünne Teile der Häuser früher weg (`GROB`, `DICK`, `grenzeBei` in `quelle/brooklynferne.js`, `FERN` in `quelle/stadtbild.js`). Was dicker als `DICK` ist, bleibt wie zuvor, sonst verschwindet die ferne Hochbahn. Gleiche 60 Blicke:
+
+| Stufe | Dreiecke Median / max vorher → nachher (Budget) | Zeichenaufrufe Median (Budget) |
+|---|---|---|
+| Niedrig | 422.000 / 670.000 → 372.000 / 659.000 (250.000) | 146 (150) |
+| Kartoffel | 325.000 / 526.000 → 308.000 / 523.000 (100.000) | 137 (80) |
+
+Mehr ist an den Häusern so nicht zu holen. Der Rest sind vor allem Laubbäume, zerstörbare Dinge (`bruch_fest`), die Rissbewegung (`b_bewegt`), Menschen und Karussell.
+
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 
