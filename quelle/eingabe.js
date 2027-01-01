@@ -25,7 +25,9 @@ export function ladeBelegung(json) {
 const NAMEN = { ShiftLeft: 'Shift', ShiftRight: 'R-Shift', ControlLeft: 'Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'Alt', AltRight: 'R-Alt', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
 export const tastenName = (code) => NAMEN[code] || code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
 // feste Tasten; eine Belegung aus der Tabelle geht vor
-const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', KeyN: 'wo', KeyH: 'hudaus', KeyI: 'beutel', KeyJ: 'telefon', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen' };
+const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', KeyN: 'wo', KeyH: 'hudaus', KeyI: 'beutel', KeyJ: 'telefon', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen', KeyX: 'einrichten' };
+// while decorating (einrichten.js) these keys mean something else; e.key for the letters that swap places on German keyboards
+const BAU = { KeyF: 'setze', KeyR: 'dreh+', KeyQ: 'dreh-', KeyC: 'farbe', KeyE: 'katalog', KeyG: 'raster', KeyX: 'einrichten', Delete: 'weg', Backspace: 'weg' };
 const HALTEN = ['vor', 'zurueck', 'links', 'seitrechts', 'rennen'];   // nur gehalten, kein Druck
 
 // Eingabe: Tastatur + Maus am Rechner, zwei Daumen am Handy. Liefert für alle dieselben Werte.
@@ -41,6 +43,7 @@ export class Eingabe {
     this.tasten = new Set();
     this.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     this.gesperrt = false;                // Maus eingefangen?
+    this.bau = false;                     // decorating a home: mouse and some keys move furniture
     this.aktiv = false;                   // Spiel läuft (nicht im Menü)
     this.empf = 1;
     this.empfZiel = 1;                    // zusätzlich beim Zielen
@@ -60,6 +63,7 @@ export class Eingabe {
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
       if (this.fang) { e.preventDefault(); const f = this.fang; this.fang = null; f(e.code === 'Escape' ? null : e.code); return; }
+      if (this.bau && this.aktiv) { const k = e.key?.toLowerCase(), m = k === 'z' ? 'undo' : k === 'y' ? 'redo' : BAU[e.code]; if (m) { this._druck(m); e.preventDefault(); return; } }
       this.tasten.add(e.code);
       const a = this._aktionVon(e.code), m = a ? (HALTEN.includes(a) ? null : a) : FEST[e.code];
       if (m) this._druck(m);
@@ -72,6 +76,7 @@ export class Eingabe {
     flaeche.addEventListener('mousedown', (e) => {
       if (!this.aktiv) return;
       if (!this.gesperrt) { this.sperren(); this._ziehen = true; }
+      if (this.bau) { this._druck(e.button === 2 ? 'weg' : 'setze'); return; }
       if (e.button === 0) this.feuer = true;
       if (e.button === 2) { this.zweit = true; this._druck('rechts'); }
     });
@@ -83,7 +88,7 @@ export class Eingabe {
       if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.mx += e.movementX; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
-    flaeche.addEventListener('wheel', (e) => { if (this.aktiv && Math.abs(e.deltaY) > 4) this._druck('waffeRad'); }, { passive: true });
+    flaeche.addEventListener('wheel', (e) => { if (this.aktiv && Math.abs(e.deltaY) > 4) this._druck(this.bau ? (e.deltaY < 0 ? 'dreh+' : 'dreh-') : 'waffeRad'); }, { passive: true });
     document.addEventListener('pointerlockchange', () => { this.gesperrt = document.pointerLockElement === flaeche; if (!this.gesperrt && this.aktiv && !this.touch) this._druck('entsperrt'); });
     document.addEventListener('pointerlockerror', () => { this.gesperrt = false; });
 
@@ -94,7 +99,8 @@ export class Eingabe {
         const ziel = t.target.closest ? t.target.closest('[data-knopf]') : null;
         if (ziel) {
           const k = ziel.dataset.knopf;
-          if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
+          if (this.bau && k === 'feuer') this._druck('setze');
+          else if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
           else if (k === 'rennen') this.rennen = !this.rennen;
           else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this.zweitX = t.clientX; this.zweitY = t.clientY; this._druck('rechts'); }
           else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }

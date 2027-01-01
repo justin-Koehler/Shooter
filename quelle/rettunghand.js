@@ -12,6 +12,8 @@ const TRAGEN = { l: [-0.27, 0.02, -0.6, 1.15, 0.15, 0.25], r: [0.27, 0.02, -0.6,
 const ZIEHEN = { l: [-0.13, -0.2, -0.68, 0.15, -0.2, 0.7], r: [0.15, -0.22, -0.68, 0.15, 0.2, -0.7] };
 const STUETZEN = { l: [0.05, -0.21, -0.5, 0.2, -0.9, 0.5], r: [0.3, -0.27, -0.55, 0.1, 0.5, -0.9] };   // his wrist, his back
 
+const GRIFFE = { l: [-0.2, -0.28, -0.58, 0.2, -0.1, 0.5], r: [0.2, -0.28, -0.58, 0.2, 0.1, -0.5] };
+
 const plus = (p, d) => p.map((v, i) => v + (d[i] || 0));
 
 // szene: 'last' | 'trage', s: the running step, t: seconds, nah: one stands close enough → { l, r } or null (hands away)
@@ -31,6 +33,12 @@ export function handPose(szene, s, t, nah) {
     }
     const schritt = -Math.abs(Math.sin(t * 3.7)) * 0.025;                                         // his uneven steps pull at both
     return { l: plus(STUETZEN.l, [0, schritt]), r: plus(STUETZEN.r, [0, schritt * 0.6]) };
+  }
+  // the two handles of the stretcher (helios_kommt.js), low in front of him
+  if (szene === 'bahre') {
+    if (!s.traegt) return null;
+    const schritt = -Math.abs(Math.sin(t * 5)) * 0.012;
+    return { l: plus(GRIFFE.l, [0, schritt]), r: plus(GRIFFE.r, [0, schritt]) };
   }
   return null;
 }
