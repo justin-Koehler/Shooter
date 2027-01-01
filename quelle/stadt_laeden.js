@@ -1,4 +1,4 @@
-// The three small shops on the east side of the model block (Spätschicht, Restwert, Pixel & Pappe): what one bumps into.
+// The small shops on the east side of the model block (Spätschicht, Restwert, Forma, Pixel & Pappe): what one bumps into.
 // Frame of the house's front: x along it, z < 0 inwards. Rooms: stadt_laeden_innen.js. Selling comes later.
 export const MOEBEL_LAEDEN = {
   spaetschicht: { lager: [0.3, 6.2, -8.8, -8.5, 3.95], lager2: [7.4, 8.7, -8.8, -8.5, 3.95], theke: [6.2, 6.9, -5.2, -1.8, 1.05], kuehl: [0.3, 5.4, -8.5, -7.8, 2.3], zeitungen: [0.3, 0.75, -4.4, -1.0, 1.4], regale: [[2.3, 2.9, -5.8, -2.8, 1.45]], truhe: [4.0, 5.2, -5.6, -4.3, 0.9] },

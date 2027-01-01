@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Möbelladen FORMA** (Justin, Living Spaces, 1.1.): neben der Night Owl, dort wo die geschlossene Apotheke war, gibt es einen begehbaren Designermöbel-Laden mit elf Stücken. Gekauftes landet im Lager und wird daheim mit X aufgestellt. Im Einrichtungskatalog steht das Lager jetzt vorne.
 - **Wahrzeichen je Viertel** (Grafik-Umbau Phase 4, 1.1.): historischer Wasserturm mit Aufschrift auf einem Dach in A1, alter Baum im Hof B1, Kran im Industrieviertel B3, dazu als Vorschlag ein Backsteinschlot in B2 und eine Kletterrakete am Spielplatz in A3. Die übrigen vier Viertel hatten schon eins.
 - **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch, dort kann man nicht hindurchlaufen. Farben und Auswahl sind ein Vorschlag.
 - **Anfang durchgespielt** (1.1.): Die Ziel-Lichtsäule liegt aus der Nähe nicht mehr als gelbe Fläche über dem Bild, nach New Game erscheint „Click to look around“, und die Lohnmeldung platzt nicht mehr in „Get up“. Mängelliste: [erste-20-minuten](../../reports/qa/erste-20-minuten.md).
