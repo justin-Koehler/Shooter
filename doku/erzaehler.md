@@ -16,7 +16,7 @@ Die Stimme ist künstlich und keiner echten Person nachgebildet. Sie wurde mit Q
 
 ## Figurenstimmen
 
-Funke, Captain Ruiz, Voss und die übrigen Figuren aus Mission 01, Lockdown und der offenen Welt haben eigene Qwen-Stimmen, je nur aus einer Beschreibung entworfen. Besetzung und Ablauf stehen in `werkzeuge/figuren_stimmen.py`, die Satzliste in `werkzeuge/figuren_liste.mjs`, die Aufnahmen in `werkzeuge/figurenstimmen/`. Neuer oder geänderter Satz: `figuren_stimmen.py zeilen` ausführen, dann `erzaehler_packen.py`. Für eine Zeile, die in beiden Ordnern liegt, gilt die Figurenaufnahme.
+Funke, Captain Ruiz, Voss und die übrigen Figuren aus Intro, Heldenwechsel, Raubzug „Heavy Metal“, Mission 01, Lockdown und der offenen Welt haben eigene Qwen-Stimmen, je nur aus einer Beschreibung entworfen. Besetzung und Ablauf stehen in `werkzeuge/figuren_stimmen.py`, die Satzliste in `werkzeuge/figuren_liste.mjs`, die Aufnahmen in `werkzeuge/figurenstimmen/`. Neuer oder geänderter Satz: `figuren_stimmen.py zeilen` ausführen, dann `erzaehler_packen.py`. Für eine Zeile, die in beiden Ordnern liegt, gilt die Figurenaufnahme.
 
 ## Neue Sätze aufnehmen
 
