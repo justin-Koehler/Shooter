@@ -36,7 +36,7 @@ test('The Last Job: plays through, and a safe point below ground stays below', (
   let tief = false;
   for (let i = 0; i < 9000 && K.zustand !== 'ende'; i++) {
     const d = K.s && K.s.d;
-    if (w.m) w.p = { x: w.m[0], y: d?.tief ? TIEF : 0.14, z: w.m[1] };
+    if (w.m) w.p = { x: w.m[0], y: d?.tief || d?.typ === 'tue' || d?.typ === 'sicher' && w.p.y < 0 ? TIEF : 0.14, z: w.m[1] };
     if (d?.marke === 'ziehen' && !tief) { tief = true; K.gescheitert(); assert.equal(w.zurueck[2], TIEF); }
     K.schritt(0.1);
     if (i % 5 === 0) w.gegner = [];
