@@ -14,6 +14,7 @@ export const STELLEN = {
   spaetschicht: { ort: [-102.5, 8.5, 2.2], text: 'Shop at Nora’s' },
   restwert: { ort: [-108, 1.6, 2], text: 'Trade at RESTWERT' },
   automat: { ort: [-110, 4, 1.4], text: 'Cash machine' },
+  forma: { ort: [-108.4, -8.65, 1.8], text: 'Shop at FORMA' },
   pixel: { ort: [-115.4, -20.8, 2], text: 'Shop at Pixel & Pappe' },
   // the Meridian Bank (stadt_bank.js): its three counter windows and the two cash machines on the front
   schalter1: { ort: [-21.5, -66.4, 1.3], text: 'Bank counter' },
@@ -84,15 +85,17 @@ export class Handel {
       });
       const h = Math.ceil(L.length / (id === 'restwert' ? 2 : 3));
       for (let i = 0; i < L.length; i += h) innen += spalte(i ? '&nbsp;' : 'Buy', L.slice(i, i + h).join(''));
+      // furniture on sale: into storage, placed at home with X (einrichten.js); two columns where it is all a shop sells
+      const M = Object.entries(KATALOG).filter(([, q]) => q.laden === id).map(([i, q]) => {
+        const n = (s.moebel || []).filter((p) => p.id === i).length;
+        return knopf('g-moebel', i, `${q.name} · ${c(this.moebelPreis(i))}`, `Delivered to your storage${n ? ` · you have ${n}` : ''}`, s.bar + s.konto < this.moebelPreis(i) || (s.moebel?.length || 0) >= LAGER);
+      });
+      if (id === 'forma') innen += spalte('Designer furniture', '<p>At home, press X to place it.</p>' + M.slice(0, 6).join('')) + spalte('&nbsp;', M.slice(6).join(''));
       if (id === 'restwert') {
+        innen = spalte('Used furniture', '<p>At home, press X to place it.</p>' + M.join('')) + innen;
         const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(this.beute(b, n))}${b.replace('+', '') === gesucht() ? ' · wanted this week' : ''}`));
         const A = auslage(s).map((f) => knopf('g-fund', f.id, `${f.name} · ${c(this.fundPreis(f))}`, ERSATZTEIL[f.id] ? 'Broken. Repair it here or at home' : 'Keep it, show it at home or sell it', s.bar + s.konto < this.fundPreis(f))).join('');
         const R = reparaturen(s, 'g-repa');
-        const M = Object.entries(KATALOG).filter(([, q]) => q.laden === id).map(([i, q]) => {
-          const n = (s.moebel || []).filter((p) => p.id === i).length;
-          return knopf('g-moebel', i, `${q.name} · ${c(this.moebelPreis(i))}`, `Delivered to your storage${n ? ` · you have ${n}` : ''}`, s.bar + s.konto < this.moebelPreis(i) || (s.moebel?.length || 0) >= LAGER);
-        }).join('');
-        innen = spalte('Used furniture', '<p>At home, press X to place it.</p>' + M) + innen;
         innen = spalte('On the counter this week', A || '<p>All gone. New finds next week.</p>') + (R ? spalte('Repair bench', R) : '') + innen;
         innen = spalte('Sell', `<p>Wanted this week: ${BEUTE[gesucht()].name}, ${c(this.beute(gesucht(), 1))} each.</p>` + (B.join('') || '<p>Nothing to sell. Salvage what lies around the city; beaten AEGIS machines leave parts too.</p>')) + innen;
       }

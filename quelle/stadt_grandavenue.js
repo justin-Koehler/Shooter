@@ -34,7 +34,7 @@ export const HAEUSER_GA = [
   { id: 'diner', P: [[-112, 27], [-99, 27], [-99, 14], [-112, 14]], y: 0.62, n: 3, seiten: [lad, lad, wa, hof], tuer: { 0: [8.9, 10.7] }, farbe: '#d98a62', sims: '#176a70', familie: 1, sturz: 1, laden: 'cafe' },
   { id: 'spaetschicht', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3], 2: [1.6, 2.8] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, offen: true },
   { id: 'restwert', P: ost(22, 30), y: 0.3, n: 1, seiten: [lad, wa, hof, wa], tuer: { 0: [3.2, 4.8] }, farbe: '#93402f', sims: '#8a4a1c', familie: 3, sturz: 1, offen: true },
-  { id: 'apotheke', P: ost(33.4, 42), y: 0.3, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.5, 5.1] }, farbe: '#d9a878', sims: '#14574a', familie: 2, sturz: 3, laden: 'apotheke' },
+  { id: 'forma', P: ost(33.4, 42), y: 0.3, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.5, 5.1] }, farbe: '#d9a878', sims: '#2a2a32', familie: 2, sturz: 3, offen: true },
   { id: 'eule', P: [[-99, -15], [-99, -29], [-113, -29], [-113, -15]], y: 0.3, n: 2, seiten: [lad, lad, wa, hof], tuer: { 0: [1.2, 3], 1: [5.4, 7.4] }, offen: true, farbe: '#6a5a9a', sims: '#33246a', familie: 1, sturz: 0 },
   { id: 'pixel', P: nord(14, 21.9, 12), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.1, 4.7] }, farbe: '#e0a04a', sims: '#2b2350', familie: 2, sturz: 2, offen: true },
   // the old newspaper on its own little island between Willow Street and the avenue
