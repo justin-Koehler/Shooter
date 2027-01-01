@@ -41,8 +41,9 @@ import { Kampagne, sicherSchritt } from './kampagne.js';
 import { Intro } from './intro.js';
 import { Introbild } from './introbild.js';
 import { viertelBei, hoeheBei, VIERTEL } from './stadtplan.js';
+import { REVIERTEIL } from './stadt_revier_lage.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL, REVIERTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
