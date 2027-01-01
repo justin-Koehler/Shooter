@@ -6,6 +6,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 - **Chalk: Jacke, Hose, Haltung** (Justin, 31.12.): runde Bomberjacke in Petrol mit zwei verschiedenen Ärmeln, gerade dunkle Hose, kein Gelb mehr, wenige Kreidespuren, der unvollendete Kreis als Zeichen; im Stand Gewicht auf einem Bein. Ärmel in der Ich-Sicht passend.
 - **Chalk: Gesicht überarbeitet** (Justin, 31.12.): kleinere Augen mit schwererem Lid, ungleiche Brauen, Nase mit kleinem Höcker, ein Mundwinkel leicht gehoben, Sommersprossen und Pigmentspuren statt drei gleicher Streifen; Türkis nur noch in einer Haarpartie, Kopfhörer petrol statt gelb.
+- **Wohnungen renovieren** (Justin, 31.12.): Basement und Engine House 09 sind heruntergekommen und werden Arbeit für Arbeit hergerichtet (Wände, Boden, Fenster, Licht, Bad, Küche, Dachterrasse, Garage), Myrtle bekommt den Balkon; dabei finden sich Briefe früherer Bewohner.
+- **Stimmen für neue Szenen** (01.01.): Intro, die Sätze beim Heldenwechsel und der Raubzug „Heavy Metal“ sind vertont. Neue Stimmen (Vorschlag) für Ori, Chalk, Moth, Echo und den HELIOS-Sprecher im Fernsehen.
 - **The Pit: 2 gegen 2, Turniere, Ton** (Justin, 31.12.): drei Paarkämpfe mit Tin Lou an deiner Seite, Street Cup und Team Cup über drei Runden, dazu Menge, Glocke und Anzählen.
 
 - **Zaun, Zug, Schluss** (01.01., erste 20 Minuten, Abschnitte 11 bis 13): Mutter und Tochter am Sicherheitszaun, Voss am Funk, mehrere Wege zum Mädchen; der Zugkampf endet mit Gespräch, Last und zweimal Klopfen und einem Drohnenscan; Abschlussszene mit Titel, danach die freie Stadt. Die alten Zeilen zur Rückblende auf Mia und der Feuergefecht-Schritt am Zaun sind entfallen. Ungehört.
