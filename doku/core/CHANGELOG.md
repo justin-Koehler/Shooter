@@ -4,7 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
-- **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch. Farben und Auswahl sind ein Vorschlag.
+- **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch, dort kann man nicht hindurchlaufen. Farben und Auswahl sind ein Vorschlag.
 - **Küchenbrand im Haus** (Justin, 1.1.): Der Feuerwehr-Einsatz „Kitchen Fire“ brennt nicht mehr auf der Fahrbahn, sondern in den Fenstern eines Backsteinhauses an der Willow Street. Ablauf und Bezahlung wie vorher.
 - **Chalk: Jacke, Hose, Haltung** (Justin, 31.12.): runde Bomberjacke in Petrol mit zwei verschiedenen Ärmeln, gerade dunkle Hose, kein Gelb mehr, wenige Kreidespuren, der unvollendete Kreis als Zeichen; im Stand Gewicht auf einem Bein. Ärmel in der Ich-Sicht passend.
 - **Chalk: Gesicht überarbeitet** (Justin, 31.12.): kleinere Augen mit schwererem Lid, ungleiche Brauen, Nase mit kleinem Höcker, ein Mundwinkel leicht gehoben, Sommersprossen und Pigmentspuren statt drei gleicher Streifen; Türkis nur noch in einer Haarpartie, Kopfhörer petrol statt gelb.

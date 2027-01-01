@@ -6,7 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
-01.01.: Grafik-Umbau Phase 4, Schilder und Straßenmöbel je Viertel (Justin; `claude/project-thread-kkzjtp`; `quelle/stadt_viertelzeichen.js`, eine Zeile in `stadtteile.js`): fertig; Straßenschilder in Viertelfarbe mit Zeichen, je zwei eigene Möbel, nur Mittel und Hoch. **Justin prüft von Hand.** Offen: Klang und Wahrzeichen je Viertel, Zeichenaufrufe auf Mittel und Hoch (+6 bis +16), Bildrate.
+01.01.: Grafik-Umbau Phase 4, Schilder und Straßenmöbel je Viertel (Justin; `claude/project-thread-kkzjtp`; `quelle/stadt_viertelzeichen.js`, eine Zeile in `stadtteile.js`): fertig; Straßenschilder in Viertelfarbe mit Zeichen, je zwei eigene Möbel, nur Mittel und Hoch, dort fest (Standorte in `ORTE`). **Justin prüft von Hand.** Offen: Klang und Wahrzeichen je Viertel, Zeichenaufrufe auf Mittel und Hoch (+6 bis +16), Bildrate.
 
 31.12.: Chalk, Jacke, Hose und Haltung nach Justins Figurentext (Justin; `claude/project-thread-cxnxr4`; `werkzeuge/blender/chalk_kleid.py`, `chalk_malen.py`, `chalk_ego.py`, `quelle/chalkfigur.js`, `modelle/chalk.glb`): fertig, von Justin freigegeben (1.1.). Offen: Größe 165 cm, Kreide in der Hand im Stand, Kartenbilder der Heldenauswahl zeigen noch die alte Figur.
 
