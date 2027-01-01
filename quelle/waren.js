@@ -75,10 +75,28 @@ export const WAREN = [
 // what RESTWERT pays for loot (proposals)
 export const ANKAUF = [
   { id: 'schrott', name: 'Scrap Metal', preis: 8 },
-  { id: 'elektro', name: 'Old Electronics', preis: 20 },
-  { id: 'uhr', name: 'Wristwatch', preis: 60 },
+  { id: 'elektro', name: 'Electronic Scrap', preis: 8 },
+  { id: 'uhr', name: 'Old Watch', preis: 25 },
+  { id: 'sensor', name: 'AEGIS Sensor', preis: 45 },
+  { id: 'servo', name: 'Intact Servomotor', preis: 85 },
   { id: 'schmuck', name: 'Jewellery', preis: 120 },
   { id: 'datenspeicher', name: 'Data Drive', preis: 150 },
   { id: 'heliosteil', name: 'HELIOS Component', preis: 220 },
+  { id: 'rissfragment', name: 'Rare Rift Fragment', preis: 240 },
+  { id: 'prototyp', name: 'HELIOS Prototype', preis: 650 },
   { id: 'goldbarren', name: 'Gold Bar', preis: 800 },
+];
+
+// repairing: what can be repaired and which piece of loot goes into it as a spare part; a repaired piece pays REPARIERT_PLUS (a proposal)
+export const ERSATZTEIL = { uhr: 'schrott', sensor: 'elektro', servo: 'schrott', prototyp: 'elektro', radio: 'elektro', kamera: 'schrott', batterie: 'elektro', gewehr: 'schrott' };
+export const REPARIERT_PLUS = 1.5;
+// the pieces RESTWERT has on the counter, three at a time, others every week (a proposal, after Justin's "rare collectable 150 to 500 ₵").
+// kauf: what one pays; selling one back brings half.
+export const FUNDSTUECKE = [
+  { id: 'kompass', name: 'Brass Compass', kauf: 150 },
+  { id: 'kamera', name: 'Old Camera', kauf: 180 },
+  { id: 'batterie', name: 'Industrial Battery', kauf: 220 },
+  { id: 'radio', name: 'Tube Radio', kauf: 260 },
+  { id: 'gewehr', name: 'Damaged Rifle', kauf: 420 },
+  { id: 'metall', name: 'Rare Alloy Ingot', kauf: 500 },
 ];

@@ -8,13 +8,15 @@ export const FIRST = {
   id: 'first', nummer: 1, titel: 'First Response', unter: 'Brooklyn · 17 October 2034 · 08:34', kapitel: 1, stadt: 'brooklyn', start: [40.5, 34], zeit: 'gold', himmel: 'prolog', tipper: 'ruiz',
   schluss: 'First Response complete', folgt: 'sekunden',
   schritte: [
-    { typ: 'sicher' },
+    { typ: 'sicher', cp: 'CP01' },   // control in the station (vorgaben/erste-20-minuten.md, section 25)
     { typ: 'tue', zuruf: true, waffen: 'keine', orte: [['nimm', 32.9, 49, 'Take your gear']], text: 'Get ready: your gear is in your locker', ereignis: [{ was: 'wache' }] },
-    { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
+    { typ: 'geh', zuruf: true, unterwegs: true, ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }, { was: 'strasse' }, { was: 'vorher' }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
+    { typ: 'sicher', cp: 'CP02' },   // at the crash site
     ...RETTUNG,   // flames, door, driver (rettung.js)
-    { typ: 'sicher' },
+    { typ: 'sicher', cp: 'CP03', ereignis: [{ was: 'daniel' }] },   // the driver is free
     { typ: 'tue', waffen: 'keine', orte: [['nimm', 27, 31, 'Take your FIZZ!']], text: 'Catch your breath', ereignis: [{ was: 'ruhe' }], dabei: [
       { wer: 'medic', text: 'We have got him, Keller. He is breathing fine.' }, { wer: 'diaz', text: 'You left something on the truck.' }] },
+    { typ: 'sicher', cp: 'CP04' },   // First Response is done; the calm and the seven seconds are still to come
     { typ: 'funk', wer: 'funke', text: 'You are saving my morning.', ziel: 'Catch your breath' },
     { typ: 'funk', wer: 'reyes', text: 'This morning HELIOS presents what it calls the greatest breakthrough in human history. Live, in a few seconds.', ziel: 'Watch the city wake up', ereignis: [{ was: 'morgen' }] },
     { typ: 'funk', wer: 'ruiz', text: 'Unlimited energy. My electric bill will still go up.', ziel: 'Watch the city wake up' },

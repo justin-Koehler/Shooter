@@ -1,6 +1,7 @@
 // Landmarks and special places of the big city. A part stands on its own ground and says what it is made of:
 //   { id, x0, x1, z0, z1, h, plan({ k, schraeg, haken, knoten, kanten }), nah(f, { schilder, glas }), fern(f) }
 // plan: collision (no graphics); nah: the detailed picture (Form with the surfaces S of brooklynform.js), drawn near by;
+// aus(level): true while the part is not to be drawn (state of the city, graphics level)
 // fern: the simple picture for far away (surfaces WAND, GLATT, LEUCHT of brooklynferndaecher.js). World coordinates.
 import { BAHN } from './stadt_bahn.js';
 import { SPIELPLATZ } from './stadt_heightshoefe.js';

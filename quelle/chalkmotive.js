@@ -20,7 +20,7 @@ export function schalteFrei(id) {
 const bild = (m) => { const c = document.createElement('canvas'); c.width = c.height = 256; m.mal(c.getContext('2d')); return c; };
 
 // Bemalte Flächen, Rahmen und Simse liegen vor der festen Wand: nur in der Tiefe 30 cm nach vorn (wie Doodles Wandbild)
-function ueberPutz(m) {
+export function ueberPutz(m) {
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 pv=mvPosition; pv.z=min(pv.z+.3,-.2); vec4 qv=projectionMatrix*pv; gl_Position.z=qv.z/qv.w*gl_Position.w;'); };
   m.customProgramCacheKey = () => 'chalkmotiv';
 }

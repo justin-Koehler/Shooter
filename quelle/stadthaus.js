@@ -11,7 +11,8 @@ const saat = (id) => [...id].reduce((s, c) => s * 31 + c.charCodeAt(0), 7) + 9;
 
 // brownstone: high stoop, cellar windows behind a railing, double door, stone round the windows
 function braun(f, A, id) {
-  const r = lcg(saat(id)), w = A.w, d = A.d, c = F(A.farbe), st = F(A.farbe, 1.28), n = w > 8.2 ? 3 : 2, tuer = 1.35, y0 = 1.5, o = { n: A.n - 1, farbe: A.farbe, sims: A.sims, rahmen: ['#1f3f5a', '#f4e4cc', '#7a2f3a'][r() * 3 | 0], sturz: [0, 3, 1][saat(id) % 3], familie: 0, extra: true, auf: false };
+  const r = lcg(saat(id)), w = A.w, d = A.d, V = A.stil, c = F(A.farbe), st = V ? F(V.stein) : F(A.farbe, 1.28), n = w > 8.2 ? 3 : 2, tuer = 1.35, y0 = 1.5, o = { n: A.n - 1, farbe: A.farbe, sims: A.sims, rahmen: ['#1f3f5a', '#f4e4cc', '#7a2f3a'][r() * 3 | 0], sturz: [0, 3, 1][saat(id) % 3], familie: 0, extra: true, auf: false };
+  if (V) Object.assign(o, V, { sims: A.sims });
   const fe = Array.from({ length: n }, (_, i) => { const m = tuer * 1.75 + (i + 0.5) * (w - tuer * 1.75 - 0.3) / n; return [m - 0.55, m + 0.55]; });
   f.wand(w, 0, 4.3, [[0.5, 0.5 + tuer, y0, 4.0], ...fe.map(([a, b]) => [a, b, 2.1, 4.0]), ...fe.map(([a, b]) => [a, b, 0.35, 1.2])], c, S.ziegel);
   for (const [a, b] of fe) for (const [u, v] of [[2.1, 4.0], [0.35, 1.2]]) { f.laibung([a, b, u, v], 0.3, F(A.farbe, 0.8), S.ziegel); scheibe(f, [a, u, -0.3], [b, u, -0.3], [b, v, -0.3], [a, v, -0.3], b - a); f.k(a, b, (u + v) / 2 - 0.04, (u + v) / 2 + 0.04, -0.3, -0.18, F(o.rahmen), S.lack, 'hlr'); f.k(a - 0.12, b + 0.12, u - 0.2, u, -0.02, 0.2, st, S.stein, 'h', 0.04); f.k(a - 0.16, b + 0.16, v, v + 0.34, -0.02, 0.16, st, S.stein, 'h', 0.05); }
@@ -21,9 +22,10 @@ function braun(f, A, id) {
   for (const u of [0.35, 0.65 + tuer]) { f.stab([u, y0 + 0.95, 0.1], [u, 1.15, 2.6], 0.07, F(EISEN), S.metall); for (let i = 0; i < 6; i++) f.stab([u, y0 - i * 0.25, 0.3 + i * 0.44], [u, y0 + 0.9 - i * 0.16, 0.3 + i * 0.44], 0.035, F(EISEN), S.metall); f.k(u - 0.1, u + 0.1, 0, 1.25, 2.5, 2.7, F(EISEN), S.metall, 'u'); }
   f.k(0.95 + tuer, w - 0.1, 0.95, 1.0, 1.75, 1.8, F(EISEN), S.metall); for (let u = 1.05 + tuer; u < w - 0.1; u += 0.2) f.k(u - 0.015, u + 0.015, BORD_S, 1.1, 1.76, 1.79, F(EISEN), S.metall, 'uh');
   for (let i = 0; i < 5; i++) f.kugel(1.6 + tuer + r() * (w - 2.6 - tuer), 0.3 + r() * 0.2, 0.5 + r() * 0.8, 0.28 + r() * 0.14, 7, F(['#5f9a3a', '#7fae3f', '#d98a2f'][i % 3]), S.gras, 0.9);
+  if (V) for (const [u, v, t] of [[0, 0.28, 0.14], [1.28, 1.5, 0.22]]) f.k(0, w, u, v, 0, t, F(V.stein, 0.92), S.stein, 'h', 0.04);   // the quarter's plinth
   stockwerke(f, w, o, r); f.k(-0.01, w + 0.01, 4.42, 4.6, 0, 0.12, st, S.stein, 'h', 0.03);
   const top = 4.3 + o.n * HS + 0.6; gesims(f, w, top, o, false, false);
-  for (const [x, z, a, b] of [[w, 0, Math.PI / 2, d], [0, -d, -Math.PI / 2, d], [w, -d, Math.PI, w]]) f.in(x, 0, z, a, () => { f.wand(b, 0, 4.3, [], F(A.farbe, 0.9), S.ziegel); if (b === w) stockwerke(f, w, { ...o, extra: false, sturz: 1 }, r, 0.8); else f.wand(b, 4.3, top, [], F(A.farbe, 0.9), S.ziegel); });
+  for (const [x, z, a, b] of [[w, 0, Math.PI / 2, d], [0, -d, -Math.PI / 2, d], [w, -d, Math.PI, w]]) f.in(x, 0, z, a, () => { f.wand(b, 0, 4.3, [], F(A.farbe, 0.9), S.brand); if (b === w) stockwerke(f, w, { ...o, extra: false, sturz: 1 }, r, 0.8); else f.wand(b, 4.3, top, [], F(A.farbe, 0.9), S.brand); });
   dach(f, { id, n: o.n, w, d, kulisse: true, terrasse: false, tank: false }, o, r);
 }
 

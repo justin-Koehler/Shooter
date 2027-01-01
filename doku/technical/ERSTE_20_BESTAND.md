@@ -33,12 +33,12 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | Abschnitt | Heute vorhanden | Fehlt |
 |---|---|---|
 | 05 Intro | fünf Einstellungen in der Wache, Übergang in die Ich-Sicht, überspringbar (`intro.js` Zeitleiste, `introbild.js` Bild und Ton) | Stimmen für die Zeilen; Jonas greift nicht sichtbar nach Ausrüstung |
-| 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Handgruß, Becher, FIZZ!-Mango (nur andere Sorten), Foto, alte Frau, Rauchsäule als Ziel |
-| 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Stützen und Tragen (der Gerettete läuft allein), Daniel als gespeicherte Person |
+| 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Becher, FIZZ!-Mango (nur andere Sorten), Foto, Rauchsäule als Ziel |
+| 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Tragen, Daniel als gespeicherte Person |
 | 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber; Zug steht und entgleist (echte Linie A), Spiegelung im Schaufenster, Blick auf die Hand, fünf Stimmen | Musik, Mundbewegung des Spiegelbilds, andere Innenräume in Fenstern |
-| 08 Nach dem Riss | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
-| 09 Erstes Hollow | Crawler steigen aus der U-Bahn | Einführung mit Ben, Zögern, Mitarbeiterausweis, Hinweise je Fähigkeit |
-| 10 HELIOS | Zelt, Roboter, gemeinsames Tragen | Fahrzeuge, mitkämpfender Trupp, Voss |
+| 08 Nach dem Riss (fertig) | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
+| 09 Erstes Hollow | Ben hinter der Werbetafel, eigener Gegner `erster`, Zögern beim Namen, fünf Hinweise, Ausweis (`erstes_hollow.js`); danach Crawler aus der U-Bahn | Stimmen, eigenes Geräusch und Atmung, sichtbare Spuren der Verwandlung |
+| 10 HELIOS (fertig) | Transporter, Zelt, Sanitäter, Drohnen, Absperrungen, mitkämpfender Trupp, Voss, Mann gemeinsam zum Zelt (`helios_kommt.js`) | Stadtbildschirme, Roboter räumt Trümmer, echtes Tragen zu zweit, Aussteigen aus den Wagen |
 | 11 Grenze | Zaun, Frau, Umschwung | Mutter und Tochter als Weg-Aufgabe, Voss' Gründe, gewaltfreie erste Stufe |
 | 12 Zug | Zugkampf aus FRACTURE, Kapsel | Kletterweg (heute Sprung aufs Dach), Mädchen im Waggon, Gespräch, Lastübergabe, Drohne |
 | 13 Schluss | Funkzeilen, Banner `BROOKLYN` | Kamerafahrt, Elias' Stimme, Titel |
@@ -72,7 +72,7 @@ Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckfl
 
 ## Phase 2: kleine Aufträge
 
-P2.0 ist fertig. Jetzt P2.1 bis P2.3 gleichzeitig, P2.4 zuletzt.
+P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow) und CP07 (Ankunft von HELIOS) sind gesetzt; CP08 bis CP11 und die fünf Weltzustände fehlen noch.
 
 | Auftrag | Ziel | Eigene Dateien |
 |---|---|---|
@@ -83,3 +83,15 @@ P2.0 ist fertig. Jetzt P2.1 bis P2.3 gleichzeitig, P2.4 zuletzt.
 | P2.4 Checkpoints und Weltzustände | CP01 bis CP05, Daniel gespeichert, Laden stellt alles her | `offenwelt.js`, Tests; erst nach Fahndung |
 
 Alle Module liegen in `quelle/`. Die Abschnitte 09 bis 13 (zweite Hälfte) gehören in die Phasen 4 und 5.
+
+## Zweite Hälfte: offene Aufträge
+
+Abschnitt 09 ist gebaut. Jede Zeile ist ein eigener Thread; die Reihenfolge ist ein Vorschlag. Alle außer dem ersten ändern `erste_sekunden.js`, darum nacheinander.
+
+| Auftrag | Ziel | Checkpoint | Eigene Dateien |
+|---|---|---|---|
+| 08 Nach dem Riss | Aufstehen von Asphalt-Höhe, Steuerung stufenweise, Menschen von vorher wiedererkennen, optionale Rettungen (Hund, Feuerlöscher, Ladentür, Familie) mit späteren Folgen | keiner neu | `erste_sekunden.js`, neu `nach_dem_riss.js` |
+| 11 Die erste Grenze | Mutter und Tochter am Zaun, Voss' Gründe, „Erreiche das Mädchen“ mit mehreren Wegen, erst Warnungen, dann Gewalt | CP08 | neu `erste_grenze.js` |
+| 12 Der Zug | Kletterweg auf die Waggons, Gespräch mit dem Mädchen, Lastübergabe mit zweimal Klopfen, Kampf 03, Drohnenscan, Korridor | CP09, CP10 | neu `erster_zug.js`, `offenzug.js` |
+| 13 Das neue Brooklyn | Abschlussszene, Elias am Funk, Titel, danach freie Stadt mit LOCKDOWN | CP11 | neu `neues_brooklyn.js`, `neues_brooklynbild.js` |
+

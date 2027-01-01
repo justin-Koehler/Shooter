@@ -51,7 +51,27 @@ Gleiche 60 Blicke, gegen main mit der neuen Skyline, Median je Bild. Software-Gr
 
 Was wegfällt, je schwächer die Stufe desto mehr: Kleinteile an den fernen Häusern (`FERN` in `quelle/stadtbild.js`; Wassertürme und Schüsseln bleiben, `halte` in `brooklynferndaecher.js`), dünne Teile in der Ferne (`FEIN`, `BODEN` in `quelle/brooklynferne.js`), ein Teil der Laubsorten, ferne Möwen, auf Kartoffel die kleinen Kronen der fernen Bäume. Geländer in der Nähe bleiben: die Mindesthöhe `BODEN` auf Niedrig und Kartoffel nicht anheben.
 
-Noch offen: Bewohner als Figuren kosten auf Kartoffel an belebten Blicken etwa 60 Zeichenaufrufe (je Körperteil einer), dazu je Häuserfeld einer (`b_bau`). Ohne eine einteilige Fernfigur und grobe Häuser für die Nähe sind 80 Aufrufe und 100.000 Dreiecke nicht erreichbar.
+## Ferne Bewohner (31.12.2026)
+Auf Niedrig und Kartoffel ist eine ferne Person ein einziges grobes Netz (`quelle/fernfigur.js`, Entfernungen in `FERNFIGUR`), Arme und Beine schwingen weiter. Nah, auf Mittel und auf Hoch bleiben die Teile. Gleiche 60 Blicke:
+
+| Stufe | Aufrufe Median / max (Budget) | Dreiecke Median / max (Budget) |
+|---|---|---|
+| Niedrig vorher | 152 / 434 (150) | 454.000 / 696.000 (250.000) |
+| Niedrig nachher | 143 / 294 (150) | 422.000 / 670.000 (250.000) |
+| Kartoffel vorher | 145 / 408 (80) | 324.000 / 555.000 (100.000) |
+| Kartoffel nachher | 137 / 262 (80) | 319.000 / 525.000 (100.000) |
+
+Noch offen: je Häuserfeld ein Aufruf (`b_bau`) und grobe Häuser für die Nähe; die Fahrer in den Autos sind noch in voller Fassung.
+
+## Gröbere Häuser (01.01.2027)
+Auf Niedrig und Kartoffel fallen dünne Teile der Häuser früher weg (`GROB`, `DICK`, `grenzeBei` in `quelle/brooklynferne.js`, `FERN` in `quelle/stadtbild.js`). Was dicker als `DICK` ist, bleibt wie zuvor, sonst verschwindet die ferne Hochbahn. Gleiche 60 Blicke:
+
+| Stufe | Dreiecke Median / max vorher → nachher (Budget) | Zeichenaufrufe Median (Budget) |
+|---|---|---|
+| Niedrig | 422.000 / 670.000 → 372.000 / 659.000 (250.000) | 146 (150) |
+| Kartoffel | 325.000 / 526.000 → 308.000 / 523.000 (100.000) | 137 (80) |
+
+Mehr ist an den Häusern so nicht zu holen. Der Rest sind vor allem Laubbäume, zerstörbare Dinge (`bruch_fest`), die Rissbewegung (`b_bewegt`), Menschen und Karussell.
 
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.

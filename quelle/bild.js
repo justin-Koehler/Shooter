@@ -7,7 +7,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { COMIC, comicAus } from './comic.js';
-import { ALT, v3 } from './farben.js';
+import { ALT, v3, wahl } from './farben.js';
 import { blickSchritt } from './sicht.js';
 import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
@@ -139,9 +139,9 @@ const STRAHLEN = {
           c = max(c + clamp(c - um * 0.25, -0.12, 0.12) * 0.45 * smoothstep(14.0, 8.0, z) * uFerne, 0.0);
         } else if (z < uNahFern.y * 0.98) {
           float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), a = smoothstep(38.0, 125.0, z), b = smoothstep(115.0, 380.0, z);
-          vec3 luft = mix(${v3([0.4, 0.5, 0.7], [0.42, 0.43, 0.78])}, ${v3([0.3, 0.45, 0.72], [0.33, 0.4, 0.86])}, b);
-          c = mix(c, mix(vec3(l), c, 0.75) * ${v3([0.94, 0.98, 1.06], [0.94, 0.95, 1.1])}, a * figur * uFerne);
-          c = mix(c, luft, (0.2 * a + 0.4 * b) * figur * uFerne);
+          vec3 luft = mix(${v3([0.25, 0.36, 0.56], [0.42, 0.43, 0.78])}, ${v3([0.17, 0.3, 0.55], [0.33, 0.4, 0.86])}, b);
+          c = mix(c, mix(vec3(l), c, ${wahl('0.88', '0.75')}) * ${v3([0.94, 0.98, 1.06], [0.94, 0.95, 1.1])}, a * figur * uFerne);
+          c = mix(c, luft, (${wahl('0.1 * a + 0.2 * b', '0.2 * a + 0.4 * b')}) * figur * uFerne);
         }
       }
       // menu and cut scenes only: what lies behind the hero goes softly out of focus
@@ -379,7 +379,7 @@ export class Bild {
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
       // ink lines live in the same pass: it is the only one that may read the depth of the picture just drawn
       const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
-      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
+      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x * (1 - wahl(0.5, 0) * Math.min(1, Math.max(0, ((this.kamera?.position.y || 0) - 25) / 65)));   // from high up the far city keeps its colours u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
       if (this.ao) this.ao.enabled = w.weich < 0.3 && !this.nach;   // its crisp edges would speckle the soft background
       this.strahlen.enabled = (so.stark > 0.01 && !this.nach) || COMIC.x > 0.01 || w.weich > 0.01;

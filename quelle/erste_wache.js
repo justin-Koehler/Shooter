@@ -3,6 +3,7 @@
 // Data and events only; erste_first.js hands them to offenspiel.js (TEILE). Lines are our wording after his, in English.
 import * as THREE from 'three';
 import { DEPOT } from './brooklynwacheplan.js';
+import { figurNetz } from './leute.js';
 
 export const SPRECHER = {
   diaz: { name: 'Diaz', farbe: '#ffb45a' }, alte: { name: 'Mrs. Alvarez', farbe: '#d8a0c0' }, medic: { name: 'Paramedic', farbe: '#8fe0b0' },
@@ -25,17 +26,32 @@ const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const zu = (von, nach) => Math.atan2(nach[0] - von[0], nach[1] - von[1]);
 
 // a figure that stands about and lifts a hand once when Jonas comes close
-function kollege(B, wer, ort, gier) {
+function kollege(B, wer, ort, gier, gruss) {
   const d = B.steht(B.wehrmann(wer, ...ort, { gruppe: 'dauer', gier }), gier), steht = d.lauf;
   let t = -1;
   d.lauf = (q, dt) => {
     steht(q, dt);
     const arm = q.fig.children[0]?.teil?.arm_r, p = B.spieler;
     if (!arm || t > 1.4) return;
-    if (t < 0) { if (p && weg([p.x, p.z], ort) < 3.2) t = 0; return; }
+    if (t < 0) { if (p && weg([p.x, p.z], ort) < 3.2) { t = 0; gruss?.(); } return; }
     t += dt; arm.rotation.x = 2.5 * Math.sin(Math.min(1, t / 1.4) * Math.PI);
   };
   return d;
+}
+
+// Mrs. Alvarez: her own painted head and clothes (very old, white bun, shawl, long skirt), a little stooped, a stick in her right hand
+export function alte(B, ort, gier, gruppe = 'dauer') {
+  const f = figurNetz(0x8a5a86, B.leute, null, 3, 'alvarez', { fein: true }), T = f.children[0].teil || {};
+  f.scale.setScalar(0.92);
+  if (T.rumpf) T.rumpf.rotation.x = -0.2;
+  if (T.kopf) T.kopf.rotation.x = 0.14;
+  if (T.arm_r) T.arm_r.rotation.x = 0.35;
+  const holz = new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: 0.6 });
+  const stock = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.86, 8), holz), griff = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.017, 8, 12, Math.PI), holz);
+  stock.position.set(-0.27, 0.43, 0.19); griff.position.set(-0.27, 0.86, 0.14); griff.rotation.y = Math.PI / 2;
+  f.add(stock, griff); f.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  B.ort(f, ...ort, gier);
+  return B.steht(Object.assign(B._dazu(f, null, gruppe), { fig: f }), gier);
 }
 
 // a small folded paper crane, red (nothing is said about it)
@@ -56,19 +72,19 @@ function wandbild(x) {
 export const WACHE_EREIGNISSE = {
   wache(S) {
     const B = S.bild; S.wache = { t: 0, gerufen: 0, nachbarin: false };
-    S.wache.diaz = kollege(B, 'wehr2', [44.5, 50.5], -1.9);
+    S.wache.diaz = kollege(B, 'wehr2', [44.5, 50.5], -1.9, () => { S.gruss = S.uhr; });
     for (const [knopf, x, z, zeilen] of UMSEHEN) S.griffe.dazu('reden', x, z, { gruppe: 'wache', knopf }).zeilen = zeilen;
   },
   // the way to the car: the neighbour, and people who already look at the smoke
   strasse(S) {
     const B = S.bild;
-    B.steht(B.mensch(...NACHBARIN, 4, { gruppe: 'dauer', farbe: '#8a5a86' }), zu(NACHBARIN, [36, 40]));
+    alte(B, NACHBARIN, zu(NACHBARIN, [36, 40]));
     [[13.5, 17], [14.6, 15.6], [13.2, 19.5]].forEach((o, i) => B.mensch(...o, i + 2, { gruppe: 'dauer', gier: zu(o, BRAND), kind: i === 1 }));
   },
   // where the driver was taken: a colleague with the can Jonas left behind
   ruhe(S) {
     const B = S.bild, o = [28, 31]; if (S.wache?.diaz) B.weg(S.wache.diaz);   // he came along
-    kollege(B, 'wehr2', o, zu(o, [23, 30]));
+    kollege(B, 'wehr2', o, zu(o, [23, 30]), () => { S.gruss = S.uhr; });
   },
   // the city wakes up: the boy with the red crane and the wall
   morgen(S) {

@@ -36,7 +36,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
 | FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_bosse.js` | `infinity-fracture.md` |
 
-| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js` | `vorgaben/erste-20-minuten.md` (Abschnitt 06), `technical/ERSTE_20_BESTAND.md` |
+| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/erste-20-minuten.md` (Abschnitt 06), `technical/ERSTE_20_BESTAND.md` |
 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |
@@ -53,19 +53,31 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
 | Kleine Spuren von Menschen (Haltestelle, Türen, Laub) | `quelle/stadt_spuren_plan.js`, `stadt_spuren.js` | |
 | Wind, Tiere, bewegte Kleinigkeiten | `quelle/stadt_regung.js`, Bewegungsarten in `brooklynriss.js` | |
+| Hunde an der Leine, Ratten; Tauben und Raben | `quelle/stadt_vierbeiner.js`, `stadttauben.js` (Nervensystem `fliegenhirn.js`), Anschluss in `unterwegs.js` | |
+| Häuser je Viertel A1 bis C3 (Backstein, Fenster, Gesims, Sockel) | `quelle/stadt_viertel.js`, Bauteile `brooklynhaus.js` (`fenster`, `kranz`), `stadthaus.js` | `art/ART_BIBLE.md` |
+| Tierstimmen; Spark und Miso in Feuerwache 9 | `quelle/tierklang.js`, `stadt_wachtiere.js` | |
 | Häuser mit Eigenheiten, kleine Geschichten | `quelle/stadt_geschichten.js` | |
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |
-| Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js`, `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_innen.js` (Einrichtung), `raumlicht_revier.js` (Licht und bemalte Flächen je Raum) | `world/ikonische-stadt-bestand.md` |
+| Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js` (auch die Runden `GAENGE`), `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_leben.js` (Figuren), `stadt_revier_tisch.js` (Einsatztisch; Stand der Stadt über `stadt_revier_lage.js`), `stadt_revier_innen.js` (Einrichtung), `raumlicht_revier.js` (Licht und bemalte Flächen je Raum), `stadt_revier_erzaehlt.js` (was die Räume erzählen), `stadt_revier_fassade.js` (außen und Dach, nur Mittel und Hoch) | `world/ikonische-stadt-bestand.md` |
 | Meridian Bank (Halle, Tresor, Konto) | `quelle/stadt_bank.js`, `stadt_bank_bild.js`, `stadt_bank_innen.js` (Einrichtung), `raumlicht_bank.js` (Licht und gemalte Flächen), `stadt_bank_leute.js`; Konto in `handel.js` | `world/ikonische-stadt-bestand.md` |
 | Geräusche der kleinen Stadt je Ecke | `quelle/stadt_klang.js`, `brooklynklang.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bezahlte Aufträge (Lieferung, Kopfgeld) | `quelle/auftraege.js`, `auftragspiel.js` | `gameplay/GAMEPLAY.md` |
-| Spontane Straßenereignisse (Brieftasche, Automat, Dieb, Sturz) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Spontane Straßenereignisse (alle 14 aus Abschnitt 9; `?ereignis=hund` zum Ausprobieren) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Straßenkunst für Geld (Wandbilder, Plakate übermalen) | `quelle/wandkunst.js`, `wandkunstspiel.js` | `gameplay/GAMEPLAY.md` |
+| Fotos für die Zeitung (Kamera im Handy) | `quelle/fotos.js`, `fotospiel.js` | `gameplay/GAMEPLAY.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „The Last Withdrawal“ (bei Moth; `?raub=besuche\|team\|bank\|wahl`) | `quelle/raubzug.js`, `raubzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „Heavy Metal“ (AEGIS-Transporter; hängt in `raubzugspiel.js`; `?raub=metall`) | `quelle/schwermetall.js`, `schwermetallspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
+| THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
 | Ruf bei den Gruppen der Stadt (Taten, Folgen) | `quelle/ansehen.js`, `ansehenspiel.js` | `gameplay/GAMEPLAY.md` |
+| Schrott zum Aufsammeln (Orte, Häufigkeit); Preise `ANKAUF` in `waren.js` | `quelle/schrott.js`, `schrottspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js`; Engine House 09: `stadt_enginehouse.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
@@ -80,16 +92,18 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js`; große Karte: `stadtverkehr.js`, Menschen darin `fahrer.js` (Reaktionen), `insassen.js` (Figuren) | |
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
-| Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände, Überblenden), `volk_miteinander.js` (Paare, Kinder, Blicke, Stolpern, Schaulustige), `leute.js` (Figuren), `kleidmalerei.js` (gemalte Kleidung je Figur), `lider.js` (Blinzeln) | `world/BEWOHNER.md` |
+| Bewohner | `quelle/volk.js`, `volk_wege.js` (Wege, Ziele, Hotspots), `volk_alltag.js` (Charakter, Tagesablauf, Erinnerung), `volk_dinge.js` (Haltung, Gegenstände, Überblenden), `volk_miteinander.js` (Paare, Kinder, Blicke, Stolpern, Schaulustige), `leute.js` (Figuren), `kleidmalerei.js` (gemalte Kleidung je Figur), `lider.js` (Blinzeln), `fernfigur.js` (ferne Fassung auf den schwachen Stufen) | `world/BEWOHNER.md` |
 | Bewohner mit KI (Nora, lokaler Dienst) | `quelle/npc/`, `ki/server.mjs` | `../ki/LIESMICH.md` |
+| Gemalte Köpfe und Kleidung einzelner Personen (auch Mrs. Alvarez) | `werkzeuge/blender/leute_story.py`, `person_*.py`, `person_spielkopf.py`, `quelle/koepfe.js`, `kleidmalerei.js` | |
 | Stadt reagiert auf Helden | `quelle/resonanz.js`, `resonanzspiel.js`, `resonanzplan.js` | `gameplay/INTERACTIONS.md` |
+| Blinde Brandwände und Hofmauern (gemalt, ohne Dreiecke): Wand mit `S.brand` bauen | `quelle/brooklynstoff.js` `brandwand`, `brooklynform.js` `_brand` | `art/ART_BIBLE.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` (Master Shader, Pinselschicht), `farben.js` (Farbdramaturgie, `?farben=alt`) | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 
 ## Spielablauf, Story, Oberfläche, Ton
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js` | `vorgaben/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner), `helios_kommt.js` (HELIOS trifft ein, Trupp kämpft mit, Voss), `nach_dem_riss.js` (Aufstehen, Menschen wiedererkennen, freiwillige Rettungen) | `vorgaben/erste-20-minuten.md` |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |

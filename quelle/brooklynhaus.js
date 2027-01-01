@@ -20,21 +20,23 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
 };
 
 export function fenster(f, l, o, r) {
-  const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
+  const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05, ST = o.stein || STEIN;
   f.laibung(l, t, F(o.farbe, wahl(0.64, 0.8)), S.ziegel);   // contact shade painted into the reveal
   scheibe(f, [x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], x1 - x0);
   const b = 0.14, z0 = -t, z1 = -t + 0.13;
   f.k(x0, x0 + b, y0, y1, z0, z1, rf, S.lack, 'hlou'); f.k(x1 - b, x1, y0, y1, z0, z1, rf, S.lack, 'hrou'); f.k(x0, x1, y1 - b, y1, z0, z1, rf, S.lack, 'hlro'); f.k(x0, x1, y0, y0 + b, z0, z1, rf, S.lack, 'hlru');
   f.k(x0, x1, my - 0.07, my + 0.07, z0, z1 + 0.05, rf, S.lack, 'hlr'); f.k(m - 0.045, m + 0.045, my, y1, z0, z1 - 0.03, rf, S.lack, 'hou');
-  f.k(x0 - 0.14, x1 + 0.14, y0 - 0.26, y0, -0.05, 0.3, F(STEIN, 0.95), S.stein, 'h', 0.07);
+  if (o.sprossen) { const q = (a, c, u, v) => f.quad([a, u, z1 - 0.02], [c, u, z1 - 0.02], [c, v, z1 - 0.02], [a, v, z1 - 0.02], rf, S.lack, [0, 0, 1]); for (const k of [1 / 3, 2 / 3]) { const x = x0 + (x1 - x0) * k; q(x - 0.03, x + 0.03, y0, y1); } for (const k of [0.26, 0.76]) { const y = y0 + (y1 - y0) * k; q(x0, x1, y - 0.03, y + 0.03); } }   // works window: many small panes
+  if (o.laeden) for (const [a, c] of [[x0 - 0.5, x0 - 0.08], [x1 + 0.08, x1 + 0.5]]) { f.k(a, c, y0, y1, 0, 0.07, F(o.sims, 1.1), S.lack, 'h', 0.02); for (const y of [y0 + 0.25, (y0 + y1) / 2, y1 - 0.25]) f.quad([a + 0.06, y - 0.05, 0.075], [c - 0.06, y - 0.05, 0.075], [c - 0.06, y + 0.05, 0.075], [a + 0.06, y + 0.05, 0.075], F(o.sims, 0.65), S.lack, [0, 0, 1]); }   // shutters
+  f.k(x0 - 0.14, x1 + 0.14, y0 - 0.26, y0, -0.05, 0.3, F(ST, 0.95), S.stein, 'h', 0.07);
   { const n = [0, 0, 1], a = F(o.farbe, 0.42), c = F(o.farbe), i = f._ecke([x0 - 0.05, y0 - 0.72, 0.012], n, c, S.ziegel); f._ecke([x1 + 0.05, y0 - 0.72, 0.012], n, c, S.ziegel); f._ecke([x1 + 0.12, y0 - 0.26, 0.012], n, a, S.ziegel); f._ecke([x0 - 0.12, y0 - 0.26, 0.012], n, a, S.ziegel); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); }   // painted shade under the sill
   if (o.auf && r() < 0.12) {   // open: sash up, curtain blown out
     scheibe(f, [x0 + b, y0 + b, -t + 0.02], [x1 - b, y0 + b, -t + 0.02], [x1 - b, my, -t + 0.02], [x0 + b, my, -t + 0.02], x1 - x0, { u0: b, v0: b, offen: true }); const c = F(['#f4ead6', '#f0c86a', '#d98a8a'][r() * 3 | 0]), G = []; for (let i = 0; i <= 4; i++) G.push([0, 1, 2, 3, 4].map((j) => [x0 + b + j * 0.09 + i * 0.03, my - i * (my - y0 - 0.1) / 4, -t + 0.06 + Math.sin(i / 4 * 1.6) * 0.42 + (j % 2) * 0.05])); f.haut(G, () => c, S.tuch, -1); f.haut(G, () => F('#c9b8a8'), S.tuch, 1);
   }
-  if (o.sturz === 2) { for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI, e = (i + 1) / 9 * Math.PI, R = (x1 - x0) / 2, P = (w, q, z) => [m - Math.cos(w) * q, y1 + Math.sin(w) * q * 0.62, z]; f.dreieck([m, y1, 0.02], P(a, R, 0.02), P(e, R, 0.02), F(o.sims, 1.5), S.lack, [0, 0, 1]); f.quad(P(a, R, 0.13), P(e, R, 0.13), P(e, R + 0.2, 0.13), P(a, R + 0.2, 0.13), F(STEIN, i === 4 ? 1.12 : 1), S.stein, [0, 0, 1]); f.quad(P(a, R + 0.2, 0), P(e, R + 0.2, 0), P(e, R + 0.2, 0.13), P(a, R + 0.2, 0.13), F(STEIN, 1.1), S.stein, [0, 1, 0]); f.quad(P(a, R, 0), P(e, R, 0), P(e, R, 0.13), P(a, R, 0.13), F(STEIN, 0.8), S.stein, [0, -1, 0]); } f.k(m - 0.1, m + 0.1, y1 + 0.32, y1 + 0.62, 0.1, 0.2, F(STEIN, 1.1), S.stein, 'h', 0.04); }
+  if (o.sturz === 2) { for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI, e = (i + 1) / 9 * Math.PI, R = (x1 - x0) / 2, P = (w, q, z) => [m - Math.cos(w) * q, y1 + Math.sin(w) * q * 0.62, z]; f.dreieck([m, y1, 0.02], P(a, R, 0.02), P(e, R, 0.02), F(o.sims, 1.5), S.lack, [0, 0, 1]); f.quad(P(a, R, 0.13), P(e, R, 0.13), P(e, R + 0.2, 0.13), P(a, R + 0.2, 0.13), F(ST, i === 4 ? 1.12 : 1), S.stein, [0, 0, 1]); f.quad(P(a, R + 0.2, 0), P(e, R + 0.2, 0), P(e, R + 0.2, 0.13), P(a, R + 0.2, 0.13), F(ST, 1.1), S.stein, [0, 1, 0]); f.quad(P(a, R, 0), P(e, R, 0), P(e, R, 0.13), P(a, R, 0.13), F(ST, 0.8), S.stein, [0, -1, 0]); } f.k(m - 0.1, m + 0.1, y1 + 0.32, y1 + 0.62, 0.1, 0.2, F(ST, 1.1), S.stein, 'h', 0.04); }
   else if (o.sturz === 3) { f.k(x0 - 0.2, x1 + 0.2, y1, y1 + 0.22, -0.05, 0.14, F(o.sims, 1.3), S.lack, 'h', 0.04); f.k(x0 - 0.3, x1 + 0.3, y1 + 0.22, y1 + 0.34, -0.05, 0.36, F(o.sims, 1.6), S.lack, 'h', 0.05); for (const x of [x0 - 0.12, x1 + 0.12]) f.k(x - 0.07, x + 0.07, y1 - 0.12, y1 + 0.22, 0.1, 0.28, F(o.sims, 1.1), S.lack, 'h', 0.03); }
-  else if (o.sturz === 0) { f.k(x0 - 0.16, x1 + 0.16, y1, y1 + 0.4, -0.05, 0.15, F(STEIN), S.stein, 'h', 0.06); f.k(m - 0.14, m + 0.14, y1 - 0.02, y1 + 0.52, -0.05, 0.24, F(STEIN, 1.08), S.stein, 'h', 0.05); }
-  else for (let i = 0; i < 7; i++) { const u = (i - 3) / 3.5, w = (x1 - x0) / 7 * 1.08, cx = m + (i - 3) * w; f.k(cx - w / 2 + 0.012, cx + w / 2 - 0.012, y1 + 0.02 - u * u * 0.04, y1 + 0.36 - u * u * 0.1, -0.05, 0.07, F(i === 3 ? STEIN : o.farbe, i === 3 ? 1.08 : 1.18), i === 3 ? S.stein : S.putz, 'h', 0.02); }
+  else if (o.sturz === 0) { f.k(x0 - 0.16, x1 + 0.16, y1, y1 + 0.4, -0.05, 0.15, F(ST), S.stein, 'h', 0.06); f.k(m - 0.14, m + 0.14, y1 - 0.02, y1 + 0.52, -0.05, 0.24, F(ST, 1.08), S.stein, 'h', 0.05); }
+  else for (let i = 0; i < 7; i++) { const u = (i - 3) / 3.5, w = (x1 - x0) / 7 * 1.08, cx = m + (i - 3) * w; f.k(cx - w / 2 + 0.012, cx + w / 2 - 0.012, y1 + 0.02 - u * u * 0.04, y1 + 0.36 - u * u * 0.1, -0.05, 0.07, F(i === 3 ? ST : o.farbe, i === 3 ? 1.08 : 1.18), i === 3 ? S.stein : S.putz, 'h', 0.02); }
   if (o.extra && r() < 0.24) {   // air conditioner
     f.k(m - 0.36, m + 0.36, y0 + 0.02, y0 + 0.48, -0.1, 0.42, F('#d9d6c8'), S.lack, 'h', 0.03); for (let i = 0; i < 5; i++) f.k(m - 0.3, m + 0.3, y0 + 0.1 + i * 0.07, y0 + 0.13 + i * 0.07, 0.42, 0.435, F('#8b8a80'), S.lack, 'hlrou');
     f.stab([m - 0.25, y0 - 0.25, 0], [m - 0.25, y0, 0.35], 0.04, F(EISEN), S.metall); f.stab([m + 0.25, y0 - 0.25, 0], [m + 0.25, y0, 0.35], 0.04, F(EISEN), S.metall);
@@ -64,8 +66,8 @@ export function eingang(f, x, o, r) {
 
 // one wall with a grid of windows above the ground floor
 export function stockwerke(f, w, o, r, licht = 1) {
-  const n = Math.max(1, Math.round(w / 3.1)), b = 1.25, lo = [], E = o.erker && o.erker < n ? o.erker : 0;
-  for (let s = 0; s < o.n; s++) for (let i = 0; i < n; i++) { if (licht < 1 && r() > licht) continue; if (E && i === E) continue; const m = (i + 0.5) * w / n; lo.push([m - b / 2, m + b / 2, H0 + s * HS + 0.95, H0 + s * HS + 2.85]); }
+  const n = Math.max(1, Math.round(w / 3.1)), b = Math.min(o.fb || 1.25, w / n - (o.laeden ? 1.2 : 0.5)), lo = [], E = o.erker && o.erker < n ? o.erker : 0;
+  for (let s = 0; s < o.n; s++) for (let i = 0; i < n; i++) { if (licht < 1 && r() > licht) continue; if (E && i === E) continue; const m = (i + 0.5) * w / n; lo.push([m - b / 2, m + b / 2, H0 + s * HS + (o.fu || 0.95), H0 + s * HS + (o.fo || 2.85)]); }
   f.wand(w, H0, H0 + o.n * HS + 0.6, lo, F(o.farbe), S.ziegel);
   for (const l of lo) fenster(f, l, o, r);
   const oben = H0 + o.n * HS - 0.1;
@@ -76,8 +78,35 @@ export function stockwerke(f, w, o, r, licht = 1) {
   return { n, breit: w / n };
 }
 
+// the other cornices (stadt_viertel.js): dentils in stone, a works parapet with merlons, a gable, a balustrade
+function kranz(f, w, y, o, a, e, hinten) {
+  const St = F(o.stein || STEIN), c = F(o.sims), B = F(o.farbe, 1.12);
+  const band = (y0, y1, t, col, st) => f.k(a * t, w + e * t, y + y0, y + y1, hinten, t, col, st, 'h');
+  const teile = (je, fn) => { const n = Math.max(1, Math.round(w / je)); for (let i = 0; i <= n; i++) fn(i * w / n, i, n); };
+  if (o.kranz === 'zinne') {
+    band(-0.55, -0.45, 0.09, F('#e5b325'), S.lack); band(-0.34, -0.17, 0.1, B, S.ziegel); band(-0.17, 0.02, 0.2, B, S.ziegel);
+    f.k(0, w, y + 0.02, y + 0.7, -0.32, 0.1, F(o.farbe), S.ziegel, 'u'); band(0.7, 0.84, 0.17, c, S.metall);
+    teile(3.6, (x) => { const m = Math.min(w - 0.34, Math.max(0.34, x)); f.k(m - 0.34, m + 0.34, y + 0.84, y + 1.4, -0.3, 0.14, B, S.ziegel, 'u'); f.k(m - 0.4, m + 0.4, y + 1.4, y + 1.52, -0.36, 0.2, c, S.metall, 'h'); });
+  } else {
+    band(-0.3, -0.08, 0.08, c, S.lack); band(0.12, 0.28, 0.34, St, S.stein); band(0.28, 0.48, 0.46, St, S.stein);
+    if (o.kranz === 'zahn') teile(0.6, (x) => { const m = Math.min(w - 0.13, Math.max(0.13, x)); f.k(m - 0.13, m + 0.13, y - 0.08, y + 0.12, 0, 0.28, St, S.stein, 'ho'); });
+    if (o.kranz === 'giebel') {
+      const x0 = w * 0.18, x1 = w * 0.82, m = w / 2, u = y + 0.48, o1 = y + 0.48 + Math.min(1.7, w * 0.13);
+      for (const [z, dz] of [[0.14, 1], [-0.14, -1]]) f.dreieck([x0, u, z], [x1, u, z], [m, o1, z], F(o.farbe), S.ziegel, [0, 0, dz]);
+      for (const x of [x0, x1]) f.stab([x, u + 0.06, 0.06], [m, o1 + 0.06, 0.06], 0.18, St, S.stein, 0.34);
+      f.k(m - 0.22, m + 0.22, u + 0.25, u + 0.69, 0.14, 0.2, St, S.stein, 'h'); for (const x of [0.22, w - 0.22]) f.k(x - 0.2, x + 0.2, u, u + 0.6, -0.25, 0.2, St, S.stein, 'u', 0.06);
+    }
+    if (o.kranz === 'attika') {
+      teile(2.8, (x) => { const m = Math.min(w - 0.17, Math.max(0.17, x)); f.k(m - 0.17, m + 0.17, y + 0.48, y + 1.32, -0.14, 0.2, St, S.stein, 'u', 0.04); });
+      teile(0.42, (x) => f.k(x - 0.06, x + 0.06, y + 0.48, y + 1.12, -0.02, 0.1, St, S.stein, 'huo')); f.k(0, w, y + 1.1, y + 1.24, -0.1, 0.16, St, S.stein, 'h');
+    }
+  }
+  f.quad([0, y + 0.48, -0.6], [w, y + 0.48, -0.6], [w, y + 0.48, 0], [0, y + 0.48, 0], c, S.lack, [0, 1, 0]);
+}
+
 export function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returned at the free corners
   const c = F(o.sims), a = l ? -1 : 0, e = re ? 1 : 0;
+  if (o.kranz && o.kranz !== 'konsolen') return kranz(f, w, y, o, a, e, l || re ? -0.6 : -0.1);
   for (const [y0, y1, t, k] of [[-0.62, -0.5, 0.12, 1.1], [-0.5, 0.12, 0.07, 0.95], [0.12, 0.3, 0.42, 1], [0.3, 0.46, 0.55, 1.12], [0.46, 0.56, 0.62, 1.25]]) f.k(a * t, w + e * t, y + y0, y + y1, l || re ? -0.6 : -0.1, t, F(o.sims, k), S.lack, 'h');
   const n = Math.round(w / 0.85);
   for (let i = 0; i <= n; i++) { const x = 0.12 + i * (w - 0.24) / n, d = i % 4 === 0 ? 0.13 : 0.075, u = i % 4 === 0 ? -0.78 : -0.36; f.k(x - d, x + d, y + u, y + 0.12, 0, 0.34, F(o.sims, 1.2), S.lack, 'ho', 0.03); if (i < n && i % 2 === 0) { const x2 = x + (w - 0.24) / n / 2; f.k(x2 - 0.13, x2 + 0.13, y - 0.34, y - 0.06, 0.07, 0.11, F(o.sims, 1.25), S.lack, 'h'); } }
@@ -200,15 +229,17 @@ export function wassertank(f, x, y, z) {
 // free: which sides show {l, r}: 'l' windows … ; glas: separate form for shop glass; schilder: list for the sign atlas
 export function baueHaus(f, h, glas, schilder) {
   const r = lcg(h.id.split('').reduce((s, c) => s * 31 + c.charCodeAt(0), 7) + 9), sicht = h.seite || '';
-  const o = { n: h.n, farbe: h.farbe, sims: h.sims, rahmen: RAHMEN[r() * RAHMEN.length | 0], sturz: (r(), [0, 1, 2, 3][(h.id.charCodeAt(0) + h.n * 3 + h.id.length) % 4]), familie: [0, 1, 2, 3][(h.id.charCodeAt(h.id.length - 1) + h.n) % 4], auf: !h.kulisse, extra: !h.kulisse, erker: h.erker, eisen: ['#23262b', '#2f4a3c', '#4a2f26'][(h.w * 7 + h.n | 0) % 3], leiter: h.n % 3 === 1, stab: h.kulisse && h.id[0] !== 'h' ? 9 : 22 }, top = H0 + h.n * HS + 0.6;
+  const o = { n: h.n, farbe: h.farbe, sims: h.sims, rahmen: RAHMEN[r() * RAHMEN.length | 0], sturz: (r(), [0, 1, 2, 3][(h.id.charCodeAt(0) + h.n * 3 + h.id.length) % 4]), familie: [0, 1, 2, 3][(h.id.charCodeAt(h.id.length - 1) + h.n) % 4], auf: !h.kulisse, extra: !h.kulisse, erker: h.erker, eisen: ['#23262b', '#2f4a3c', '#4a2f26'][(h.w * 7 + h.n | 0) % 3], leiter: h.n % 3 === 1, stab: h.kulisse && h.id[0] !== 'h' ? 9 : 22 }, top = H0 + h.n * HS + 0.6, V = h.stil;
+  if (V) Object.assign(o, V, { sims: h.sims });
   ladenfront(f, h, o, r, glas, schilder);
   const g = stockwerke(f, h.w, o, r);
-  f.k(-0.01, h.w + 0.01, H0 - 0.02, H0 + 0.2, 0, 0.1, F(STEIN), S.stein, 'h', 0.03);
-  for (const x of [0, h.w - 0.4]) for (let y = H0 + 0.3, i = 0; y < top - 0.9; y += 0.42, i++) { const b = i % 2 ? 0.62 : 0.4; f.k(x ? h.w - b : 0, x ? h.w : b, y, y + 0.38, 0, 0.07, F(o.farbe, 1.18), S.putz, 'h', 0.03); }
+  f.k(-0.01, h.w + 0.01, H0 - 0.02, H0 + 0.2, 0, 0.1, F(o.stein || STEIN), S.stein, 'h', 0.03);
+  if (!V || V.ecken) for (const x of [0, h.w - 0.4]) for (let y = H0 + 0.3, i = 0; y < top - 0.9; y += 0.42, i++) { const b = i % 2 ? 0.62 : 0.4; f.k(x ? h.w - b : 0, x ? h.w : b, y, y + 0.38, 0, 0.07, V ? F(V.stein, 0.94) : F(o.farbe, 1.18), S.putz, 'h', 0.03); }
+  if (V) for (const x of [0, h.w - 0.55]) { f.k(x - 0.03, x + 0.58, 0, 0.6, 0, 0.27, F(V.stein, 0.9), S.stein, 'h', 0.05); if (V.sprossen) for (let i = 0; i < 3; i++) f.quad([x + 0.04 + i * 0.17, 0.06, 0.275], [x + 0.12 + i * 0.17, 0.06, 0.275], [x + 0.24 + i * 0.17, 0.54, 0.275], [x + 0.16 + i * 0.17, 0.54, 0.275], F('#e5b325'), S.lack, [0, 0, 1]); }   // plinth at the corners; works: warning stripes
   if (!h.ohneSims) gesims(f, h.w, top, o, true, true);
   if (h.treppe) for (let i = 0; i < 1; i++) { const m = h.treppe === 1 ? 1 : Math.floor(g.n / 2); feuertreppe(f, (m - 0.0) * g.breit + 0.1 - g.breit * 0.0, Math.min(g.breit * 1.55, h.w - m * g.breit - 0.2), o); }
   const oo = { ...o, erker: 0, extra: false, auf: false, familie: 0, sturz: 1 };
-  const seite = (x, z, a, w, zeigt) => f.in(x, 0, z, a, () => { f.wand(w, 0, H0, [], F(o.farbe, 0.92), S.ziegel); if (zeigt) stockwerke(f, w, oo, r, 0.75); else f.wand(w, H0, top, [], F(o.farbe, 0.92), S.ziegel); });
+  const seite = (x, z, a, w, zeigt) => f.in(x, 0, z, a, () => { f.wand(w, 0, H0, [], F(o.farbe, 0.92), S.brand); if (zeigt) stockwerke(f, w, oo, r, 0.75); else f.wand(w, H0, top, [], F(o.farbe, 0.92), S.brand); });
   seite(h.w, 0, Math.PI / 2, h.d, sicht.includes('r')); seite(0, -h.d, -Math.PI / 2, h.d, sicht.includes('l'));
   if (h.durch) f.in(h.w, 0, -h.d, Math.PI, () => { const [a, b] = cafe(h).hinten, l = [h.w - b, h.w - a, 0, 2.6]; f.wand(h.w, 0, H0, [l], F(o.farbe, 0.92), S.ziegel); f.laibung(l, 0.4, F('#4a2a20'), S.lack); stockwerke(f, h.w, oo, r, 0.75); f.k(l[0] - 0.2, l[1] + 0.2, 2.6, 2.95, 0, 0.1, F(STEIN), S.stein, 'h', 0.03); f.in(l[0], 0, 0.02, 1.9, () => f.k(-1.55, 0, 0.05, 2.55, -0.06, 0, F('#2f5a50'), S.lack)); });
   else if (h.offen) f.in(h.w, 0, -h.d, Math.PI, () => {   // bodega: the back door to the yard
