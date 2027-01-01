@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SecondAlarm, EINSAETZE, PAUSE, ZU_WEIT, lohn } from '../quelle/secondalarm.js';
+import { SecondAlarm, EINSAETZE, PAUSE, ZU_WEIT, RABATT, lohn } from '../quelle/secondalarm.js';
 
 // plays a whole call, task by task
 function spiele(s) {
@@ -30,4 +30,10 @@ test('leaving the scene or cancelling pays nothing', () => {
   const s = new SecondAlarm(); const e = s.nimm().e;
   assert.equal(s.schritt(1, [e.ort[0] + ZU_WEIT + 9, e.ort[1]]), null, 'still on the way');
   s.schritt(1, e.ort); assert.equal(s.schritt(1, [e.ort[0] + ZU_WEIT + 9, e.ort[1]]), 'weg'); assert.equal(s.lauf, null); assert.equal(s.n, 0);
+});
+test('a rescued shop owner remembers: friend prices and one greeting, kept over a reload', () => {
+  const s = new SecondAlarm({ n: 1 }); assert.equal(s.rabatt('pixel'), 1); assert.equal(s.gruss('pixel'), null);
+  s.nimm(); spiele(s); assert.equal(s.zahle().dank.laden, 'pixel');
+  const t = new SecondAlarm(s.stand()); assert.equal(t.rabatt('pixel'), RABATT); assert.equal(t.rabatt('spaetschicht'), 1);
+  assert.ok(t.gruss('pixel')); assert.equal(t.gruss('pixel'), null);
 });
