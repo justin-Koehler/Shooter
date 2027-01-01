@@ -1,6 +1,10 @@
-// The first line (doku/vorgaben/erste-20-minuten.md, section 11): the fence, the mother, Voss, and more than one way to the girl.
+// The first line (doku/vorgaben/erste-20-minuten.md, section 11): the fences close and people are taken apart (a man is scanned,
+// his oxygen handed over with two knocks, Jonas read himself), then the mother, Voss, and more than one way to the girl.
 // Steps of Seven Seconds (erste_sekunden.js) and their part for offenspiel.js (TEILE). Lines are English for now.
-export const SPRECHER = { voss: { name: 'Voss', farbe: '#9fc4ff' } };
+import * as THREE from 'three';
+import { kiste, stoff, maltafel } from './offenbild.js';
+
+export const SPRECHER = { voss: { name: 'Voss', farbe: '#9fc4ff' }, walter: { name: 'Walter', farbe: '#d8c49a' }, ruth: { name: 'Ruth', farbe: '#e6b0b8' } };
 
 export const ZAUN = { x: 10, z0: 27, z1: 43, luke: [38.6, 40.4] };   // luke: the loose panel
 export const AUTO = [11.35, 31.6];          // the wreck against the fence: up on it and over
@@ -11,10 +15,27 @@ export const FIGUR = { mutter: 1, kind: 4 };   // which townspeople of leute.js 
 export const WARNUNGEN = [[0.1, 'Step back from the fence.'], [3, 'Final warning. Step back.']];
 export const STOSS = 5.5;                   // seconds: then it pushes him back, it does not hurt him
 const TREPPE = [23.7, 42.4];
+// the separation, on the way from the tent to the fence [x, z]: the man, his wife, the spot where Jonas is read, where they are led
+export const TRENNUNG = { mann: [20.5, 37], frau: [17.5, 41], scan: [16.5, 33], weg: [5, 47] };
+const frage = (wo, knopf, text, mehr) => ({ typ: 'tue', orte: [['reden', ...TRENNUNG[wo], knopf]], text, ...mehr });
+const sag = (wer, text, mehr) => ({ typ: 'funk', wer, text, ziel: 'Listen', ...mehr });
 
 export const GRENZE = [
   { typ: 'sicher', cp: 'CP08' },
   { typ: 'funk', wer: 'relief', text: 'Please remain inside the perimeter. For your own safety.', ziel: 'Look at the avenue', ort: [13, 35], ereignis: [{ was: 'zaun' }] },
+  frage('mann', 'Ask his name', 'They are reading people. Go to the old man', { ereignis: [{ was: 'trennung' }], dabei: [{ wer: 'relief', text: 'Please hold still. This is only a reading.' }] }),
+  sag('funke', 'Hey. I am Jonas. What is your name?'),
+  sag('walter', 'Walter. My wife was right behind me. Why is there a fence between us?'),
+  sag('relief', 'Residents with a rift signature are cared for in a separate area.', { ereignis: [{ was: 'abfuehrung' }] }),
+  sag('walter', 'Ruth! Ruth, bring the bottle!'),
+  frage('frau', 'Knock twice, take the weight', 'A woman is holding his oxygen. Take it', { dabei: [{ wer: 'ruth', text: 'His oxygen. He cannot be without it. I cannot lift it over.' }] }),
+  sag('funke', 'Knock, knock. I have got the weight. You can let go.', { ereignis: [{ was: 'klopfen' }] }),
+  sag('ruth', 'Promise me it gets to him.'),
+  sag('relief', 'We will bring it to him now. Thank you for your help.'),
+  frage('scan', 'Hold still for the scan', 'A drone wants to read you too', { ereignis: [{ was: 'scan' }] }),
+  sag('relief', 'Elevated signature detected. Please come with us, firefighter.', { ereignis: [{ was: 'erhoeht' }] }),
+  sag('voss', 'Not that one. He is working. For now.'),
+  sag('funke', 'For now?', { ereignis: [{ was: 'frei' }] }),
   { typ: 'geh', ort: [13, 35], radius: 4, text: 'Somebody is arguing at the new fence', waffen: 'axt', dabei: [{ wer: 'frau', text: 'My daughter is over there. Let me through.' }, { wer: 'relief', text: 'Movement is not authorized.' }] },
   { typ: 'funk', wer: 'frau', text: 'She is eight! She does not even understand what you want from her!', ziel: 'Listen', ereignis: [{ was: 'umschwung' }] },
   { typ: 'funk', wer: 'voss', text: 'The readings are rising. Keep your distance.', ziel: 'Listen' },
@@ -59,6 +80,50 @@ function fallen(S, still) {
   if (!still) { S.d.klang.blech(1, false); S.d.klang.explosion(8, 0.7); S.d.spieler.beben = 1.2; S.d.bild.schlag(); }
 }
 
+const trupp = (S, name) => S.bild.dinge.find((d) => d.gruppe === 'trennung' && d.name === name);
+const merke = (d, name) => Object.assign(d, { name });
+// down on the street: boden() finds the walkway above some of these spots
+const unten = (S, d, hoch = 0) => { d.o.position.y = S.bild.boden(13, 34) + hoch; if (d.g) d.hoch = d.o.position.y; return d; };
+// what stands there while HELIOS takes people apart (group 'trennung', gone with the mission)
+function trennen(S, still) {
+  const B = S.bild; B.raeume('trennung');
+  const mann = merke(unten(S, B.mensch(...TRENNUNG.mann, 5, { gruppe: 'trennung', gier: Math.PI / 2, farbe: '#7a6a5a' })), 'mann'); B.steht(mann);
+  merke(B.drohne(mann.fig, 'trennung'), 'leser');
+  const r = merke(unten(S, B.roboter(TRENNUNG.mann[0] - 1.6, TRENNUNG.mann[1] - 0.6, 0, 'trennung')), 'holer'); r.blick = TRENNUNG.mann;
+  const frau = merke(B.mensch(...TRENNUNG.frau, 4, { gruppe: 'trennung', gier: Math.PI / 2, farbe: '#a55a6a' }), 'frau'); B.steht(frau);
+  const o = new THREE.Group(), flasche = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.75, 14), stoff('#3f8f6a', 0.35, 0.5)), kopf = kiste(0.1, 0.1, 0.1, stoff('#d9dde2', 0.3, 0.8)); kopf.position.y = 0.43; o.add(flasche, kopf);
+  B.ort(o, TRENNUNG.frau[0] + 0.5, TRENNUNG.frau[1], 0, 0.38); merke(B._dazu(o, null, 'trennung'), 'flasche').eigen = true;
+  // white treatment tables are rolled away behind the line
+  for (const [x, z, bis] of [[21.5, 32, 11.6], [23, 34, 13]]) {
+    const t = new THREE.Group(), weiss = stoff('#eef1f4', 0.7), platte = kiste(1.9, 0.12, 0.75, weiss); platte.position.y = 0.85; t.add(platte);
+    for (const [a, b] of [[-0.85, -0.3], [0.85, -0.3], [-0.85, 0.3], [0.85, 0.3]]) { const bein = kiste(0.06, 0.8, 0.06, weiss); bein.position.set(a, 0.4, b); t.add(bein); }
+    B.ort(t, still ? bis : x, z); const d = unten(S, B._dazu(t, (q, dt) => { t.position.x = Math.max(bis, t.position.x - 0.7 * dt); }, 'trennung')); d.eigen = true;
+  }
+  const tafel = new THREE.Group(), fuss = kiste(0.12, 2, 0.12, stoff('#4a515c', 0.5)); fuss.position.y = 1; tafel.add(fuss);
+  const bild = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.9), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, map: maltafel(512, 164, (c, w, h) => { c.fillStyle = '#f7f5ef'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8313b'; c.fillRect(0, h - 18, w, 18); c.fillStyle = '#1d3a66'; c.textAlign = 'center'; c.font = 'italic 900 50px sans-serif'; c.fillText('TEMPORARY', w / 2, 62); c.fillText('SECURITY ZONE', w / 2, 120); }) }));
+  bild.position.y = 2.4; tafel.add(bild); B.ort(tafel, 14.5, 29.5, 1.1); B._dazu(tafel, null, 'trennung').eigen = true;
+}
+function abfuehren(S, still) {
+  const m = trupp(S, 'mann'), r = trupp(S, 'holer'), l = trupp(S, 'leser'); if (!m) return;
+  if (l) S.bild.weg(l);
+  if (still) { S.bild.weg(m); if (r) S.bild.weg(r); return; }
+  const f = m.fig;   // walks off on the street, not by geht(): that would put him on the walkway
+  m.lauf = (q, dt) => { const dx = TRENNUNG.weg[0] - f.position.x, dz = TRENNUNG.weg[1] - f.position.z, l = Math.hypot(dx, dz); q.t += dt; if (l < 0.6) { S.bild.weg(q); return; } const v = Math.min(l, 1.6 * dt); f.position.x += dx / l * v; f.position.z += dz / l * v; f.rotation.y = Math.atan2(dx, dz); f.userData.gehe?.(Math.sin(q.t * 5) * 0.5); }; if (r) { r.blick = null; r.ziel = [TRENNUNG.weg[0] + 1.4, TRENNUNG.weg[1]]; }
+}
+// two knocks, then the bottle is his load: a robot takes it after him
+function klopfen(S, still) {
+  const f = trupp(S, 'flasche'); if (f) S.bild.weg(f);
+  if (still) return;
+  const k = S.d.klang; if (k.ctx) for (const an of [0, 0.32]) k._ton('sine', 150, 60, 0.14, 0.4, { ab: an, tp: 900 });
+  S.d.spieler.beben = Math.max(S.d.spieler.beben, 0.25);
+}
+// Jonas is read: the drone hangs where he looks
+function lesen(S, still) {
+  if (still) return;
+  const k = S.d.spieler.k, vor = { get position() { const g = S.d.spieler.gier; return { x: k.x - Math.sin(g) * 2.2, y: k.y - 0.55, z: k.z - Math.cos(g) * 2.2 }; } };
+  merke(S.bild.drohne(vor, 'trennung'), 'scan'); S.d.klang.marker(true);
+}
+
 const SZENE = (S) => { const s = S.d.lauf.art === 'kampagne' && S.d.lauf.kampagne?.s; return s && s.d.szene === 'maedchen' ? s : null; };
 
 export const GRENZTEIL = {
@@ -68,6 +133,12 @@ export const GRENZTEIL = {
       (S.relief || []).forEach((r, i) => { const z = [[13, 32.5], [13, 40.6], WACHE][i]; if (!z) return; if (still) r.o.position.set(z[0], r.hoch, z[1]); else r.ziel = z; r.blick = [13, 35]; });
       if (!still) S.d.klang.schwung(true);
     },
+    trennung(S, e, still) { trennen(S, still); if (!still) S.d.anzeige.hinweis('TEMPORARY SECURITY ZONE', 3); },
+    abfuehrung(S, e, still) { abfuehren(S, still); },
+    klopfen(S, e, still) { klopfen(S, still); },
+    scan(S, e, still) { lesen(S, still); },
+    erhoeht(S, e, still) { if (!still) { S.d.klang.warnung(2); S.d.anzeige.hinweis('RIFT SIGNATURE: ELEVATED', 3); S.d.spieler.beben = 0.5; } },
+    frei(S) { const d = trupp(S, 'scan'); if (d) S.bild.weg(d); },
     umschwung(S, e, still) { for (const r of S.relief || []) S.bild.scharf(r, 11.3, 35); if (!still) { S.d.klang.marker(true); S.d.anzeige.hinweis('TEMPORARY SECURITY ZONE', 3); } },
     grenzeFaellt(S, e, still) { fallen(S, still); if (still && S.grenze) { S.bild.weg(S.grenze.kind); S.grenze.kind = null; } },
   },
@@ -105,5 +176,5 @@ export const GRENZTEIL = {
     S.d.funken(ZAUN.x, k.y + 1, z); S.d.klang.blech(1, false); G.tuer.o.rotation.z -= 0.18;
     if (++G.hiebe >= HIEBE) { sperre(S, G.luke); S.bild.weg(G.tuer); G.tuer = null; }
   },
-  takt(S) { if (S.grenze && S.w.s.aktiv !== 'sekunden') { abbauen(S); S.bild.raeume('zaun'); } },
+  takt(S) { if (S.grenze && S.w.s.aktiv !== 'sekunden') { abbauen(S); S.bild.raeume('zaun'); S.bild.raeume('trennung'); } },
 };
