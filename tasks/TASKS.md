@@ -8,6 +8,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 01.01.: Funkes Kopf neu als graue Skulptur (Justin; `claude/project-thread-7t032e`; neu `werkzeuge/blender/kopf_basis.py`, `kopf_funke.py`): im Pull Request, noch nicht im Spiel. **Justin beurteilt das Gesicht.** Danach je eigener Thread: Haare und Bart, Haut und Augen, Einbau mit Mimik; Ori und Chalk auf demselben Grundnetz.
 
+01.01.: Mission 1, Paket F „Ton und Musik“ (Justin; `claude/project-thread-kqnaju`; `quelle/musik*.js`, `erste_musik.js`, neu `erste_klang.js`, `werkzeuge/musik_first.py`, `musik/`): fertig, Musikwechsel im Spiel per Skript geprüft, 1014 Tests grün. **Justin hört sich Musik und Geräusche an** (Hörprobe `sound/mission1-musik-hoerprobe.mp3` im Projektordner). Offen: Klopfgeräusch (Paket D); Foley an den Spind-Ablauf von Paket A anpassen.
+
 01.01.: Mission 1 nach neuer Produktionsvorgabe, Vergleich und Pakete (Justin; `claude/project-thread-3ihrcw`; nur `doku/`): fertig, kein Spielcode. Pakete A bis I in [MISSION_1_BESTAND](../doku/technical/MISSION_1_BESTAND.md).
 
 01.01.: Sammlerstücke bei Pixel & Pappe (Justin, Living Spaces; `claude/project-thread-25pv1a`; `quelle/moebel.js`, `moebelbild.js`, `pixelfiguren.js`, `handel.js`, `einrichten.js`, `stadt_pixel_innen.js`): fertig, aufgestellt in Engine House 09 auf allen vier Stufen angesehen, Kauf an der Theke im Spiel geprüft. **Justin prüft von Hand** (Preise und Auswahl sind Vorschlag). Offen: Aufstellen mit X nicht im Spiel geprüft; Automat nicht spielbar; NEST Home.

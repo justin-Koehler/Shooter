@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Composes and renders the music of PANTHEON into musik/*.mp3 (quelle/musikdirektor.js plays it, quelle/musikdaten.js lists it).
 
-  python3 werkzeuge/musik.py [ziel] [name ...]     names: thema (also titel) menue run akzente schluss fragil (game files); stueck (listening sample
+  python3 werkzeuge/musik.py [ziel] [name ...]     names: thema (also titel) menue run akzente schluss fragil wache weg unfall daniel (game files); stueck (listening sample
                                                    of Run Back In), spuren (the main theme as separate stems)
 Needs: numpy scipy mido, ffmpeg, fluidsynth with MuseScore_General.sf3 and FluidR3_GM.sf2 (both MIT; apt: musescore-general-soundfont
 fluid-soundfont-gm). The recorded instruments (CC0) are downloaded once, see musik_instrumente.py.
@@ -12,6 +12,7 @@ Everything is our own composition: musik_noten.py (signature, chords, figures), 
 import os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+import musik_first as F
 import musik_run as R
 import musik_thema as H
 from musik_klang import SR, spur, lufs, schreibe, begrenze, meister, glocke
@@ -66,10 +67,14 @@ def mache(name, ziel, ex):
             f = np.tile(np.minimum(1, (R.FACH * RUN_STEP - np.arange(R.FACH * RUN_STEP)) / (1.5 * RUN_STEP)), len(R.AKZENTE)); schreibe(np.stack([x * f] * 2, 1), f'{ziel}/run_akzente.mp3', (*MP3, '-ac', '1', '-b:a', '80k')); return f'akzente: {n / SR:.1f} s'
         if name == 'schluss':
             x = next(iter(ex.map(_spur, [(R.schluss().ev, 48 * RUN_STEP, 9999, RUN_STEP, 1, (), {})]))).astype(float); k = 2 * SR; x[-k:] *= np.linspace(1, 0, k)[:, None]; schreibe(meister(x, -17, tmp), f'{ziel}/run_schluss.mp3', (*MP3, '-b:a', '128k')); return 'schluss'
+        if name in F.STUECKE:
+            stems = F.STUECKE[name](); roh, L, r = schleifen(ex, {k: p.ev for k, p in stems.items()}, F.TAKTE * F.T, THEMA_STEP, ()); g = verstaerkung(sum(roh.values()), F.LAUT[name], tmp)
+            for k, x in roh.items(): schreibe(begrenze(x * g), f'{ziel}/{name}{"" if k == "alles" else "_" + k}.mp3', (*MP3, '-b:a', '112k'))
+            return f'{name}: Schleife {L / SR:.3f} s'
         return H.mache(name, ziel, ex, tmp, THEMA_STEP, _spur, MP3, schleifen)
 
 
 if __name__ == '__main__':
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'musik'); os.makedirs(ziel, exist_ok=True)
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex:
-        for n in sys.argv[2:] or ('thema', 'menue', 'run', 'akzente', 'schluss', 'fragil'): print(mache(n, ziel, ex), flush=True)
+        for n in sys.argv[2:] or ('thema', 'menue', 'run', 'akzente', 'schluss', 'fragil', 'wache', 'weg', 'unfall', 'daniel'): print(mache(n, ziel, ex), flush=True)

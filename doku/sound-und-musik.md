@@ -1319,3 +1319,11 @@ Diese fünf Dinge würde ich als feste Bestandteile unserer Spielidentität defi
 5. Die Fracture erzählt Geschichten. Durch Dimensionsrisse sind Erinnerungen und alternative Realitäten akustisch wahrnehmbar.
 
 Mein Qualitätsanspruch wäre, dass bereits das Nachladen von Funkes Gewehr so befriedigend klingt, dass Spieler es gelegentlich ohne Grund machen. Wenn wir selbst solche alltäglichen Aktionen außergewöhnlich gestalten, profitiert jede einzelne Spielminute davon.
+
+## First Response (Mission 1), Abschnitt 16 der Vorgabe
+
+- Szenen: `quelle/erste_musik.js` (wann), `SZENEN` in `quelle/musikdirektor.js` (was). Schleifen `wache`, `weg`, `unfall`, `daniel_1..3` aus `werkzeuge/musik_first.py`, gerendert mit `python3 werkzeuge/musik.py musik wache weg unfall daniel`.
+- Handgeräusche (Spind, Tasse, Dose, Foto und Karte, Papierkranich): `quelle/erste_klang.js`, synthetisch.
+- Das Klopfgeräusch mit dem Absenken der Umgebung gehört zu Paket D und fehlt noch.
+- Alles ungehört; Justins Urteil steht aus.
+
