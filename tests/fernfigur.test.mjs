@@ -10,3 +10,9 @@ test('far residents: fewer triangles, same size', () => {
   assert.ok(grob.index.count < fein.index.count / 2);
   assert.ok(Math.abs(grob.boundingBox.max.y - fein.boundingBox.max.y) < 0.06);
 });
+
+test('the head stays when a seated figure is coarsened', () => {
+  const kopf = new THREE.SphereGeometry(0.12, 32, 24).translate(0, 1.2, 0);
+  assert.equal(vergroebere(kopf, 0.05, 1.0).attributes.position.count, vergroebere(kopf, 0.004).attributes.position.count);
+  assert.ok(vergroebere(kopf, 0.05).attributes.position.count < vergroebere(kopf, 0.004).attributes.position.count / 2);
+});

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Gröbere Grand Avenue und Menschen auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel sind Kästen ohne Fasen, runde Dinge haben weniger Ecken, Körper der Bewohner sind gröber (Gesichter bleiben). Mittel und Hoch wie bisher.
 - **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.
 - **Lebendigere Fahndungsdrohnen** (Justin, 31.12.): dasselbe kleine Fliegenhirn-Netz wie bei den Vögeln lenkt ihren Flug. Sie wechseln die Kreisrichtung, weichen einander aus, zucken bei einem knappen Schuss zur Seite und legen sich in die Kurve. Anzahl, Schaden und Fahndungsregeln sind unverändert.
 - **Tauben und Raben mit Fliegenhirn** (Justin, 31.12.): jeder Vogel wird von einem kleinen Netz nach Vorbild der Fliegenhirn-Karte gesteuert (von Hand verdrahtet, nicht die echte Karte). Tauben weichen aus und fliehen; ein kleiner Rabenschwarm im Uferpark schaut, kommt näher, fliegt zusammen und kreist nach einem Knall über dem Schützen. Weniger Tauben als vorher.
