@@ -10,6 +10,7 @@ import xatlas
 from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt
+from funke_spielkopf_teile import weniger
 HIER = os.path.dirname(os.path.abspath(__file__)); GLB = os.path.join(HIER, '..', '..', 'modelle', 'helden.glb')
 quelle, ziel = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else GLB
 GR, GUETE = 1024, 88
@@ -21,12 +22,6 @@ norm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 def normalen(q, T):
     g = np.cross(q[T[:, 1]] - q[T[:, 0]], q[T[:, 2]] - q[T[:, 0]])
     return norm(sum(np.stack([np.bincount(T[:, a], g[:, b], len(q)) for b in range(3)], 1) for a in range(3)))
-
-
-def weniger(v, t, n):
-    me = bpy.data.meshes.new('x'); me.from_pydata(v.tolist(), [], t.tolist()); me.update(); o = bpy.data.objects.new('x', me); bpy.context.scene.collection.objects.link(o)
-    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, n / len(t)); m.use_collapse_triangulate = True; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles()
-    a = np.array([q.co[:] for q in e.vertices]); b = np.array([q.vertices[:] for q in e.loop_triangles]); bpy.data.objects.remove(o); return a, b
 
 
 # ---- vereinfachen

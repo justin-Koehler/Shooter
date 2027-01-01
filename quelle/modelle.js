@@ -128,7 +128,7 @@ function mitBild(m, bild) {
 
 // Figuren mit Skelett (werkzeuge/blender/held_skelett.py): ein Netz, ein Material mit Bildern (Farbe, Relief, Rauheit), Knochen statt
 // Teile (o.teil[name]), dazu die leichte Stufe "fern". Jede Figur bekommt ihr eigenes Skelett. LEBEN: wer die Knochen bewegt.
-const GEMALT = new Set(['held_chalk']);   // Figuren mit gemaltem Gesicht (doku/art/gemalter-stil.md)
+const GEMALT = new Set(['held_chalk', 'held_ori']);   // Figuren mit gemaltem Gesicht (doku/art/gemalter-stil.md)
 const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
 let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; }, istLeicht = () => LEICHT;   // schwache PCs: immer das leichte Netz
 function skelettModell(gltf) {
