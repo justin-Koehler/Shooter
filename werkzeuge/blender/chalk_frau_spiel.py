@@ -2,6 +2,11 @@
 
     KOERPER_DATEN=<anny/data/mpfb2> SCHMIER=/tmp/frau python3 chalk_frau_spiel.py kopf.npz [ziel.glb]
 Vorher: chalk_frau.py koerper hose hemd jacke kleid kram kopf, t_kopf.pkl leeren, hoerer/kabel aus t_kram.pkl nehmen, backen, malen.
+Pakete: skimage, scipy, xatlas, anny (mit bpy 5.3 gebaut, das Ergebnis war bis aufs Bild gleich).
+
+Nur den Kopf tauschen (Körper, Skelett und Texturen bleiben, keine Vorarbeit nötig):
+
+    python3 chalk_frau_spiel.py kopf.npz --nur-kopf [ziel.glb]
 """
 import io, json, os, pickle, struct, sys, types
 import numpy as np
@@ -14,7 +19,8 @@ HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 import held_chalk as H, held_skelett as K
 from chalk_frau_mimik import forme
 
-E = np.load(sys.argv[1]); ZIEL_GLB = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HIER, '..', '..', 'modelle', 'chalk.glb'); ROH = H.S + 'chalk.glb'
+NUR_KOPF = '--nur-kopf' in sys.argv; argv = [a for a in sys.argv[1:] if a != '--nur-kopf']
+E = np.load(argv[0]); ZIEL_GLB = argv[1] if len(argv) > 1 else os.path.join(HIER, '..', '..', 'modelle', 'chalk.glb'); ROH = ZIEL_GLB if NUR_KOPF else H.S + 'chalk.glb'
 MASS, VOR, AUGE = .0108, -.050, 1.650                 # wie chalk_frau_bild.py
 GR = 1024
 FORMEN = ('blinzeln', 'grinsen', 'kampfgrinsen', 'lachen', 'ueberrascht', 'schmerz', 'konzentriert', 'stolz', 'laecheln', 'staunen')
@@ -28,13 +34,14 @@ def normalen(q, T):
     return norm(sum(np.stack([np.bincount(T[:, a], g[:, b], len(q)) for b in range(3)], 1) for a in range(3)))
 
 
-# ---- Körper mit Skelett. held_skelett verlangt ein Teil "gesicht"; die Mimik sitzt im neuen Kopf, deshalb ein leeres
-t = H.teile('alle'); m = H.mass(); kr = pickle.load(open(H.S + 'kram.pkl', 'rb'))
-t.append(types.SimpleNamespace(name='gesicht', knochen='kopf', formen={}, leicht=(np.zeros((1, 3)),), P=np.zeros((1, 3))))
-auge = {s: welt(E['auge%d|v' % g].mean(0)) for s, g in (('l', 1), ('r', -1))}
-locke = welt(np.array([7.0, 0, 0.]))
-K.baue(H.S, ROH, t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r', kr['waffe']), stand=('waffe', kr['stand']), duese=('waffe', kr['duese']), locke=('kopf', locke), auge_l=('kopf', auge['l']), auge_r=('kopf', auge['r'])), .16)
-bpy.ops.wm.open_mainfile(filepath=H.S + 'figur.blend'); co = np.zeros(len(bpy.data.objects['figur'].data.vertices) * 3); bpy.data.objects['figur'].data.vertices.foreach_get('co', co); boden = co.reshape(-1, 3)[:, 2].min()
+if not NUR_KOPF:
+    # ---- Körper mit Skelett. held_skelett verlangt ein Teil "gesicht"; die Mimik sitzt im neuen Kopf, deshalb ein leeres
+    t = H.teile('alle'); m = H.mass(); kr = pickle.load(open(H.S + 'kram.pkl', 'rb'))
+    t.append(types.SimpleNamespace(name='gesicht', knochen='kopf', formen={}, leicht=(np.zeros((1, 3)),), P=np.zeros((1, 3))))
+    auge = {s: welt(E['auge%d|v' % g].mean(0)) for s, g in (('l', 1), ('r', -1))}
+    locke = welt(np.array([7.0, 0, 0.]))
+    K.baue(H.S, ROH, t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r', kr['waffe']), stand=('waffe', kr['stand']), duese=('waffe', kr['duese']), locke=('kopf', locke), auge_l=('kopf', auge['l']), auge_r=('kopf', auge['r'])), .16)
+    bpy.ops.wm.open_mainfile(filepath=H.S + 'figur.blend'); co = np.zeros(len(bpy.data.objects['figur'].data.vertices) * 3); bpy.data.objects['figur'].data.vertices.foreach_get('co', co); boden = co.reshape(-1, 3)[:, 2].min()
 
 # ---- Kopf vereinfachen
 BUDGET = dict(haut=(6500, 900), kappe=(1100, 300), locke=(260, 70), dutt=(150, 40), braue=(160, 40), wimper=(40, 0), zahn=(24, 0), zunge=(60, 0), auge=(260, 60), creole=(100, 30), band=(200, 60), ph_schale=(1100, 160), ph_deckel=(700, 120), ph_polster=(500, 80), ph_=(280, 60))
@@ -109,8 +116,54 @@ def acc(a, typ, ct):
     j['accessors'].append(q); return len(j['accessors']) - 1
 
 
+def welt_lage(i):
+    """Ruhelage eines Knotens in der GLB."""
+    p = np.zeros(3)
+    while i is not None:
+        n = j['nodes'][i]; assert 'rotation' not in n or np.allclose(n['rotation'], [0, 0, 0, 1], atol=1e-4), n.get('name')
+        p += n.get('translation', (0, 0, 0)); i = next((k for k, q in enumerate(j['nodes']) if i in q.get('children', [])), None)
+    return p
+
+
+if NUR_KOPF:
+    # alten Kopf abhängen; boden aus der Augenhöhe im Skelett (auge_l liegt auf der Augenmitte)
+    ib = j['accessors'][j['skins'][0]['inverseBindMatrices']]; o = j['bufferViews'][ib['bufferView']].get('byteOffset', 0) + ib.get('byteOffset', 0)
+    mats = np.frombuffer(bytes(bn), '<f4', ib['count'] * 16, o).reshape(-1, 4, 4)
+    boden = welt(E['auge1|v'].mean(0))[2] - np.linalg.inv(mats[gelenk['auge_l']].T)[1, 3]; print('boden', round(float(boden), 4))
+    weg = [KN['kopfnah'], KN['haarnah']]; meshes = {j['nodes'][i]['mesh'] for i in weg}; assert meshes == {len(j['meshes']) - 2, len(j['meshes']) - 1} and weg == [len(j['nodes']) - 2, len(j['nodes']) - 1]
+    for q in j['nodes']:
+        if 'children' in q: q['children'] = [c for c in q['children'] if c not in weg]
+    del j['nodes'][-2:], j['meshes'][-2:]
+    kopfm = next(i for i, m_ in enumerate(j['materials']) if m_['name'] == 'kopf_ffffff')
+    for me in j['meshes']: me['primitives'] = [p for p in me['primitives'] if not j['materials'][p['material']]['name'] == 'kopf_ffffff']
+    assert all(i >= kopfm for i, m_ in enumerate(j['materials']) if m_['name'] == 'kopf_ffffff')
+    bild0 = j['textures'][j['materials'][kopfm]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']
+    tex0 = j['materials'][kopfm]['pbrMetallicRoughness']['baseColorTexture']['index']
+    del j['materials'][kopfm:], j['textures'][tex0:], j['images'][bild0:]
+
+
+def aufraeumen():
+    """Nicht mehr benutzte Accessoren und Puffer des alten Kopfs entfernen."""
+    stellen = []
+    for me in j['meshes']:
+        for p in me['primitives']:
+            stellen += [(p['attributes'], k) for k in p['attributes']] + [(p, 'indices')] + [(t, k) for t in p.get('targets', []) for k in t]
+    stellen += [(sk, 'inverseBindMatrices') for sk in j['skins']]
+    stellen += [(sp, k) for an in j.get('animations', []) for sp in an['samplers'] for k in ('input', 'output')]
+    neu = {a: i for i, a in enumerate(sorted({d[k] for d, k in stellen}))}; j['accessors'] = [j['accessors'][a] for a in neu]
+    for d, k in stellen: d[k] = neu[d[k]]
+    halter = j['accessors'] + j['images']; bv = {v: i for i, v in enumerate(sorted({q['bufferView'] for q in halter}))}
+    b2 = bytearray(); views = []
+    for v in bv:
+        q = dict(j['bufferViews'][v]); o = q.get('byteOffset', 0)
+        while len(b2) % 4: b2.append(0)
+        q['byteOffset'] = len(b2); b2.extend(bn[o:o + q['byteLength']]); views.append(q)
+    for q in halter: q['bufferView'] = bv[q['bufferView']]
+    j['bufferViews'] = views; bn[:] = b2
+
+
 # Silhouette wie im Entwurfsbild: Schultern und Taille schmaler, Hüfte etwas breiter, Brust angedeutet (Positionen der GLB: x, Höhe, -y)
-for me in j['meshes']:
+for me in ([] if NUR_KOPF else j['meshes']):      # beim Kopftausch ist der Körper schon geformt
     for p in me['primitives']:
         a = j['accessors'][p['attributes']['POSITION']]; bv = j['bufferViews'][a['bufferView']]; assert bv.get('byteStride', 12) == 12
         o = bv.get('byteOffset', 0) + a.get('byteOffset', 0); v = np.frombuffer(bn, '<f4', a['count'] * 3, o).reshape(-1, 3).astype(float)
@@ -162,6 +215,7 @@ j['meshes'].append({'name': 'kopfnah', 'extras': {'targetNames': list(FORMEN)}, 
 j['nodes'].append({'name': 'kopfnah', 'mesh': len(j['meshes']) - 1, 'skin': 0})
 j['meshes'].append({'name': 'haarnah', 'primitives': [ph]}); j['nodes'].append({'name': 'haarnah', 'mesh': len(j['meshes']) - 1, 'skin': 0})
 eltern = next(q for q in j['nodes'] if KN['nah'] in q.get('children', [])); eltern['children'] += [len(j['nodes']) - 2, len(j['nodes']) - 1]
+if NUR_KOPF: aufraeumen()
 while len(bn) % 4: bn.append(0)
 j['buffers'][0]['byteLength'] = len(bn); J = json.dumps(j, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4)
 open(ZIEL_GLB, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(J) + len(bn), len(J), 0x4E4F534A) + J + struct.pack('<II', len(bn), 0x004E4942) + bytes(bn)); print('geschrieben', ZIEL_GLB, os.path.getsize(ZIEL_GLB) // 1024, 'kB')

@@ -6,6 +6,9 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Chalk, Jacke, Hose und Haltung nach Justins Figurentext (Justin; `claude/project-thread-cxnxr4`; `werkzeuge/blender/chalk_kleid.py`, `chalk_malen.py`, `chalk_ego.py`, `quelle/chalkfigur.js`, `modelle/chalk.glb`): fertig, von Justin freigegeben (1.1.). Offen: Größe 165 cm, Kreide in der Hand im Stand, Kartenbilder der Heldenauswahl zeigen noch die alte Figur.
+
+31.12.: Chalk, Gesicht nach Funkes Maßstab (Justin; `claude/project-thread-y1wsth`; `werkzeuge/blender/chalk_frau_kopf.py`, `chalk_frau_spiel.py`, `modelle/chalk.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Jacke, Hose, Farben am Körper, Haltung.
 01.01.: Neue Dialoge vertonen (Justin; `claude/project-thread-3xrc91`; `stimmen.*`, `werkzeuge/figuren_*`, Anschlüsse in `introbild.js`, `offenspiel.js`, `offenleben.js`, `schwermetallspiel.js`): fertig. **Justin hört sich die neuen Stimmen an.**
 01.01.: The Pit, 2 gegen 2, Turniere und Ton (Justin; `claude/project-thread-rpo3cn`; `quelle/pit.js`, `pitspiel.js`, `unterwelt.js` nur Zähler, `tests/pit.test.mjs`): fertig. **Justin prüft von Hand** (Kämpfe nicht selbst gespielt, Ton nicht gehört). Offen: Nahkampfturnier, Kampf ohne Fähigkeiten, Risseffekte.
 01.01.: Grand Avenue und Menschen auf Niedrig und Kartoffel gröber (Justin; `claude/project-thread-ohciva`; `quelle/brooklynform.js`, `fernfigur.js`, `leute.js`, `insassen.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: beide Stufen weiter über dem Dreiecksbudget ([PERFORMANCE](../doku/technical/PERFORMANCE.md)).
