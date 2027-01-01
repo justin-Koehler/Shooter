@@ -57,6 +57,19 @@ function ladung(i) {
 }
 function sandfleck() { const m = new THREE.Mesh(new THREE.CircleGeometry(0.7, 14), stoff('#c2a374', 1)); m.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(m); return o; }
 
+// the sack bursts a little on the ground: a ring of sand dust
+function staub(S, [x, z]) {
+  const o = new THREE.Group(), n = 16, m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: '#d9c298', transparent: true, depthWrite: false }), n); m.frustumCulled = false; o.add(m);
+  const mat = new THREE.Matrix4(); let t = 0;
+  const d = ding(S, o, [x, z]); d.lauf = (q, dt) => {
+    t += dt; if (t > 0.7) return S.bild.weg(q);
+    const r = 0.2 + t * 1.5, g = 0.6 + t * 2.5; m.material.opacity = 0.75 * (1 - t / 0.7);
+    for (let i = 0; i < n; i++) { const a = i * 2.4, w = r * (0.6 + (i % 3) * 0.25); m.setMatrixAt(i, mat.makeScale(g, g, g).setPosition(Math.cos(a) * w, 0.1 + (i % 4) * 0.09 * t * 3, Math.sin(a) * w)); }
+    m.instanceMatrix.needsUpdate = true;
+  };
+  d.lauf(d, 0);
+}
+
 // the hose: short pieces along a curve that sags to the street between hydrant and hands
 function schlauch(S) {
   const n = 22, m = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 8), stoff('#d9c9a0', 0.8), n); m.castShadow = true; m.frustumCulled = false;
@@ -78,10 +91,15 @@ function strahl(S) {
   const n = 220, m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.028, 0), new THREE.MeshBasicMaterial({ color: '#cfeeff', transparent: true, opacity: 0.6, depthWrite: false }), n); m.frustumCulled = false;
   const o = new THREE.Group(); o.add(m); o.visible = false; const d = S.bild._dazu(o, null, 'mission'); d.eigen = true;
   const p = new THREE.Vector3(), mat = new THREE.Matrix4(); let t = 0;
-  d.spritze = (von, nach, dt) => {
+  d.spritze = (von, nach, dt, prall) => {
     t += dt; o.visible = true;
     for (let i = 0; i < n; i++) {
       const u = (i / n + t * 2.4) % 1, streu = u * 0.2;
+      if (prall && i % 4 === 0) {   // every fourth drop is spray thrown back off the metal
+        const v = (i / n * 7 + t * 3.1) % 1, w = i * 2.4, weit = v * (0.25 + (i % 9) * 0.07);
+        p.copy(nach); p.x += Math.cos(w) * weit; p.z += Math.sin(w) * weit; p.y += v * (1.1 - v * 1.5) * 0.7;
+        m.setMatrixAt(i, mat.makeScale(1.4 - v, 1.4 - v, 1.4 - v).setPosition(p)); continue;
+      }
       p.lerpVectors(von, nach, u); p.y += Math.sin(u * Math.PI) * 0.55; p.x += Math.sin(i * 12.9) * streu; p.y += Math.sin(i * 7.1) * streu * 0.6; p.z += Math.cos(i * 4.7) * streu;
       m.setMatrixAt(i, mat.makeScale(1 + u * 1.6, 1 + u * 1.6, 1 + u * 1.6).setPosition(p));
     }
@@ -126,14 +144,16 @@ export const BRANDSZENEN = {
       const auf = nass && trifft([k.x, k.z], gier, [p.x, p.z]);
       s.glut = loeschen(s.glut, auf, dt);
       S.bild.wagen.feuer?.setStaerke(s.voll * s.glut);
+      S.bild.wagen.loesche?.(1 - s.glut);
+      if (auf) S.bild.wagen.feuer?.dampfen(1.25 - s.glut);   // a little at first, clouds of it from half way
       s.schlauch.lege(vorn(k, gier, 0.35, 0.28, 1));
       if (nass) {
-        s.strahl.spritze(vorn(k, gier, 0.6, 0.22, 1.2), auf ? p : vorn(k, gier, 5.5, 0, 0.1), dt);
+        s.strahl.spritze(vorn(k, gier, 0.6, 0.22, 1.2), auf ? p : vorn(k, gier, 5.5, 0, 0.1), dt, auf);
         if (Math.random() < dt * (auf ? 9 : 2)) S.d.klang.zischen(1);
         if (!s.gewarnt && spur(S).some((d, i) => d && trifft([k.x, k.z], gier, BRINGEN.sand.nach[i]))) { s.gewarnt = true; sag(S, 'sprit'); }
       } else s.strahl.o.visible = false;
       if (s.glut > 0) return false;
-      S.bild.wagen.zustand(5); S.bild.weg(s.strahl); S.bild.weg(s.schlauch); S.karte.griff(null); sag(S, 'aus');
+      S.bild.wagen.zustand(5); S.bild.wagen.feuer?.glimmen(14); S.bild.weg(s.strahl); S.bild.weg(s.schlauch); S.karte.griff(null); sag(S, 'aus');
       return true;
     },
   },
@@ -149,7 +169,7 @@ export const BRANDSZENEN = {
         const i = B.von.findIndex((o, j) => !s.liegt[j] && abstand(k, o) < 2); if (i < 0) return false;
         S.karte.griff(B.nimm);
         if (druck) {
-          s.traegt = i; s.ding = s.d.was === 'sand' ? ding(S, sack(), B.von[i]) : s.dinge[i];
+          s.traegt = i; s.seit = 0; s.ding = s.d.was === 'sand' ? ding(S, sack(), B.von[i]) : s.dinge[i];
           const frei = B.nach.map((o, j) => j).filter((j) => !s.liegt[j]); marke(S, B.nach[s.d.was === 'sand' ? frei[0] : i]);
           S.d.klang.blech(0.15, false); S.karte.griff(null);
         }
@@ -161,18 +181,20 @@ export const BRANDSZENEN = {
       S.karte.griff(B.lege);
       if (druck) {
         s.liegt[j] = true; s.traegt = null; S.karte.griff(null);
-        if (s.d.was === 'sand') { S.bild.weg(s.ding); const brand = spur(S); S.bild.weg(brand[j]); brand[j] = null; ding(S, sandfleck(), B.nach[j], 'mission', 0.02); S.d.klang.zischen(1); }
+        if (s.d.was === 'sand') { staub(S, B.nach[j]); S.bild.weg(s.ding); const brand = spur(S); S.bild.weg(brand[j]); brand[j] = null; ding(S, sandfleck(), B.nach[j], 'mission', 0.02); S.d.klang.zischen(1); }
         else { s.ding.o.position.set(B.nach[j][0], boden(S), B.nach[j][1]); S.d.klang.blech(0.25, false); }
         const offen = s.liegt.indexOf(false); if (offen >= 0) marke(S, B.von[offen]);
       }
       return true;
     },
-    schritt(S, s) {
+    schritt(S, s, dt) {
       const k = S.d.spieler.k;
       S.tempoF = s.traegt === null ? 1 : 0.7;
       if (s.traegt !== null) {
         if (S.d.spieler.slide) S.d.spieler.slideEnde();
-        const p = vorn(k, S.d.spieler.gier, 0.75, 0, s.d.was === 'sand' ? 0.85 : 0.6); s.ding.o.position.copy(p); s.ding.o.rotation.y = S.d.spieler.gier;
+        s.seit += dt; const hoch = klemm(s.seit / 0.45);   // from the ground up against the body
+        const p = vorn(k, S.d.spieler.gier, 0.75, 0, 0.2 + (s.d.was === 'sand' ? 0.65 : 0.4) * hoch * (2 - hoch)); s.ding.o.position.copy(p); s.ding.o.rotation.y = S.d.spieler.gier;
+        if (s.d.was === 'sand') { const q = Math.sin(s.seit * 7) * 0.08; s.ding.o.scale.set(1 + q, 1 - q * 1.5, 1 + q * 0.5); }   // the filling shifts
       }
       return s.liegt.every(Boolean);
     },
