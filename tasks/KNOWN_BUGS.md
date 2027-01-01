@@ -35,6 +35,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P4 | Menüfigur von Funke trägt eine ältere Waffe | Figuren | offen |
 | P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | Stadt | offen |
 | P4 | Koop: Die Basketbälle werden nicht synchronisiert, jeder sieht seine eigenen | Gameplay | offen |
+| P4 | Funkes neuer Kopf hat keine einfachere Fassung für große Entfernung | Figuren | offen |
 
 ## Nie geprüft
 - Bildrate auf M1, Intel UHD 620 und altem Laptop.

@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
 import { OriFigur } from './orifigur.js';
 import { ChalkFigur } from './chalkleben.js';
+import { kopfStoff, Kopfleben } from './heldenkopf.js';
 
 const _c = new THREE.Color();
 // gepackte Modelle haben Normalen als 8-Bit-Zahlen: hier wieder Kommazahlen, damit sich alles zusammenlegen lässt
@@ -163,21 +164,23 @@ function mitSkelett(modell, mat) {
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 // Figuren mit dem Charaktershader (comic.js). Funke zuerst (Justin, 30.12.), die anderen folgen mit ihren neuen Texturen.
 const MEISTER = new Set(['held_funke']);
-export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name)) {
+export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name), kopf = null) {
   if (modell.haut) return mitSkelett(modell, mat);
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), me = new THREE.Mesh(t.geo, meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.name === 'schopf' || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1); me.castShadow = true; me.userData.art = t.art; o.add(me); }
+  const K = modell.extras?.kopf || kopf;   // one of the new painted heads (heldenkopf.js)
+  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), m2 = meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.name === 'schopf' || K || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1, me = new THREE.Mesh(t.geo, K ? kopfStoff(m2, t.art, K) : m2); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
-    const k = alsObjekt(modell.kinder[n], mat, meister);
+    const k = alsObjekt(modell.kinder[n], mat, meister, K);
     k.position.copy(modell.kinder[n].pos); k.quaternion.copy(modell.kinder[n].quat);
     o.add(k); o.teil[n] = k;
     for (const u in k.teil) if (!(u in o.teil)) o.teil[u] = k.teil[u];
   }
+  if (modell.extras?.kopf) o.kopfleben = new Kopfleben(K, o.children.find((m) => m.userData.art === 'haut'), o.teil.augapfel?.children[0]);
   gesicht(o, false);
   return o;
 }
 // Funke: "offen" (bemaltes Gesicht) ist immer da; "einsatz" (Helm und Maske) und "schopf" (Deckhaar) wechseln sich ab
-export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = true; T.einsatz.visible = !offen; if (T.schopf) T.schopf.visible = !!offen; } return o; }
+export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = true; T.einsatz.visible = !offen; if (T.schopf) T.schopf.visible = !!offen; T.offen.kopfleben?.glatt(!offen); } return o; }
