@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Mission 1, der Weg zum Einsatz** (Justin, 1.1.): kurzes Blenden beim Schritt aus der Wache, Engine 9 lenkt, federt und hat einen Kollegen im Fenster, die Radlerin weicht einer Fahrertür aus und schimpft, Frau Alvarez winkt, zwei Arbeiter reden unter einem HELIOS-Schild, Züge werfen Schattenstreifen. Neue Zeilen noch ohne Stimme.
 - **Laden unter der Hochbahn** (1.1.): ein geladener Speicherpunkt der ersten Mission(en) und das Wiederbeleben setzen auf die Straße statt auf den Laufsteg in 3,3 m Höhe.
 - **Musik und Töne in Mission 1** (Justin, 1.1.): eigene Schleifen für Wache (mit Jonas-Motiv), Weg, Unfall und Daniel; beim zweimal Klopfen tritt die Musik fast ganz zurück, vor dem Riss gehen die Lagen nacheinander aus. Neue Geräusche für Spind, Tasse, FIZZ!-Dose, Foto/Karte und Papierkranich. Ungehört.
 - **NEST und NEST Home im Smartphone** (Justin, Living Spaces, 1.1.): NEST zeigt alle Wohnungen mit Preis, Größe, Grundriss, Beschreibung und „Show on map“; NEST Home liefert zehn Möbel für Schlafzimmer und Küche auf Bestellung ins Lager.

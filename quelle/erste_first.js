@@ -37,7 +37,7 @@ function engineTakt(S, dt) {
 }
 
 export const ERSTE_FIRST = {
-  takt(S, dt) { wacheTakt(S, dt); strasseTakt(S); engineTakt(S, dt); },
+  takt(S, dt) { wacheTakt(S, dt); strasseTakt(S, dt); engineTakt(S, dt); },
   ereignisse: {
     ...WACHE_EREIGNISSE,
     ...STRASSE_EREIGNISSE,

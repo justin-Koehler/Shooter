@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Mission 1, Paket B „Der Weg“ (Justin; `claude/project-thread-mtimgw`; `quelle/erste_strasse.js`, `engine9.js`, `erste_wache.js`, `nach_dem_riss.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand** (Belichtung, Zugschatten, Radlerin in Bewegung). Offen: neue Zeilen ohne Stimme (Paket I); kühles Licht und Dunst unter der Hochbahn, Lichtkante an den Handschuhen, Pfützen.
 01.01.: Spielanfang erneut am Stück durchgespielt (Justin; `claude/project-thread-d21lk7`; `versetze` in `quelle/main.js`): fertig, [Bericht](../reports/qa/erste-20-minuten.md). Laden unter der Hochbahn behoben. **Justin prüft von Hand.** Offen: Länge, Auftragstexte.
 01.01.: Mission 1, Paket F „Ton und Musik“ (Justin; `claude/project-thread-kqnaju`; `quelle/musik*.js`, `erste_musik.js`, neu `erste_klang.js`, `werkzeuge/musik_first.py`, `musik/`): fertig, Musikwechsel im Spiel per Skript geprüft, 1014 Tests grün. **Justin hört sich Musik und Geräusche an** (Hörprobe `sound/mission1-musik-hoerprobe.mp3` im Projektordner). Offen: Klopfgeräusch (Paket D); Foley an den Spind-Ablauf von Paket A anpassen.
 
