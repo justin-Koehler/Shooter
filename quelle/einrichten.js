@@ -69,7 +69,7 @@ export class Einrichten {
     const funde = R.map(([i, q]) => (q.fund && fertig(s, this.id, i) ? `<p><b>${q.fund[0]}</b><br><small>${q.fund[1]}</small></p>` : '')).join('');
     const renovieren = R.length ? `<section><h3>Renovate</h3>${arbeit || '<p>Everything is done. It looks like a home.</p>'}${funde ? `<h3>Found here</h3>${funde}` : ''}</section>` : '';
     this.o.karte._seite('handel', 'Decorate', `Cash ${s.bar} ₵ · Account ${s.konto} ₵ · ${this.liste(this.id).length} of ${HOECHSTENS} placed`,
-      `<div class="spalten">${lager ? `<section><h3>In storage</h3>${lager}</section>` : ''}${renovieren}<section><h3>Furniture</h3><p>Used pieces: RESTWERT. Designer pieces: FORMA. Both on Station Street.</p>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section>${lager ? '' : '<section><h3>In storage</h3><p>Nothing. What you put away waits here, for any of your homes.</p></section>'}</div>`);
+      `<div class="spalten">${lager ? `<section><h3>In storage</h3>${lager}</section>` : ''}${renovieren}<section><h3>Furniture</h3><p>Used pieces: RESTWERT. Designer pieces: FORMA. Both on Station Street. Plants and garden: GREENHOUSE on Orange Street.</p>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section>${lager ? '' : '<section><h3>In storage</h3><p>Nothing. What you put away waits here, for any of your homes.</p></section>'}</div>`);
   }
   wahl(a, v) {
     if (!this.id) return;

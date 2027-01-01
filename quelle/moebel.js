@@ -33,6 +33,15 @@ const FORMA = {
   spiegel: m('Round mirror', 120, 0.8, 0.05, 0.8, ['#c9a45a', '#23262b', '#6a4026', '#ece8e0'], 'wand'), kunstdruck: m('Large art print', 75, 0.7, 0.04, 0.95, ['#c8502f', '#26364a', '#7d8f6a', '#d8a03a'], 'wand'),
 };
 for (const [id, q] of Object.entries(FORMA)) KATALOG[id] = { ...q, laden: 'forma' };
+// Plants and garden things: only at GREENHOUSE (handel.js), delivered to storage
+const TOPF = ['#b5653f', '#ece4d4', '#2f5a48', '#2a2a30'], BANK = ['#b98a58', '#2f5a48', '#ece4d4', '#3a5a7a'], TUCH = ['#d8a03a', '#b8603f', '#6f8a64', '#e8dfcb'];
+const GREENHOUSE = {
+  monstera: m('Monstera', 85, 0.75, 0.75, 1.2, TOPF), geigenfeige: m('Fiddle-leaf fig', 120, 0.65, 0.65, 1.8, TOPF), olive: m('Olive tree', 140, 0.7, 0.7, 1.6, TOPF), palme: m('Kentia palm', 130, 0.9, 0.9, 1.7, TOPF),
+  etagere: m('Plant stand', 95, 1.0, 0.4, 1.15, ['#23262b', '#ece4d4', '#b98a58', '#2f5a48']), ampel: m('Hanging plant', 35, 0.45, 0.25, 0.8, TOPF, 'wand'),
+  kraeuter: m('Herb box', 25, 0.5, 0.18, 0.3, TOPF, 'klein'), kakteen: m('Cactus trio', 20, 0.42, 0.16, 0.32, TOPF, 'klein'), giesskanne: m('Watering can', 18, 0.42, 0.2, 0.28, ['#aab4b8', '#c8502f', '#2f5a48', '#d8a03a'], 'klein'),
+  gartenbank: m('Garden bench', 170, 1.4, 0.6, 0.9, BANK), schirm: m('Parasol', 135, 1.6, 1.6, 2.2, TUCH), feuerschale: m('Fire bowl', 110, 0.75, 0.75, 0.55, ['#5a3a2a', '#23262b', '#8a8680', '#b8603f']),
+};
+for (const [id, q] of Object.entries(GREENHOUSE)) KATALOG[id] = { ...q, laden: 'greenhouse' };
 export const LAGER = 200;   // pieces one can own, placed and stored
 export const HOECHSTENS = 30;   // pieces per flat
 export const DREH = Math.PI / 12, RASTER = 0.25;

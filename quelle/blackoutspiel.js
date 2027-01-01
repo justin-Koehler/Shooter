@@ -42,7 +42,7 @@ export class Blackoutspiel extends Blackout {
   // ---------- pages ----------
   angebot() {
     if (!this.stufe) return `<p>“HELIOS throttles the poor blocks and keeps a reserve cell charged at the plant. Pull the plug. All of it.”</p>${knopf('start', 'Heist: Blackout', 'A power plant, and the whole city goes dark. 6,500 ₵')}`;
-    if (this.stufe === 'fertig') return '<p>Blackout is done.</p>';
+    if (this.stufe === 'fertig') return `<p>Blackout is done.</p>${this.o.raubzug.gala.angebot()}`;
     return `<p>Blackout is running: ${this.ziele()[0]?.name || 'get out of the plant'}.</p>`;
   }
   oeffne(seite) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.o.raubzug.seite = `h5-${seite}`; this.o.d.klang.tick(); this.o.raubzug.zeige(); }
