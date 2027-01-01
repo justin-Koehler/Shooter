@@ -50,7 +50,7 @@ export const abHoehe = (h, grenze) => { let a = 0, b = h.length; while (a < b) {
 export class Ferne {
   constructor() { this.liste = []; this.wald = []; this.streu = []; this.pflanzen = [];   // pflanzen: leaf meshes with a coarse second geometry (brooklyngruen.js); streu: scattered things, fewer on weak levels
     this.x = Infinity; this.z = 0; this.stufe = ''; beimBlick((o, s) => this.waldSchritt(o, s)); }
-  nimm(mesh, reichweite = 0, haus = false) { this.liste.push({ mesh, reichweite, haus, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }   // reichweite: small things in a room, not drawn at all from further away than this (half of it on low)
+  nimm(mesh, reichweite = 0, haus = false, nur = '') { this.liste.push({ mesh, reichweite, haus, nur, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }   // reichweite: small things in a room, not drawn at all from further away than this (half of it on low)
   pflanze(me) { this.pflanzen.push({ me, geo: me.geometry }); return me; }
   baeume(orte, nah, fern) { this.wald.push({ orte, nah, fern }); for (const im of [...nah, ...fern]) this.pflanze(im); }   // every tree is in the near or in the far mesh
   voll(grenze = 0, mitte = null) { if (this.stadt) this.stadt.voll(mitte, grenze); if (this.park && mitte) this.park.voll(mitte); for (const w of this.wald) { w.orte.forEach((m, i) => { for (const im of w.nah) im.setMatrixAt(i, m); }); for (const im of w.nah) { im.count = w.orte.length; im.instanceMatrix.needsUpdate = true; } for (const im of w.nah) im.visible = true; for (const im of w.fern) im.count = 0; } for (const q of this.liste) { let n = q.h.length; if (grenze) { let a = 0; while (a < n) { const m = (a + n) >> 1; if (q.h[m] >= grenze) a = m + 1; else n = m; } } q.mesh.geometry.setDrawRange(0, n * 3); } this.x = Infinity; blickNeu(); }   // for the shadow map
@@ -66,6 +66,8 @@ export class Ferne {
     // every kind of leaf is a draw call of its own: weak levels show only some of the kinds, not just fewer of each
     this.streu.forEach((im, i) => { im.count = Math.round(im.userData.n * ({ mittel: 0.75, niedrig: 0.4, kartoffel: 0.25 }[stufe] || 1)); im.visible = i % ({ niedrig: 2, kartoffel: 3 }[stufe] || 1) === 0; });
     for (const q of this.liste) {
+      // nur: 'fein' only on hoch and mittel, 'grob' only on the weak levels
+      const darf = !q.nur || (q.nur === 'fein') === !GROB[stufe]; if (q.nur && !(q.mesh.visible = darf)) continue;
       if (q.reichweite && !(q.mesh.visible = q.box.distanceToPoint(ort) < q.reichweite * ({ mittel: 0.7, niedrig: 0.45, kartoffel: 0.4 }[stufe] || 1))) continue;
       const grenze = grenzeBei(q.box.distanceToPoint(ort), BODEN[stufe] || 0, FEIN[stufe] || FEIN.hoch, q.haus && GROB[stufe] || 1); let a = 0, b = q.h.length;
       while (a < b) { const m = (a + b) >> 1; if (q.h[m] >= grenze) a = m + 1; else b = m; }
