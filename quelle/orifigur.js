@@ -43,6 +43,11 @@ export class OriFigur {
     lage('arm_' + s, um(qa, eltern)); lage('unterarm_' + s, um(qb2, qa)); lage('hand_' + s, um(qh, qb2));
     const oeffne = _c.set(0, 0.53 * v, 0.85 * v); for (const [k, x] of [['finger_', 0.3], ['spitzen_', 0.55]]) if (T[k + s]) T[k + s].quaternion.multiply(_q.setFromAxisAngle(oeffne, x * w * (this.offen ?? 1)));   // Finger strecken
   }
+  // der tiefere Knöchel steht auf dem Boden, das andere Knie gleicht aus
+  _boden() {
+    const T = this.T, F = this.fig; F.updateMatrixWorld(true); _i.copy(F.matrixWorld).invert(); const y = (s) => _a.setFromMatrixPosition(T['fuss_' + s].matrixWorld).applyMatrix4(_i).y - this.lage['fuss_' + s].y, l = y('l'), re = y('r'); T.rumpf.position.y -= Math.min(l, re);
+    const s = l > re ? 'l' : 'r', w = Math.min(1.1, Math.sqrt(Math.abs(l - re)) * 2); if (Math.abs(l - re) > 0.004) { const n = 10; for (let i = 0; i < n; i++) { this._dreh('schenkel_' + s, -w / n); this._dreh('fuss_' + s, w / n); F.updateMatrixWorld(true); if (y(s) < 0.004) break; } }
+  }
   // o: { menue, tempo (m/s), luft (0..1), gefahr: { winkel, nah } für Sen, los: der Drache fliegt }
   schritt(dt, o = {}) {
     dt = Math.min(dt, 0.06); const t = (this.t += dt), T = this.T, F = this.fig, menue = !!o.menue;
@@ -63,10 +68,7 @@ export class OriFigur {
       T.rumpf.position.y -= 0.2 * k; T.rumpf.position.x += 0.05 * k; this._dreh('rumpf', 0.12 * k, 0.1 * k, 0.06 * k); this._dreh('bauch', 0.1 * k, 0.16 * k, 0.03 * k); this._dreh('brust', 0.1 * k, 0.26 * k, 0.05 * k);
       this._dreh('bein_r', -0.5 * k, -0.3 * k, -0.5 * k); this._dreh('schenkel_r', 0.5 * k); this._dreh('fuss_r', -0.05 * k, 0, 0.38 * k); this._dreh('bein_l', -0.3 * k, 0.5 * k, 0.52 * k); this._dreh('schenkel_l', 0.62 * k); this._dreh('fuss_l', -0.32 * k, 0, -0.42 * k);
     }
-    if (h > 0 || kampf > 0) {   // der tiefere Knöchel steht auf dem Boden, das andere Knie gleicht aus
-      F.updateMatrixWorld(true); _i.copy(F.matrixWorld).invert(); const y = (s) => _a.setFromMatrixPosition(T['fuss_' + s].matrixWorld).applyMatrix4(_i).y - this.lage['fuss_' + s].y, l = y('l'), re = y('r'), tief = Math.min(l, re); T.rumpf.position.y -= tief;
-      const s = l > re ? 'l' : 'r', w = Math.min(1.1, Math.sqrt(Math.abs(l - re)) * 2); if (Math.abs(l - re) > 0.004) { const n = 10; for (let i = 0; i < n; i++) { this._dreh('schenkel_' + s, -w / n); this._dreh('fuss_' + s, w / n); F.updateMatrixWorld(true); if (y(s) < 0.004) break; } }
-    }
+    if (h > 0 || kampf > 0) this._boden();
     let ky = -0.04 * h + 0.13 * Math.sin(t * 0.37) * Math.sin(t * 0.13), kx = -0.03 + 0.012 * atem + 0.1 * h, kz = 0.02 * last;
     // ---- Schritte: Hüfte, Knie, Fuß, Gegenarme
     this.gang += dt * tempo * 1.55; const g = klemm(tempo / 5) * (1 - this.schwebe), sw = this.schwebe;

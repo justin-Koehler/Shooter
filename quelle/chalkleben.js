@@ -1,5 +1,5 @@
 // Chalk als bewegte Figur (modelle/chalk.glb, werkzeuge/blender/held_chalk.py): Grundbewegung wie Ori (Atem, Blick, Blinzeln, Schritte),
-// dazu sein eigenes Wesen: er nickt zur Musik aus den Kopfhörern, lächelt, schüttelt in der Heldenauswahl die Spraydose und wirft sie hoch.
+// dazu ihre Haltung (Gewicht auf dem linken Bein, rechtes Knie locker) und ihr Wesen: sie nickt zur Musik aus den Kopfhörern, lächelt, schüttelt in der Heldenauswahl die Spraydose und wirft sie hoch.
 // Knochen der Dose: waffe (alles), stand (Farbsäule, scale.y = Füllstand), duese (Austritt).
 import * as THREE from 'three';
 import { OriFigur, ein } from './orifigur.js';
@@ -10,6 +10,14 @@ export class ChalkFigur extends OriFigur {
   constructor(fig) { super(fig); this.spiel = -1; this.naechster = 5; this.form = Object.fromEntries(FORMEN.map((n) => [n, 0])); this.faellt = this.land = this.weh = 0; this.pack = [0, 0]; }
   schritt(dt, o = {}) {
     dt = Math.min(dt, 0.06); super.schritt(dt, { ...o, menue: false }); const t = this.t, tempo = o.tempo || 0, ruhig = Math.max(0, 1 - tempo / 2) * (1 - this.schwebe);
+    // Haltung im Stand (Justin, 31.12.): Gewicht links, Hüfte verschoben, rechtes Knie angewinkelt und ausgestellt, Oberkörper gedreht, Kopf neugierig schräg
+    const h = ruhig * (1 - klemm(o.kampf || 0));
+    if (h > 0) {
+      this.T.rumpf.position.x += 0.038 * h; this._dreh('rumpf', 0, -0.13 * h, 0.065 * h); this._dreh('bauch', 0, 0.05 * h, -0.045 * h); this._dreh('brust', -0.02 * h, 0.14 * h, -0.06 * h); this._dreh('schulter_r', 0, 0, 0.05 * h);
+      this._dreh('bein_l', 0, 0.06 * h, -0.065 * h); this._dreh('fuss_l', 0, 0.05 * h); this._dreh('bein_r', -0.24 * h, -0.2 * h, -0.1 * h); this._dreh('schenkel_r', 0.34 * h); this._dreh('fuss_r', -0.1 * h, -0.08 * h, 0.04 * h);
+      this._dreh('hals', 0, 0.03 * h, 0.04 * h); this._dreh('kopf', 0.03 * h, 0.04 * h + 0.09 * Math.sin(t * 0.61) * Math.sin(t * 0.17) * h, 0.075 * h);
+      this._boden();
+    }
     // Musik: Kopf nickt, Schultern wippen gegen, der rechte Fuß bleibt am Boden
     const takt = Math.pow(0.5 + 0.5 * Math.sin(t * TAKT * 6.28319), 2), phrase = 0.35 + 0.65 * ein(0.5 + 0.9 * Math.sin(t * 0.23)), n = takt * phrase * ruhig;
     this._dreh('kopf', 0.075 * n, 0, 0.02 * n * Math.sin(t * 0.8)); this._dreh('brust', 0.012 * n); this._dreh('schulter_l', 0, 0, 0.02 * n); this._dreh('schulter_r', 0, 0, -0.02 * n);
