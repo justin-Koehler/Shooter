@@ -18,8 +18,10 @@ const Z = {
 };
 const WEG = [['funke', "Hey. What's your name?"], ['daniel', 'Daniel.'], ['funke', "Okay, Daniel. I'm Jonas. We're just going to walk over there."],
   ['daniel', 'My car …'], ['funke', 'Honestly? It looks pretty damn bad.'], ['daniel', "Heh … ow. Don't make me laugh."]];
-const DANK = [['daniel', 'Thanks, Jonas.'], ['funke', 'Sure. But next time, take the train.']];   // subtitles only until Paket I voices them: then into ZEILEN
-export const ZEILEN = [...Object.values(Z), ...Object.values(BRAND_ZEILEN), ...WEG];
+const DANK = [['daniel', 'Thanks, Jonas.'], ['funke', 'Sure. But next time, take the train.']];
+// Daniel's first words through the glass (unfallszene.js)
+export const HALLO = [['daniel', 'Hello? Can you hear me?'], ['funke', "Yeah. I'm here. Stay with me."]];
+export const ZEILEN = [...Object.values(Z), ...Object.values(BRAND_ZEILEN), ...WEG, ...DANK, ...HALLO];
 const zeile = ([wer, text]) => ({ wer, text });
 
 export const HIEBE = 4;              // axe blows until the door comes out
