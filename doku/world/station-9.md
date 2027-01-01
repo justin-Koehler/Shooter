@@ -74,7 +74,7 @@ Hochbahnstation Station 9. **Ziel:** Bus, Rettungswagen, Einsatzfahrzeuge.
 
 ## Missionsstandorte
 
-01 First Response, 02 Seven Seconds, 03 Lockdown (alle spielbar), 04 The Last Job (geplant).
+01 First Response, 02 Seven Seconds, 03 Lockdown (alle spielbar), 04 The Last Job (erster Teil spielbar).
 
 ## Interaktive Objekte
 

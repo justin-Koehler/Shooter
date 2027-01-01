@@ -28,6 +28,7 @@ import { Durchsagen } from './stadt_propaganda.js';
 import { OffeneWelt, MISSION, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, medaille, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN, PERSONEN, ALARM } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
+import { AUFTRAGTEIL } from './letzterauftragbild.js';
 import { ERSTE_FIRST } from './erste_first.js';
 import { RUHETEIL } from './erste_ruhe.js';
 import { ERSTE_SEKUNDEN } from './erste_sekunden.js';
@@ -61,7 +62,7 @@ import { REVIERTEIL } from './stadt_revier_lage.js';
 import { MUSIKTEIL } from './erste_musik.js';
 import { SAMMELTEIL } from './erste_sammelpunkt.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, SPINDTEIL, HOLLOWTEIL, RUHETEIL, NACHRISSTEIL, SAMMELTEIL, HELIOSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL, DANACHTEIL, MUSIKTEIL];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, SPINDTEIL, HOLLOWTEIL, RUHETEIL, NACHRISSTEIL, SAMMELTEIL, HELIOSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL, DANACHTEIL, MUSIKTEIL, AUFTRAGTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
@@ -188,7 +189,7 @@ export class Offenspiel {
     }
   }
   // the campaign machine asks for things to do
-  setzeGriffe(orte, nach) { this.griffe.weg('mission'); this.bild.raeume('mission'); this.nach = nach || null; for (const [was, x, z, knopf] of orte) this.bild.handgriff(this.griffe.dazu(was, x, z, { gruppe: 'mission', knopf })); }
+  setzeGriffe(orte, nach) { this.griffe.weg('mission'); this.bild.raeume('mission'); this.nach = nach || null; for (const [was, x, z, knopf, y] of orte) this.bild.handgriff(this.griffe.dazu(was, x, z, { gruppe: 'mission', knopf, y })); }
   griffeOffen() { return this.griffe.liste.filter((h) => h.gruppe === 'mission' && !h.fertig); }
   raeumeMission() { this.griffe.weg('mission'); this.bild.raeume('mission'); }
   // → true: it was one of mine
@@ -294,7 +295,7 @@ export class Offenspiel {
     const nimm = () => e.einmal.delete('schau');
     // 1. things to do with the key held
     if (this._sperre()) for (const h of this.griffe.liste) h.sperre = h.gruppe === 'einsatz'; else for (const h of this.griffe.liste) h.sperre = false;
-    const r = this.griffe.schritt(dt, ort, haelt && Math.abs(k.vy || 0) < 9); for (const h of this.griffe.liste) this.bild.stand(h);
+    const r = this.griffe.schritt(dt, [k.x, k.z, k.y], haelt && Math.abs(k.vy || 0) < 9); for (const h of this.griffe.liste) this.bild.stand(h);
     if (r.h) { nimm(); this.karte.tafel(null); this.karte.griff(r.fertig ? null : r.h.knopf, r.h.stand); if (haelt && !r.fertig) this._wirkt(r.h, dt); if (r.fertig) this._getan(r.fertig); return; }
     if (TEILE.some((t) => t.vor?.(this, dt, druck, haelt))) { nimm(); this.karte.tafel(null); return; }
     // 2. leaving a mission from far outside

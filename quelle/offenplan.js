@@ -30,7 +30,7 @@ export const HAUPT = [
   M(1, 1, 'first', 'First Response', 'Fire Station 9', [40.5, 38], 'station', 'ruiz', '10–15', [], true),
   M(2, 1, 'sekunden', 'Seven Seconds', 'Fulton Avenue', [16, 30], 'station', 'ruiz', '10–15', ['first'], true),
   M(3, 1, 'ausnahme', 'Lockdown', 'Station 9 Plaza', [22, 36], 'station', 'ruiz', '15–20', ['sekunden'], true),
-  M(4, 1, 'job', 'The Last Job', 'Subway Station', [30, 28], 'station', 'funke', '15', ['ausnahme']),
+  M(4, 1, 'job', 'The Last Job', 'Subway Station', [30, 28], 'station', 'funke', '8', ['ausnahme'], true),
   M(5, 1, 'metall', 'Heavy Metal', 'Transit Depot', null, null, 'ruiz', '15', ['job']),
   M(6, 2, 'zug', 'The Last Train', 'Train Depot', null, null, 'ballast', '20', ['metall']),
   M(7, 2, 'linie', 'Out of Line', 'Basketball Court, The Heights', null, null, 'chalk', '15', ['metall']),
@@ -163,7 +163,7 @@ export const HALLE = [
 // METRO 9 reports what the player really did: by mission or event id, spoken a while later on the radio (more screens: later stage).
 export const METRO = {
   first: 'A firefighter from Station 9 pulled a driver out of a burning car on Fulton Avenue this morning.', sekunden: 'We have no pictures of the seven seconds. We have pictures of a man with a glowing axe.',
-  ausnahme: 'AEGIS calls the fight at Station 9 an accident. We counted eleven accidents.', schule: 'All four children from Public School 9 are home. AEGIS has no comment on the dogs.', lichter: 'The lights in Riverside Park are on again. Nobody gave permission. Good.',
+  ausnahme: 'AEGIS calls the fight at Station 9 an accident. We counted eleven accidents.', schule: 'All four children from Public School 9 are home. AEGIS has no comment on the dogs.', job: 'Somebody under Station 9 has been knocking all night. This morning it stopped. A firefighter says he found out why.', lichter: 'The lights in Riverside Park are on again. Nobody gave permission. Good.',
   schwerelos: 'People all over the city look up tonight. The houses above Ground Zero have formed a circle.',
   wohnung: 'An apartment fire on Heights Avenue is out. No engine was sent. Somebody came anyway.', unfall: 'Both drivers from the Station Street accident are alive.', kind: 'The missing boy from Riverside is home. He says he was winning at hide and seek.', stromweg: 'Willow Street has power again. AEGIS says it never lost it.',
   arzt: 'A man on Willow Street is alive because somebody ran faster than an ambulance.', geruest: 'The scaffold on Water Street is down. Everybody who stood under it is not.', evakuierung: 'Depot Road was empty when the Hollow came. That was not luck.', sturm: 'Three rifts opened over Riverside Park tonight. Three rifts closed.',

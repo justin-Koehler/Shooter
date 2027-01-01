@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Mission 4 „The Last Job“, erster Teil** (1.1.): Unter Station 9 ist es dunkel, Jonas schaltet drei Notlampen ein, zieht Patch aus einem Getränkeautomaten, holt Zelle, Sicherung und Kern und hält AEGIS von der Treppe fern. Patch ist Figur, nicht spielbar. Sprachzeilen mit Qwen aufgenommen.
 - **Mission 3 „Lockdown“ ausgebaut** (1.1.): Jonas klopft an der Stahltür, Elias Bennett zieht sichtbar das Gitter am Bahnhof zu und stellt sich vor, vor Mias Stimme wird es still, am Ende klopft es unter dem Bahnhof (Übergang zu Mission 4). 13 neue Sprachzeilen.
 - **Mission 3 „Lockdown“ im neuen Kanon** (1.1.): spielt am Tag des Risses statt drei Monate später, keine Schwester mehr für Jonas, Patchs Zeilen spricht Captain Ruiz. Fünf Zeilen neu vertont, ungehört.
 - **Oris neuer Kopf** (Justin, 1.1.): das freigegebene Gesicht mit dunkelbraunen Augen, gebundenem Haar, weißer Papiersträhne und goldenen Klammern ist im Spiel, nah und fern, mit Blinzeln und wanderndem Blick. In der Heldenauswahl folgt sein Blick dem Kranich, er lächelt und staunt dabei weiter. Mantel und Fähigkeiten sind unverändert.

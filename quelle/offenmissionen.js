@@ -3,6 +3,7 @@
 // Pure data for the machine in kampagne.js. Lines after doku/story/drehbuch-erste-zehn-minuten.md and Justin's concept of 30 Dec;
 // the wording is a proposal. Step 'tue': things to do with [F] held (offenwelt.js, Handgriffe): [what, x, z, prompt?].
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
+import { JOB, JOB_SPRECHER } from './letzterauftrag.js';
 import { FIRST } from './erste_first.js';
 import { SEKUNDEN, SPRECHER as SEKUNDEN_SPRECHER } from './erste_sekunden.js';
 import { SPRECHER as NACHRISS_SPRECHER } from './nach_dem_riss.js';
@@ -15,7 +16,7 @@ import { SPRECHER as WACHE_SPRECHER } from './erste_wache.js';
 import { SPRECHER as DANACH_SPRECHER } from './wache_danach.js';
 
 export const OFFEN_SPRECHER = {
-  ...LOCKDOWN_SPRECHER,
+  ...LOCKDOWN_SPRECHER, ...JOB_SPRECHER,
   ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, ...RETTUNG_SPRECHER, ...WACHE_SPRECHER, ...SEKUNDEN_SPRECHER, ...NACHRISS_SPRECHER, ...HELIOS_SPRECHER, ...GRENZ_SPRECHER, ...ZUG_SPRECHER, ...SCHLUSS_SPRECHER, ...DANACH_SPRECHER,
   zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' },
   reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
@@ -40,4 +41,4 @@ export const LICHTER = {
     { typ: 'funk', wer: 'sal', text: 'There. Now it is Sunday. Any requests?' },
   ],
 };
-export const OFFEN_MISSIONEN = { first: FIRST, sekunden: SEKUNDEN, ausnahme: AUSNAHME, lichter: LICHTER };
+export const OFFEN_MISSIONEN = { first: FIRST, sekunden: SEKUNDEN, ausnahme: AUSNAHME, job: JOB, lichter: LICHTER };

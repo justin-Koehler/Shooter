@@ -106,11 +106,13 @@ function licht(f) {
 // soft dark under everything that stands on the floor (footprints from DINGE_U) and along walls without a way through
 const FUESSE = DINGE_U.filter((d) => d[7] === TIEF).map(([, x, z, a, b, d]) => { const quer = Math.abs(Math.sin(a)) > 0.7; return [x - (quer ? d : b) / 2, x + (quer ? d : b) / 2, z - (quer ? b : d) / 2, z + (quer ? b : d) / 2]; });
 const g4 = (q) => q.map((v) => v.toFixed(3)).join(', ');
+const HELL = { value: 1 };
+export const unterHell = (v) => { HELL.value = v; };   // how much light there is below (mission 4: the power is out)
 function stoffUnten() {
-  return new THREE.ShaderMaterial({ uniforms: { uBild: { value: tafelBild() } }, vertexColors: true,
+  return new THREE.ShaderMaterial({ uniforms: { uBild: { value: tafelBild() }, uHell: HELL }, vertexColors: true,
     vertexShader: `attribute float aStoff; attribute vec3 aLicht; flat varying int vS; varying vec3 vC, vL, vW, vN;
       void main() { vS = int( aStoff + 0.5 ); vC = color; vL = aLicht; vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }`,
-    fragmentShader: `uniform sampler2D uBild; flat varying int vS; varying vec3 vC, vL, vW, vN;
+    fragmentShader: `uniform sampler2D uBild; uniform float uHell; flat varying int vS; varying vec3 vC, vL, vW, vN;
       float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
       float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       float fuge( vec2 f, vec2 g, float b ) { vec2 d = min( f, 1.0 - f ) * g; return smoothstep( b * 0.4, b, min( d.x, d.y ) ); }
@@ -145,6 +147,7 @@ function stoffUnten() {
         float l = max( vL.r, max( vL.g, vL.b ) ), k = 0.2 * smoothstep( 0.05, 0.1, l ) + 0.28 * smoothstep( 0.22, 0.3, l ) + 0.34 * smoothstep( 0.5, 0.62, l ) + 0.3 * smoothstep( 0.85, 1.0, l );
         vec3 warm = l > 0.001 ? vL / l * mix( l, k, 0.62 ) : vec3( 0.0 ), grund = mix( vec3( 0.2, 0.15, 0.36 ), vec3( 0.3, 0.26, 0.47 ), 0.5 + 0.5 * vN.y );
         gl_FragColor = vec4( eigen > 0.5 ? c * 1.05 : c * ( grund + warm * 1.35 ) + warm * glanz * 0.22 * ( 0.6 + 0.4 * rz( vW.xz * 5.0 ) ), 1.0 );
+        gl_FragColor.rgb *= uHell;
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });

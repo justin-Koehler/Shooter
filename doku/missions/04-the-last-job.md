@@ -1,5 +1,7 @@
 # Mission 04 · The Last Job
 
+> **Gebaut (Teil 1, 1.1.):** Phasen 1 bis 5 in `quelle/letzterauftrag.js`, abweichend vom Blatt unten; dort gelten die Zeilen aus dem Code. Phasen 6 bis 8 fehlen.
+>
 > **Seit 1.1.:** Arthur und die Wahl aus fünf Helden entfallen; es gilt Mission 04 der [Kampagne](../story/CAMPAIGN.md).
 
 Entwurf, 30.12.2026. Nichts davon ist gebaut oder getestet. Von Justin stammen Nummer, Titel, Startpunkt und Inhalt („Patch reaktivieren“, [Konzept, Abschnitt 5](../open-world-konzept.md)) sowie Patchs Geschichte mit Arthur ([Helden](../helden.md)). Alles andere ist Vorschlag.
