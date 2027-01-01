@@ -8,6 +8,8 @@ export const LAMPEN_STUDIO = [   // [x, y, z, colour, strength]; brooklynplatten
   [10.2, 2.42, -11.2, [1.0, 0.7, 0.38], 2.4], [9.0, 1.35, -9.1, [1.0, 0.66, 0.32], 1.3], [8.75, 2.95, -12.2, [1.0, 0.16, 0.12], 0.8],
   [11.5, 2.15, -11.1, [0.6, 0.25, 1.0], 1.1], [9.45, 1.5, -13.2, [0.3, 0.95, 0.6], 0.5], [10.7, 1.75, -13.1, [1.0, 0.72, 0.3], 0.45],
 ];
+// a place in the room's frame as world [x, y, z, rotation.y]
+export const studioWelt = (x, y, zz, a = 0) => [HX + c * x + s * zz, y, HZ - s * x + c * zz, a + A];
 const rechts = '( 15.45 - max( 0.0, -1.1 - p.z ) * 0.336 )';
 export const STUDIO_RAUM = {
   h: { y: 0.155, S: [{ a: [HX, HZ], dx: c, dz: -s, nx: s, nz: c }] }, decke: 3.795, x: [8.3, 13.05], z: [-13.62, -8.65], staub: 0,

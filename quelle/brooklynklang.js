@@ -35,6 +35,8 @@ export const ZEITEN = {
   werkzeug: [4, 11, 26, 0.15], durchsage: [25, 55, 60, 0.45],
 };
 
+export const BEREICH = {};   // sounds that only some ears get: name → (ort) => heard there (stadt_unten_klang.js)
+
 export class Kulisse {
   constructor(klang, zufall = Math.random) {
     this.klang = klang; this.zufall = zufall; this.dauer = null;
@@ -56,7 +58,7 @@ export class Kulisse {
   }
   // ein Einzelklang an einer zufälligen Quelle in Hörweite; false: keine da
   spiel(name, ort, kampf = false) {
-    const K = this.klang; if (!K.ctx) return false;
+    const K = this.klang; if (!K.ctx || (BEREICH[name] && !BEREICH[name](ort))) return false;
     const [, , R, hall] = ZEITEN[name], nahe = QUELLEN[name].map(([x, z]) => Math.hypot(x - ort.x, z - ort.z)).filter((d) => K._nah(d, R) >= 0.03);
     if (!nahe.length) return false;
     const i = Math.floor(this.zufall() * nahe.length), weit = nahe[i];

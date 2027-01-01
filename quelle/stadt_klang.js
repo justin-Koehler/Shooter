@@ -4,6 +4,7 @@
 import { Kulisse, QUELLEN, ZEITEN } from './brooklynklang.js';
 import { braune } from './stadt_geschichten.js';
 import './stadt_viertelklang.js';   // two sounds of its own for each of the nine quarters
+import './stadt_unten_klang.js';   // the camp below Station 9 and the studio
 
 const WOHNEN = braune().filter((_, i) => i % 3 === 0).map((h) => [h.x, h.z]);
 const HOCHBAHN = [-160, -125, -90, -55, -20].map((x) => [x, -40]);

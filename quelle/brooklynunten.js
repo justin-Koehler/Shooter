@@ -172,6 +172,8 @@ export function baueUnten({ zelle, bilder, dunst, welt }) {
   for (const [art, x, z, a, b, d, h, y] of DINGE_U) f.in(x, y, z, a, () => MOEBEL[art](f, b, d, h, r));
   STUFEN.keller.forEach((q) => { if (q.z1 <= KELLER.z0) f.k(q.x0, q.x1, q.y - 0.4, q.y, q.z0, q.z1, F('#9b90a0'), S.beton, 'ulrv'); });
   wandschmuck(f, dunst, r);
+  dunst.brodem(31.92, TIEF + 0.92, 2.32, 0.08, 0.75, 7); dunst.brodem(33.3, TIEF + 0.84, 9.8, 0.028, 0.3, 4);   // the pot on the camp stove, a cup on the table
+  dunst.brodem(-16.4, TIEF + 1.22, 1.2, 0.14, 1.1, 5, '#d8d0e8');   // the pump leaks steam
   const stoff = stoffUnten(), netz = (form, name) => { const g = form.geometrie(); g.setAttribute('aLicht', licht(form)); const me = new THREE.Mesh(g, stoff); me.name = name; me.matrixAutoUpdate = false; welt.add(me); return me; };
   const me = netz(f, 'b_unten'), dinge = new Unterform(); ubahnDinge(dinge); const klein = netz(dinge, 'b_unten_dinge');
   draussen(zelle, bilder);

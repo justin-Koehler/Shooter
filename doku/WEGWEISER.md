@@ -102,6 +102,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
 | U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
+| Leben im Lager unter Station 9 und im Plattenstudio (Bewohner, Ton; Dampf innen `Dunst.brodem`) | `quelle/stadt_unten_leben.js`, `stadt_unten_klang.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
 | Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |

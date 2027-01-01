@@ -130,5 +130,6 @@ export function bauePlatten({ zelle, nahe, schilder, bilder, bewegt: b, dunst })
     for (const [x, z] of [[5.2, -3.2], [10.6, -3.4], [4.6, -8.8], [9.8, -6.6], [7.4, -5.6]]) { g.stab([x, DK, z], [x, 3.0, z], 0.02, F(DUNKEL), S.stoff); g.zyl(x, z, 2.78, 3.0, 0.3, 0.06, 12, F('#1f8f92'), S.lack, ''); g.kugel(x, 2.8, z, 0.1, 8, F('#fff0cc'), S.leucht); }
     { const c = C.tuer, g = F(NAVY); f.in(c[0] + 0.05, 0, -0.36, 1.45, () => { f.k(0, 1.55, 0.18, 0.95, -0.03, 0.03, g, S.lack, 'u', 0.02); f.k(0, 0.16, 0.95, 2.6, -0.03, 0.03, g, S.lack, 'u'); f.k(1.4, 1.55, 0.95, 2.6, -0.03, 0.03, g, S.lack, 'u'); f.k(0, 1.55, 2.5, 2.7, -0.03, 0.03, g, S.lack); }); }   // street door, wide open
   })));
-  const s = (x, y, z, R, c) => { const e = M.elements, X = e[0] * x + e[8] * z + e[12], Z = e[2] * x + e[10] * z + e[14]; dunst.schein(X, y, Z, R, c); }; s(1.8, 2.2, -2.2, 1.8, '#8a5a24'); s(11.9, 1.6, -8.9, 1.3, '#4a2a8a'); s(12.0, 2.2, -10.9, 1.2, '#4a2a8a');
+  const s = (x, y, z, R, c) => { const e = M.elements, X = e[0] * x + e[8] * z + e[12], Z = e[2] * x + e[10] * z + e[14]; dunst.schein(X, y, Z, R, c); };
+  for (const [x, y, z] of [[9.15, Y + 0.84, -9.68], [11.28, Y + 1.12, -12.86]]) { const e = M.elements; dunst.brodem(e[0] * x + e[8] * z + e[12], y, e[2] * x + e[10] * z + e[14], 0.025, 0.28, 4); }   // the coffee is fresh: somebody is here s(1.8, 2.2, -2.2, 1.8, '#8a5a24'); s(11.9, 1.6, -8.9, 1.3, '#4a2a8a'); s(12.0, 2.2, -10.9, 1.2, '#4a2a8a');
 }
