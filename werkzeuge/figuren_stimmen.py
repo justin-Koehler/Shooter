@@ -44,6 +44,8 @@ ROLLEN = {
     'diaz':     ('A Puerto Rican American firefighter, a man around thirty. Bright, quick, teasing voice, loud across a garage.', NAH),
     'alte':     ('A seventy five year old woman from Brooklyn. Thin, high, lively voice, calling after a neighbour, affectionate and scolding.', NAH),
     'medic':    ('A calm American paramedic, a man in his thirties. Steady, soft, reassuring voice.', NAH),
+    'maedchen': ('An eight year old American girl. Small, quiet voice, frightened but cheeky.', NAH),
+    'elias':    ('A very big Latino American man in his forties, desperate, calling for his child over a bad radio. Very deep, cracking voice.', FUNK + ',acrusher=bits=8:mix=0.35'),
     'relief':   ('A friendly synthetic helper robot voice, male, soft, warm and smooth like a corporate hotline, unnaturally calm.', NAH + ',aecho=0.8:0.6:7:0.35'),
 }
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
