@@ -2,6 +2,7 @@
 // sits down beside you, the carousel, the train, the heroes outside, METRO 9 on its pillars. Data: offenplan.js. Used by offenspiel.js.
 import * as THREE from 'three';
 import { LEBEN, ALLTAG, KAFFEE, BANK, BANK_ANTWORT, KARUSSELL, METRO, NACHRICHT0, HALLE } from './offenplan.js';
+import { TAETIG, nahe, waehle, blickfrei } from './heldenalltag.js';
 import { stoff, maltafel, weich } from './offenbild.js';
 import { bauStoff } from './brooklynstoff.js';
 import { Karussell } from './karussell.js';
@@ -17,12 +18,12 @@ const SITZT = { ori: [0.78, 0.5, 0.35], chalk: [0.62, 0.4, 0.3], funke: [0.78, 0
 const TAGE = ['gold', 'tag', 'abend', 'nacht'], AUGE = 1.26;
 
 export class Leben {
-  constructor(S) { this.S = S; this.sitz = null; this.da = new Map(); this.kar = new Karussell(S.d.scene, bauStoff()); this.klang = weltKlang(S.d.klang); this.riss = rissKlang(S.d.klang); }
+  constructor(S) { this.S = S; this.sitz = null; this.da = new Map(); this.npc = new Map(); this.kar = new Karussell(S.d.scene, bauStoff()); this.klang = weltKlang(S.d.klang); this.riss = rissKlang(S.d.klang); }
   get w() { return this.S.w; }
   get b() { return this.S.bild; }
   // ---------- what stands there ----------
   baue() {
-    const B = this.b, d = this.S.d; B.raeume('leben'); this.da.clear(); this.tafeln = [];
+    const B = this.b, d = this.S.d; B.raeume('leben'); this.fort(); this.tafeln = [];
     // the coffee cart: three wheels, a striped roof, a copper machine
     { const o = new THREE.Group(), r = stoff('#a3423d', 0.55), c = stoff('#f5e9d3', 0.7), m = stoff('#d08a4a', 0.32, 0.8), n = stoff('#191724', 0.6), t = maltafel(512, 128, (x, w, h) => { x.fillStyle = '#17324a'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffbc48'; x.font = 'italic 900 74px "Barlow Condensed", sans-serif'; x.fillText('BRICK & BEAN', 40, 90); });
       o.add(K(1.7, 0.75, 0.85, r, 0, 0.78, 0), K(1.84, 0.07, 0.99, stoff('#8a5a3c', 0.6), 0, 1.19, 0)); for (const [x, z] of [[-0.62, 0.46], [-0.62, -0.46], [0.8, 0]]) { const q = Z(0.33, 0.08, n, x, 0.33, z), f = Z(0.2, 0.1, m, x, 0.33, z); q.rotation.x = f.rotation.x = 1.5708; o.add(q, f); }
@@ -42,7 +43,36 @@ export class Leben {
     const text = METRO[this.w.s.gesagt.news] || NACHRICHT0; for (const { c, t } of this.tafeln || []) { const x = c.getContext('2d'), w = c.width; x.fillStyle = '#f5e9d3'; x.fillRect(0, 0, w, c.height); x.fillStyle = '#a3423d'; x.fillRect(0, 0, w, 118); x.fillStyle = '#f5e9d3'; x.font = 'italic 900 78px "Barlow Condensed", sans-serif'; x.fillText('METRO 9', 26, 86); x.fillStyle = '#191724'; x.font = 'italic 800 45px "Barlow Condensed", sans-serif'; let z = '', y = 182; for (const q of text.split(' ')) { if (x.measureText(z + q).width > w - 52) { x.fillText(z, 26, y); y += 48; z = ''; } z += q + ' '; } x.fillText(z, 26, y); x.fillStyle = '#42dccb'; x.fillRect(26, y + 24, 120, 8); x.fillStyle = '#5a5068'; x.font = '600 24px "Barlow Condensed", sans-serif'; x.fillText('Live from Brooklyn', 26, c.height - 30); t.needsUpdate = true; }
   }
   // who of the heroes is outside at this hour
-  draussen() { const z = this.S.d.spiel.zeit, ich = this.S.d.spiel.heldId; return this.w.offen ? ALLTAG.filter((q) => q.held !== ich && q.zeiten.includes(z)) : []; }
+  draussen() {
+    const z = this.S.d.spiel.zeit, ich = this.S.d.spiel.heldId, links = this.w.s.helden || {}; if (!this.w.offen) return [];
+    // who you left somewhere lives there now, at every hour; the others keep to their usual places
+    return [...ALLTAG.filter((q) => q.held !== ich && !links[q.held] && q.zeiten.includes(z)), ...this.S.d.waehlbar.filter((h) => h !== ich && links[h] && TAETIG[h]).map((h) => this._npc(h, links[h]))];
+  }
+  _npc(held, da) {
+    let n = this.npc.get(held); if (!n || n.von !== String(da)) { const [x, z, y] = nahe(this.S.d.raum, da); n = { held, von: String(da), heim: da, ort: [x, z], hoehe: y, satz: ALLTAG.find((q) => q.held === held)?.satz || TAETIG[held].map((q) => q[1]), npc: true }; this.npc.set(held, n); }
+    return n;
+  }
+  // a left hero: does something for a while, strolls a few steps, takes up the next thing
+  _lebe(n, g) {
+    const B = this.b, raum = this.S.d.raum; let o = null;
+    const tut = () => {
+      const [szene] = waehle(TAETIG[n.held], n.szene); n.szene = szene; B.raeume(g + '_tut');
+      const s = B.szene({ held: n.held, ort: n.ort, hoehe: n.hoehe, szene, dreh: blickfrei(raum, [...n.ort, n.hoehe]) }, g + '_tut', o); if (!s) return; o = s.fig; let t = 0, dauer = 14 + Math.random() * 12;
+      B._dazu(new THREE.Group(), (_, dt) => { s.lauf(t += dt); if (t > dauer) geh(); }, g + '_tut').eigen = true;
+    };
+    const geh = () => {
+      const [x, z, y] = nahe(raum, n.heim, Math.random, 2, 7), k = { x: n.ort[0], y: n.hoehe + 0.05, z: n.ort[1], vy: 0, r: 0.35, h: 1.7, boden: true }, T = () => o.teil; B.raeume(g + '_tut'); let t = 0;
+      o.rotation.set(0, o.rotation.y, 0, 'XYZ'); if (!o.leben) for (const b of ['rumpf', 'kopf', 'arm_l', 'arm_r']) T()[b]?.rotation.set(0, 0, 0);
+      const d = B._dazu(o, (_, dt) => {
+        const dx = x - k.x, dz = z - k.z, l = Math.hypot(dx, dz); t += dt; d.tempo = 1.4; if (l > 0.4 && t < 7) { raum.bewege(k, dx / l * 1.4 * dt, dz / l * 1.4 * dt, dt); o.rotation.y = Math.atan2(dx, dz); }
+        o.position.set(k.x, k.y, k.z); n.ort = [k.x, k.z]; n.hoehe = k.y; if (!o.leben) for (const [b, v] of [['bein_l', 1], ['bein_r', -1]]) T()[b].rotation.x = Math.sin(t * 5) * 0.4 * v;
+        if (l <= 0.4 || t >= 7) { if (!o.leben) for (const b of ['bein_l', 'bein_r']) T()[b].rotation.x = 0; B.raeume(g + '_tut'); tut(); }
+      }, g + '_tut');
+    };
+    tut(); return !!o;
+  }
+  // before a hero change: nobody may stand twice
+  fort() { for (const g of this.da.values()) { this.b.raeume(g); this.b.raeume(g + '_tut'); } this.da.clear(); this.npc.clear(); }
   // ---------- what can be done here → { text, tu } ----------
   nah(ort) {
     const S = this.S, d = S.d, G = this.w.s.gesagt, ich = d.spiel.heldId, P = LEBEN, h = this.draussen().find((q) => weg(ort, q.ort) < 2.6), y = d.spieler.k.y; if (y > 2.4 || y < -1) return null;
@@ -96,7 +126,7 @@ export class Leben {
     if (this.kar) this.kar.schritt(dt, this.S.d.spiel.zeit, this.S.d.spieler.k);
     if (this.kar && this.kar.an) this.klang.karussell(dt, weg(ort, LEBEN.karussell.ort));
     // the heroes outside: there while somebody is close enough to see them
-    const L = this.S.d.lauf.art === 'offen' ? this.draussen() : []; for (const q of ALLTAG) { const da = this.da.get(q.held), soll = L.includes(q) && weg(ort, q.ort) < (da ? 75 : 62); if (soll && !da) { const g = 'alltag_' + q.held; if (q.szene) { const s = this.b.szene({ held: q.held, ort: q.ort, szene: q.szene }, g); if (s) { let t = 0; this.da.set(q.held, g); this.b._dazu(new THREE.Group(), (_, dt2) => s.lauf(t += dt2), g); } } else { const o = this.b.held(q.held); if (o) { this.b.ort(o, ...q.ort, q.gier); this.b.steht(Object.assign(this.b._dazu(o, null, g), { fig: o }), q.gier); this.da.set(q.held, g); } } } else if (!soll && da) { this.b.raeume(da); this.da.delete(q.held); } }
+    const L = this.S.d.lauf.art === 'offen' ? this.draussen() : []; for (const h of new Set([...L.map((q) => q.held), ...this.da.keys()])) { const q = L.find((p) => p.held === h), da = this.da.get(h), soll = q && weg(ort, q.ort) < (da ? 75 : 62); if (soll && !da) { const g = 'alltag_' + h; if (q.npc) { if (this._lebe(q, g)) this.da.set(h, g); } else if (q.szene) { const s = this.b.szene({ held: q.held, ort: q.ort, szene: q.szene }, g); if (s) { let t = 0; this.da.set(q.held, g); this.b._dazu(new THREE.Group(), (_, dt2) => s.lauf(t += dt2), g); } } else { const o = this.b.held(q.held); if (o) { this.b.ort(o, ...q.ort, q.gier); this.b.steht(Object.assign(this.b._dazu(o, null, g), { fig: o }), q.gier); this.da.set(q.held, g); } } } else if (!soll && da) { this.b.raeume(da); this.b.raeume(da + '_tut'); this.da.delete(h); } }
   }
   halle() { const D = new Set(this.draussen().map((q) => q.held)); return HALLE.filter((q) => !D.has(q[0])); }
 }

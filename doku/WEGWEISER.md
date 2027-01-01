@@ -18,7 +18,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 ## Helden und Kampf
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
-| Gemeinsames aller Helden | `quelle/heldenkonfig.js`, `heldenspiel.js`, `heldenwechsel.js` | `characters/CHARACTER_BIBLE.md` |
+| Gemeinsames aller Helden | `quelle/heldenkonfig.js`, `heldenspiel.js`, `heldenwechsel.js`; zurückgelassene Helden und ihre Beschäftigungen: `heldenalltag.js` (Regeln), `heldenszenen.js` (Bild), Gang in `offenleben.js` | `characters/CHARACTER_BIBLE.md` |
 | Funke | `quelle/funke.js`, `axt*.js`, `schuss.js` | `characters/funke.md` |
 | Ballast | `quelle/ballast.js`, `ballastspiel.js`, `ballastbild.js` | `characters/ballast.md` |
 | Ori | `quelle/ori.js`, `orispiel.js`, `oribild.js` | `characters/ori.md` |
