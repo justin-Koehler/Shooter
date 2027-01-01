@@ -135,7 +135,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Menü, Heldenauswahl (Kulisse je Held in `menuebuehne.js`; Tafelbilder: `werkzeuge/kartenbilder.mjs`) | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
 | HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |
-| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js` | `sound-und-musik.md` |
+| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js`, Handgeräusche `erste_klang.js`, Schleifen `werkzeuge/musik_first.py` | `sound-und-musik.md` |
 | Stimmen, Erzähler | `quelle/stimme.js`, `werkzeuge/stimmen.py` | `erzaehler.md` |
 | Figurenstimmen (Qwen); gesprochene Raubzug-Sätze mit `sage(d, Name, …)` | `werkzeuge/figuren_stimmen.py`, `figuren_liste.mjs`, `quelle/raubsprache.js` | `sound-und-musik.md` |
 
