@@ -33,7 +33,9 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 1.1.: Grafik-Umbau Phase 7, Kampfeffekte im Comicstil (Justin; `claude/project-thread-mtrta0`; `quelle/schuss.js` (Funken, Einschläge), `rauch.js`, `knallbild.js`, `flakbild.js`): fertig. **Justin prüft von Hand** (Bewegung nur als Standbild gesehen). Offen: Riss-Ton, Hollow-Riss in Missionen, eigene Effekte von Chalk und Ori.
 
-01.01.: Erste 20 Minuten, Abschnitte 11 bis 13 Zaun, Zug, Schluss (Justin; `claude/project-thread-eu8y07`; `quelle/erste_grenze.js`, `erster_zug.js`, `offenzug.js`, `neues_brooklyn.js`, `neues_brooklynbild.js`, Ende von `erste_sekunden.js`): fertig. **Justin prüft von Hand.** Offen: Kletterweg über Wagen und Steg, Blick und Gesten der Figuren in der Schlussszene, Musik.
+01.01.: Erste 20 Minuten, Kletterweg zum Zug und Gesten in der Schlussszene (Justin; `claude/project-thread-8890xl`; `quelle/brooklynoben.js`, `brooklynobenbild.js`, `erster_zug.js`, `neues_brooklynbild.js`, Figuren in `erste_grenze.js` und `offenbild.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand.** Offen: Rutschdach.
+
+01.01.: Erste 20 Minuten, Abschnitte 11 bis 13 Zaun, Zug, Schluss (Justin; `claude/project-thread-eu8y07`; `quelle/erste_grenze.js`, `erster_zug.js`, `offenzug.js`, `neues_brooklyn.js`, `neues_brooklynbild.js`, Ende von `erste_sekunden.js`): fertig. **Justin prüft von Hand.** Offen: Musik.
 
 31.12.: Straßenkunst als Einnahme (Justin; `claude/project-thread-oxea5m`; `quelle/wandkunst.js`, `wandkunstspiel.js`, Anschlüsse in `offenspiel.js`, `ansehen.js`, `offen.css`): fertig. **Justin prüft von Hand.** Offen: Gamepad, Fotos (eigener Thread).
 31.12.: Kampfarena „The Pit“ (Justin; `claude/project-thread-ieejzu`; `quelle/pit.js`, `pitspiel.js`, Anschlüsse in `unterweltspiel.js`, `unterwelt.js`, `offenspiel.js`): fertig. **Justin prüft von Hand** (Kämpfe nicht selbst gespielt). Offen: Kampf ohne Fähigkeiten, Risseffekte, eigene Champion-Figuren.

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Kletterweg und Gesten zum Spielanfang** (Justin, 01.01.): zweiter Weg auf den Bahnsteig über Wrack, Mauer, Wartungssteg und Wartungstreppe; in der Schlussszene nimmt die Mutter ihre Tochter in die Arme, Jonas schaut zur Hochbahn, auf sein Funkgerät und spricht hinein. Mutter und Mädchen sind jetzt eine Frau und eine junge Figur (vorher Bauarbeiter und alter Mensch).
 - **Klang je Viertel** (Grafik-Umbau Phase 4, 1.1.): jedes der neun Viertel hat zwei eigene Einzelklänge (Turmuhr, Fahrradklingel, Klavier, Feuerwachenglocke, Schiffshorn und andere). Ungehört.
 - **RESTWERT verkauft Möbel** (Justin, 31.12., erster Möbelladen): acht gebrauchte und industrielle Stücke an der Theke, geliefert ins Lager; daheim mit X aufstellen. Ein paar stehen mit Preisschild im Laden.
 - **Raubzug „The Collector“** (Justin, 31.12.): ein Privatmuseum unter der Stadt mit drei verfluchten Stücken (eine Statue, die nur ungesehen läuft; eine Uhr, deren Ringe man überspringt; eine Spieluhr, die die Wache weckt), danach das Herz und sein Hüter. Bis 5.000 ₵. Bei Moth, nach Dead Freight. Noch ohne Vertonung.
@@ -113,4 +114,3 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 - **The Pit** (Justin, 31.12.): bei Bishop in eine Kampfarena unter der Erde; sechs Titelkämpfe mit 80 bis 3.000 ₵ und Überlebenswellen.
 - **Fundstücke bei RESTWERT** (Justin, 31.12.): Beute reparieren (Werkbank im Laden oder daheim), bis zu vier Stücke daheim auf den Tisch stellen, jede Woche drei andere Fundstücke auf der Theke.
 - **Leichtere Häuser auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel verlieren Häuser dünne Teile (Fensterleisten, Simse, Stäbe) früher mit dem Abstand; Träger und Brücken bleiben, Mittel und Hoch wie bisher.
-- **Tauben und Raben mit Fliegenhirn** (Justin, 31.12.): jeder Vogel wird von einem kleinen Netz nach Vorbild der Fliegenhirn-Karte gesteuert (von Hand verdrahtet, nicht die echte Karte). Tauben weichen aus und fliehen; ein kleiner Rabenschwarm im Uferpark schaut, kommt näher, fliegt zusammen und kreist nach einem Knall über dem Schützen. Weniger Tauben als vorher.
