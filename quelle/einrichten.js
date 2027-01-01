@@ -62,14 +62,14 @@ export class Einrichten {
   katalog() { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.W.seite = 'moebel'; this.zeigeKatalog(); }
   zeigeKatalog() {
     const s = this.s, K = (o, w, titel, unter, aus) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${unter}</small></span></button>`;
-    const liste = (klein) => Object.entries(KATALOG).filter(([, q]) => !!(q.klein || q.wand || q.flach) === klein).map(([i, q]) => K('w-m-neu', i, `${q.name} · ${q.preis} ₵`, q.klein ? 'Goes on tables and shelves' : q.wand ? 'Hangs on the wall' : q.flach ? 'Lies on the floor' : 'Stands on the floor', s.bar + s.konto < q.preis)).join('');
+    const liste = (klein) => Object.entries(KATALOG).filter(([, q]) => !q.laden && !!(q.klein || q.wand || q.flach) === klein).map(([i, q]) => K('w-m-neu', i, `${q.name} · ${q.preis} ₵`, q.klein ? 'Goes on tables and shelves' : q.wand ? 'Hangs on the wall' : q.flach ? 'Lies on the floor' : 'Stands on the floor', s.bar + s.konto < q.preis)).join('');
     const lager = (s.moebel || []).map((p, i) => (p.o === null ? K('w-m-lager', i, KATALOG[p.id].name, 'Yours: place it here') : '')).join('');
     const R = Object.entries(ARBEITEN[this.id] || {});
     const arbeit = R.map(([i, q]) => (fertig(s, this.id, i) ? '' : K('w-m-reno', i, `${q.name} · ${q.preis} ₵`, q.text, s.bar + s.konto < q.preis))).join('');
     const funde = R.map(([i, q]) => (q.fund && fertig(s, this.id, i) ? `<p><b>${q.fund[0]}</b><br><small>${q.fund[1]}</small></p>` : '')).join('');
     const renovieren = R.length ? `<section><h3>Renovate</h3>${arbeit || '<p>Everything is done. It looks like a home.</p>'}${funde ? `<h3>Found here</h3>${funde}` : ''}</section>` : '';
     this.o.karte._seite('handel', 'Decorate', `Cash ${s.bar} ₵ · Account ${s.konto} ₵ · ${this.liste(this.id).length} of ${HOECHSTENS} placed`,
-      `<div class="spalten">${renovieren}<section><h3>Furniture</h3>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section><section><h3>In storage</h3>${lager || '<p>Nothing. What you put away waits here, for any of your homes.</p>'}</section></div>`);
+      `<div class="spalten">${renovieren}<section><h3>Furniture</h3><p>Used and industrial pieces: RESTWERT on Grand Avenue.</p>${liste(false)}</section><section><h3>Small things</h3>${liste(true)}</section><section><h3>In storage</h3>${lager || '<p>Nothing. What you put away waits here, for any of your homes.</p>'}</section></div>`);
   }
   wahl(a, v) {
     if (!this.id) return;

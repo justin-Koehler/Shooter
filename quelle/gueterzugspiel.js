@@ -50,7 +50,7 @@ export class Gueterspiel extends Gueterzug {
   // ---------- pages ----------
   angebot() {
     if (!this.stufe) return `<p>“HELIOS moves what it cannot explain by rail. Tonight, one train. Six cars.”</p>${knopf('start', 'Heist: Dead Freight', 'Fight your way up a moving freight train. 3,500 ₵')}`;
-    if (this.stufe === 'fertig') return '<p>Dead Freight is done.</p>';
+    if (this.stufe === 'fertig') return `<p>Dead Freight is done.</p>${this.o.raubzug.sammler.angebot()}`;
     return `<p>Dead Freight is running: ${this.ziele()[0]?.name || 'get away from it'}.</p>`;
   }
   oeffne(seite) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.o.raubzug.seite = `h3-${seite}`; this.o.d.klang.tick(); this.o.raubzug.zeige(); }

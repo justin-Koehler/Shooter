@@ -12,19 +12,19 @@ export const HIEBE = 3;               // axe blows for Funke where others pull w
 export const AUFGEBEN = 600, ZU_WEIT = 140;   // seconds; metres away once one had arrived
 
 // stufen: one after the other; a task is [kind of handle, x, z, label]. `axt`: Funke chops it. `eins`: only one of them is real.
-// autos, feuer, truemmer: what stands, burns and lies there from the start ([x, z, size]). hund: the trapped dog [x, z].
+// autos, feuer, truemmer: what stands, burns and lies there from the start ([x, z, size]; fire also [.., height above the ground]). hund: the trapped dog [x, z].
 // kabel: a live wire hanging from the railway [x, z]. dank: the rescued runs this shop and gives friend prices there from now on.
 export const EINSAETZE = [
   {
-    id: 'kueche', titel: 'Kitchen Fire', viertel: 'heights', ort: [-182, -74], grund: 180, soll: 150,
+    id: 'kueche', titel: 'Kitchen Fire', viertel: 'heights', ort: [-186, -70], grund: 180, soll: 150,
     funk: 'Kitchen fire on Willow Street. A neighbor says somebody is still inside.',
     stufen: [
-      [['reden', -181, -69, 'Ask the neighbor']],
-      [['truemmer', -182.5, -72, 'Force the way in', 'axt']],
-      [['mensch', -185, -74, 'Get them out']],
-      [['feuer', -184, -78, 'Put out the stove fire'], ['feuer', -180.5, -71, 'Put out the fire']],
+      [['reden', -185.3, -67.8, 'Ask the neighbor']],
+      [['truemmer', -185.8, -68.2, 'Force the way in', 'axt']],
+      [['mensch', -185.6, -69.4, 'Get them out']],
+      [['feuer', -186.6, -70.7, 'Put out the stove fire'], ['feuer', -186.6, -73.4, 'Put out the fire']],
     ],
-    feuer: [[-184, -78, 0.7], [-180.5, -71, 0.55]], nachbar: [-180, -69.5],
+    feuer: [[-188.85, -70.7, 0.7, 2.15], [-188.85, -73.4, 0.55, 2.15]], nachbar: [-185.9, -66.9],   // in the two front windows of the brownstone west of Willow Street
   },
   {
     id: 'wagen', titel: 'Burning Car', viertel: 'station', ort: [-6, -84], grund: 150, soll: 120,
