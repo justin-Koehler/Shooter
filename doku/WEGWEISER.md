@@ -72,7 +72,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „The Last Withdrawal“ (bei Moth; `?raub=besuche\|team\|bank\|wahl`) | `quelle/raubzug.js`, `raubzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „Heavy Metal“ (AEGIS-Transporter; hängt in `raubzugspiel.js`; `?raub=metall`) | `quelle/schwermetall.js`, `schwermetallspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
-| Raubzug „Dead Freight“ (Güterzug auf Line A; hängt in `raubzugspiel.js`, Angebot nach Heavy Metal; `?raub=fracht`) | `quelle/gueterzug.js`, `gueterzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „Dead Freight“ (Güterzug auf Line A; hängt in `raubzugspiel.js`, Angebot nach Heavy Metal; `?raub=fracht`) | `quelle/gueterzug.js`, `gueterzugspiel.js`, Wagen `gueterbild.js`, Ton `gueterklang.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
