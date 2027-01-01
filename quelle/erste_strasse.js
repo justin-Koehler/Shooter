@@ -8,13 +8,20 @@ import { kiste, stoff, weich, klemm } from './offenbild.js';
 import { ladeFahrzeuge, fahrzeugStoff, Wagenpark, neige } from './fahrzeuge.js';
 import { VORHER, TUER } from './nach_dem_riss.js';
 import { drall } from './brooklynplan.js';
+import { DEPOT } from './brooklynwacheplan.js';
 import { tierLaut } from './tierklang.js';
 
 export const ORTE = {
-  rauch: [2.4, 10], polizei: [5.2, 2.6], lieferwagen: [[6.4, 26], [4.4, 23]], radweg: [[3.8, 40], [4, 30], [1.8, 26], [1.8, 22], [6.8, 18]],
+  rauch: [2.4, 10], polizei: [5.2, 2.6], lieferwagen: [[6.4, 26], [4.4, 23]], radweg: [[3.8, 40], [4, 30], [1.8, 26], [0.6, 23], [0.6, 21.4], [1.8, 20], [6.8, 18]],
   imbiss: [14.2, 36.6], kinder: [12.6, 22.4], arbeiter: [[27.2, 28.5], [28.7, 28.3]], kasten: [27.8, 27.2], bahnsteig: [17, 26],
 };
-const NAH = { rad: 24, laden: 30, musik: 26, arbeiter: 24 };
+const NAH = { rad: 24, laden: 30, musik: 26, arbeiter: 24, streit: 15 };
+const TUERE = { seite: 1.02, vorn: 1.6 };   // the driver's door: from the middle of the van to its street side and its hinge
+export const STRASSE_ZEILEN = [
+  ['radlerin', 'Mirrors! That is what they are for!'],
+  ['arbeiter1', 'Same line again.'],
+  ['arbeiter2', 'The folks up there have had power since yesterday.'],
+];
 const GRUPPE = 'vorher';
 
 const abstand = (p, o) => Math.hypot(p.x - o[0], p.z - o[1]);
@@ -77,8 +84,22 @@ function rad(S) {
   wagen(S, [auto], (dt) => {
     if (M.rad === null) return;
     const u = weich(klemm((M.rad - 0.6) / 2.2));
+    tuer.rotation.y = -1.25 * (weich(klemm((M.rad - 2.7) / 0.4)) - weich(klemm((M.rad - 6) / 1)));
+    fahrer.visible = M.rad > 2.6;
     auto.x = a[0] + (b[0] - a[0]) * u; auto.z = a[1] + (b[1] - a[1]) * u; auto.a = Math.PI / 2 + Math.sin(u * Math.PI) * 0.45; auto.weg = u * 6; auto.blinker = u < 1 ? (M.rad * 2) % 1 : 0; auto.bremse = u >= 1 ? 1 : 0;
   });
+  // the driver's door, hinged at the front, and the driver who opens it without looking
+  const tuer = new THREE.Group(), blatt = kiste(0.07, 1.75, 0.95, stoff('#e0a030', 0.5, 0.3)), fenster = kiste(0.08, 0.42, 0.7, stoff('#2c3a48', 0.2, 0.4));
+  blatt.position.set(0, 0.875, 0.48); fenster.position.set(0, 1.38, 0.48); tuer.add(blatt, fenster);
+  ding(S, tuer, [b[0] - TUERE.seite, b[1] - TUERE.vorn], 0, 0.35);
+  const fahrer = mensch(S, [b[0] - TUERE.seite - 0.25, b[1] - TUERE.vorn + 0.75], 5, { gier: -Math.PI / 2, farbe: '#6a7a8a' }).fig; fahrer.visible = false;
+  // spokes turn with the road, the pedals go round under her feet
+  const rahmen = V.rad.o.children[0], metall = stoff('#c9ced4', 0.35, 0.8);
+  const speichen = rahmen.children.filter((m) => m.geometry.type === 'TorusGeometry');
+  for (const m of speichen) for (let i = 0; i < 4; i++) { const s = kiste(0.62, 0.008, 0.008, metall); s.rotation.z = i * Math.PI / 4; m.add(s); }
+  const pedale = [1, -1].map((z) => { const p = kiste(0.11, 0.025, 0.07, stoff('#22252c', 0.7)); p.position.z = z * 0.11; rahmen.add(p); return p; });
+  const drehe = (s) => { for (const m of speichen) m.rotation.z = -s / 0.32; pedale.forEach((p, i) => { const w = -s * 2 + i * Math.PI; p.position.x = Math.cos(w) * 0.15; p.position.y = 0.36 + Math.sin(w) * 0.15; }); };
+  drehe(0);
   // rider and bike as one: the bike's front is its +x, people look along +z
   const F = V.radlerin.fig, R = V.rad.o, T = teile(V.radlerin);
   const sitz = (x, z, w, tritt) => {
@@ -87,14 +108,25 @@ function rad(S) {
     for (const [n, v] of [['l', 0], ['r', Math.PI]]) { if (T['bein_' + n]) T['bein_' + n].rotation.x = 0.75 + Math.sin(tritt + v) * 0.35; if (T['arm_' + n]) T['arm_' + n].rotation.x = 0.85; }
     if (T.rumpf) T.rumpf.rotation.x = -0.25;
   };
+  V.rad.o.rotation.order = 'YXZ';
   const p0 = entlang(ORTE.radweg, 0); let w = p0.w, s = 0;
   sitz(p0.x, p0.z, w, 0);
+  let klingel = false, ruf = false;
   V.radlerin.lauf = (q, dt) => {
     if (M.rad === null) return;
     M.rad += dt; s += 5.2 * dt;
-    const p = entlang(ORTE.radweg, s); w = winkel(w, p.w, Math.min(1, dt * 8));
-    if (!p.ende) { sitz(p.x, p.z, w, s * 4); return; }
+    const p = entlang(ORTE.radweg, s), alt = w; w = winkel(w, p.w, Math.min(1, dt * 8));
+    if (!klingel && M.rad > 2.85) { klingel = true; const K = S.d.klang; if (K.ctx && abstand(S.d.spieler.k, [p.x, p.z]) < 30) for (const bei of [0, 0.16]) K._ton('triangle', 2350, 2300, 0.4, 0.07, { bei, an: 0.003 }); }
+    if (!ruf && M.rad > 3.5) { ruf = true; if (abstand(S.d.spieler.k, [p.x, p.z]) < 30) S._funk(...STRASSE_ZEILEN[0]); }
+    if (T.kopf) T.kopf.rotation.y = 2.1 * weich(klemm((M.rad - 3.6) / 0.35)) * (1 - weich(klemm((M.rad - 4.8) / 0.4)));   // the look back comes late
+    if (!p.ende) {
+      sitz(p.x, p.z, w, s * 4); drehe(s);
+      const schraeg = Math.max(-0.3, Math.min(0.3, (winkel(alt, w, 1) - alt) / Math.max(dt, 1e-3) * 0.25));
+      F.rotation.z = -schraeg; R.rotation.x = -schraeg;
+      return;
+    }
     // off the saddle, the bike beside her, eyes on the smoke
+    F.rotation.z = R.rotation.x = 0;
     if (T.rumpf) T.rumpf.rotation.x = 0;
     for (const n of ['l', 'r']) { T['bein_' + n]?.rotation.set(0, 0, 0); T['arm_' + n]?.rotation.set(0, 0, 0); }
     F.position.set(p.x + 0.55, S.bild.boden(p.x + 0.55, p.z), p.z);
@@ -204,19 +236,84 @@ function arbeiter(S) {
     const d = mensch(S, o, 4 + i, { gier: zu(o, ORTE.arbeiter[1 - i]), farbe: '#e8761e' });
     S.bild.helm(d.fig, '#ffd23e'); return d;
   });
+  helios(S);
   let t = 0, funke = 1;
   L.forEach((d, i) => {
     const T = teile(d), zumAndern = d.fig.rotation.y, zumKasten = zu(ORTE.arbeiter[i], ORTE.kasten);
     d.lauf = (q, dt) => {
       if (i === 0) { t += dt; funke -= dt; if (funke <= 0) { funke = 0.8 + (t % 1.7); const [x, z] = ORTE.kasten; if (abstand(S.d.spieler.k, ORTE.kasten) < NAH.arbeiter) S.d.funken(x, S.bild.boden(x, z) + 1.25, z + 0.4); } }
       // they take turns: one argues with both hands, the other points at the box
-      const redet = Math.floor(t / 2.4) % 2 === i;
+      const redet = Math.floor(t / 2.4) % 2 === i, seit = S.strasse1.streit === null ? 99 : S.strasse1.streit += i ? 0 : dt;
       d.fig.rotation.y = winkel(d.fig.rotation.y, redet ? zumAndern : zumKasten, Math.min(1, dt * 5));
       if (T.arm_r) { T.arm_r.rotation.x = redet ? 1.1 + Math.sin(t * 8) * 0.4 : 1.35; T.arm_r.rotation.z = redet ? 0.35 : 0; }
       if (T.arm_l) { T.arm_l.rotation.x = redet ? 0.9 + Math.sin(t * 8 + 2) * 0.4 : 0; T.arm_l.rotation.z = redet ? -0.35 : 0; }
-      if (T.kopf) T.kopf.rotation.x = redet ? Math.sin(t * 6) * 0.08 : 0.18;
+      if (T.kopf) T.kopf.rotation.x = i === 0 && seit > 2.6 && seit < 5.5 ? -0.55 : redet ? Math.sin(t * 6) * 0.08 : 0.18;   // the first one looks up at the screen
     };
   });
+}
+
+// clean, bright and far too pleased with itself, right above the broken box
+function helios(S) {
+  const o = new THREE.Group(), [x, z] = ORTE.kasten;
+  const c = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  let karte = null;
+  if (c) {
+    c.width = 512; c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#e5f0ed'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#5ccfd0'; g.fillRect(0, 200, 512, 56);
+    g.textAlign = 'center'; g.fillStyle = '#233346'; g.font = '700 96px sans-serif'; g.fillText('HELIOS', 256, 104); g.font = '600 40px sans-serif'; g.fillText('UNLIMITED ENERGY', 256, 166);
+    karte = new THREE.CanvasTexture(c); karte.colorSpace = THREE.SRGBColorSpace;
+  }
+  const bild = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: karte, color: 0xd8d8d8 })); bild.position.y = 3.35;
+  const rand = kiste(2.52, 1.32, 0.08, stoff('#22252c', 0.6)); rand.position.set(0, 3.35, -0.05); o.add(bild, rand);
+  for (const s of [-1.1, 1.1]) { const m = kiste(0.07, 2.75, 0.07, stoff('#4a515c', 0.5, 0.6)); m.position.set(s, 1.37, -0.06); o.add(m); }
+  ding(S, o, [x, z - 0.35]);
+}
+
+// the first step out of the hall: the eye takes a moment to get used to the sun, and dust hangs in the gate
+function tor(S) {
+  const n = 70, pos = new Float32Array(n * 3), [x0, x1] = DEPOT.tore[0];
+  for (let i = 0; i < n; i++) { const r = (k) => (Math.sin(i * k) * 43758.5) % 1; pos.set([x0 + Math.abs(r(12.9)) * (x1 - x0), 0.4 + Math.abs(r(78.2)) * 3, DEPOT.z0 - 1.6 + Math.abs(r(37.7)) * 2.4], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const staub = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffe2b0', size: 0.025, transparent: true, opacity: 0.7, depthWrite: false }));
+  const d = S.bild._dazu(staub, () => { staub.position.y = Math.sin(S.bild.t * 0.35) * 0.12; staub.position.x = Math.sin(S.bild.t * 0.21) * 0.15; }, GRUPPE); d.eigen = true;
+  const blatt = kiste(0.42, 0.012, 0.3, stoff('#d9d2c0', 0.9)), zeile = kiste(0.34, 0.004, 0.05, stoff('#3a3a40', 0.9)); zeile.position.set(0, 0.009, -0.09); blatt.add(zeile);
+  ding(S, blatt, [37.6, 42.4], 0.5, 0.02);
+}
+
+// crates the van is there for
+function kisten(S) {
+  const o = new THREE.Group(), holz = stoff('#a8783a', 0.8);
+  for (const [x, y, z, w] of [[0, 0.22, 0, 0.1], [0.55, 0.22, 0.1, -0.2], [0.2, 0.66, 0.03, 0.35]]) { const k = kiste(0.48, 0.44, 0.4, holz); k.position.set(x, y, z); k.rotation.y = w; o.add(k); }
+  ding(S, o, [ORTE.lieferwagen[1][0] + 0.6, ORTE.lieferwagen[1][1] - 2.2]);
+}
+
+// 1 = as the sky sets it. inHalle: still inside Station 9; aus: seconds since he stepped out; zug: a car of Line A right overhead
+export function belichtung(aus, zug, t) {
+  const tritt = aus < 0.7 ? 0.38 * Math.sin(Math.min(1, aus / 0.7) * Math.PI) : 0;
+  const schatten = zug ? 0.13 * Math.max(0, Math.sin(t * 13)) : 0;
+  return (1 + tritt) * (1 - schatten);
+}
+
+// exposure while he runs, and the striped shadow that races over the street while a train crosses above
+function licht(S, dt) {
+  const M = S.strasse1, r = S.d.spiel.himmel?.renderer, k = S.d.spieler.k;
+  const drin = k.x > DEPOT.x0 && k.x < DEPOT.x1 && k.z > DEPOT.z0 && k.z < DEPOT.z1;
+  if (drin) M.warDrin = true; else if (M.warDrin) { M.warDrin = false; M.aus = 0; }
+  M.aus += dt; M.t += dt;
+  let zug = null;
+  for (const z of S.d.spiel.unterwegs?.bahn.zuege || []) for (const w of z.wagen) if (z.v > 1 && Math.hypot(w.x - k.x, w.z - k.z) < 11) zug = w;
+  if (r) {
+    const f = belichtung(M.aus, zug && !drin, M.t);
+    if (f !== 1) { M.basis ??= r.toneMappingExposure; r.toneMappingExposure = M.basis * f; }
+    else if (M.basis !== null) { r.toneMappingExposure = M.basis; M.basis = null; }
+  }
+  M.streifen.visible = !!zug;
+  if (zug) { M.streifen.position.set(zug.x, S.bild.boden(zug.x, zug.z) + 0.03, zug.z); M.streifen.rotation.y = -zug.a; }
+}
+function streifen(S) {
+  const o = new THREE.Group(), dunkel = new THREE.MeshBasicMaterial({ color: '#141a2c', transparent: true, opacity: 0.28, depthWrite: false });
+  for (let i = -5; i <= 5; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 5.4), dunkel); m.rotation.x = -Math.PI / 2; m.position.x = i * 1.15; o.add(m); }
+  o.visible = false; const d = S.bild._dazu(o, null, GRUPPE); d.eigen = true; return o;
 }
 
 // a train overhead in the first seconds of the run
@@ -233,23 +330,27 @@ export const STRASSE_EREIGNISSE = {
   // after 'strasse' (erste_wache.js) and 'vorher' (nach_dem_riss.js), which put the people here
   leben(S, e, still) {
     if (!S.davor) return;
-    S.strasse1 = { rad: null, laden: null, zug: false };
+    S.strasse1 = { rad: null, laden: null, zug: false, streit: null, t: 0, aus: 9, warDrin: false, basis: null, streifen: null };
     const B = S.bild;
     rauch(S);
     const polizei = { typ: 'polizei', x: ORTE.polizei[0], z: ORTE.polizei[1], a: 0.35, blaulicht: 0.01 };
     wagen(S, [polizei], (dt) => { polizei.blaulicht += dt * 2.3; });
-    rad(S); imbiss(S); schule(S); musik(S); laden(S); arbeiter(S);
+    rad(S); imbiss(S); schule(S); musik(S); laden(S); arbeiter(S); tor(S); kisten(S);
+    S.strasse1.streifen = streifen(S);
     if (still) S.strasse1.zug = true;
   },
 };
 
 // the things that wait for Jonas to come close, so that he sees them happen
-export function strasseTakt(S) {
+export function strasseTakt(S, dt) {
   const M = S.strasse1;
-  if (!M || S.w.s.aktiv !== 'first') return;
+  if (!M) return;
+  if (S.w.s.aktiv !== 'first') { if (M.basis !== null) { S.d.spiel.himmel.renderer.toneMappingExposure = M.basis; M.basis = null; } return; }
+  licht(S, dt);
   const k = S.d.spieler.k, d = S.d.lauf.kampagne?.s?.d;
   if (!d?.unterwegs) return;
   if (!M.zug) { M.zug = true; zugVorbei(S.d.spiel.unterwegs?.bahn); }
   if (M.rad === null && abstand(k, ORTE.lieferwagen[1]) < NAH.rad) M.rad = 0;
   if (M.laden === null && abstand(k, TUER) < NAH.laden) M.laden = 0;
+  if (M.streit === null && abstand(k, ORTE.kasten) < NAH.streit) { M.streit = 0; S._funk(...STRASSE_ZEILEN[1]); S._spaeter(2.4, () => { if (S.w.s.aktiv === 'first') S._funk(...STRASSE_ZEILEN[2]); }); }
 }
