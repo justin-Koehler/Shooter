@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Mission 1, Paket E „Ruhe und letzter Moment“ (Justin; `claude/project-thread-787xgo`; neu `quelle/erste_ruhe.js`, kleine Stellen in `erste_wache.js`, `erste_strasse.js`, `unfallszene.js`, `offenspiel.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand** (Ton ungehört, Bewegungen). Offen: Bildschirm hängt hoch unter der Hochbahn (Jonas muss hochsehen), kein eigens gerufener Zug im Bild.
 01.01.: Mission 1, Paket D „Axt, Klopfen, Daniel“ (Justin; `claude/project-thread-rkb2il`; `quelle/rettung*.js`, neu `klopfklang.js`, kleine Stellen in `axt.js`, `schuss.js`, `klang.js`, `main.js`): fertig, auf vier Stufen angesehen. **Justin prüft von Hand** (Klopfen ungehört). Offen: zwei neue Zeilen vertont Paket I.
 
 01.01.: Mission 1 Paket A „Station 9 spielen“ (Justin; `claude/project-thread-b75ue5`; `quelle/spindbild.js`, `intro*.js`, `erste_wache.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand.** Offen: Finger an der Dose, Jonas im Shirt (Paket G).

@@ -48,6 +48,7 @@ export function unfallSzene(S) {
   const r = Bi.wehrmann('ruiz', ...ORTE.ruiz, { gruppe: G, gier: zu(ORTE.ruiz, ORTE.wagen), helm: '#f5f1e6' });
   r.fig.position.y = y; Bi.steht(r, r.fig.rotation.y);
   schuh(ding);
+  S.unfallLeute = { filmt: a, haelt: b, schaut: c, ruiz: r };   // they move on in the calm (erste_ruhe.js)
 
   B.fahrer(S); B.kollege(S); B.ziel(S, BEHANDLUNG);
   klangDerStelle(S, ding);

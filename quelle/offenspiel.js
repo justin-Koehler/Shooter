@@ -29,6 +29,7 @@ import { OffeneWelt, MISSION, liesStand, leererStand, Alarm, Handgriffe, Einsaet
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN, PERSONEN, ALARM } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
 import { ERSTE_FIRST } from './erste_first.js';
+import { RUHETEIL } from './erste_ruhe.js';
 import { ERSTE_SEKUNDEN } from './erste_sekunden.js';
 import { RISSSEQUENZ } from './risssequenz.js';
 import { RETTUNGSTEIL } from './rettung.js';
@@ -60,7 +61,7 @@ import { REVIERTEIL } from './stadt_revier_lage.js';
 import { MUSIKTEIL } from './erste_musik.js';
 import { SAMMELTEIL } from './erste_sammelpunkt.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, SPINDTEIL, HOLLOWTEIL, NACHRISSTEIL, SAMMELTEIL, HELIOSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL, DANACHTEIL, MUSIKTEIL];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, SPINDTEIL, HOLLOWTEIL, RUHETEIL, NACHRISSTEIL, SAMMELTEIL, HELIOSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL, DANACHTEIL, MUSIKTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
