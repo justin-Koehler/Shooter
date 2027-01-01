@@ -87,7 +87,7 @@ def rucksack(f, jb):
 
 def taschen(f, bvh, jb, sch):
     """Diagonalgurt mit Kreidetasche an der linken Hüfte, linker Rucksackgurt, Gurtende mit Karabiner."""
-    J = f.J; te = []; sx = J['spine_03'][0]; C = A(sx + .030, .010, 1.290); u = A(-.44, 0, .90); g, G = gurt(bvh, C, u, (0, -1, 0), -62, 172, .040, .008, 'pink', 96, .006, 'gurt', 620); te.append(g)
+    J = f.J; te = []; sx = J['spine_03'][0]; C = A(sx + .030, .010, 1.290); u = A(-.44, 0, .90); g, G = gurt(bvh, C, u, (0, -1, 0), -62, 172, .034, .008, 'gurtdunkel', 96, .006, 'gurt', 620); te.append(g)
     i = np.argmin(np.abs(G[:, 2, 2] - 1.43) + 9 * (G[:, 2, 1] > 0)); p, q = G[i, 2], G[i + 3, 2]; n = norm(np.cross(norm(G[i, 4] - G[i, 0]), norm(q - p))); n = n if n[1] < 0 else -n; R = rahmen(-n * -1, p - q); te.append(Teil('schnalle', *setze(kasten((.052, .012, .040), .004, 5), p + n * .004, R), 'schwarz', 'brust', 120, dichte=1.4)); te.append(Teil('schnalle', *setze(kasten((.030, .008, .012), .003, 5), p + n * .012, R), 'metall', 'brust', 70, dichte=1.5))
     # linker Schultergurt des Rucksacks
     c2 = A(J['upperarm_l'][0] - .085, .020, 1.400); g, G2 = gurt(bvh, c2, (.10, 0, 1), (0, -1, 0), -40, 128, .046, .009, 'gurtdunkel', 60, .012, 'brust', 420); te.append(g)

@@ -54,8 +54,8 @@ export class SecondAlarmspiel extends SecondAlarm {
     this._raeume();
     for (const [x, z, g] of e.autos || []) B.auto(x, z, g, G, '#8a3f4a');
     for (const [x, z, gross] of e.truemmer || []) B.truemmer(x, z, G, gross);
-    this.brand = (e.feuer || []).map(([x, z, gross]) => {
-      const y = this.o.boden(x, z), f = new Feuer(B.g, { stufe: d.spiel.stufe, boden: y, staerke: gross, orte: [{ x, y: y + (e.autos ? 0.9 : 0.1), z, r: 0.55, ab: 0 }] });
+    this.brand = (e.feuer || []).map(([x, z, gross, hoch]) => {
+      const y = this.o.boden(x, z), f = new Feuer(B.g, { stufe: d.spiel.stufe, boden: y, staerke: gross, orte: [{ x, y: y + (hoch ?? (e.autos ? 0.9 : 0.1)), z, r: 0.55, ab: 0 }] });
       const ding = B._dazu(new THREE.Group(), (_, dt) => { f.stufe = d.spiel.stufe; f.schritt(dt, B.kamera, B.wirkung); }, G); ding.ende = () => f.weg();
       return { x, z, gross, f };
     });

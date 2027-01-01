@@ -6,6 +6,7 @@ import { WARE, lagere } from './geld.js';
 import { METRO, NACHRICHT0 } from './offenplan.js';
 import { lokalGA } from './stadt_grandavenue.js';
 import { amTisch } from './fundbild.js';
+import { fertig } from './renovieren.js';
 
 const BAHN_NAH = 45;   // metres: how far a train is still felt down here
 const zeile = (o, w, titel, text, aus = false) => `<button data-o="${o}" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b><small>${text}</small></span></button>`;
@@ -101,6 +102,7 @@ export class Daheim {
   schritt(dt) {
     const d = this.o.d, k = d.spieler.k, drin = d.lauf.art === 'offen' && this.inDerWohnung(k), F = d.klang.dumpf?.frequency;
     this.n.fenster.visible = !this.offen; this.n.offen.visible = !!this.offen;
+    const bruch = this.n.reno?.fenster?.[0]; if (bruch) bruch.visible = !this.offen && !fertig(this.s, this.id, 'fenster');   // no cracks in the air
     const [zu, auf] = this.w.dumpf;
     if (!drin) { if (this.drin) { this.drin = false; this._wirt(false); if (F) F.setTargetAtTime(22000, d.klang.ctx.currentTime, 0.2); if (this.n.glaeser) this.n.glaeser.position.y = 0; } return; }
     this.drin = true; this.uhr += dt; if (!this.mein) this._wirt(true);

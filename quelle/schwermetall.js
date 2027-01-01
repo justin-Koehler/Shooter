@@ -14,6 +14,8 @@ export const HILFEN = {
   funk: { titel: 'Jam the drone link', unter: 'Only one drone answers each time', satz: 'Half their drones will be listening to late-night radio.' },
 };
 
+export const MOTH = { da: 'There it is. Get on the roof and cut three locks. It will not stop for you.', weg: 'You have it. Every AEGIS unit has your face now. Lose them!' };
+
 // the three locks on the roof, [u, v] in the transporter's own space (x forward); schnell: this hero is through in half the time
 export const SCHLOESSER = [
   { u: -2.8, v: 0, schnell: 'funke', was: 'Cut the rear lock', satz: 'Lock one. The crate knows we are here.' },

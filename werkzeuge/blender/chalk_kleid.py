@@ -1,4 +1,4 @@
-"""Chalk V3: Kleidung. Shirt, Cargohose und Bomberjacke sind Stoffsimulationen mit gezielt kantigen Falten; Bündchen, Kragen, Taschen und Nähte liegen als Lagen darauf."""
+"""Chalk V3: Kleidung. Shirt, Hose und Bomberjacke sind Stoffsimulationen mit wenigen gesetzten Falten; Bündchen, Kragen, Taschen und Nähte liegen als Lagen darauf."""
 from ori_kleid import *
 
 LR = (('l', 1), ('r', -1))
@@ -30,12 +30,27 @@ def facette(X, F, ziel, weichheit=2, st=1.):
     return glaette(X + (Z - X) * st, F, weichheit, .5)
 
 
+def glocke(t, t0, b): return np.exp(-((t - t0) / b) ** 2)
+
+
+def heben(X, F, hub):
+    """Gesetzte Falten: Punkte entlang der ruhigen Normale heben oder senken, die Säume bleiben."""
+    return X + norm(glaette(normalen(X, F), F, 10)) * (hub * ohnerand(X, F, 8))[:, None]
+
+
 def hose(f):
-    """Weite Cargohose: viel Luft an Oberschenkel und Wade, über dem Bündchen aufgebauscht."""
-    P, T, J = f.P, f.T, f.J; z = P[:, 2]; ab = ip(z, [.10, .17, .22, .30, .42, .58, .72, .90, 1.02, 1.12, 1.18], [.004, .012, .050, .090, .092, .066, .072, .062, .034, .014, .008]) * ohnearme(f); H, F = huelle(P, T, ab, .010)
-    enden = lambda X: np.min([np.where((X[:, 0] > J['pelvis'][0]) == (s == 'l'), .72 - f.achse(X, 'calf_' + s, 'foot_' + s), 9) for s in 'lr'], 0)
-    H, F = schneide(H, F, enden, lambda X: 1.145 - X[:, 2], handweg(f)); H, F = groesstes(H, F); H, F = gleichmaessig(H, F, .0135); z = H[:, 2]; h = np.maximum(np.clip((z - 1.09) / .03, 0, 1), np.clip((.06 - enden(H)) / .04, 0, 1))
-    X = tuch(H, F, [(P, T)], h, 45, wachs=ip(z, [.16, .30, .55, .70, .85, 1.08], [.24, .24, .18, .10, .09, .03]), steif=22, biegung=5, masse=.4, abstand=.004, quali=5); z = X[:, 2]; return zellfalten(X, F, (.36, .36, .25), .040, 5, ip(z, [.16, .22, .45, .62, .95, 1.08], [.3, 1.2, 1.1, .8, .6, 0]) * ohnerand(X, F)), F
+    """Gerade, locker geschnittene Hose aus schwerem Stoff: liegt an der Hüfte an und bricht über dem Schuh."""
+    P, T, J = f.P, f.T, f.J; z = P[:, 2]; ab = ip(z, [.08, .14, .22, .34, .50, .62, .76, .92, 1.02, 1.12, 1.18], [.040, .046, .042, .034, .032, .030, .034, .036, .026, .013, .008]) * ohnearme(f); H, F = huelle(P, T, ab, .010)
+    enden = lambda X: np.min([np.where((X[:, 0] > J['pelvis'][0]) == (s == 'l'), .88 - f.achse(X, 'calf_' + s, 'foot_' + s), 9) for s in 'lr'], 0)
+    H, F = schneide(H, F, enden, lambda X: 1.145 - X[:, 2], handweg(f)); H, F = groesstes(H, F); H, F = gleichmaessig(H, F, .0135); z = H[:, 2]; h = np.maximum(np.clip((z - 1.09) / .03, 0, 1), np.clip((.05 - enden(H)) / .04, 0, 1))
+    X = tuch(H, F, [(P, T)], h, 45, wachs=ip(z, [.14, .30, .55, .85, 1.08], [.05, .05, .04, .03, .02]), steif=30, biegung=8, masse=.55, abstand=.004, quali=5)
+    hub = 0
+    for s, g in LR:
+        t, w = beinlage(f, s, g)(X); hier = (X[:, 0] - J['pelvis'][0]) * g > 0; r = np.radians(w)
+        hub = hub + hier * (-.009 * glocke(t - .05 * np.cos(r), 1.00, .045) + .008 * glocke(t - .05 * np.cos(r), 1.09, .05) * np.maximum(np.cos(r), .3)          # Knie
+                            + .012 * glocke(t + .06 * np.sin(2 * r) * g, 1.66, .05) - .008 * glocke(t + .06 * np.sin(2 * r) * g, 1.74, .035)                         # Stauung über dem Schuh
+                            + .007 * glocke(t - .0022 * (60 - w), .30, .04) * glocke(w, 0, 60))                                                                   # Zug von der Hüfte
+    return heben(X, F, hub), F
 
 
 def ohnerand(X, F, n=14):
@@ -48,24 +63,31 @@ def hemd(f, ho):
     hb = baum(*ho); H = raus(H, F, hb, .010); X = tuch(H, F, [(P, T), ho], h, 40, wachs=ip(z, [1.0, 1.2, 1.4], [.05, .06, .02]), steif=18, biegung=4, masse=.3, abstand=.004, quali=5); return raus(kantig(X, F, .28, 5, 8), F, hb, .007), F
 
 
-ARM = .56                                                                     # so weit reicht der hochgeschobene Ärmel am Unterarm
+ARM = dict(r=.40, l=.86)                             # wie weit der Ärmel am Unterarm reicht: rechts hochgeschoben, links bis vor das Handgelenk
 
 
 def armlauf(f, X, s): return np.where(X[:, 2] > f.J['lowerarm_' + s][2], f.achse(X, 'upperarm_' + s, 'lowerarm_' + s), 1 + f.achse(X, 'lowerarm_' + s, 'hand_' + s))
 
 
 def jacke_grund(f, unter):
-    """Kurze, übergroße Bomberjacke: gepolstert, runde Schultern, Ärmel bauschen über den Bündchen."""
-    P, T, J = f.P, f.T, f.J; z = P[:, 2]; ab = ip(z, [1.05, 1.15, 1.30, 1.48, 1.57, 1.63], [.056, .056, .046, .034, .016, .010]) * (z > 1.03) * (z < 1.70)
+    """Kurze, leicht übergroße Bomberjacke: runde Schultern, weite Ärmel, der Rumpf bauscht über dem Saumbund."""
+    P, T, J = f.P, f.T, f.J; z = P[:, 2]; ab = ip(z, [1.05, 1.15, 1.30, 1.48, 1.57, 1.63], [.050, .058, .046, .034, .016, .010]) * (z > 1.03) * (z < 1.70)
     for s in 'lr':
-        t = f.achse(P, 'lowerarm_' + s, 'hand_' + s); m = f.w(*f.armteile(s)); ab = np.where(m > .3, ip(t, [-.3, .0, .32, ARM - .03, ARM + .06, ARM + .2], [.050, .060, .070, .034, .018, .0]), ab); ta = f.achse(P, 'upperarm_' + s, 'lowerarm_' + s); ob = np.clip(norm(glaette(normalen(P, T), T, 10))[:, 2], 0, 1); ab = np.where((f.w('upperarm_' + s) > .4) & (m <= .3), ip(ta, [0, .35, 1], [.030, .040, .050]) - .014 * ob, ab)
+        e = ARM[s]; t = f.achse(P, 'lowerarm_' + s, 'hand_' + s); m = f.w(*f.armteile(s)); ab = np.where(m > .3, ip(t, [-.3, .0, .25, e - .05, e + .04, e + .2], [.048, .056, .056, .038, .022, .0]), ab); ta = f.achse(P, 'upperarm_' + s, 'lowerarm_' + s); ob = np.clip(norm(glaette(normalen(P, T), T, 10))[:, 2], 0, 1); ab = np.where((f.w('upperarm_' + s) > .4) & (m <= .3), ip(ta, [0, .35, 1], [.032, .040, .048]) - .012 * ob, ab)
     H, F = huelle(P, T, ab, .012, (), 10); nk, sx = J['neck_01'], J['spine_03'][0]; mx = lambda z: ip(z, [1.05, 1.62], [J['spine_01'][0], nk[0]])
     vo = lambda X: np.where(X[:, 1] < J['spine_03'][1] - .03, np.maximum(X[:, 0] - mx(X[:, 2]) - ip(X[:, 2], [1.08, 1.25, 1.45, 1.60], [.112, .100, .086, .070]), -(X[:, 0] - mx(X[:, 2])) - ip(X[:, 2], [1.08, 1.25, 1.45, 1.60], [.098, .094, .084, .070])), 1)
-    arm = lambda X: np.min([np.where((X[:, 0] - sx) * g > .20, ARM - f.achse(X, 'lowerarm_' + s, 'hand_' + s), 1) for s, g in LR], 0)
-    H, F = schneide(H, F, arm, lambda X: np.hypot(X[:, 0] - nk[0], X[:, 1] - nk[1] - .012) - .082 + 9 * np.maximum(0, nk[2] - .16 - X[:, 2]), lambda X: nk[2] + .035 - X[:, 2], vo, lambda X: X[:, 2] - 1.125 + .10 * (X[:, 1] - .02)); H, F = groesstes(H, F); H, F = gleichmaessig(H, F, .0125)
-    r = np.zeros(len(H)); r[np.unique(kanten_rand(F)[1])] = 1; seite = np.abs(H[:, 0] - sx) > .20; h = np.maximum(r * np.where(H[:, 2] > 1.52, .9, np.where(seite, 1, .5)), .6 * weich(1.60, 1.64, H[:, 2]))
-    lauf = np.max([np.where((H[:, 0] - sx) * g > .20, armlauf(f, H, s), 0) for s, g in LR], 0); wa = np.where(lauf > 0, ip(lauf, [0, .3, .8, 1.2, 1.5], [.05, .10, .20, .24, .22]), .075)
-    X = tuch(H, F, [(P, T), unter], h, 34, wachs=wa, steif=22, biegung=5, masse=.4, abstand=.006, quali=5, druck=.25); return zellfalten(X, F, (.31, .31, .20), .034, 9, np.where(lauf > .1, 1.15, .45) * ohnerand(X, F)), F
+    arm = lambda X: np.min([np.where((X[:, 0] - sx) * g > .20, ARM[s] - f.achse(X, 'lowerarm_' + s, 'hand_' + s), 1) for s, g in LR], 0)
+    H, F = schneide(H, F, arm, lambda X: np.hypot(X[:, 0] - nk[0], X[:, 1] - nk[1] - .012) - .082 + 9 * np.maximum(0, nk[2] - .16 - X[:, 2]), lambda X: nk[2] + .035 - X[:, 2], vo, lambda X: np.where(np.min([f.abstand(X, 'lowerarm_' + s, 'hand_' + s) for s in 'lr'], 0) < .11, 1, X[:, 2] - 1.125 + .10 * (X[:, 1] - .02))); H, F = groesstes(H, F); H, F = gleichmaessig(H, F, .0125)
+    r = np.zeros(len(H)); r[np.unique(kanten_rand(F)[1])] = 1; seite = np.abs(H[:, 0] - sx) > .20; h = np.maximum(r * np.where(H[:, 2] > 1.52, .9, np.where(seite, 1, .7)), .6 * weich(1.60, 1.64, H[:, 2]))
+    lauf = np.max([np.where((H[:, 0] - sx) * g > .20, armlauf(f, H, s), 0) for s, g in LR], 0); wa = np.where(lauf > 0, ip(lauf, [0, .3, .8, 1.2, 1.6], [.04, .07, .10, .10, .08]), .06)
+    X = tuch(H, F, [(P, T), unter], h, 34, wachs=wa, steif=26, biegung=7, masse=.45, abstand=.006, quali=5, druck=.3)
+    lauf = np.max([np.where((X[:, 0] - sx) * g > .20, armlauf(f, X, s), 0) for s, g in LR], 0); a = np.abs(X[:, 0] - sx); z = X[:, 2]; rumpf = lauf <= .1
+    hub = rumpf * (.013 * glocke(z, 1.19, .035) - .007 * glocke(z + .55 * a, 1.40, .022) - .005 * glocke(z + .40 * a, 1.30, .022))          # Bausch über dem Saum, zwei Züge aus der Achsel
+    for s, g in LR:
+        hier = (X[:, 0] - sx) * g > .20; t = armlauf(f, X, s); dreh = .04 * np.sin(np.arctan2(X[:, 2] - J['lowerarm_' + s][2], X[:, 1] - J['lowerarm_' + s][1]))
+        stellen = ((.20, .03, -.006), (1 + ARM[s] - .12, .045, .014), (1 + ARM[s] - .24, .035, -.010), (1 + ARM[s] - .34, .04, .008)) if s == 'r' else ((.90, .035, .009), (.99, .028, -.011), (1.09, .035, .009), (1 + ARM[s] - .13, .05, .013), (1 + ARM[s] - .25, .03, -.008))
+        hub = hub + hier * sum(h * glocke(t + dreh, t0, b) for t0, b, h in stellen)
+    return heben(X, F, hub), F
 
 
 # ------------------------------------------------------------------------------------------------ Lagen
@@ -119,18 +141,9 @@ def hosenteile(f, ho):
     J = f.J; te = []; X, F = verfeinere(*ho); X = facette(X, F, 250, 2); te.append(Teil('hose', *dick(X, F, .004, 'hose', 'hose'), budget=5200)); hx = J['pelvis'][0]
     for s, g in LR:
         k = beinlage(f, s, g); halb = lambda X: (X[:, 0] - hx) * g - .01
-        # große Seitentasche mit Falte und Klappe, sitzt außen, leicht nach vorn gedreht
-        kn = J['calf_' + s]; hu = J['thigh_' + s]; m_ = hu + (kn - hu) * .62; w_ = np.radians(68 if s == 'r' else 60); bl = -A(np.sin(w_) * g, -np.cos(w_), 0); e = norm(np.cross(bl, A(0, 0, 1))); u0 = m_ @ e + .006 * g; z0 = m_[2]; hb = baum(X, F); ve = lambda q: [(u0 + x, z0 + z) for x, z in q]
-        ho_ = [(-.072, .075), (.072, .082), (.078, -.090), (.060, -.112), (-.062, -.115), (-.078, -.094)]; Z, G = leg(ve(ho_), bl, hb, .011, .020, e); te.append(Teil('tasche', *dick(Z, G, .026, 'hose', 'hose', rund=.35), 'bein_' + s, 420)); tb = baum(Z, G)
-        Z, G = leg(ve([(-.080, .088), (.080, .095), (.083, .030), (.030, .010), (-.030, .008), (-.083, .022)]), bl, tb, .011, .007, e); te.append(Teil('klappe', *dick(Z, G, .009, 'hose2', 'hose2', rund=.5), 'bein_' + s, 260))
-        Z, G = leg(ve([(-.010, .022), (.010, .022), (.010, -.100), (-.010, -.100)]), bl, tb, .008, .003, e); te.append(Teil('klappe', *dick(Z, G, .005, 'hose2', 'hose2', rund=.5), 'bein_' + s, 80))
         def feld(t0, t1, w0, w1): return lambda X: (lambda t, w: np.minimum(np.minimum(np.minimum(t - t0, t1 - t) * .45, np.minimum(w - w0, w1 - w) * .0018), halb(X)))(*k(X))
-        # Knieverstärkung
-        t, _ = flicken(X, F, feld(.80, 1.28, -46, 40), .0035, .004, 'hose2', 'knie', 'koerper', 420); te.append(t)
         # schräge Eingrifftasche: Umschlag
         t, _ = flicken(X, F, lambda X: (lambda t, w: np.minimum(np.minimum(.006 - np.abs((t - .11) * .47 - (w - 48) * .0016), np.minimum(w - 22, 74 - w) * .0018), halb(X)))(*k(X)), .003, .004, 'hose2', 'eingriff', 'koerper', 120, 1); te.append(t)
-        # Bündchen am Knöchel
-        a, d = J['calf_' + s], J['foot_' + s] - J['calf_' + s]; L = np.linalg.norm(d); te.append(bund(a, d, [(L * .70, .010), (L * .73, .017), (L * .79, .018), (L * .86, .015), (L * .89, .006)], 'bund', 'schenkel_' + s, 'bund', 22, grund=baum(f.P, f.T)))
     t, _ = flicken(X, F, lambda X: np.minimum(.022 - np.abs(X[:, 2] - 1.085), 1), .004, .005, 'hose2', 'hosenbund', 'rumpf', 320, 2); te.append(t)
     # Flicken über der linken Tasche und am rechten Knie
     return te
@@ -139,8 +152,17 @@ def hosenteile(f, ho):
 def jackenteile(f, ja, he):
     J = f.J; te = []; X, F = verfeinere(*ja); X = facette(X, F, 330, 2); nk, sx = J['neck_01'], J['spine_03'][0]; mi = lambda X: X[:, 0] - sx
     te.append(Teil('jacke', *dick(X, F, .012, 'jacke', 'futter', rund=.5), budget=8200, dichte=1.15)); jb = baum(X, F)
-    for s, g in LR:
-        a, d = J['lowerarm_' + s], J['hand_' + s] - J['lowerarm_' + s]; L = np.linalg.norm(d); te.append(bund(a, d, [(L * (ARM - .06), .020), (L * (ARM - .02), .017), (L * (ARM + .06), .015), (L * (ARM + .14), .013), (L * (ARM + .17), .006)], 'bund', 'unterarm_' + s, 'bund', 22, grund=baum(f.P, f.T)))
+    a, d = J['lowerarm_r'], J['hand_r'] - J['lowerarm_r']; L = np.linalg.norm(d); e = ARM['r']; ko = baum(f.P, f.T)          # rechts: hochgeschoben, der Stoff liegt als Wulst auf dem Unterarm
+    te.append(bund(a, d, [(L * (e - .11), .030), (L * (e - .07), .047), (L * (e - .02), .040), (L * (e + .02), .049), (L * (e + .07), .034), (L * (e + .08), .010)], 'jacke', 'unterarm_r', 'bund', 20, 0., 620, ko))
+    a, d = J['lowerarm_l'], J['hand_l'] - J['lowerarm_l']; L = np.linalg.norm(d); e = ARM['l']                              # links: weiter gerippter Abschluss
+    te.append(bund(a, d, [(L * (e - .13), .030), (L * (e - .10), .044), (L * (e + .05), .041), (L * (e + .09), .030), (L * (e + .08), .016)], 'jacke2', 'unterarm_l', 'bund', 24, .0036, 900, ko))
+    for l in randzuege(F):                                                                                                  # gerippter Bund am Saum
+        q = X[l]; unten = (np.abs(q[:, 2] - 1.125 + .10 * (q[:, 1] - .02)) < .045) & (np.min([f.abstand(q, 'lowerarm_' + s, 'hand_' + s) for s in 'lr'], 0) > .10)
+        if unten.sum() < 20: continue
+        i = int(np.argmin(unten)); unten = np.roll(unten, -i); q = np.roll(q, -i, 0); p = q[unten]
+        for _ in range(8): p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+        lg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; n = max(24, int(lg[-1] / .006)); u = np.linspace(0, lg[-1], n); p = np.stack([np.interp(u, lg, p[:, k]) for k in range(3)], 1)
+        te.append(Teil('saumbund', *rohr(p + A(0, 0, .010), .017 + .0022 * (np.arange(n) % 2), 8), 'jacke2', 'bauch', 620, dichte=1.2))
     # Stehkragen: hoch, vorn ungleich, leicht nach außen gelegt
     n = 41; R = []
     for i in range(n):
