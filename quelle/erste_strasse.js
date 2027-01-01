@@ -112,6 +112,11 @@ function rad(S) {
   const p0 = entlang(ORTE.radweg, 0); let w = p0.w, s = 0;
   sitz(p0.x, p0.z, w, 0);
   let klingel = false, ruf = false;
+  // in the calm she gets back on and rides away up the avenue (erste_ruhe.js)
+  M.fort = () => {
+    let u = 0; const ab = [F.position.x - 0.55, F.position.z], weg = [ab, [4, 30], [3.8, 55], [3.8, 95]];
+    V.radlerin.lauf = (q, dt) => { u += 4.2 * dt; const p = entlang(weg, u); sitz(p.x, p.z, p.w, u * 4); drehe(u); if (p.ende) F.visible = R.visible = false; };
+  };
   V.radlerin.lauf = (q, dt) => {
     if (M.rad === null) return;
     M.rad += dt; s += 5.2 * dt;
@@ -199,7 +204,7 @@ function musik(S) {
     if (T.arm_r) T.arm_r.rotation.x = 0.75 + Math.sin(t * 9) * 0.22;
     if (T.arm_l) T.arm_l.rotation.x = 0.95;
     if (T.kopf) T.kopf.rotation.x = Math.sin(t * 4.5) * 0.07;
-    if (schlag > 0) return;
+    if (schlag > 0 || S.strasse1.still) return;
     schlag = 0.65;
     const K = S.d.klang, weit = abstand(S.d.spieler.k, ort);
     if (!K.ctx || weit > NAH.musik) return;
