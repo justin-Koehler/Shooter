@@ -144,6 +144,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 |---|---|---|
 | Blender-Modelle | `werkzeuge/blender/`, `werkzeuge/figuren/`, `modellierung/` | `modelle.md` |
 | Fahndungsdrohne | `quelle/drohne.js`, `werkzeuge/blender/fahndungsdrohne.py` | `art/gemalter-stil.md` |
+| Neue Heldenköpfe: gemeinsames Grundnetz und ein Rezept je Figur, bisher nur Funke als graue Skulptur, nicht im Spiel | `werkzeuge/blender/kopf_funke.py`, `kopf_basis.py` | `tasks/TASKS.md` |
 | Gemalter Figurenstil | `werkzeuge/blender/stil_figur.py`, `werkzeuge/blender/funke_grau_farbe.py` | `art/gemalter-stil.md` |
 | Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
 | Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |
