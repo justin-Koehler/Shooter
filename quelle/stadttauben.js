@@ -3,20 +3,27 @@
 // Pigeons step aside and flee; ravens watch you, come closer and move as one swarm. Rules first (Schwarm), one instanced mesh each.
 import * as THREE from 'three';
 import { zufall } from './zufall.js';
-import { BORD, BRUNNEN } from './brooklynplan.js';
+import { BORD, BRUNNEN, HB, anLinie } from './brooklynplan.js';
 import { TAUBENHIRN, RABENHIRN, neu, denke } from './fliegenhirn.js';
 
 // metres: below auf it flies, below weich it walks away, below schau it watches you; running makes it fly earlier
 export const TAUBE = { auf: 2, weich: 5, schau: 10, knall: 30, zurueck: [9, 16], frei: 7 };
 export const ANZAHL = { hoch: 6, mittel: 6, niedrig: 4, kartoffel: 3 };   // few birds altogether (Justin, 31.12.)
 export const PLAETZE = [[30, 30], [BRUNNEN[0] + 4, BRUNNEN[1] + 3], [12, 27], [-6, 34]];
+// pigeons on the steel of the elevated railway along Fulton Avenue: [x, z, y], on the ledge at the foot of the girder, street side,
+// and the way they look out from it. They are part of ANZAHL, not on top of it
+export const SITZE = [22, 21.3].map((z) => { const o = anLinie(z), q = HB.halb + 0.17; return [o.x - o.nx * q, z - o.nz * q, HB.unten + 0.04, Math.atan2(-o.nx, -o.nz)]; });
 export const RABEN = { anzahl: { hoch: 5, mittel: 5, niedrig: 3, kartoffel: 3 }, plaetze: [[66, 38], [67, -45], [65, 62]], rast: [20, 45], kreisen: [9, 16], radius: 9, hoehe: 15, ueber: 8, neugier: 60 };
 
 export class Schwarm {
-  constructor(n, orte = PLAETZE, r = zufall(17)) {
+  constructor(n, orte = PLAETZE, r = zufall(17), sitze = []) {
     this.r = r; this.orte = orte; this.uhr = 0; this.hirn = TAUBENHIRN;
     this.v = Array.from({ length: n }, (_, i) => { const o = orte[i % orte.length]; return { heim: o, x: o[0] + (r() - 0.5) * 4, z: o[1] + (r() - 0.5) * 4, h: 0, gier: r() * 6.283, az: 'geht', t: r() * 2, pick: 0, vx: 0, vz: 0, phase: r() * 6.283, n: neu() }; });
+    sitze.forEach(([x, z, y, aus], i) => { const v = this.v[n - 1 - i]; if (v) Object.assign(v, { heim: [x, z], x, z, sitz: y, aus, gier: aus, az: 'sitzt' }); });
   }
+  // a train passes: those on the steel close to it flutter up
+  ruckeln(x, z, weit = 5) { for (const v of this.v) if (v.sitz !== undefined && v.az !== 'fliegt' && Math.hypot(v.x - x, v.z - z) < weit) this._runter(v, this.r() * 0.3); }
+  _runter(v, in_ = 0) { this._hoch(v, v.x - Math.sin(v.aus), v.z - Math.cos(v.aus), in_); }   // away from the track side
   // something loud: everybody in reach hears it, the nearest first
   schreck(x, z, weit = TAUBE.knall) { for (const v of this.v) { const d = Math.hypot(v.x - x, v.z - z); if (d < weit && v.az !== 'fliegt' && v.knall === undefined) { v.knall = 0.04 + d * 0.012 + this.r() * 0.35; v.von = [x, z]; } } }
   _hoch(v, x, z, in_ = 0) { if (v.start !== undefined) return; v.start = in_; v.von = [x, z]; }
@@ -33,8 +40,14 @@ export class Schwarm {
       v.t -= dt;
       if (v.start !== undefined && (v.start -= dt) <= 0) this._los(v);
       if (v.az === 'fliegt') { this._flug(v, dt, held); continue; }
-      this._boden(v, dt, held, stoerer);
+      if (v.sitz !== undefined) this._sitzt(v, dt); else this._boden(v, dt, held, stoerer);
     }
+  }
+  // on a ledge: looks about, preens; only something loud or a train gets it off
+  _sitzt(v, dt) {
+    if (v.knall !== undefined && (v.knall -= dt) <= 0) { v.knall = undefined; this._runter(v); }
+    v.az = 'sitzt'; if (v.t <= 0) { v.t = 1 + this.r() * 3; v.gier = v.aus + (this.r() - 0.5) * 1.8; v.bummel = this.r() < 0.3; }
+    v.pick = v.bummel ? Math.max(0, Math.sin(this.uhr * 9 + v.phase)) : 0;
   }
   // on the ground: the senses feed the brain, the brain moves the legs
   _boden(v, dt, held, stoerer) {
@@ -69,7 +82,7 @@ export class Schwarm {
   // up and away, then in a wide circle back home once it is quiet there
   _flug(v, dt, held) {
     const hx = v.heim[0] - v.x, hz = v.heim[1] - v.z, d = Math.hypot(hx, hz);
-    const ruhig = !held || Math.hypot(held.x - v.heim[0], held.z - v.heim[1]) > TAUBE.frei;
+    const sitzt = v.sitz !== undefined, ruhig = sitzt || !held || Math.hypot(held.x - v.heim[0], held.z - v.heim[1]) > TAUBE.frei;
     if (v.t > 0 || !ruhig) {
       const k = d > 9 ? 1.6 : 0;   // keep near: circle round home
       v.vx += (hx / (d || 1) * k + hz / (d || 1) * 1.2) * dt * 2; v.vz += (hz / (d || 1) * k - hx / (d || 1) * 1.2) * dt * 2;
@@ -78,7 +91,7 @@ export class Schwarm {
     } else {
       v.vx += (hx * 1.4 - v.vx) * Math.min(1, 2 * dt); v.vz += (hz * 1.4 - v.vz) * Math.min(1, 2 * dt);
       v.h = Math.max(0, v.h - Math.max(1.2, v.h) * dt);
-      if (v.h <= 0.02 && d < 3) { v.h = 0; v.az = 'geht'; v.t = 1; return; }
+      if (v.h <= 0.02 && d < (sitzt ? 0.15 : 3)) { v.h = 0; v.az = sitzt ? 'sitzt' : 'geht'; v.t = 1; if (sitzt) { v.x = v.heim[0]; v.z = v.heim[1]; v.gier = v.aus; } return; }
     }
     v.x += v.vx * dt; v.z += v.vz * dt; v.gier = Math.atan2(v.vx, v.vz);
   }
@@ -171,7 +184,7 @@ function rund(g) {
 }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
-const TAUBENBILD = { name: 'tauben', anzahl: ANZAHL, schwarm: (n) => new Schwarm(n), gross: 1.15, schlag: 26, toene: ['#ffffff', '#d9d4e6', '#c9b8a8', '#f4f2ee', '#b8bfd8'] };
+const TAUBENBILD = { name: 'tauben', anzahl: ANZAHL, schwarm: (n) => new Schwarm(n, PLAETZE, zufall(17), SITZE.slice(0, Math.floor(n / 3))), gross: 1.15, schlag: 26, toene: ['#ffffff', '#d9d4e6', '#c9b8a8', '#f4f2ee', '#b8bfd8'] };
 const RABENBILD = { name: 'raben', anzahl: RABEN.anzahl, schwarm: (n) => new RabenSchwarm(n), gross: 1.7, schlag: 17, rabe: true, farben: ['#23212f', '#15131f', '#34386a', '#4b4a57'], toene: ['#ffffff', '#d8d8e8'] };
 class Vogelbild {
   constructor(art, scene, stufe = 'hoch') {
@@ -190,7 +203,7 @@ class Vogelbild {
   schritt(dt, held, stoerer) {
     const S = this.schwarm; S.schritt(dt, held, stoerer);
     for (let i = 0; i < S.v.length; i++) {
-      const v = S.v[i], fliegt = v.az === 'fliegt'; _e.set(fliegt ? -0.15 : (v.pick || 0) * 0.7, v.gier, 0); _q.setFromEuler(_e); _p.set(v.x, BORD + v.h, v.z);
+      const v = S.v[i], fliegt = v.az === 'fliegt'; _e.set(fliegt ? -0.15 : (v.pick || 0) * 0.7, v.gier, 0); _q.setFromEuler(_e); _p.set(v.x, (v.sitz ?? BORD) + v.h, v.z);
       this.netz.setMatrixAt(i, _m.compose(_p, _q, _s.setScalar(this.art.gross))); this.schlag.setXY(i, fliegt ? 1 : 0, fliegt ? Math.sin(S.uhr * this.art.schlag + v.phase) : 0);
     }
     this.netz.instanceMatrix.needsUpdate = true; this.schlag.needsUpdate = true;
