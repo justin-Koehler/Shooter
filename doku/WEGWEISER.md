@@ -38,7 +38,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
 | FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_bosse.js` | `infinity-fracture.md` |
 
-| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`; Rettung `rettung.js`, Brand und Ladung davor `unfallbrand.js`, Unfallstelle mit Leuten und Feuerton `unfallszene.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/mission-1-first-response.md`, Bestand und Pakete `technical/MISSION_1_BESTAND.md` |
+| First Response (Mission 1): Schritte; Wache, Zurufe, Nachbarin, Ruhe danach | `quelle/erste_first.js`, `erste_wache.js`, Spind und Handlungen `spindbild.js`; Rettung `rettung.js`, Brand und Ladung davor `unfallbrand.js`, Unfallstelle mit Leuten und Feuerton `unfallszene.js` (Bilder `rettungbild.js`, Jonas' Hände `rettunghand.js`) | `vorgaben/mission-1-first-response.md`, Bestand und Pakete `technical/MISSION_1_BESTAND.md` |
 
 ## Stadt
 | Bereich | Hier anfangen | Gilt |

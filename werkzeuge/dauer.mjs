@@ -15,7 +15,7 @@ const TEMPO = 5, UMWEG = 1.35, SUCHEN = 5, GRIFF = 1.5;   // m/s with looking ar
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * UMWEG / TEMPO;
 const JE_GEGNER = { crawler: 5, drifter: 14 }, ANLAUF = 8;
 // seconds a player needs for a scene (timeline in the code + what has to be done)
-const SZENE = { aufstehen: 8, ben: 45, loeschen: 35, 'bringen:sand': 30, 'bringen:kisten': 30, tuer: 12, last: 10, trage: 35, bahre: 45, maedchen: 35, sammel: 22, treppe: 35, heimweg: 30, schluss: schluss.DAUER };
+const SZENE = { spind: 3.6, aufstehen: 8, ben: 45, loeschen: 35, 'bringen:sand': 30, 'bringen:kisten': 30, tuer: 12, last: 10, trage: 35, bahre: 45, maedchen: 35, sammel: 22, treppe: 35, heimweg: 30, schluss: schluss.DAUER };
 const ZUG = 140;
 
 function mission(M, ort) {

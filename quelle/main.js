@@ -459,7 +459,7 @@ async function start() {
     gelernt: () => {},   // the key prompt ticks itself off
     hinweis: (t, s) => anzeige.hinweis(t, s),
     // which weapons the story allows (prologue: none, then only the axe); 'alle' afterwards
-    waffen: (art) => { lauf.waffen = art; if (art === 'axt') { waffe = 'axt'; axt.ziehe(); } if (art === 'keine') waffe = 'gewehr'; },
+    waffen: (art) => { lauf.waffen = art; if (art === 'axt') { if (waffe !== 'axt') axt.ziehe(); waffe = 'axt'; } if (art === 'keine') waffe = 'gewehr'; },
     // line of sight from a guard to the player (sneaking): nothing solid in between
     sichtFrei: (x1, z1, x2, z2) => { const dx = x2 - x1, dz = z2 - z1, d = Math.hypot(dx, dz) || 1; return raum.strahl(x1, 1.6, z1, dx / d, 0, dz / d, d - 0.6) === null; },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },

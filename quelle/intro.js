@@ -6,10 +6,10 @@ export const SAETZE = [
   [5.0, 'Diaz', 'You know we have coffee, right?'],
   [6.6, 'Jonas', 'That’s why I moved it.'],
   [9.6, 'TV · HELIOS', 'Today, the next generation of our energy supply begins.'],
-  [14.6, 'Diaz', 'Jonas.'],
+  [14.6, 'Ruiz', 'Jonas.'],
   [16.6, 'Jonas', 'It was like that already.'],
 ];
-export const STIMME = { Jonas: 'funke', Diaz: 'diaz', 'TV · HELIOS': 'helios' };   // who records each speaker
+export const STIMME = { Jonas: 'funke', Diaz: 'diaz', Ruiz: 'ruiz', 'TV · HELIOS': 'helios' };   // who records each speaker
 // [second, sound]
 export const TOENE = [[0, 'maschine'], [0.3, 'radio'], [1.2, 'zug'], [3.0, 'tropfen'], [4.5, 'schieben'], [6.0, 'dose'], [14.0, 'blech'], [18.0, 'alarm'], [18.9, 'alarm'], [19.4, 'abstellen']];
 
