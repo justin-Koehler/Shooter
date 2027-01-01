@@ -52,6 +52,15 @@ const VOLT = {
   neonblitz: m('Neon bolt', 110, 0.6, 0.06, 0.95, NEON, 'wand'), lichtleiste: m('Backlight bar', 60, 1.4, 0.08, 0.12, NEON, 'wand'), lichterkette: m('String lights', 30, 1.6, 0.08, 0.35, ['#ffd86a', '#ff8ab0', '#8ae0f0', '#fff4dc'], 'wand'),
 };
 for (const [id, q] of Object.entries(VOLT)) KATALOG[id] = { ...q, laden: 'volt' };
+// Workbenches and industrial fittings: only at IRONWORKS (handel.js), delivered to storage
+const LACKSTAHL = ['#2f5a6a', '#a8382c', '#3a3d46', '#d8962e'], ROH = ['#5a6068', '#3a3d46', '#7a5038', '#8a929e'], BOHLE = ['#a8743e', '#6a4026', '#c99a62', '#4a3a2c'];
+const IRONWORKS = {
+  werkbank: m('Workbench with vise', 210, 1.5, 0.65, 0.95, BOHLE), stahltisch: m('Steel work table', 150, 1.2, 0.7, 0.9, ROH), werkzeugwagen: m('Rolling tool chest', 230, 0.8, 0.45, 1.0, LACKSTAHL),
+  lastenregal: m('Heavy-duty shelving', 140, 1.2, 0.45, 1.9, LACKSTAHL), waffenstaender: m('Weapon rack', 170, 1.0, 0.4, 1.4, ROH), hocker: m('Workshop stool', 55, 0.42, 0.42, 0.65, LACKSTAHL),
+  amboss: m('Anvil on a stump', 180, 0.65, 0.4, 0.8, ROH), schweissgeraet: m('Welding cart', 260, 0.65, 0.5, 1.3, LACKSTAHL), olfass: m('Oil drum', 30, 0.6, 0.6, 0.9, LACKSTAHL),
+  schleifbock: m('Bench grinder', 75, 0.42, 0.22, 0.3, LACKSTAHL, 'klein'), werkzeugkasten: m('Toolbox', 35, 0.46, 0.22, 0.28, LACKSTAHL, 'klein'), lochwand: m('Pegboard with tools', 95, 1.2, 0.08, 0.8, ['#c99a62', '#3a3d46', '#2f5a6a', '#a8382c'], 'wand'),
+};
+for (const [id, q] of Object.entries(IRONWORKS)) KATALOG[id] = { ...q, laden: 'ironworks' };
 // What shines (Justin, 31.12., Living Spaces): [x, y, z of the light in the piece's frame, strength, colour; without one, the piece's own]
 const WARM = '#ffc47a';
 for (const [id, l] of Object.entries({

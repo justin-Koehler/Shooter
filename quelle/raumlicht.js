@@ -74,7 +74,7 @@ export const LAMPEN_AYDIN = [
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, G = MOEBEL_LAEDEN.greenhouse, V = MOEBEL_LAEDEN.volt, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, Q = MOEBEL_LAEDEN.forma, G = MOEBEL_LAEDEN.greenhouse, V = MOEBEL_LAEDEN.volt, I = MOEBEL_LAEDEN.ironworks, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `

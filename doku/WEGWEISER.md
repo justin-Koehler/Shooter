@@ -100,6 +100,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
 | GREENHOUSE innen und Fassade (Licht in `raumlicht.js`), Pflanzen in `moebel.js`, `moebelbild.js` | `quelle/stadt_greenhouse_innen.js` | `tasks/TASKS.md` |
 | VOLT innen und Fassade (Licht in `raumlicht.js`), Elektronik in `moebel.js`, `moebelbild.js` | `quelle/stadt_volt_innen.js` | `tasks/TASKS.md` |
+| IRONWORKS innen und Fassade (Licht in `raumlicht.js`), Werkstattmöbel in `moebel.js`, `moebelbild.js` | `quelle/stadt_ironworks_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
 | Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
 | U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
