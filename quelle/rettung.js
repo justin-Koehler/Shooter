@@ -1,8 +1,9 @@
-// The rescue at the car in First Response (P2.2 of doku/technical/ERSTE_20_BESTAND.md): the flames, the door broken in
+// The rescue at the car in First Response (P2.2 of doku/technical/ERSTE_20_BESTAND.md): the fire (unfallbrand.js), the door broken in
 // stages with the axe, the weight handed over with two knocks, and the driver carried to safety. The last three are
 // 'szene' steps (kampagne.js) that any mission can use again; the pictures are in rettungbild.js.
 import * as B from './rettungbild.js';
 import { handPose, grussPose, KLOPF_DAUER } from './rettunghand.js';
+import { BRANDSZENEN, BRAND_ZEILEN } from './unfallbrand.js';
 
 export const SPRECHER = { kollege: { name: 'Firefighter', farbe: '#ffb070' }, daniel: { name: 'Daniel', farbe: '#e8dcc0' } };
 
@@ -17,7 +18,7 @@ const Z = {
 };
 const WEG = [['funke', "Hey. What's your name?"], ['daniel', 'Daniel.'], ['funke', "Okay, Daniel. I'm Jonas. We're just going to walk over there."],
   ['daniel', 'My car …'], ['funke', 'Honestly? It looks pretty damn bad.'], ['daniel', "Heh … ow. Don't make me laugh."]];
-export const ZEILEN = [...Object.values(Z), ...WEG];
+export const ZEILEN = [...Object.values(Z), ...Object.values(BRAND_ZEILEN), ...WEG];
 const zeile = ([wer, text]) => ({ wer, text });
 
 export const HIEBE = 4;              // axe blows until the door comes out
@@ -41,7 +42,9 @@ export class Lastuebergabe {
 
 const TUER = [4.2, 9.8];   // where one stands at the driver door (no marker column that close)
 export const RETTUNG = [
-  { typ: 'tue', orte: [['feuer', 4.6, 12.6], ['feuer', 0.4, 12.4]], text: 'Put out the flames around the car', tipp: 'Go close to the flames and hold the key until they are out.' },
+  { typ: 'szene', szene: 'loeschen', waffen: 'keine', text: 'Take the hose from the hydrant and put out the engine', tipp: 'Take the hose at the hydrant, then hold F and aim at the engine.' },
+  { typ: 'szene', szene: 'bringen', was: 'sand', waffen: 'keine', text: 'Smother the burning fuel with sand', tipp: 'Sacks are in the box by the road. Throw one on each flame.' },
+  { typ: 'szene', szene: 'bringen', was: 'kisten', waffen: 'keine', text: 'Clear the spilled load off the driver door', dabei: [zeile(BRAND_ZEILEN.kisten)] },
   { typ: 'szene', szene: 'tuer', waffen: 'axt', text: 'Break the driver door open with your axe', ereignis: [{ was: 'autoaus' }],
     dabei: [zeile(Z.klemmt)] },
   { typ: 'szene', szene: 'last', waffen: 'keine', text: 'Take the weight from your colleague', ereignis: [{ was: 'tueroffen' }],
@@ -53,6 +56,7 @@ const szene = (S) => { const s = S.d.lauf.art === 'kampagne' && S.d.lauf.kampagn
 const abstand = (k, o) => Math.hypot(k.x - o[0], k.z - o[1]);
 
 const SZENEN = {
+  ...BRANDSZENEN,
   // blow by blow: the door gives way a bit more with each one
   tuer: {
     an(S, s) { s.n = 0; s.ruhe = 0; S.d.lauf.kampagne.w.marke(null); B.fahrer(S); B.kollege(S); S.d.anzeige.hinweis(S.d.handy ? 'FIRE: swing the axe at the door' : 'Left click: swing the axe at the door', 4); },
@@ -125,6 +129,9 @@ export const RETTUNGSTEIL = {
   hieb(S, k, gier, schwer) { const s = szene(S); if (s) SZENEN[s.d.szene]?.hieb?.(S, s, k, gier, schwer); },
   takt(S, dt) {
     if (S.rettung?.getragen && szene(S)?.d.szene !== 'trage') { S.rettung.getragen = false; S.tempoF = 1; }   // left or restarted while carrying
+    const jetzt = szene(S);
+    if (S.schwer && jetzt?.d.szene !== 'bringen') { S.schwer = false; S.tempoF = 1; }
+    else if (jetzt?.d.szene === 'bringen') S.schwer = true;
     B.takt(S, dt);
     // Jonas' own hands (rettunghand.js); main.js shows them
     const s = szene(S), k = S.d.spieler?.k;

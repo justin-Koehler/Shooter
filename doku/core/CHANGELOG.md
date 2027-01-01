@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Unfall in First Response ausgebaut** (Justin, 1.1.): Schlauch vom Hydranten auf den Motorbrand (ohne Wasser flammt er wieder auf), Sand auf den brennenden Treibstoff (Wasser hilft dort nicht), die verrutschte Ladung von der Fahrertür räumen. Dann erst die Axt.
 - Ori sieht aus wie Funke gebaut: neuer gemalter Kopf mit Mimik, Papiermantel mit wenigen großen Falten, ruhigere Papierfarben, engerer Stand im Menü. Fähigkeiten unverändert.
 
 - **Möbelladen FORMA** (Justin, Living Spaces, 1.1.): neben der Night Owl, dort wo die geschlossene Apotheke war, gibt es einen begehbaren Designermöbel-Laden mit elf Stücken. Gekauftes landet im Lager und wird daheim mit X aufgestellt. Im Einrichtungskatalog steht das Lager jetzt vorne.
