@@ -93,6 +93,18 @@ Auf Niedrig und Kartoffel wird schon beim Bauen gespart (`Form.grob`, `quelle/br
 
 Kartoffel ist so nicht erreichbar: Häuser allein liegen im Mittel bei rund 107.000 Dreiecken, dazu Stadtdinge, Riss, Karussell, Fahrzeuge. Nötig wären eigene flache Häuserfassungen auch für die Nähe, einfachere Fahrzeuge, weniger Stadtdinge und zusammengelegte Netze (Zeichenaufrufe). Das sähe sichtbar anders aus.
 
+## Ladeneinrichtungen und Kronen auf Niedrig (01.01.2027)
+Nachgemessen nach den neuen Innenräumen (62 Blicke, Software-Grafik): Niedrig im Median 305.000 Dreiecke. Ein gutes Drittel des Netzes der Grand Avenue (volle Fassung) sind Ladeneinrichtungen. Sie sind jetzt ein eigenes Netz, in dem jeder Raum nach seinem eigenen Abstand ausdünnt (`zimmer`, `quelle/brooklynferne.js`); im Raum selbst fehlt nichts. Ferne Baumkronen und andere kleine Rundungen werden nicht mehr feiner gezeichnet als auf Mittel (`Form.nieMehr`).
+
+| Niedrig | vorher → nachher (Budget 250.000) |
+|---|---|
+| Dreiecke Mittelwert | 329.000 → 323.000 |
+| Blicke in und an den Läden, Grand Avenue, Dach West | je 26.000 bis 39.000 weniger |
+| Dreiecke Median | 305.000 → 306.000 (Schwankung durch Verkehr und Bewohner) |
+| Zeichenaufrufe Median (Budget 150) | 150 → 150 |
+
+Offen: der Rest liegt an fernen Häusern (`st_fern`), Rissbewegung (`b_bewegt`), Menschen, Fahrern und Fahrzeugen. Weiter herunter geht es nur sichtbar.
+
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 
