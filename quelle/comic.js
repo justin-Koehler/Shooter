@@ -258,6 +258,9 @@ ShaderChunk.opaque_fragment = `
 	#ifdef COMIC_RUECK   // light a surface gets back from its neighbours (bodenfeld.js): cRueck where the sun shines, cSchein always
 	cEigen += ( cRueck * ( 0.25 + 0.75 * cL ) + cSchein ) * min( cSonne, 3.0 ) * 0.5;
 	#endif
+	#if defined( COMIC_KOPF ) && ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) )
+	cEigen *= smoothstep( -0.05, 0.32, vColor.r );   // deep inside the mouth neither sky nor rim light arrives
+	#endif
 	outgoingLight = cEigen + totalEmissiveRadiance;
 	#if ! defined( COMIC_FIGUR )
 	if ( uSkizze.w > 0.0 ) { vec3 sO = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;

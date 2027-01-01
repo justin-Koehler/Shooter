@@ -191,5 +191,7 @@ export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name), kopf 
   gesicht(o, false);
   return o;
 }
+// the face of a figure (mimik.js): mimikVon(o)?.zeige('freude', 1, 2), .rede(3); undefined for figures without one
+export const mimikVon = (o) => o && (o.teil?.offen?.kopfleben || o.kopfleben)?.mimik;
 // Funke: "offen" (bemaltes Gesicht) ist immer da; "einsatz" (Helm und Maske) und "schopf" (Deckhaar) wechseln sich ab
 export function gesicht(o, offen) { const T = o && o.teil; if (T && T.offen && T.einsatz) { T.offen.visible = true; T.einsatz.visible = !offen; if (T.schopf) T.schopf.visible = !!offen; T.offen.kopfleben?.glatt(!offen); } return o; }

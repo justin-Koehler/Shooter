@@ -6,7 +6,7 @@ import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ladeGlb, alsObjekt, gesicht } from './modelle.js';
+import { ladeGlb, alsObjekt, gesicht, mimikVon } from './modelle.js';
 
 function scheibe(farbe) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -74,7 +74,7 @@ export class Lobby {
     if (!this.r) this._baueSzene();
     if (this.figur) this.szene.remove(this.figur);
     this.figur = gesicht(alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a)), true);
-    this.figur.rotation.y = -0.42;
+    this.figur.rotation.y = -0.42; this.fuehle(this.gefuehl);
     const h = this.figur.hoch || new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
     this.figur.scale.setScalar(h > 1.92 ? 1.92 / h : 1);
     this.szene.add(this.figur);
@@ -82,6 +82,8 @@ export class Lobby {
     if (this.laeuft) this._schleife();
   }
 
+  // how the hero takes it (end screens): a feeling from mimik.js, null: at ease
+  fuehle(name) { this.gefuehl = name; const m = mimikVon(this.figur); if (m) { m.ruhe(); if (name) m.zeige(name, 0.85); } }
   an(ja) {
     if (ja === this.laeuft) return;
     this.laeuft = ja;
