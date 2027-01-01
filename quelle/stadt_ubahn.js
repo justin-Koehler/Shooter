@@ -26,7 +26,6 @@ function halle(f, r) {
   // the camp kitchen against the north wall: stove on a crate, the pot, cups, water
   f.k(31.55, 32.45, Y, Y + 0.5, 2.05, 2.6, F(HOLZ), S.holz, 'u', 0.02); f.k(31.7, 32.15, Y + 0.5, Y + 0.6, 2.15, 2.5, F('#d9583f'), S.lack, 'u', 0.02); f.zyl(31.92, 2.32, Y + 0.6, Y + 0.64, 0.09, 0.09, 8, F('#5ab4ff'), S.leucht);
   f.zyl(31.92, 2.32, Y + 0.64, Y + 0.88, 0.17, 0.17, 12, F('#aeb6c4'), S.metall); f.zyl(31.92, 2.32, Y + 0.88, Y + 0.9, 0.18, 0.17, 12, F('#c9ced8'), S.metall); f.kugel(31.92, Y + 0.93, 2.32, 0.03, 6, F(NAVY), S.lack);
-  for (const [dx, dy, s] of [[0, 1.05, 0.05], [0.06, 1.18, 0.07], [0.01, 1.34, 0.09]]) f.kugel(31.92 + dx, Y + dy, 2.32, s, 6, F('#cfc6e0'), S.stoff);   // steam
   for (let i = 0; i < 4; i++) dose(f, 31.62 + i * 0.07 + (i % 2) * 0.35, Y + 0.5, 2.52 - (i % 2) * 0.28, BUNT[i], 0.09, 0.04);
   for (const [x, c] of [[32.75, '#1f8f92'], [33.1, '#d9583f'], [33.45, '#5f9a4a']]) { f.k(x - 0.14, x + 0.14, Y, Y + 0.44, 2.07, 2.27, F(c), S.lack, 'u', 0.04); f.k(x - 0.07, x + 0.07, Y + 0.44, Y + 0.49, 2.13, 2.21, F(NAVY), S.lack, 'u'); }
   f.k(31.5, 33.6, Y + 1.5, Y + 1.54, 2.0, 2.2, F(HOLZ), S.holz, 'h'); for (let i = 0; i < 11; i++) dose(f, 31.62 + i * 0.18, Y + 1.54, 2.1, BUNT[(i * 3) % 8], 0.1 + (i % 3) * 0.05, 0.06);

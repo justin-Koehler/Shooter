@@ -31,6 +31,7 @@ import { baueLaden } from './brooklynladen.js';
 import { baueAnomalie, taxiSteht } from './brooklynanomalie.js';
 import { baueOben } from './brooklynobenbild.js';
 import { baueUnten } from './brooklynunten.js';
+import { richteUntenLeben } from './stadt_unten_leben.js';
 import { loch } from './brooklynuntenplan.js';
 import { WOHNUNGEN, grube } from './wohnung.js';
 import { ohne } from './kollision.js';
@@ -115,6 +116,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const hetze = stadt && typeof document !== 'undefined' ? bauePropaganda() : null; if (hetze) { welt.add(...hetze.netze); if (haelt) hetze.stelle(haelt === 'aegis'); }
   if (haelt) revier?.(haelt === 'aegis');
   if (stadt) richteBankEin(welt, { leute });
+  richteUntenLeben(welt, { leute, stufe: () => ferne.stufe });
   welt.add(bewegt.netz(), dunst.netz());
   const engine9 = baueEngine9(stoff, P.kaesten); welt.add(engine9.o);
   const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), tafelNetz(tafeln), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
