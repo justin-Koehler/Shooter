@@ -2,6 +2,7 @@
 // x east, z south, metres. The road runs north under a green elevated railway that bends west over the crossing.
 // West: bodega and brick houses with a courtyard behind them (second safe route). East: station, plaza, depot, river.
 // kaesten: collision; netz/punkte: robots; haken/spiegel/magnet: surfaces for the heroes (hook points, ricochet, wall walk).
+import { MOEBEL_B } from './stadt_brooklyn_raeume.js';
 import { amKern, amKeller, planRaum, planKeller, grube } from './wohnung.js';
 import { ohne, schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
@@ -104,7 +105,7 @@ export function lage(h) {
   const p = welt(0, 0), q = welt(h.w, -h.d);
   return { a, welt, drin, x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
 }
-export const cafe = (h) => (h.id === 'musik' ? platten(h) : { tuer: [h.w * 0.44, h.w * 0.44 + 1.7], hinten: [h.w * 0.44, h.w * 0.44 + 1.7], theke: [0.9, 4.2, -9.4, -8.6], tische: [[1.6, -2.2], [3.4, -4.6], [9.6, -2.4], [10.2, -5.4], [9.4, -8.6]] });   // room behind the coffee house
+export const cafe = (h) => (h.id === 'musik' ? platten(h) : { tuer: [h.w * 0.44, h.w * 0.44 + 1.7], hinten: [h.w * 0.44, h.w * 0.44 + 1.7], theke: [0.9, 4.2, -9.4, -8.6], tische: [[1.6, -2.2], [3.4, -4.6], [9.6, -2.4], [8.9, -5.4], [8.1, -8.6]] });   // room behind the coffee house
 export const H0 = 4.3, HS = 3.35;                          // ground floor, storey
 export const hoehe = (h) => (DACH[h.id] ? dachHoehe(h) : H0 + h.n * HS + 1.1);   // walkable roofs end at the surface: parapets come from brooklynoben.js
 
@@ -149,6 +150,8 @@ export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 // what the shops put on the pavement, and HELIOS (brooklynladen.js): [kind, house, x and z in the space of its front, turn, width, depth, height]
 export const LADEN_D = [['roller', 'eckhaus', 3.1, 1.15, 0.12, 1.8, 0.7, 1.15], ['tafel', 'schmal', 4.1, 1.75, 0.25, 0.7, 0.6, 1.05], ['kuehl', 'bodega', 12.4, -12.2, 0, 1.9, 0.75, 2.2], ['generator', 'o3', -0.1, 0.85, 0, 2, 1, 1.4], ['plan', 'eck', 11.5, 4.2, -0.5, 1, 0.35, 2.2], ['behaelter', 'q1', 10.4, -15.2, 3.4, 2.3, 1.3, 1.3]];
+// what stands solid in the two rooms (stadt_brooklyn_raeume.js); the café's counter is C.theke above
+const moebel = (raum, alle) => Object.entries(MOEBEL_B[raum]).filter(([n]) => alle || n !== 'theke').map(([, q]) => q);
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
 // scaffold with stairs (raised route C): deck 2.8 m high along the south pavement of the cross street
@@ -186,7 +189,8 @@ export function planeBrooklyn() {
     if (h.durch) {   // a room you can cross from the street to the courtyard
       const C = cafe(h), wk = (x0, x1, z0, z1, y0 = 0, y1 = H0, ex = { haus: true, art: 'ziegel' }) => { const m = l.welt((x0 + x1) / 2, (z0 + z1) / 2); kaesten.push(schraegerKasten(m.x, m.z, x1 - x0, z1 - z0, -h.a, y0, y1, ex)); };
       for (const [a, b, z0, z1, o] of [[...C.tuer, -0.4, 0, 2.8], [...C.hinten, -h.d, -h.d + 0.4, 2.6]]) { wk(0, a, z0, z1); wk(b, h.w, z0, z1); wk(a, b, z0, z1, o); }
-      wk(0, 0.4, -h.d, 0); wk(h.w - 0.4, h.w, -h.d, 0); wk(0, h.w, -h.d, 0, H0 - 0.35, hoehe(h)); wk(...C.theke, 0, BORD + 1.05, { deckung: true }); for (const [x, z] of C.tische) wk(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, BORD + 0.75, { ding: true }); continue;
+      wk(0, 0.4, -h.d, 0); wk(h.w - 0.4, h.w, -h.d, 0); wk(0, h.w, -h.d, 0, H0 - 0.35, hoehe(h)); wk(...C.theke, 0, BORD + 1.05, { deckung: true }); for (const [x, z] of C.tische) wk(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, BORD + 0.75, { ding: true });
+      if (h.id === 'schmal') for (const [x0, x1, z0, z1, o] of moebel('cafe')) wk(x0, x1, z0, z1, 0, BORD + o, { deckung: true }); continue;
     }
     if (h.a !== undefined) { const m = l.welt(h.w / 2, -h.d / 2); kaesten.push(schraegerKasten(m.x, m.z, h.w, h.d, -h.a, 0, hoehe(h), { haus: true, art: 'ziegel' })); continue; }
     if (KARTE.gross && amKeller(h.id)) {   // a flat in the cellar: the house stands on its ceiling there
@@ -202,8 +206,7 @@ export function planeBrooklyn() {
     wand(0, t0, -0.4, 0); wand(t1, h.w, -0.4, 0); wand(t0, t1, -0.4, 0, 2.8);
     wand(0, r0, -h.d, -h.d + 0.4); wand(r1, h.w, -h.d, -h.d + 0.4); wand(r0, r1, -h.d, -h.d + 0.4, 2.6);
     wand(0, 0.4, -h.d, 0); wand(h.w - 0.4, h.w, -h.d, 0); wand(0, h.w, -h.d, 0, H0 - 0.35, hoehe(h));
-    wand(1.2, 5.2, -4.4, -3.6, 0, 1.15);                                   // counter
-    wand(9.0, 12.6, -4.2, -3.4, 0, 1.7); wand(9.0, 12.6, -7.6, -6.8, 0, 1.7); wand(1.2, 5.2, -9.4, -8.6, 0, 1.7);   // shelves
+    for (const [x0, x1, z0, z1, o] of moebel('bodega', true)) wand(x0, x1, z0, z1, 0, BORD + o);   // counter, shelves, fridges
   }
   // courtyard: walls to the south and at the gap to the cross street, passage beside the bodega stays open
   k(-46, -24, 74, 75, 0, 5, { mauer: true });

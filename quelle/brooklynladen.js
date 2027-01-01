@@ -5,6 +5,7 @@ import { B, GOLD, EISEN, eul } from './brooklynriss.js';
 import { BORD, HAEUSER, LADEN_D, LADEN_H, LAEDEN_H, anLinie, cafe, lage } from './brooklynplan.js';
 import { WARE } from './brooklynzimmer.js';
 import { ZUSTAND, DING, auslage, oeffnungen } from './brooklynauslage.js';
+import { brooklynRaeume } from './stadt_brooklyn_innen.js';
 import { text, kreis, eck, strahlen, sonne11, spruehen, HAND } from './brooklynbilder.js';
 
 // pictures of this module on the shared sheet: [x, y, w, h, draw(x, w, h)]; this module owns x 1200..1599, y 2048..3071
@@ -142,18 +143,9 @@ function markt(ort) {   // El Market under the railway: fruit on the counters, a
     for (const [n, x, c, w = 0] of T) f.in(x, y, -0.18, w, () => { if (n === 'kiste') { DING.kiste(f, WARE, r, c); f.k(-0.13, 0.13, 0.2, 0.38, 0.215, 0.23, F('#1f2c30'), S.putz, 'h'); strich(f, [-0.07, 0.29], [0.07, 0.29], 0.232, 0.05, F('#fff4dc')); return; } f.k(-0.14, 0.14, 0, 0.3, -0.1, 0.1, F('#c9d0da'), S.lack, 'u', 0.03); f.k(-0.1, 0.1, 0.13, 0.27, 0.1, 0.11, F('#fff0d2'), S.leucht, 'h'); strich(f, [0, 0.16], [0.05, 0.25], 0.112, 0.016, F('#d9432c')); f.zyl(0, 0, 0.32, 0.37, 0.12, 0.22, 9, F('#c9d0da'), S.metall); });
     if (!a) return; for (const x of [-3.7, -2.9, 2.7, 3.6]) { f.k(x - 0.01, x + 0.01, 2.2, 3.0, -0.26, -0.24, F('#c08a52'), S.stoff, 'uo'); for (let i = 0; i < 5; i++) f.in(x, 2.72 - i * 0.13, -0.25, i * 1.3, () => f.k(-0.06, 0.06, 0, 0.12, -0.05, 0.05, F(x < 0 ? ['#d9301c', '#f0582c'][i % 2] : '#f4e6c8'), WARE, 'uh')); } }); });
 }
-function innen(ort) {   // the two shops one can walk through
-  const { zelle, dunst, bewegt: b } = ort, r = lcg(12);
-  { const h = haus('bodega'), f = zelle(h.x, h.z), M = eul(h.x, 0, h.z, lage(h).a); f.mit(M, () => {   // old till with its drawer open, the shop cat beside it
-    f.in(3.0, 1.15, -3.95, 0, () => { const m = F('#a86a34'), g = F('#e0b04a'); f.k(-0.28, 0.28, 0, 0.16, -0.24, 0.24, m, S.lack, '', 0.02); f.k(-0.25, 0.25, 0.03, 0.12, 0.24, 0.42, F('#7a4a24'), S.lack); f.mit(eul(0, 0.16, 0, 0, -0.45), () => { f.k(-0.25, 0.25, 0, 0.3, -0.2, 0.08, m, S.lack, '', 0.03); for (let i = 0; i < 12; i++) f.k(-0.2 + (i % 4) * 0.11, -0.13 + (i % 4) * 0.11, 0.04 + (i >> 2) * 0.085, 0.09 + (i >> 2) * 0.085, 0.08, 0.115, F(i % 5 ? '#fff0d2' : ROT), S.lack, 'hulr'); }); f.k(-0.27, 0.27, 0.42, 0.62, -0.24, -0.1, g, S.metall, '', 0.04); f.k(-0.18, 0.18, 0.46, 0.57, -0.1, -0.09, F('#ffe9b0'), S.leucht, 'h'); });
-    f.in(4.45, 1.15, -3.9, -0.7, () => f.mit(new THREE.Matrix4().makeScale(1.25, 1.25, 1.25), () => DING.katze(f, S.stoff))); }); }
-  { const h = haus('schmal'), C = cafe(h), M = eul(h.x, 0, h.z, lage(h).a), f = zelle(h.x, h.z), T = 0.91; f.mit(M, () => { const [a, , c] = C.tische; f.in(a[0] - 0.14, T, a[1] + 0.1, 0.4, () => DING.laptop(f, S.stoff)); f.in(c[0] - 0.12, T, c[1] + 0.14, 0.5, () => DING.croissant(f, S.stoff)); f.in(c[0] + 0.1, T, c[1] - 0.24, 2, () => DING.tasse(f, S.stoff)); });
-    for (const [x, z] of [C.tische[0], C.tische[2]]) { const p = new THREE.Vector3(x + 0.12, 1.02, z).applyMatrix4(M); dunst.dampf(p.x, p.y, p.z, 0.13, 0.7, 4); } const p = new THREE.Vector3(1.8, 1.7, -9).applyMatrix4(M); dunst.dampf(p.x, p.y, p.z, 0.25, 1.1, 5); }
-}
-
 export function baueLaden(ort) {
   const { zelle, bilder, bewegt: b, dunst } = ort;
   zustaende(ort);
   for (const [art, id, x, z, a] of LADEN_D) { const h = haus(id), m = eul(h.x, 0, h.z, lage(h).a).multiply(eul(x, BORD, z, a)), f = zelle(m.elements[12], m.elements[14]), bild = (name, px, py, pz, w, hh) => bilder.push({ name, m: f.m.clone(), x: px, y: py, z: pz, b: w, h: hh }); f.mit(m, () => b.mit(m, () => GROSS[art](f, b, dunst, m, bild, (name, px, py, pz, w, hh) => ort.schilder.push({ name, m: f.m.clone(), x: px, y: py, z: pz, b: w, h: hh, neig: 0 })))); }
-  helios(ort); markt(ort); innen(ort);
+  helios(ort); markt(ort); brooklynRaeume(ort);
 }

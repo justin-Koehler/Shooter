@@ -39,7 +39,7 @@ const dreh = (f, z, fn) => f.mit(new THREE.Matrix4().makeRotationZ(z), fn);
 // a note on the board: a little askew, with its pin
 const haftet = (f, T, n, x, y, w, h, a, i) => f.in(x, y, 0.045 + i * 0.0012, 0, () => dreh(f, a, () => { tafel(T, f, n, 0, 0, 0, w, h); f.kugel(0, h / 2 - 0.025, 0.008, 0.014, 6, F(['#e0452f', '#2f8fd0', '#ffc63e', '#3f9d58'][i % 4]), S.lack); }));
 // the cat, asleep on a folded cloth: round back, head on the paws, tail round the front
-function katze(f) {
+export function katze(f) {
   const c = F('#d9822e'), hell = F('#f6e0bc'), dk = F('#9a4e1c'), auge = F('#3a2018');
   f.k(-0.25, 0.25, 0, 0.035, -0.18, 0.17, F('#2f6a62'), S.stoff, 'u', 0.015);
   f.kugel(-0.03, 0.135, -0.01, 0.15, 14, c, S.stoff, 0.7); f.kugel(-0.11, 0.12, -0.02, 0.11, 12, c, S.stoff, 0.85); f.kugel(0.08, 0.11, 0.0, 0.1, 12, c, S.stoff, 0.8);
@@ -49,7 +49,7 @@ function katze(f) {
   for (const [x, l] of [[-0.11, 0.07], [-0.03, 0.09], [0.05, 0.075]]) for (let k = 0; k < 5; k++) { const w = -l * 1.0 + k * l * 0.5, v = (k + 1) * l * 0.5 - l; f.stab([x, 0.135 + Math.cos(w / 0.15) * 0.108, w - 0.01], [x, 0.135 + Math.cos(v / 0.15) * 0.108, v - 0.01], 0.018, dk, S.stoff); }
 }
 // an open wooden crate, tilted to the customer, full of fruit
-function obst(f, c, r, rund = 0.052) { f.k(-0.3, 0.3, 0, 0.03, -0.2, 0.2, F('#a8743f'), S.holz, 'u'); for (const [a, b, d, e] of [[-0.3, -0.27, -0.2, 0.2], [0.27, 0.3, -0.2, 0.2], [-0.27, 0.27, -0.2, -0.17], [-0.27, 0.27, 0.17, 0.2]]) for (const y of [0.03, 0.09]) f.k(a, b, y, y + 0.048, d, e, F('#b9854c'), S.holz, '', 0.006); for (let j = 0; j < 2; j++) for (let i = 0; i < 5 - j; i++) for (let k = 0; k < 3 - j; k++) { const x = -0.21 + i * 0.105 + j * 0.05, y = 0.08 + j * 0.075, z = -0.11 + k * 0.11 + j * 0.05; f.kugel(x + (r() - 0.5) * 0.02, y, z, rund, 6, F(c, 0.85 + r() * 0.35), S.lack, 0.92); if (r() > 0.6) f.stab([x, y + rund * 0.8, z], [x + 0.012, y + rund * 1.25, z], 0.006, F('#4a3018'), S.holz); } }
+export function obst(f, c, r, rund = 0.052) { f.k(-0.3, 0.3, 0, 0.03, -0.2, 0.2, F('#a8743f'), S.holz, 'u'); for (const [a, b, d, e] of [[-0.3, -0.27, -0.2, 0.2], [0.27, 0.3, -0.2, 0.2], [-0.27, 0.27, -0.2, -0.17], [-0.27, 0.27, 0.17, 0.2]]) for (const y of [0.03, 0.09]) f.k(a, b, y, y + 0.048, d, e, F('#b9854c'), S.holz, '', 0.006); for (let j = 0; j < 2; j++) for (let i = 0; i < 5 - j; i++) for (let k = 0; k < 3 - j; k++) { const x = -0.21 + i * 0.105 + j * 0.05, y = 0.08 + j * 0.075, z = -0.11 + k * 0.11 + j * 0.05; f.kugel(x + (r() - 0.5) * 0.02, y, z, rund, 6, F(c, 0.85 + r() * 0.35), S.lack, 0.92); if (r() > 0.6) f.stab([x, y + rund * 0.8, z], [x + 0.012, y + rund * 1.25, z], 0.006, F('#4a3018'), S.holz); } }
 // a metal shelf side: posts with their holes, a dark red back, three boards with lips, a strip of light under each
 function gestell(f, T, l, hoch, ids, r) {
   for (const x of [0.02, l / 2, l - 0.02]) { f.k(x - 0.022, x + 0.022, 0, hoch, -0.02, 0.022, F(ROT), S.metall, 'u', 0.006); for (let y = 0.22; y < hoch - 0.05; y += 0.07) f.k(x - 0.007, x + 0.007, y, y + 0.022, 0.022, 0.0235, F('#2a0a10'), S.stoff, 'h'); }
