@@ -125,13 +125,27 @@ export class Offenbild {
     for (const y of [0.5, 1.05, 1.6]) { const m = kiste(0.05, 0.08, l, stahl); m.position.set(0, y, l / 2); o.add(m); }
     this.ort(o, x, z0); const y0 = o.position.y; return this._dazu(o, (q, dt) => { q.t += dt; o.position.y = y0 - 2 + 2 * weich(klemm(q.t / 1.4)); }, gruppe);
   }
-  // the detention pod on the front car: Mia's kind of bars, a red magnetic lock and a child inside (Justin, 30 Dec: she has to be found)
-  kapsel(gruppe = 'relief') {
-    const o = new THREE.Group(), stahl = stoff('#aab2bc', 0.4, 0.6), rot = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.4, 0.35) }), kind = figurNetz(0xd9a32b, this.leute, null, 3), gitter = new THREE.Group();
-    kind.scale.setScalar(0.62); kind.userData.hocke && kind.userData.hocke(true); o.add(kind, kiste(1.3, 0.08, 1.3, stahl));
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, m = kiste(0.05, 1.5, 0.05, stahl); m.position.set(Math.cos(a) * 0.62, 0.75, Math.sin(a) * 0.62); gitter.add(m); }
-    const dach = kiste(1.35, 0.1, 1.35, stahl); dach.position.y = 1.5; const schloss = kiste(0.3, 0.3, 0.3, rot); schloss.position.set(-0.68, 0.9, 0); const strahl = kiste(0.07, 3, 0.07, rot); strahl.position.y = 3.1; gitter.add(dach, schloss, strahl); o.add(gitter);
-    const d = this._dazu(o, null, gruppe); d.auf = () => { gitter.visible = false; kind.userData.hocke && kind.userData.hocke(false); }; return d;
+  // on the front car (offenzug.js): the girl crouched between two torn seats with a paper star, later the beam and the drone
+  versteck(gruppe = 'relief') {
+    const o = new THREE.Group(), sitz = stoff('#3f6f86', 0.8), stahl = stoff('#aab2bc', 0.4, 0.6), kind = figurNetz(0xd9a32b, this.leute, null, 3);
+    kind.scale.setScalar(0.62); kind.rotation.y = -Math.PI / 2; kind.userData.hocke && kind.userData.hocke(true); o.add(kind);
+    for (const s of [-1, 1]) { const b = kiste(0.7, 0.45, 0.35, sitz), l = kiste(0.7, 0.6, 0.12, sitz); b.position.set(0, 0.22, s * 0.55); l.position.set(0, 0.7, s * 0.72); l.rotation.x = s * 0.2; o.add(b, l); }
+    const stern = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.1) })); stern.scale.set(1, 1, 0.3); stern.position.set(-0.28, 0.5, 0); o.add(stern);
+    const balken = kiste(0.22, 0.22, 2, stahl); balken.visible = false; o.add(balken);
+    let traeger = null, drohne = null, hoch = 0;
+    const d = this._dazu(o, (q, dt) => {
+      q.t += dt; if (balken.visible) { balken.position.y += (hoch - balken.position.y) * Math.min(1, dt * 7); }
+      if (traeger && traeger.position.x < -0.8) { traeger.position.x = Math.min(-0.8, traeger.position.x + dt * 1.4); traeger.userData.gehe?.(Math.sin(q.t * 7) * 0.5); } else traeger?.userData.gehe?.(0);
+      if (drohne) { drohne.position.set(-1.4 + Math.sin(q.t * 0.8) * 0.3, 2.4 + Math.sin(q.t * 2) * 0.08, 0.6); drohne.children[1].rotation.z = 0.6 + Math.sin(q.t * 2.4) * 0.25; }
+    }, gruppe);
+    d.balken = () => { balken.visible = true; balken.position.set(-0.35, 2.2, 0); hoch = 0.75; };
+    d.heben = () => { hoch = 1.25; traeger = feuerwehr('wehr2'); traeger.position.set(-5, 0, 0.35); traeger.rotation.y = Math.PI / 2; o.add(traeger); };
+    d.abgeben = () => { hoch = 1.45; kind.userData.hocke && kind.userData.hocke(false); };
+    d.drohne = () => {
+      drohne = new THREE.Group(); const rumpf = kiste(0.45, 0.16, 0.45, stoff('#eef1f4', 0.5, 0.3)), strahl = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2, 16, 1, true).translate(0, -1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.7, 2.6), transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
+      drohne.add(rumpf, strahl); o.add(drohne);
+    };
+    return d;
   }
   // an axe in the right hand
   axt(f) {

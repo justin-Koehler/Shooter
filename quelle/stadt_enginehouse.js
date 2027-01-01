@@ -124,8 +124,6 @@ function oben(f) {
     { const [a, b, c, d, h] = M.tisch; f.k(a, b, 0, h, c, d, F('#8a6a42'), S.holz, 'u', 0.02); f.zyl(a + 0.3, c + 0.3, h, h + 0.11, 0.045, 0.05, 8, F(CREME), S.lack); f.k(b - 0.4, b - 0.1, h, h + 0.03, c + 0.2, c + 0.5, F('#d8cfb8'), S.stoff, 'u'); }
     f.k(4.6, 8.0, 0.002, 0.02, -8.5, -6.2, F('#5a2a2a'), S.tuch, 'u');
     { const [a, b, c, d] = M.fernseher; f.k(a, b, 0.05, 0.42, c, d, F(HOLZ), S.holz, '', 0.02); f.k(a + 0.2, b - 0.2, 0.46, 1.1, c + 0.12, d - 0.05, F('#2a2c32'), S.lack, '', 0.05); f.k(a + 0.28, b - 0.28, 0.54, 1.02, c + 0.11, c + 0.12, F('#3a5a7a'), S.leucht, 'h'); }
-    // a bucket under the leak, the stain above it
-    f.zyl(10.4, -5.6, 0, 0.3, 0.16, 0.2, 12, F('#8a8f9a'), S.metall, ''); f.zyl(10.4, -5.6, 0.2, 0.22, 0.17, 0.17, 12, F('#5a7a8a'), S.lack); f.zyl(10.62, -5.3, 0.002, 0.008, 0.26, 0.26, 11, F('#4a3a30'), S.lack); f.zyl(10.4, -5.6, D - 0.028, D - 0.022, 0.22, 0.22, 9, F('#8a7048'), S.putz, 'u'); f.zyl(10.55, -5.5, D - 0.03, D - 0.024, 0.13, 0.13, 7, F('#7a6040'), S.putz, 'u');
     for (const [x, z] of [[2.0, -6.4], [6.3, -5.8], [11.6, -5.6]]) { f.stab([x, D, z], [x, 2.45, z], 0.015, F(EISEN), S.metall); f.zyl(x, z, 2.2, 2.45, 0.24, 0.07, 10, F('#a8582c'), S.lack, 'o'); f.kugel(x, 2.23, z, 0.07, 8, F('#ffe2a8'), S.leucht); }
   });
 }

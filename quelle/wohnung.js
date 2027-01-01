@@ -1,6 +1,8 @@
 // Flats one can buy, live in and build up (Justin, 31.12.): data, rules and what one bumps into. Owned flats lie in the money
 // save: besitz[id] = level (1 bought, 2 furnished). Picture: wohnung_bild.js; doors and pages: wohnungspiel.js.
 // Justin's figures of 31.12.: room 1,500 ₵, loft 5,000 ₵, penthouse 15,000 ₵; what the later steps cost is a proposal.
+// Since 1.1. (Justin left the names to us) the loft is The Canvas and the penthouse Meridian Heights, at the prices of "Living
+// Spaces": 9,500 and 85,000 ₵. Their ids stay, so what is owned stays owned.
 // Small rooms sit inside a closed house with a painted window; the big ones stand on a roof (dach: true) with real windows onto
 // the city. One gets in and out at the street (short fade, as in GTA).
 // Places and boxes are in the frame of the house's first side: x along the front, z < 0 inwards.
@@ -142,14 +144,14 @@ export const WOHNUNGEN = {
   // the plan's Iron District and Downtown lie beyond this map (Justin, 31.12.: do not widen it): the loft stands on a warehouse
   // roof, the penthouse on the highest roof the fights do not use. kern: a house of the block round Station 9 (brooklynplan.js)
   loft: wohnung({
-    name: 'Loft on the Warehouse', schild: 'LOFT', haus: 'h3', kern: true, dach: true, raum: [5.2, 16.0, -11.4, -1.4], decke: 3.6, tuer: [13.0, 0.8],
+    name: 'The Canvas', schild: 'CANVAS', haus: 'h3', kern: true, dach: true, raum: [5.2, 16.0, -11.4, -1.4], decke: 3.6, tuer: [13.0, 0.8],
     mehr: { esstisch: [9.6, 11.8, -6.8, -5.6, 0.75], regal: [5.2, 5.7, -8.8, -6.2, 2.2] },
-    stufen: stufen(5000, 'A bare hall on the roof with windows onto the city.', 2000, 'Bed, sofa, kitchen, a long table, bookshelves, iron lamps.'),
+    stufen: stufen(9500, 'A bare hall on the roof with windows onto the city.', 2000, 'Bed, sofa, kitchen, a long table, bookshelves, iron lamps.'),
   }),
   penthouse: wohnung({
-    name: 'The Penthouse', schild: 'PENTHOUSE', haus: 'k3', kern: true, dach: true, raum: [3.0, 13.0, -12.8, -5.6], decke: 3.4, tuer: [12.0, 0.8],
+    name: 'Meridian Heights', schild: 'MERIDIAN', haus: 'k3', kern: true, dach: true, raum: [3.0, 13.0, -12.8, -5.6], decke: 3.4, tuer: [12.0, 0.8],
     terrasse: true, mehr: { esstisch: [7.6, 9.8, -10.0, -8.8, 0.75], fluegel: [10.6, 12.0, -11.0, -9.4, 1.0] },
-    stufen: stufen(15000, 'The highest roof with a door: windows all round and a terrace.', 5000, 'Bed, sofa, kitchen, a grand piano, loungers and lights on the terrace.'),
+    stufen: stufen(85000, 'The highest roof with a door: windows all round and a terrace.', 5000, 'Bed, sofa, kitchen, a grand piano, loungers and lights on the terrace.'),
   }),
 };
 export const stufe = (s, id) => Math.min(s.besitz[id] || 0, WOHNUNGEN[id].stufen.length);

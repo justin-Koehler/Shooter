@@ -9,6 +9,8 @@ import { medaille, MISSION } from './offenwelt.js';
 import { lokalGA } from './stadt_grandavenue.js';
 import { Daheim } from './daheimspiel.js';
 import { Einrichten } from './einrichten.js';
+import { zeigeRenovierung } from './renovierbild.js';
+import { renoviere, ARBEITEN } from './renovieren.js';
 
 const welt = (w, [x, z]) => lokalGA(hausVon(w).s, x, z);
 const blickt = (von, nach) => Math.atan2(von[0] - nach[0], von[1] - nach[1]);   // the player looks along -z
@@ -22,7 +24,7 @@ export class Wohnen {
   daten(id) { return WOHNUNGEN[id]; }
   welt(id, p) { return welt(WOHNUNGEN[id], p); }
   hoehe(id) { const h = hausVon(WOHNUNGEN[id]); return { strasse: h.y, raum: h.raum }; }
-  zeigeBild() { for (const [id, n] of Object.entries(this.netz)) { const q = stufe(this.s, id); n.stufen.forEach((m, i) => { m.visible = q === i + 1; }); n.schild.visible = !q; } this.zeigeHeld(); this.stelleAus(); for (const h of this.heime || []) h.zeigeBild(); }
+  zeigeBild() { for (const [id, n] of Object.entries(this.netz)) { const q = stufe(this.s, id); n.stufen.forEach((m, i) => { m.visible = q === i + 1; }); n.schild.visible = !q; zeigeRenovierung(this.o.bild.g, n, WOHNUNGEN[id], this.s, id); } this.zeigeHeld(); this.stelleAus(); for (const h of this.heime || []) h.zeigeBild(); }
   zeigeHeld() { const held = this.o.d.spiel.heldId; for (const [id, n] of Object.entries(this.netz)) { const da = stufe(this.s, id) > 0; for (const [wer, m] of Object.entries(n.helden)) m.visible = da && wer === held; } }
   // the shelf: one cup per race medal, one plaque per finished mission, one piece per collectable
   pokale() {
@@ -93,6 +95,12 @@ export class Wohnen {
     if (a === 'w-repa') { if (repariere(this.s, id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); } this.zeigeWerk(); return; }
     if (a === 'w-schau' || a === 'w-herab') { if (a === 'w-schau' ? stelleAus(this.s, id) : nimmHerunter(this.s, +id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); this.stelleAus(); } this.zeigeTisch(); return; }
     if (a === 'w-bau') this.kaufe(id);
+  }
+  // one job of renovating a home one owns (the page: einrichten.js)
+  renoviere(id, was) {
+    if (!stufe(this.s, id) || renoviere(this.s, id, was) !== 'ok') return;
+    const q = ARBEITEN[id][was];
+    this.o.handel.sichere(); this.o.toene.holz(); this.o.d.klang.sammeln(); this.zeigeBild(); this.o.d.anzeige.hinweis(q.fund ? `${q.name}: done. You found something` : `${q.name}: done`, 3.5);
   }
   // the next step, bought → the save, the picture and the page follow
   kaufe(id) {
