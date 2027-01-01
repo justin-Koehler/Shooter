@@ -1,6 +1,7 @@
 // HEIST 05 in the free city: Rook's price, the gate of the power plant, three breakers under arcs and a live floor, the city
 // going dark, the reserve cell and the emergency crew, the way out on foot and Moth's table. Rules in blackout.js, the hall in
 // blackoutbild.js. It hangs in the first heist (raubzugspiel.js) like the other jobs.
+import { sage } from './raubsprache.js';
 import { Blackout, HILFEN, STELLEN, BOGEN, BODENPLATTE, WAHLEN, bogenZ, bogenTrifft, platte, platteTrifft } from './blackout.js';
 import { halle, torNetz, markenOrt, BREIT, TIEF, HOCH } from './blackoutbild.js';
 import { KONTAKT } from './unterwelt.js';
@@ -54,13 +55,13 @@ export class Blackoutspiel extends Blackout {
   tu(w) {
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Rook knows the grid. Find Rook'); d.klang.marker(true); return; }
-    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Rook', HILFEN[x].satz, 4); this._weiter('Go to the Brooklyn Power Plant'); return; }
+    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); sage(d, 'Rook', HILFEN[x].satz, 4); this._weiter('Go to the Brooklyn Power Plant'); return; }
     if (was !== 'wahl') return;
     const q = this.entscheide(x); if (!q) return;
     o.schliesse(); this._licht(); o.raubzug._frei(); o.raubzug.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_strom_${x}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    sage(d, 'Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
   _weiter(text) { this.o.raubzug._weiter(text); }
 
@@ -79,7 +80,7 @@ export class Blackoutspiel extends Blackout {
     o.raubzug._frei(); o.raubzug.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu();
     this._raumAuf();
     d.spieler.setzeOrt(...EINGANG, 0, BODEN + 0.1); d.klang.donner(false);
-    d.anzeige.rede('Rook', STELLEN.west.satz, 5);
+    sage(d, 'Rook', STELLEN.west.satz, 5);
   }
   _raumAuf() {
     const d = this.o.d, raum = d.raum, kasten = (x0, x1, z0, z1, y0 = BODEN, y1 = BODEN + HOCH) => { const b = { x0, x1, z0, z1, y0, y1, art: 'beton' }; raum.dazu(b); this.kaesten.push(b); };
@@ -104,7 +105,7 @@ export class Blackoutspiel extends Blackout {
   _hinaus() {
     if (!this.hinaus()) return;
     const o = this.o, d = o.d; this._raumZu(); this._vorDasTor(); o.alarm.tat(ALARM[3].ab + 6);
-    d.anzeige.rede('Rook', 'Every window in Brooklyn is black. AEGIS is not. Lose them on foot!', 4.5);
+    sage(d, 'Rook', 'Every window in Brooklyn is black. AEGIS is not. Lose them on foot!', 4.5);
   }
   halt() {
     const drin = this.stufe === 'drin', ab = this.abbruch();
@@ -122,9 +123,9 @@ export class Blackoutspiel extends Blackout {
   _naechste() {
     const d = this.o.d, q = STELLEN[this.phase];
     d.klang.geschafft(); this.bogenZeit = 0; this.plattenZeit = 0;
-    if (q) d.anzeige.rede('Rook', q.satz, 5);
+    if (q && this.phase !== 'zelle') sage(d, 'Rook', q.satz, 5);
     if (this.phase === 'ost') { this._setze('hound', X - 2, Z - 13); this._setze('trooper', X + 2, Z - 13); d.klang.warnung(2); }
-    if (this.phase === 'zelle') { d.klang.donner(true); d.spieler.beben = 1.2; d.anzeige.rede('Rook', `Lights out. All of them. ${q.satz}`, 6); }
+    if (this.phase === 'zelle') { d.klang.donner(true); d.spieler.beben = 1.2; sage(d, 'Rook', `Lights out. All of them. ${q.satz}`, 6); }
     if (this.phase === 'notdienst') this._welle();
   }
   // the emergency crew: two waves, then it is over
@@ -132,7 +133,7 @@ export class Blackoutspiel extends Blackout {
     const d = this.o.d, wenig = this.hilfe === 'plan';
     const wer = this.welle++ ? [['warden', 0, -12], ...(wenig ? [] : [['trooper', 5, -12]])] : [['trooper', -3, -12], ['trooper', 3, -12], ['hound', -5, 0], ...(wenig ? [] : [['hound', 5, 0]])];
     for (const [art, x, z] of wer) this._setze(art, X + x, Z + z);
-    d.klang.warnung(3); d.anzeige.rede('Rook', this.welle > 1 ? 'The shift boss. Big one. Put it down!' : 'Emergency crew. They see in the dark, you do not need to. Hold them off!', 4);
+    d.klang.warnung(3); sage(d, 'Rook', this.welle > 1 ? 'The shift boss. Big one. Put it down!' : 'Emergency crew. They see in the dark, you do not need to. Hold them off!', 4);
   }
   _gefahren(dt) {
     const d = this.o.d, k = d.spieler.k, R = this.raum, p = this.phase, x = k.x - X, z = k.z - Z, hoch = k.y - BODEN;
@@ -152,7 +153,7 @@ export class Blackoutspiel extends Blackout {
 
   schritt(dt) {
     const o = this.o, d = o.d, k = d.spieler.k;
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) sage(d, 'Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
     this._licht();
     // the gate stands in the street once Rook has named it
     if (this.stufe && this.stufe !== 'tipp' && !o.bild.dinge.includes(this.tor)) {
@@ -170,7 +171,7 @@ export class Blackoutspiel extends Blackout {
     R.zelle.visible = !['notdienst', 'raus'].includes(this.phase); R.zelle.rotation.y += dt;
     R.marke.visible = !!ort; if (ort) { R.marke.position.set(ort[0], BODEN + 0.05, ort[1]); R.marke.rotation.z += dt; }
     this._gefahren(dt);
-    if (this.phase === 'notdienst' && lebend === 0) { if (this.welle < 2) { this._welle(); return; } if (this.besiegt(0)) { d.klang.geschafft(); d.anzeige.rede('Rook', 'Clear. Back to the gate, now.', 4); } return; }
+    if (this.phase === 'notdienst' && lebend === 0) { if (this.welle < 2) { this._welle(); return; } if (this.besiegt(0)) { d.klang.geschafft(); sage(d, 'Rook', 'Clear. Back to the gate, now.', 4); } return; }
     if (!q) return;
     if (this.halte(dt, k.x - X, k.z - Z, d.spiel.heldId)) { d.funken(k.x, k.y + 1, k.z); this._naechste(); }
     else if (this.halten > 0) { d.anzeige.hinweis(`${q.was} · ${Math.ceil(this.dauer(d.spiel.heldId) - this.halten)}`, 0.3); if (Math.random() < dt * 10) d.funken(k.x, k.y + 0.4, k.z); }

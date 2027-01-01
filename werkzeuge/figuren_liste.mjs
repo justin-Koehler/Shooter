@@ -11,6 +11,14 @@ import { STIMMEN as RISS } from '../quelle/risssequenz.js';
 import { SAETZE, STIMME } from '../quelle/intro.js';
 import { TAETIG } from '../quelle/heldenalltag.js';
 import { HILFEN, MOTH, SCHLOESSER, WAHLEN } from '../quelle/schwermetall.js';
+import { readFileSync } from 'node:fs';
+import { STIMME_VON } from '../quelle/raubsprache.js';
+import * as BANKRAUB from '../quelle/raubzug.js';
+import * as FRACHT from '../quelle/gueterzug.js';
+import * as MUSEUM from '../quelle/sammler.js';
+import * as STROM from '../quelle/blackout.js';
+import * as GALA from '../quelle/gala.js';
+import * as GOD from '../quelle/godcomplex.js';
 import { stimmKey } from '../quelle/stimme.js';
 import { WACHE_ZEILEN } from '../quelle/erste_wache.js';
 import { GESPRAECH, SCAN } from '../quelle/offenzug.js';
@@ -34,6 +42,29 @@ export const FEST = [
   ...[0, 1, 2].map((n) => ['funke', finisherSpruch('funke', n)]),
 ];
 
+// Heists 01 and 03 to 07: what is written in the rules files, plus every sentence written out inside a sage(d, …) call.
+function raubZeilen() {
+  const L = [], sag = (name, text) => L.push([STIMME_VON[name], text]);
+  for (const b of BANKRAUB.BETROFFENE) for (const t of [...b.satz, ...Object.values(b.dank)]) sag(b.wer, t);
+  for (const [held, t] of Object.entries(BANKRAUB.HELDENSAETZE)) L.push([held, t]);
+  for (const a of BANKRAUB.AUFGABEN) L.push([a.held, a.fertig]);
+  for (const R of [BANKRAUB, FRACHT, MUSEUM, STROM, GALA, GOD]) for (const w of R.WAHLEN) { sag('Moth', w.moth); sag('Metro 9', w.news); }
+  for (const [name, R] of [['Mint', FRACHT], ['Echo', MUSEUM], ['Rook', STROM], ['Mint', GALA], ['Echo', GOD]]) for (const h of Object.values(R.HILFEN)) sag(name, h.satz);
+  for (const q of Object.values(MUSEUM.STELLEN)) sag('Echo', q.satz);
+  for (const q of Object.values(STROM.STELLEN)) if (q !== STROM.STELLEN.zelle) sag('Rook', q.satz);   // the last one only as 'Lights out. …'
+  sag('Rook', `Lights out. All of them. ${STROM.STELLEN.zelle.satz}`);
+  for (const t of Object.values(GOD.SAETZE)) sag('Echo', t);
+  for (const g of GALA.GAESTE) { if (g.id !== 'teo') sag(g.name, g.frage); for (const a of g.antworten) if (!/^(Teo|Vale|The guest) /.test(a.dann)) sag(g.name, a.dann); }   // narration stays silent
+  for (const n of ['raubzug', 'gueterzug', 'sammler', 'blackout', 'gala', 'god']) {
+    const code = readFileSync(new URL(`../quelle/${n}spiel.js`, import.meta.url), 'utf8');
+    for (const [, name, rest] of code.matchAll(/sage\(d, '([^']+)', (?=(.*))/g)) {
+      const arg = rest.slice(0, rest.search(/, [\d.]+\);/));   // up to the seconds
+      for (const [, t] of arg.matchAll(/'((?:[^'\\]|\\.){8,})'/g)) sag(name, t);
+    }
+  }
+  return L;
+}
+
 export function figurenZeilen() {
   const aus = new Map(), gesehen = new Set();
   const dazu = (wer, text) => { if (wer === 'erzaehler' || !text) return; const t = text.replace(/\|/g, ' '), key = stimmKey(wer, t); aus.set(key, { wer, text: t, key }); };
@@ -43,7 +74,7 @@ export function figurenZeilen() {
     for (const v of Object.values(o)) geh(v);
   };
   geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN]);
-  for (const [wer, text] of [...FEST, ...RETTUNG, ...WACHE_ZEILEN, ...RISS, ...Object.values(NACHRISS), ...Object.values(HOLLOW)]) dazu(wer, text);
+  for (const [wer, text] of [...raubZeilen(), ...FEST, ...RETTUNG, ...WACHE_ZEILEN, ...RISS, ...Object.values(NACHRISS), ...Object.values(HOLLOW)]) dazu(wer, text);
   for (const [, wer, text] of SAETZE) dazu(STIMME[wer], text);
   for (const [held, liste] of Object.entries(TAETIG)) for (const [, text] of liste) dazu(held, text);
   for (const h of Object.values(HILFEN)) dazu('echo', h.satz);
