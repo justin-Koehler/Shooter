@@ -83,3 +83,15 @@ test('timers: events follow ZEITEN, fights make them rarer', () => {
   };
   assert.ok(zaehle(true) < zaehle(false) * 0.6);
 });
+
+test('every quarter has two sounds of its own, heard there', async () => {
+  const { VIERTELKLANG } = await import('../quelle/stadt_viertelklang.js');
+  const { viertelVon } = await import('../quelle/stadt_viertel.js');
+  const alle = Object.values(VIERTELKLANG).flat();
+  assert.equal(new Set(alle).size, 18, 'no sound belongs to two quarters');
+  for (const [v, namen] of Object.entries(VIERTELKLANG)) for (const n of namen) {
+    assert.ok(QUELLEN[n].every(([x, z]) => viertelVon(x, z) === v), n);
+    const [, s] = neu(() => 0.5), [x, z] = QUELLEN[n][0];
+    assert.equal(s.spiel(n, { x, z }), true, n);
+  }
+});
