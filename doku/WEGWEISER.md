@@ -134,6 +134,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |
 | Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py`; Szenen der ersten 20 Minuten: `erste_musik.js` | `sound-und-musik.md` |
 | Stimmen, Erzähler | `quelle/stimme.js`, `werkzeuge/stimmen.py` | `erzaehler.md` |
+| Figurenstimmen (Qwen); gesprochene Raubzug-Sätze mit `sage(d, Name, …)` | `werkzeuge/figuren_stimmen.py`, `figuren_liste.mjs`, `quelle/raubsprache.js` | `sound-und-musik.md` |
 
 ## Werkzeuge und Ablage
 | Bereich | Hier anfangen | Gilt |

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Raubzüge vertont** (1.1.): „The Last Withdrawal“, „Dead Freight“, „The Collector“, „Blackout“, „High Society“ und „God Complex“ sprechen jetzt. Neue Stimmen (Vorschlag) für Rook, Mint, Mr. Okafor, Rosalind, Mrs. Lind, Holm, Teo und Vale. Erzählende Untertitel und die Texte auf den Menüseiten bleiben stumm, außer den Fragen von Holm und Vale.
 - **Lampen erhellen die Wohnung** (1.1.): Aufgestellte Lampen machen Wände, Boden und Möbel um sich sichtbar heller, in ihrer Farbe. Stärken sind Vorschlag.
 - **Plattenstudio und U-Bahn leben** (Justin, 1.1.): Dampf am Lagerkocher, an Tassen und an der Pumpe; im Lager kocht jemand, ein Kind spielt, jemand steht bei den Vermissten, im Studio liest jemand die Zettelwand (nur Hoch und Mittel; wer sie sind, ist ein Vorschlag). Leise Einzelklänge, die nur unten beziehungsweise im Studio zu hören sind.
 - **Abendkleidung auf der HELIOS-Gala** (1.1.): Ratsfrau Holm in pflaumenfarbener Robe mit Stola, Teo in weißer Kellnerjacke mit Tablett, Direktor Vale im Smoking mit Schärpe, je mit eigenem gemaltem Gesicht; die anderen Gäste in Smoking und Abendkleidern. Auf Niedrig und Kartoffel vereinfacht. Aussehen ist Vorschlag.
