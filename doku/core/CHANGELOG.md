@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Klarere Ferne** (Justin, 31.12.): weniger heller Schleier über weit entfernten Häusern, der Dunst ist kühler und die Stadt behält Farbe, von Dächern und aus der Luft am deutlichsten. Mit `?farben=alt` wie vorher.
 - **Ferne Bewohner auf schwachen Rechnern** (31.12.): auf Niedrig und Kartoffel werden Menschen ab etwa 14 und 10 Metern vereinfacht gezeichnet; es sind nicht weniger.
 - **Wände, Höfe, Straßen** (Grafik-Umbau Phase 4, 31.12.): blinde Brandwände und Hofmauern tragen gemalte Geschichten (zugemauerte Fenster, alte Werbung, Wandbilder, Putzflicken, Fallrohre, Plakate); Rinnsteine und Fahrspuren; die dunklen Platten auf der Fahrbahn sind jetzt ausgebesserte Stellen; ein paar Räder, Bänke und Cafétische erzählen etwas.
 - **Mrs. Alvarez gemalt** (Justin, 31.12.): eigener Kopf (sehr alt, weißer Knoten) und eigene Kleidung (Schultertuch, Strickjacke, langer Rock).
