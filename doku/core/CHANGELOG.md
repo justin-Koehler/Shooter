@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Pflanzenladen GREENHOUSE** (Justin, Living Spaces, 1.1.): an der Orange Street, wo der geschlossene Blumenladen Marigold war, gibt es einen begehbaren Laden mit zwölf Pflanzen und Gartensachen. Gekauftes landet im Lager und wird daheim mit X aufgestellt.
 - Ori nachgebessert (Hüfte geschlossen, rundere Ärmel, kein Loch an der Schulter auf Kartoffel); Auswahlbilder von Chalk und Ori neu.
 
 - **Raubzug „High Society“** (Justin, 31.12.): die HELIOS-Gala in einem Ballsaal unter der Stadt. Drei Gäste, drei Antworten je Gast; was man sagt, bestimmt, wie misstrauisch das Haus ist und wie viele Wachen am Tresor kommen. Danach bei Moth: behalten (9.000 ₵), die Hälfte spenden oder die Spenderliste veröffentlichen. Namen, Dialoge und die zwei kleineren Beträge sind Vorschläge.
