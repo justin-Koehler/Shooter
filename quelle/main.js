@@ -1288,7 +1288,7 @@ async function start() {
       schuss.funkenWurf(_o.set(q.x + Math.sign(k.x - q.x) * 0.2, 1.4, q.z), { x: Math.sign(k.x - q.x), y: 0.5, z: 0 }, 30, [1.0, 0.75, 0.35], 10);
       spieler.beben = Math.min(1.4, spieler.beben + 0.35);
     }
-    offen?.zug?.hieb(k, spieler.gier, h.reichweite); offen?.hieb?.(k, spieler.gier, h.schmelz);
+    offen?.hieb?.(k, spieler.gier, h.schmelz);
     if (bruch) dingHin = bruch.hieb(k.x, k.y, k.z, spieler.gier, h.reichweite, h.schaden, h.schmelz ? L.glut / 10 : h.brand ? 0.3 : 0).length;   // doors, glass, hydrants; only a hot blade melts metal
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
     if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: gebrochen }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, gebrochen ? 'bruch' : ''); if (gebrochen) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? H.haltSchmelz : H.halt); }

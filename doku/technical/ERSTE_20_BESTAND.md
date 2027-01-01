@@ -72,7 +72,7 @@ Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckfl
 
 ## Phase 2: kleine Aufträge
 
-P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow) und CP07 (Ankunft von HELIOS) sind gesetzt; CP08 bis CP11 und die fünf Weltzustände fehlen noch.
+P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow), CP07 (Ankunft von HELIOS) und CP08 bis CP10 sind gesetzt; die fünf Weltzustände fehlen noch.
 
 | Auftrag | Ziel | Eigene Dateien |
 |---|---|---|
@@ -91,7 +91,7 @@ Abschnitt 09 ist gebaut. Jede Zeile ist ein eigener Thread; die Reihenfolge ist 
 | Auftrag | Ziel | Checkpoint | Eigene Dateien |
 |---|---|---|---|
 | 08 Nach dem Riss | Aufstehen von Asphalt-Höhe, Steuerung stufenweise, Menschen von vorher wiedererkennen, optionale Rettungen (Hund, Feuerlöscher, Ladentür, Familie) mit späteren Folgen | keiner neu | `erste_sekunden.js`, neu `nach_dem_riss.js` |
-| 11 Die erste Grenze | Mutter und Tochter am Zaun, Voss' Gründe, „Erreiche das Mädchen“ mit mehreren Wegen, erst Warnungen, dann Gewalt | CP08 | neu `erste_grenze.js` |
-| 12 Der Zug | Kletterweg auf die Waggons, Gespräch mit dem Mädchen, Lastübergabe mit zweimal Klopfen, Kampf 03, Drohnenscan, Korridor | CP09, CP10 | neu `erster_zug.js`, `offenzug.js` |
-| 13 Das neue Brooklyn | Abschlussszene, Elias am Funk, Titel, danach freie Stadt mit LOCKDOWN | CP11 | neu `neues_brooklyn.js`, `neues_brooklynbild.js` |
+| 11 Die erste Grenze | Fertig (`erste_grenze.js`): Zaun, Mutter, Voss mit Gründen, „Reach the girl“ über Wrack, lose Platte (Axt) oder ums Ende; erst zwei Warnungen, dann ein Stoß ohne Schaden | CP08 | |
+| 12 Der Zug | Fertig (`erster_zug.js`, `offenzug.js`): Aufstieg über die Stationstreppe, Dachkampf, Gespräch, Last mit zweimal Klopfen, kurzer Kampf, Drohnenscan. Offen: Kletterweg über Wagen, Mauer und Steg; Rutschdach | CP09, CP10 | |
+| 13 Das neue Brooklyn | Fertig (`neues_brooklyn.js`, `neues_brooklynbild.js`): 34 s Abschlussszene, Elias am Funk, Titel, freie Stadt | über das Missionsende, kein eigener `cp:` | |
 

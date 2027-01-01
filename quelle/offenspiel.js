@@ -29,6 +29,9 @@ import { ERSTE_SEKUNDEN } from './erste_sekunden.js';
 import { RISSSEQUENZ } from './risssequenz.js';
 import { RETTUNGSTEIL } from './rettung.js';
 import { HOLLOWTEIL } from './erstes_hollow.js';
+import { GRENZTEIL } from './erste_grenze.js';
+import { ZUGTEIL } from './erster_zug.js';
+import { SCHLUSSTEIL } from './neues_brooklynbild.js';
 import { NACHRISSTEIL } from './nach_dem_riss.js';
 import { HELIOSTEIL } from './helios_kommt.js';
 import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
@@ -49,7 +52,7 @@ import { Introbild } from './introbild.js';
 import { viertelBei, hoeheBei, VIERTEL } from './stadtplan.js';
 import { REVIERTEIL } from './stadt_revier_lage.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL, HELIOSTEIL, REVIERTEIL];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL, HOLLOWTEIL, NACHRISSTEIL, HELIOSTEIL, REVIERTEIL, GRENZTEIL, ZUGTEIL, SCHLUSSTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
@@ -96,7 +99,7 @@ export class Offenspiel {
   // the open world listens to the world events while it runs (weltfolgen.js)
   _verbinde() { const bus = this.d.spiel.bus; this.folgenAus?.(); bus.leere(); this.folgenAus = verbinde(this, bus); }
   _sage(art, was) { if (this.unterwelt?.pit.drin && /^AEGIS_/.test(art)) return; return this.d.spiel.bus.sende(art, was); }   // what happens in the pit stays there (pitspiel.js)
-  schluss() { if (!this.an) return; this.wohnen?.einrichten.aus(); if (this.wohnen) this.wohnen.einrichten.leiste.hidden = true; this.foto.zu(); this.raubzug.halt(); this.unterwelt.pit.halt(); this.intro.abbrechen(); if (this.d.spiel.volk) this.d.spiel.volk.leben.ruf = 0; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.rissZug?.(); this.rissZug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
+  schluss() { if (!this.an) return; this.wohnen?.einrichten.aus(); if (this.wohnen) this.wohnen.einrichten.leiste.hidden = true; this.foto.zu(); this.raubzug.halt(); this.unterwelt.pit.halt(); this.intro.abbrechen(); this.film?.ab(); if (this.d.spiel.volk) this.d.spiel.volk.leben.ruf = 0; this.d.spiel.bus.zustellen(); this.folgenAus?.(); this.d.spiel.bus.leere(); this.zug?.ende(); this.zug = null; this.rissZug?.(); this.rissZug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this._sperrenWeg(); this.anfahrt?.leere(this._anDer); this.d.gefecht.wagen = null; this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
   sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz && !this.unterwelt?.pit.drin) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
   _spaeter(t, tu) { this.spaeter.push({ t, tu }); }
   _funk(wer, text) { this.d.welt.funk(wer, text); }
@@ -261,17 +264,17 @@ export class Offenspiel {
   _freierBlick([x, z]) { const y = this.boden(x, z) + 1.4; let best = 0, weit = -1; for (let i = -3; i <= 3; i++) { const g = i * Math.PI / 8, t = this.d.raum.strahl(x, y, z, -Math.sin(g), 0, -Math.cos(g), 40)?.t ?? 40; if (t > weit) { weit = t; best = g; } } return best; }
   _heldFrei(h) { const d = this.d; if (['kaffee', 'schlauch', 'falten', 'drache'].includes(h?.szene)) this.bild.raeume('heldszene');   // nothing of it may hang in the air
     document.body.classList.remove('film'); d.spieler.gesperrt = false; d.eingabe.einmal.clear(); d.held.neu(); this._stadt(); this.spaeter.push({ t: 12, tu: () => this.bild.raeume('heldszene') }); this.sichere(); }
-  kamera(dt) { if (this.intro.an) this.intro.schritt(dt); else if (this.wechsel.an) this.wechsel.schritt(dt); else this.leben.kamera(dt); for (const t of TEILE) t.kamera?.(this, dt); }
+  kamera(dt) { if (this.intro.an) this.intro.schritt(dt); else if (this.film) this.film.kamera(dt); else if (this.wechsel.an) this.wechsel.schritt(dt); else this.leben.kamera(dt); for (const t of TEILE) t.kamera?.(this, dt); }
 
   // ---------- every picture ----------
   zeit(dt) { return dt * this.tempo; }
   get __orte() { return HELDENORTE; }   // for the browser checks
   get __e() { return EINSAETZE; }
-  get ohneHaende() { return this.intro.an || this.wechsel.an || !!this.leben.sitz || !!this.foto?.an; }
+  get ohneHaende() { return this.intro.an || !!this.film || this.wechsel.an || !!this.leben.sitz || !!this.foto?.an; }
   // before the player moves: [F], the wheel, the map
   vor(dt) {
     this.amZeichen = null;
-    if (this.intro.an) { this.d.eingabe.einmal.clear(); return; }
+    if (this.intro.an || this.film) { this.d.eingabe.einmal.clear(); return; }
     const d = this.d, e = d.eingabe, k = d.spieler.k, ort = [k.x, k.z], druck = this.fDruck || e.einmal.has('schau'), haelt = !!this.finger.f || e.haelt('schau'); this.fDruck = false;
     if (this.wechsel.an) { if (druck || e.war('weiter')) this.wechsel.weiter(); e.einmal.clear(); return; }
     if (this.leben.vor(dt, druck)) return;
