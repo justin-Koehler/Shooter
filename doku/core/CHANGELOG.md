@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Musik und Töne in Mission 1** (Justin, 1.1.): eigene Schleifen für Wache (mit Jonas-Motiv), Weg, Unfall und Daniel; beim zweimal Klopfen tritt die Musik fast ganz zurück, vor dem Riss gehen die Lagen nacheinander aus. Neue Geräusche für Spind, Tasse, FIZZ!-Dose, Foto/Karte und Papierkranich. Ungehört.
 - **NEST und NEST Home im Smartphone** (Justin, Living Spaces, 1.1.): NEST zeigt alle Wohnungen mit Preis, Größe, Grundriss, Beschreibung und „Show on map“; NEST Home liefert zehn Möbel für Schlafzimmer und Küche auf Bestellung ins Lager.
 - **Sammlerstücke bei Pixel & Pappe** (Justin, Living Spaces, 1.1.): zwölf Stücke zum Aufstellen daheim, von der Sammlervitrine über den Automatenschrank „Paper Run“ bis zu Figuren von Funke, Ori und Chalk; gekauft an der Theke, ins Lager geliefert, mit X aufgestellt.
 - **Werkstattladen IRONWORKS** (Justin, Living Spaces, 1.1.): an der Orange Street, wo die Boulangerie Amélie war, gibt es eine begehbare Schmiede mit zwölf Werkbänken und Industriestücken, die ins Lager geliefert und daheim mit X aufgestellt werden.
