@@ -33,15 +33,44 @@ export function zerlege(g, feld, ab = 20000) {
     const a = I[i * 3], b = I[i * 3 + 1], c = I[i * 3 + 2], k = Math.floor((p.getX(a) + p.getX(b) + p.getX(c)) / 3 / feld) + ',' + Math.floor((p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3 / feld);
     (felder.get(k) || felder.set(k, []).get(k)).push(a, b, c);
   }
-  return [...felder.values()].map((ecken) => {
-    const neu = new Map(), index = new Uint32Array(ecken.length), teil = new THREE.BufferGeometry();
-    ecken.forEach((e, i) => { let q = neu.get(e); if (q === undefined) neu.set(e, (q = neu.size)); index[i] = q; });
-    for (const [name, A] of Object.entries(g.attributes)) {
-      const w = A.itemSize, aus = new A.array.constructor(neu.size * w); for (const [alt, q] of neu) for (let j = 0; j < w; j++) aus[q * w + j] = A.array[alt * w + j];
-      teil.setAttribute(name, new THREE.BufferAttribute(aus, w, A.normalized));
-    }
-    teil.setIndex(new THREE.BufferAttribute(index, 1)); teil.computeBoundingBox(); teil.computeBoundingSphere(); return teil;
-  });
+  return [...felder.values()].map((ecken) => auswahl(g, ecken));
+}
+
+// a geometry of its own from some triangles of g (three corner numbers each), with only the corners they use
+function auswahl(g, ecken) {
+  const neu = new Map(), index = new Uint32Array(ecken.length), teil = new THREE.BufferGeometry();
+  ecken.forEach((e, i) => { let q = neu.get(e); if (q === undefined) neu.set(e, (q = neu.size)); index[i] = q; });
+  for (const [name, A] of Object.entries(g.attributes)) {
+    const w = A.itemSize, aus = new A.array.constructor(neu.size * w); for (const [alt, q] of neu) for (let j = 0; j < w; j++) aus[q * w + j] = A.array[alt * w + j];
+    teil.setAttribute(name, new THREE.BufferAttribute(aus, w, A.normalized));
+  }
+  teil.setIndex(new THREE.BufferAttribute(index, 1)); teil.computeBoundingBox(); teil.computeBoundingSphere(); return teil;
+}
+
+// The shop rooms of a block, cut out of its mesh: one mesh, one draw call, but every room thins out by its own distance.
+// raeume: { a: [x, z] and w: where and how the house stands, x, z: the room in the house's own space, y: its floor }.
+export function zimmer(g, raeume) {
+  const I = g.index.array, p = g.attributes.position, draussen = [], teile = raeume.map((r) => ({ ...r, c: Math.cos(r.w), s: Math.sin(r.w), ecken: [] }));
+  const lokal = (r, x, z) => [(x - r.a[0]) * r.c - (z - r.a[1]) * r.s, (x - r.a[0]) * r.s + (z - r.a[1]) * r.c];
+  for (let i = 0; i < I.length; i += 3) {
+    const a = I[i], b = I[i + 1], c = I[i + 2], x = (p.getX(a) + p.getX(b) + p.getX(c)) / 3, y = (p.getY(a) + p.getY(b) + p.getY(c)) / 3, z = (p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3;
+    const r = teile.find((r) => { if (y < r.y - 0.1 || y > r.y + 4) return false; const [u, v] = lokal(r, x, z); return u > r.x[0] && u < r.x[1] && v > r.z[0] && v < r.z[1]; });
+    (r ? r.ecken : draussen).push(a, b, c);
+  }
+  const geo = auswahl(g, teile.flatMap((r) => r.ecken)); let ab = 0;
+  for (const r of teile) {
+    const t = new THREE.BufferGeometry(); t.setAttribute('position', geo.attributes.position); t.setIndex(new THREE.BufferAttribute(geo.index.array.slice(ab, ab + r.ecken.length), 1)); ab += r.ecken.length;
+    r.h = sortiere(t); r.index = t.index.array; r.n = -1; delete r.ecken;
+  }
+  const index = new THREE.BufferAttribute(new Uint32Array(ab), 1); index.setUsage(THREE.DynamicDrawUsage); geo.setIndex(index);
+  // grenzeVon(distance) -> smallest height drawn at that distance; distance is from o to the room itself
+  const setze = (o, grenzeVon) => {
+    let neu = false;
+    for (const r of teile) { const [u, v] = lokal(r, o.x, o.z), n = abHoehe(r.h, grenzeVon(Math.hypot(Math.max(r.x[0] - u, 0, u - r.x[1]), Math.max(r.z[0] - v, 0, v - r.z[1])))) * 3; if (n !== r.n) { r.n = n; neu = true; } }
+    if (!neu) return; let k = 0; for (const r of teile) { index.array.set(r.index.subarray(0, r.n), k); k += r.n; } index.needsUpdate = true; geo.setDrawRange(0, k);
+  };
+  setze({ x: 0, z: 0 }, () => 0);
+  return { draussen: auswahl(g, draussen), geo, setze };
 }
 
 // how many of the sorted triangles are at least `grenze` high

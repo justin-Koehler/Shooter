@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Niedrig näher ans Dreiecksbudget (Justin; `claude/project-thread-wzowkh`; `quelle/brooklynferne.js`, `stadtbild.js`, `stadt_ga_bild.js`, `brooklynform.js`, eine Zeile in `main.js`): fertig. Am Laden 26.000 bis 39.000 Dreiecke weniger, Median weiter über dem Budget ([PERFORMANCE](../doku/technical/PERFORMANCE.md)). **Justin prüft die Bildrate von Hand.**
+
 01.01.: Löschfahrzeug am Spielanfang (`claude/project-thread-hmpbto`; neu `quelle/engine9.js`, `engine9weg.js`; Modell `brooklynloeschzug.js`): fertig, auf allen vier Stufen angesehen. Sirene, Lufthorn und drehende Räder (nur Mittel und Hoch) ergänzt. Offen: Handspiel.
 01.01.: Technikladen VOLT (Justin, Living Spaces; `claude/project-thread-naeaql`; `quelle/stadt_volt_innen.js`, `moebel.js`, `moebelbild.js`, `handel.js`, `raumlicht.js`, `stadt_laeden*.js`, Haus `volt` in `stadt_grandavenue.js`, Zimmer darüber in `wohnung.js`): fertig, auf allen vier Stufen angesehen; Kauf an der Theke, Aufstellen mit X in The Basement, Gang durch die Tür und ins Zimmer darüber im Spiel geprüft. **Justin prüft von Hand** (Preise, Auswahl und Haus sind Vorschlag). Offen: Möbellampen beleuchten den Raum nicht; IRONWORKS, Pixel & Pappe, NEST Home.
 
