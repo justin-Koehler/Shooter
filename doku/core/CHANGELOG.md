@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Axt, Klopfen, Daniel** (Mission 1, Abschnitte 11 bis 13, 1.1.): der Hieb auf die Tür holt aus, trifft nach 0,43 s, hält und federt zurück; Lack, Glas, Knarzen und Knacken je Schlag. Eigenes Klopfgeräusch, der Blick sinkt unter der Last, Daniel schaut herüber. Er wird in Schritten herausgezogen, die Sanitäterin kommt entgegen, „Thanks, Jonas“ (noch ohne Stimme).
 - **Mission 1: Station 9 spielen** (Abschnitte 5 bis 6.3, 1.1.): F am Spind öffnet die Tür, Jonas zieht Jacke und Handschuhe an und nimmt die Axt; Kaffee und FIZZ!-Dose kommen in die Hand, das Mannschaftsfoto nah heran (Chen hat die Augen zu); die Einsatzkarte trägt Straßennamen. Im Intro erwischt Ruiz Jonas am Tor, beim Alarm reagiert die Mannschaft nacheinander. Die Vermissten-Tafel hängt erst nach dem Riss.
 - **Mission 1, der Weg zum Einsatz** (Justin, 1.1.): kurzes Blenden beim Schritt aus der Wache, Engine 9 lenkt, federt und hat einen Kollegen im Fenster, die Radlerin weicht einer Fahrertür aus und schimpft, Frau Alvarez winkt, zwei Arbeiter reden unter einem HELIOS-Schild, Züge werfen Schattenstreifen. Neue Zeilen noch ohne Stimme.
 - **Unfall und Feuer in Mission 1** (1.1.): Lieferwagen mit Fahrer am Bordstein, Passanten, Polizist, Ruiz, verlorener Schuh; Daniel ist von Anfang an zu sehen, legt die Hand ans Glas und ruft. Beim Löschen Dampf, Spritzer, nasser Lack und Ruß, danach Glut; Sandsack mit Staub; Feuerknistern, das leiser wird, und Daniels Atem. Ton ungehört.
