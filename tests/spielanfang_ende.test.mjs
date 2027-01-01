@@ -42,7 +42,7 @@ test('cutscene 02 says every line once and ends on time', () => {
 
 test('the way back: scan, corridor, she follows him to her mother', () => {
   const funk = [], figur = (x, z) => ({ fig: { position: { x, z, y: 0 }, rotation: {}, userData: {} } });
-  const S = { _funk: (w, t) => funk.push(t), d: { spieler: { k: { x: HEIM[0], z: HEIM[1] } }, klang: { schwung() {} } }, bild: { boden: () => 0, geht() {} } };
+  const S = { _funk: (w, t) => funk.push(t), d: { spieler: { k: { x: HEIM[0], z: HEIM[1] } }, klang: { schwung() {} } }, bild: { boden: () => 0, geht() {}, weg() {} } };
   const s = { t: 0, kind: figur(HEIM[0] - 1.8, HEIM[1]), mutter: figur(...MUTTER), wachen: KORRIDOR.map(() => ({})) };
   for (let t = 0; t < OFFEN_AB - 0.2; t += 0.1) assert.equal(heimSchritt(S, s, 0.1), false);
   assert.ok(!s.wachen[0].ziel); assert.ok(funk.includes('Unit three. Open the corridor.'));

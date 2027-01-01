@@ -49,7 +49,10 @@ export function heimSchritt(S, s, dt) {
   const vorher = s.t; s.t += dt;
   for (const [t, wer, text] of SCAN) if (vorher < t && t <= s.t) S._funk(wer, text);
   if (s.t < OFFEN_AB) return false;
-  if (!s.offen) { s.offen = true; S.bild.weg?.(s.drohne);   // he has seen enough s.wachen.forEach((r, i) => { r.ziel = i ? [33 + i, 43.4 + i * 0.5] : [33, 35.5]; }); S.d.klang.schwung(true); }
+  if (!s.offen) {
+    s.offen = true; S.bild.weg(s.drohne);   // he has seen enough
+    s.wachen.forEach((r, i) => { r.ziel = i ? [33 + i, 43.4 + i * 0.5] : [33, 35.5]; }); S.d.klang.schwung(true);
+  }
   const f = s.kind.fig, k = S.d.spieler.k, m = s.mutter.fig.position;
   if (s.da !== undefined) return s.t - s.da > 1.5;
   if (Math.hypot(f.position.x - m.x, f.position.z - m.z) < 2.4) { s.da = s.t; S.bild.geht(s.mutter, [f.position.x + 0.5, f.position.z], 2.4, () => {}); f.userData.gehe?.(0); return false; }
