@@ -4,13 +4,13 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Küchenbrand im Haus** (Justin, 1.1.): Der Feuerwehr-Einsatz „Kitchen Fire“ brennt nicht mehr auf der Fahrbahn, sondern in den Fenstern eines Backsteinhauses an der Willow Street. Ablauf und Bezahlung wie vorher.
 - **Chalk: Jacke, Hose, Haltung** (Justin, 31.12.): runde Bomberjacke in Petrol mit zwei verschiedenen Ärmeln, gerade dunkle Hose, kein Gelb mehr, wenige Kreidespuren, der unvollendete Kreis als Zeichen; im Stand Gewicht auf einem Bein. Ärmel in der Ich-Sicht passend.
 - **Chalk: Gesicht überarbeitet** (Justin, 31.12.): kleinere Augen mit schwererem Lid, ungleiche Brauen, Nase mit kleinem Höcker, ein Mundwinkel leicht gehoben, Sommersprossen und Pigmentspuren statt drei gleicher Streifen; Türkis nur noch in einer Haarpartie, Kopfhörer petrol statt gelb.
 - **Neue Wohnungsnamen** (Justin überlässt uns die Wahl, 01.01.): das Loft heißt The Canvas (9.500 ₵), das Penthouse Meridian Heights (85.000 ₵). Wer sie besitzt, behält sie.
 - **Wohnungen renovieren** (Justin, 31.12.): Basement und Engine House 09 sind heruntergekommen und werden Arbeit für Arbeit hergerichtet (Wände, Boden, Fenster, Licht, Bad, Küche, Dachterrasse, Garage), Myrtle bekommt den Balkon; dabei finden sich Briefe früherer Bewohner.
 - **Stimmen für neue Szenen** (01.01.): Intro, die Sätze beim Heldenwechsel und der Raubzug „Heavy Metal“ sind vertont. Neue Stimmen (Vorschlag) für Ori, Chalk, Moth, Echo und den HELIOS-Sprecher im Fernsehen.
 - **The Pit: 2 gegen 2, Turniere, Ton** (Justin, 31.12.): drei Paarkämpfe mit Tin Lou an deiner Seite, Street Cup und Team Cup über drei Runden, dazu Menge, Glocke und Anzählen.
-
 - **Zaun, Zug, Schluss** (01.01., erste 20 Minuten, Abschnitte 11 bis 13): Mutter und Tochter am Sicherheitszaun, Voss am Funk, mehrere Wege zum Mädchen; der Zugkampf endet mit Gespräch, Last und zweimal Klopfen und einem Drohnenscan; Abschlussszene mit Titel, danach die freie Stadt. Die alten Zeilen zur Rückblende auf Mia und der Feuergefecht-Schritt am Zaun sind entfallen. Ungehört.
 - **Second Alarm, drei weitere Einsätze** (Justin, 31.12.): Explosion im HELIOS-Büro, gerissene Stromleitung an der Hochbahn, eingeklemmter Hund. Der gerettete Fahrer und der Mensch aus der Werkstatt geben bei Pixel & Pappe und RESTWERT 15 % Nachlass. Am Einsatzort hört man Feuer, Klopfen, Strom und Bellen.
 - **Gröbere Grand Avenue und Menschen auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel sind Kästen ohne Fasen, runde Dinge haben weniger Ecken, Körper der Bewohner sind gröber (Gesichter bleiben). Mittel und Hoch wie bisher.
