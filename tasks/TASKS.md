@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Webseiten-Fassung 15 gebaut (Justin; `claude/project-thread-wugkqe`; nur `web/pantheon`, aus main b618ab22): geprüft, Upload macht der Upload-Thread. Nicht nach main.
 
 01.01.: Hauptmenü kürzen (Justin; `claude/project-thread-2qvaw2`; Menüteil von `index.html`, `stil.css`, `quelle/menue.js`, kleine Stelle in `main.js`): fertig, auf vier Stufen angesehen. Vier Punkte plus Settings; Absturz beim Öffnen von Settings behoben.
 
