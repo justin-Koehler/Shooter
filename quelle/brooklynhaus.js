@@ -146,7 +146,7 @@ export function markise(f, x0, x1, y, farben, t = 1.75, h = 1.05, glatt = false)
     for (let k = 0; k <= K; k++) { G.push([0, 0.5, 1].map((q) => { const [py, pz] = p(k / K, q === 0.5 ? 1 : 0); return [a + q * b, py, pz]; })); D.push([G[k][0], G[k][2]].map(([gx, gy, gz]) => [gx, gy - 0.06, gz])); }   // the underside is flat across a stripe
     f.haut(G, (k, q) => (q === 1 ? c : F(farben[i % 2], 0.9)), S.tuch, 1); f.haut(D, () => u2, S.tuch, -1);
     const l = glatt ? 0.3 : 0.24 + r() * 0.14, Z = [[], []]; for (let q = 0; q <= 6; q++) { const v = q / 6, tief = 0.12 + (l - 0.12) * Math.sqrt(Math.max(0, 1 - Math.pow(v * 2 - 1, 2))); Z[0].push([a + v * b, p(1, 1 - Math.abs(v * 2 - 1))[0], t]); Z[1].push([a + v * b, y - h - tief, t + 0.03 * Math.sin(v * Math.PI) + 0.02]); }
-    f.haut(Z, (k) => (k ? c : F(farben[i % 2], 0.85)), S.tuch, -1); f.haut(Z, () => u2, S.tuch, 1);
+    f.haut(Z, (k) => (k ? c : F(farben[i % 2], 0.85)), S.tuch, -1); f.saum(Z[1].length); f.haut(Z, () => u2, S.tuch, 1); f.saum(Z[1].length);
   }
   for (const [x, s] of [[x0, -1], [x1, 1]]) for (let k = 0; k < K; k++) { const [a0, z0] = p(k / K, 0), [a1, z1] = p((k + 1) / K, 0); for (const o of [s, -s]) f.quad([x, y - h, z0], [x, y - h, z1], [x, a1, z1], [x, a0, z0], F(farben[0], 0.8), S.tuch, [o, 0, 0]); }
   for (const x of [x0 + 0.08, x1 - 0.08]) { f.stab([x, y - h - 0.05, 0], [x, y - h - 0.05, t], 0.05, F(EISEN), S.metall); f.k(x - 0.07, x + 0.07, y - h - 0.18, y - h + 0.08, 0, 0.07, F('#5f6f7c'), S.metall, 'h', 0.02); } f.stab([x0, y - h - 0.04, t - 0.02], [x1, y - h - 0.04, t - 0.02], 0.05, F('#5f6f7c'), S.metall); f.k(x0 - 0.05, x1 + 0.05, y - 0.06, y + 0.12, 0, 0.16, F(farben[0], 0.7), S.lack, 'h', 0.05);
