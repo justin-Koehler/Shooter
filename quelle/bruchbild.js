@@ -6,12 +6,16 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bauBruch } from './bruchformen.js';
 import { bauStoff } from './brooklynstoff.js';
+import { sortiere, abHoehe } from './brooklynferne.js';
 import { BORD, mitte } from './brooklynplan.js';
 import { ARTEN, BRUCH, FIZZY } from './bruch.js';
 import { GRENZEN, STOFFE, FLECK, Splitter, Flecken, Comicwort, wind } from './bruchstoffe.js';
 
 export { GRENZEN };
 const NAH = 35, DAUER = 11, SCHERBEN = 120;   // physics only this near; seconds a piece lies about
+// weak levels: from `ab` metres on a standing thing is drawn without its triangles thinner than DUENN (bevels, screws, thin trim)
+const GROB_AB = { niedrig: 16, kartoffel: 10 }, DUENN = 0.022;
+function grob(g) { const k = g.clone(), n = abHoehe(sortiere(k), DUENN) * 3; if (!n || n > g.index.count * 0.8) return null; k.setIndex(new THREE.BufferAttribute(k.index.array.slice(0, n), 1)); return k; }
 const _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _v = new THREE.Vector3(), _o = new THREE.Vector3(), Z = () => Math.random() - 0.5;
 const ZUSTAND = (art) => (ARTEN[art] && ARTEN[art].bilder ? 'haskt' : 'hst');
 const RISS = new THREE.Vector3(Math.cos(33 * Math.PI / 180) * Math.sin(172 * Math.PI / 180), Math.sin(33 * Math.PI / 180), Math.cos(33 * Math.PI / 180) * Math.cos(172 * Math.PI / 180));   // where the Fracture stands (goldriss.js)
@@ -152,6 +156,7 @@ export class Bruchbild {
     // every geometry once into its batch
     const geos = { fest: [], glas: [] };
     for (const F of [...this.formen.values()]) for (const k of ['fest', 'glas']) { for (const z of F.zustand) if (z[k]) geos[k].push(z[k]); if (F.dunkel && k === 'fest') geos.fest.push(F.dunkel); }
+    for (const F of this.formen.values()) for (const g of [...F.zustand.map((z) => z.fest), F.dunkel]) if (g) { const k = grob(g); if (k) geos.fest.push((g.userData.grob = k)); }
     for (const F of this.formen.values()) for (const t of F.teile) if (t.fliegt) geos[t.glas ? 'glas' : 'fest'].push(t.g);
     for (const t of Object.values(this.klein).flat()) geos.fest.push(t.g);
     const glas = new THREE.MeshStandardMaterial({ vertexColors: true, color: '#d4ecf2', roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }); glas.defines.COMIC_GLATT = 1;
@@ -164,7 +169,7 @@ export class Bruchbild {
     this.fest.userData.stehtFest = true; const schatten = this.fest.onBeforeShadow, zeige = (an) => { for (const s of this.lose) if (s.art === 'fest') this.fest.setVisibleAt(s.id, an); for (const z of this.zeitungen) this.fest.setVisibleAt(z.id, an && z.an); };
     this.fest.onBeforeShadow = (...x) => { zeige(false); schatten.apply(this.fest, x); }; this.fest.onAfterShadow = () => zeige(true);
     this.glas = batch(geos.glas, L.length + SCHERBEN, glas, 'bruch_glas'); this.glas.renderOrder = 2;
-    this.dinge = L.map((o) => { const F = this.formen.get(o.formNr), i = this.fest.addInstance(F.zustand[0].fest.nr), g = F.zustand.some((z) => z.glas) ? this.glas.addInstance((F.zustand[0].glas || F.zustand[2].glas).nr) : -1; _w.makeRotationY(o.a).setPosition(o.x, o.y, o.z); this.fest.setMatrixAt(i, _w); if (g >= 0) this.glas.setMatrixAt(g, _w); return { o, F, i, g, m: _w.clone(), ruck: 0 }; });
+    this.dinge = L.map((o) => { const F = this.formen.get(o.formNr), i = this.fest.addInstance(F.zustand[0].fest.nr), g = F.zustand.some((z) => z.glas) ? this.glas.addInstance((F.zustand[0].glas || F.zustand[2].glas).nr) : -1; _w.makeRotationY(o.a).setPosition(o.x, o.y, o.z); this.fest.setMatrixAt(i, _w); if (g >= 0) this.glas.setMatrixAt(g, _w); return { o, F, i, g, m: _w.clone(), ruck: 0, voll: F.zustand[0].fest, fern: false }; });
     // pools of pieces
     this.vorrat = { fest: [], glas: [] }; this.lose = [];
     for (const [k, m, n, g] of [['fest', this.fest, GRENZEN.hoch.stuecke, geos.fest[0]], ['glas', this.glas, SCHERBEN, geos.glas[0]]]) for (let i = 0; i < n; i++) { const id = m.addInstance(g.nr); m.setVisibleAt(id, false); this.vorrat[k].push({ id, m, art: k, p: new THREE.Vector3(), q: new THREE.Quaternion(), v: new THREE.Vector3(), w: new THREE.Vector3(), t: 0, dauer: 0, h: 0.1, boden: 0, ruht: false, k: null }); }
@@ -177,7 +182,8 @@ export class Bruchbild {
   }
   _kugel(K, an) { if (K.zeigt === an) return; K.zeigt = an; const q = K.q; this.kugelaus.setMatrixAt(q.i, an ? _m.makeScale(0, 0, 0) : _m.makeTranslation(q.x, q.y, q.z)); this.kugelaus.instanceMatrix.needsUpdate = true; this.kugelaus.visible = this.kugeln.some((k) => k.zeigt === false); if (q.licht !== undefined) this.d.lichtAn(q.licht, an); }
   _wehen(dt, c) {
-    const W = this.wind, H = c.held;
+    const W = this.wind, H = c.held, ab = GROB_AB[this.d.stufe?.()] || Infinity;
+    for (const D of this.dinge) { const fern = Math.hypot(D.o.x - H.x, D.o.z - H.z) > ab + (D.fern ? 0 : 2); if (fern !== D.fern) { D.fern = fern; this._gestalt(D); } }
     for (const K of this.kugeln) {
       if (K.platzt > 0 && (K.platzt -= dt) <= 0) { K.hin = true; const q = K.q; this.splitter.wirf('glas', q.x, q.y, q.z, 0.2, 0.2, 0.2, 0, { x: 0, y: 0.3, z: 0 }, 2, 0.6, this._boden(q.x, q.z)); c.funken(q.x, q.y, q.z, { x: 0, y: 1, z: 0 }, 26, [1, 0.8, 0.45], 7); this.flecken.setze(FLECK.glas, q.x, this._boden(q.x, q.z) + 0.015, q.z, 0.8, [1, 1, 1], 0.9, 0, 0, -1, Infinity); if (c.klirr) c.klirr(q.x, q.z); }
       if (K.flacker > 0) { K.flacker -= dt; this._kugel(K, K.flacker > 0 ? !K.hin && Math.sin(K.flacker * 47) + Math.sin(K.flacker * 83) > 0 : K.an && !K.hin); }
@@ -245,8 +251,9 @@ export class Bruchbild {
     });
   }
 
+  _gestalt(D) { this.fest.setGeometryIdAt(D.i, ((D.fern && D.voll.userData.grob) || D.voll).nr); }
   _stelle(D, st) {   // state picture of one thing
-    const z = D.F.zustand[st]; this.fest.setGeometryIdAt(D.i, st === 0 && D.dunkel && D.F.dunkel ? D.F.dunkel.nr : z.fest.nr);
+    const z = D.F.zustand[st]; D.voll = st === 0 && D.dunkel && D.F.dunkel ? D.F.dunkel : z.fest; this._gestalt(D);
     if (D.g >= 0) { this.glas.setVisibleAt(D.g, !!z.glas); if (z.glas) this.glas.setGeometryIdAt(D.g, z.glas.nr); }
   }
   _hol(art) {   // pool empty or level limit reached: the oldest piece gives way (never a fallen lamp or something to pick up)
