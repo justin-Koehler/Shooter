@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Ori sieht aus wie Funke gebaut: neuer gemalter Kopf mit Mimik, Papiermantel mit wenigen großen Falten, ruhigere Papierfarben, engerer Stand im Menü. Fähigkeiten unverändert.
+
 - **Chalk: Jacke, Hose, Haltung** (Justin, 31.12.): runde Bomberjacke in Petrol mit zwei verschiedenen Ärmeln, gerade dunkle Hose, kein Gelb mehr, wenige Kreidespuren, der unvollendete Kreis als Zeichen; im Stand Gewicht auf einem Bein. Ärmel in der Ich-Sicht passend.
 - **Chalk: Gesicht überarbeitet** (Justin, 31.12.): kleinere Augen mit schwererem Lid, ungleiche Brauen, Nase mit kleinem Höcker, ein Mundwinkel leicht gehoben, Sommersprossen und Pigmentspuren statt drei gleicher Streifen; Türkis nur noch in einer Haarpartie, Kopfhörer petrol statt gelb.
 - **Neue Wohnungsnamen** (Justin überlässt uns die Wahl, 01.01.): das Loft heißt The Canvas (9.500 ₵), das Penthouse Meridian Heights (85.000 ₵). Wer sie besitzt, behält sie.

@@ -64,6 +64,7 @@ Die Schritte 1 und 2 passen überall. Rig und Shader sind nur an Funke erprobt; 
 | Figur | Heutiger Aufbau | Vorschlag |
 |---|---|---|
 | Bürger der Straße | wie die Story-Personen, sechs Körper `buerger_a` … `f` | `person_buerger.py` (ein Gerüst, sechs Gesichter), leichtere Fassung in `person_spielkopf.py`; der alte Kopf bleibt als Fernstufe |
+| Ori (gebaut 01.01.) | Ein Netz mit Knochengewichten, dazu `fern` | Gemalter Kopf aus `ori_stil.py`, `ori_neukopf.py` setzt ihn in `held_ori.py` ein; `COMIC_GEMALT` über `GEMALT` in `quelle/modelle.js` |
 | Ori, Chalk | Ein Netz mit Knochengewichten, dazu die einfachere Fassung `fern` | Schritt 4 von `funke_spielkopf.py` nicht verwenden. Kopf im eigenen Bauskript (`ori_kopf.py`, `chalk_kopf.py`) ersetzen, ganz an den Knochen `kopf` binden, am Hals weich zu `hals` übergehen, Augen an `auge_l` und `auge_r`. `fern` mit erneuern und `COMIC_GEMALT` auch auf dem Weg für Figuren mit Knochen setzen |
 | Story-Personen (Levin, Nora, Frau Aydin, Mara, Ben, Oskar, Ruiz) | Starre Körper aus `leute.glb` und `feuerwehr.glb` mit eigenem Knoten `kopf` | `person_spielkopf.py` baut `modelle/koepfe.glb`, `quelle/koepfe.js` tauscht den Kopf. Lädt mit `helden.paket`, nicht mit dem ersten Download. Bei Ruiz steht der Mund dabei still |
 

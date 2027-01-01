@@ -6,6 +6,8 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+01.01.: Ori nach Funkes Maßstab (Justin; `claude/project-thread-klfvff`; `werkzeuge/blender/held_ori.py`, `ori_*.py`, `modelle/ori.glb`, `quelle/orifigur.js`, `modelle.js`): fertig. **Justin prüft von Hand.** Offen: Hand in der Ich-Sicht an den neuen Hautton, Lücke an der Hüfte, Loch an der Schulter auf Kartoffel, Auswahlbild neu ansehen.
+
 31.12.: Chalk, Jacke, Hose und Haltung nach Justins Figurentext (Justin; `claude/project-thread-cxnxr4`; `werkzeuge/blender/chalk_kleid.py`, `chalk_malen.py`, `chalk_ego.py`, `quelle/chalkfigur.js`, `modelle/chalk.glb`): fertig, von Justin freigegeben (1.1.). Offen: Größe 165 cm, Kreide in der Hand im Stand, Kartenbilder der Heldenauswahl zeigen noch die alte Figur.
 
 31.12.: Chalk, Gesicht nach Funkes Maßstab (Justin; `claude/project-thread-y1wsth`; `werkzeuge/blender/chalk_frau_kopf.py`, `chalk_frau_spiel.py`, `modelle/chalk.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Jacke, Hose, Farben am Körper, Haltung.
