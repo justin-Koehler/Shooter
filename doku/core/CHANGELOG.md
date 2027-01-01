@@ -4,9 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
-<<<<<<< HEAD
 - **Raubzug „Dead Freight“** (Justin, 31.12.): Güterzug auf der Hochbahn; bei Station 9 aufspringen, sich Wagen für Wagen nach vorn kämpfen, Tresorkiste öffnen, am Bremsrad anhalten, fliehen. Bis 3.500 ₵. Bei Moth, nach Heavy Metal.
-=======
+- **Hintergründe der Heldenauswahl** (Justin, 31.12.): Chalk steht vor ihrer gemalten Wand, bei Funke steigen Funken auf, bei Ori ziehen Papierkraniche vorbei. Die drei Auswahltafeln sind mit den heutigen Figuren neu aufgenommen.
 - **HELIOS, Rest von Abschnitt 10** (01.01.): die Bildschirme an zwei Häusern gehen wieder an, ein Roboter räumt drei Betonbrocken von der Straße, und den Verletzten trägt Jonas mit einem Roboter auf der Trage ins Zelt.
 - **Gehwege** (Grafik-Umbau Phase 4, 1.1.): abgeplatzte Plattenkanten, eingelassene Schachtdeckel, neu gegossene Platten und mit Asphalt geflickte Gräben, Staub, Laub und etwas Moos an den Hausfüßen.
 - **Lebendigere Fahndungsdrohnen** (Justin, 31.12.): dasselbe kleine Fliegenhirn-Netz wie bei den Vögeln lenkt ihren Flug. Sie wechseln die Kreisrichtung, weichen einander aus, zucken bei einem knappen Schuss zur Seite und legen sich in die Kurve. Anzahl, Schaden und Fahndungsregeln sind unverändert.
@@ -94,7 +93,6 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 - **Chalks Gesicht und Hinterkopf** (Justin, 31.12.): mehr Tiefe im Profil (Nase, Mund, Kinn vor, Wangen zurück), gerades geschlossenes Lächeln, Nacken aufgefüllt und Locken bis in den Nacken.
 - **AEGIS-Trupps auf Streife** (Justin, 31.12.): die Figuren liefen ohne Beinbewegung und schwebten; jetzt laufen sie. Fünf Trupps sind in der besetzten Stadt unterwegs (Revier, Kreuzung Fulton/Water, unter der Hochbahn, Station Street, Myrtle Avenue) und lassen den Spieler in Ruhe, bis er etwas anstellt. `quelle/streifen.js`
 - **Missionszeichen und Rennabschluss** (Justin, 31.12.): Story, Rennen und Rettung haben eigene Zeichen mit Wort und Lichtsäule, nah dran stehen Name und Taste daran. Im Ziel kommt eine Tafel mit Zeit, Bestzeit und Medaille.
->>>>>>> origin/main
 - **The Pit** (Justin, 31.12.): bei Bishop in eine Kampfarena unter der Erde; sechs Titelkämpfe mit 80 bis 3.000 ₵ und Überlebenswellen.
 - **Fundstücke bei RESTWERT** (Justin, 31.12.): Beute reparieren (Werkbank im Laden oder daheim), bis zu vier Stücke daheim auf den Tisch stellen, jede Woche drei andere Fundstücke auf der Theke.
 - **Leichtere Häuser auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel verlieren Häuser dünne Teile (Fensterleisten, Simse, Stäbe) früher mit dem Abstand; Träger und Brücken bleiben, Mittel und Hoch wie bisher.
