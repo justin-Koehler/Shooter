@@ -63,6 +63,8 @@ Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem 
 
 **Myrtle Apartment** (zweite Immobilie): Dachgeschoss auf dem Backsteinhaus an der Myrtle Avenue mit Schlafzimmer, offener Küche und echten Fenstern zur Straße. Unten an der Tür besichtigen oder kaufen. Die Feuerleiter ist begehbar: vom Gehweg bis unter die Fenster, von den Balkonenden auf die Dächer; von innen durch das große Fenster hinaus. Sonst wie The Basement, nachts spiegeln sich die Leuchtreklamen an der Decke. Code: `quelle/myrtle_bild.js`, `quelle/daheimspiel.js`.
 
+**Engine House 09** (dritte Immobilie, 17.500 ₵): eigenes, stillgelegtes Spritzenhaus an der Station Street, nicht die Feuerwache 9. Halle mit zwei Stellplätzen hinter roten Toren, alten Spinden, Einsatzkarte, Werkbank und Gemeinschaftsküche; Treppe in den Schlafraum, weiter aufs Dach, Rutschstange zurück in die Halle. Besichtigen, kaufen und bewohnen wie die anderen. Die Tore bleiben zu, es gibt noch keine fahrbaren Fahrzeuge. Code: `quelle/stadt_enginehouse.js` (Bild), `quelle/wohnung.js` (Daten, Kollision), `quelle/daheimspiel.js`.
+
 **Lesart:** Der Plan nennt für Loft und Penthouse Iron District und Downtown. Beide liegen außerhalb der heutigen Karte, die nicht wachsen soll, deshalb die Häuser oben. Offen: Kleiderschrank, Heldenwechsel in der Wohnung, Tageszeit, Fernseher, Vitrinen, frei stellbare Möbel.
 
 ## Gegner
