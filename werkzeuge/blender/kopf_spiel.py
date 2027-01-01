@@ -49,11 +49,11 @@ def inseln(alt, F):
     _, t = cs.connected_components(sp.coo_matrix((np.ones(E.size), (E.ravel(), np.roll(E, -1, 1).ravel())), (n, n))); return t[E[:, 0]]
 
 
-def haut(d, T, huelle, decke, unten=-19., hoch=2.2):
+def haut(d, T, huelle, decke, unten=-19., hoch=2.2, schulter=9.5):
     """Leichtes Hautnetz. huelle = Namen der Schalen in T (Bart, Brauen), auf die angehoben wird; decke = Namen der Strähnenteile, unter denen die Kopfhaut wegfällt."""
     V, F, alt = d['V'].astype(float), d['F'], d['alt']; D = T['haut']; N = normalen(D['V'], dreiecke(D['F']))[:len(V)]; assert np.abs(D['V'][:len(V)] - V).max() < .3
     V = D['V'][:len(V)].astype(float); t = inseln(alt, F); gr = np.bincount(t, minlength=3); rest = np.argsort(-gr)[:3]; gesicht = t == rest[0]
-    hals = np.isin(t, [q for q in np.unique(t) if V[F[t == q]][:, :, 1].max() > 15]); F = F[(gesicht | hals) & (V[F][:, :, 2].max(1) > unten) & ~((V[F][:, :, 2] < -11.5) & (np.hypot(V[F][:, :, 0], V[F][:, :, 1] - 5) > 9.5)).any(1)]   # Schultern steckt die Jacke weg
+    hals = np.isin(t, [q for q in np.unique(t) if V[F[t == q]][:, :, 1].max() > 15]); F = F[(gesicht | hals) & (V[F][:, :, 2].max(1) > unten) & ~((V[F][:, :, 2] < -11.5) & (np.hypot(V[F][:, :, 0], V[F][:, :, 1] - 5) > schulter)).any(1)]   # Schultern steckt die Jacke weg
     bh = baum(D['V'], D['F']); ns = norm(N); frei = strahl(bh, V + ns * .03, ns, 4)[0] > 3.9
     SV, SF = zusammen([T[n] for n in huelle]); w = strahl(baum(SV, SF), V + ns * hoch, -ns, hoch + .1)[0]; h = np.where(np.isfinite(w) & frei, np.maximum(hoch - w, 0), 0)
     nah = cKDTree(SV).query(V + ns * h[:, None])[0] < .3; h = np.where(nah, h, 0)
@@ -232,7 +232,7 @@ def nach_aussen(V, T, von):
 
 
 # ---------------------------------------------------------------- Alles zusammen
-def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19.,
+def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19., schulter=9.5,
          schalen=('kurz', 'brauen'), straehnen_=(('schopf', 48, 44, 11, 8),), decke=('schopf',), spalten=2, mimik=None, ferne=None):
     """d = kopf.npz, T = Teile aus farbe.npz, augen = {'l': Teile aus kopf_malen.auge(mit_iris=False), 'r': ...}. ohne = [(Ort, Halbmaße)]: dort fallen Reste der Schalen weg. nase = (Ort, Halbmaß) eines Nasenlochs: dort wird Verdecktes dunkel und bleibt frei von Bart.
     schalen = Teile, auf die die Haut angehoben wird. straehnen_ = [(Teil, Ringe, Seiten fein, Ringe, Seiten im Spiel, mehr)], mehr = {'platz': Höhe im Blatt, 'fern': (Ringe, Seiten)}. decke = Teile, unter denen die Kopfhaut wegfällt.
@@ -241,7 +241,7 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
     bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in schalen if n in T]; formen = tuple(formen) + tuple(mimik or ()); T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
     drin = lambda P: np.any([(np.abs((np.abs(P) * S[0] + P * S[1] - A(*o)) / A(*b)) < 1).all(1) for o, b in ohne] + [np.zeros(len(P), bool)], 0)
     for n in schalen: T[n] = T[n] | dict(F=T[n]['F'][~drin(T[n]['V'][T[n]['F']].mean(1))])
-    q = haut(d, T, schalen, list(decke), unten); V0, F = q['V'], q['F']; mitten = {'l': d['auge'] * 1., 'r': d['auge'] * [-1, 1, 1]}
+    q = haut(d, T, schalen, list(decke), unten, schulter=schulter); V0, F = q['V'], q['F']; mitten = {'l': d['auge'] * 1., 'r': d['auge'] * [-1, 1, 1]}
     ohr = np.exp(-(((np.abs(V0) * [1, 0, 0] + V0 * [0, 1, 1] - A(8, 7.7, -1.6)) / A(2, 3, 3.5)) ** 2).sum(1) ** 2); U = abwickeln(q, np.maximum(stufe(4, 0, V0[:, 1]) * stufe(-13, -10, V0[:, 2]), ohr)) * .985 + .006; U[..., 1] = 1 - U[..., 1]
     # Ecken mit eigener Texturlage trennen
     key, inv = np.unique(np.c_[F.reshape(-1, 1), np.round(U.reshape(-1, 2), 6)], axis=0, return_inverse=True); nr, uv, E = key[:, 0].astype(int), key[:, 1:], inv.reshape(-1, 4)
