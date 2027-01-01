@@ -16,7 +16,7 @@ const [aus, nur = ''] = process.argv.slice(2), will = (n) => !nur || nur.split('
 const FIGUREN = {
   funke_tafel: { id: 'funke', dreh: 0.38, hoch: 0.75, blick: 1.16, weit: 2.5, fov: 40, pose: { rumpf: [0.02, 0.1, -0.04], kopf: [0.02, -0.28, 0.05], arm_l: [0.05, 0, 0.05] } },
   ballast_tafel: { id: 'ballast', dreh: 0.12, hoch: 0.8, blick: 1.3, weit: 3.1, fov: 42, geste: ['auftritt', 3.1] },
-  ori_tafel: { id: 'ori', dreh: -0.05, hoch: 0.95, blick: 1.45, weit: 2.95, fov: 40, leben: { menue: true } },
+  ori_tafel: { id: 'ori', dreh: -0.05, hoch: 0.95, blick: 1.45, weit: 2.95, fov: 40, leben: { menue: true }, pose: { kopf: [0.16, 0, 0] }, haut: [1.6, 1.12, 0.92] },
   chalk_tafel: { id: 'chalk', leben: { feuer: true }, dreh: 0.3, hoch: 0.72, blick: 1.08, weit: 2.5, fov: 40 },
   funke_ruecken: { id: 'funke', dreh: 2.75, hoch: 0.4, blick: 1.15, weit: 3.1, fov: 40, pose: { kopf: [-0.26, 0.3, 0], rumpf: [-0.04, 0.1, 0] } },
   ballast_ruecken: { id: 'ballast', dreh: -2.7, hoch: 0.4, blick: 1.3, weit: 3.6, fov: 42, pose: { kopf: [-0.3, -0.2, 0] } },
@@ -58,13 +58,14 @@ const figuren = async (liste) => { if (!liste.length) return; const s = await se
       const p = window.__spiel, B = p.buehne, r = p.bild.r, S = p.bild.scene; let F;
       if (o.gegner) F = p.gegnerfigur(o.gegner); else { await B.held(o.id); F = B.figur; if (F.leben) { F.leben.geste = null; F.leben.pause = 99; F.leben.t = 0; F.leben.schritt(0.001, {}); for (let i = 0; o.z && i < 20; i++) F.leben.schritt(0.02, o.z); for (let i = 0; o.leben && i < 90; i++) { F.updateMatrixWorld(true); F.leben.schritt(0.04, o.leben); } if (o.geste) { F.leben.spiele(o.geste[0]); for (let t = 0; t < o.geste[1]; t += 0.05) F.leben.schritt(0.05, { menue: true }); } } else for (const j in F.teil) { F.teil[j].position.copy(F.teil[j].userData.p0); F.teil[j].quaternion.copy(F.teil[j].userData.q0); } if (o.gesicht) B.gesicht.zeige(o.gesicht, 0.5, 9); }
       for (const [j, w] of Object.entries(o.pose || {})) if (F.teil[j]) { const e = F.rotation.clone().set(...w), q = F.quaternion.clone().setFromEuler(e); F.teil[j].quaternion.multiply(q); }
+      const ton = []; if (o.haut) F.traverse((x) => { if (x.isMesh && /^kopf(nah|fern)/.test(x.name + ' ' + x.parent.name)) for (const m of [x.material].flat()) if (!ton.some(([n]) => n === m)) { ton.push([m, m.color.clone()]); m.color.setRGB(...m.color.toArray().map((v, i) => v * o.haut[i])); } });   // painted skin is darker in this light
       let axt = null; if (o.axt && p.axtfigur) { axt = p.axtfigur(); if (F.teil.waffe) F.teil.waffe.visible = false; F.teil[o.axt.an].add(axt); axt.position.set(...o.axt.p); axt.rotation.set(...o.axt.r); }
       const eltern = F.parent, alt = new Map(); for (const x of S.children) if (!x.isLight) { alt.set(x, x.visible); x.visible = false; } S.add(F); F.visible = true;
       const Y = 60; F.position.set(0, Y, 0); F.rotation.set((o.kipp || [0])[0], o.dreh + Math.PI + 331 * Math.PI / 180, (o.kipp || [0, 0])[1], 'YXZ'); F.updateMatrixWorld(true);
       const c = p.bild.kamera.clone(), g = 331 * Math.PI / 180; c.fov = o.fov; c.aspect = 0.8; c.near = 0.05; c.position.set(-Math.sin(g) * o.weit, Y + o.hoch, -Math.cos(g) * o.weit); c.lookAt(0, Y + o.blick, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
       const nebel = S.fog, hg = S.background; S.fog = null; S.background = null; const be = r.toneMappingExposure; r.toneMappingExposure = be * (o.id === 'ballast' ? 0.95 : o.id === 'button' ? 0.8 : o.gegner ? 0.3 : o.id === 'patch' ? 0.3 : 0.29); r.setPixelRatio(1); r.setSize(960, 1200, false); const A = [];
       for (const f of [0x000000, 0xffffff]) { r.setClearColor(f, 1); r.setRenderTarget(null); r.autoClear = true; r.render(S, c); A.push(r.domElement.toDataURL('image/png')); }
-      S.fog = nebel; S.background = hg; r.toneMappingExposure = be; for (const [x, v] of alt) x.visible = v; S.remove(F); if (axt) { axt.removeFromParent(); F.teil.waffe.visible = true; } if (eltern) eltern.add(F); return A; }, o);
+      S.fog = nebel; S.background = hg; r.toneMappingExposure = be; for (const [x, v] of alt) x.visible = v; S.remove(F); if (axt) { axt.removeFromParent(); F.teil.waffe.visible = true; } for (const [m, c] of ton) m.color.copy(c); if (eltern) eltern.add(F); return A; }, o);
     B.forEach((u, i) => fs.writeFileSync(`${aus}/f_${n}_${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); console.log('figur', n); } };
 await Promise.all([orte(O), figuren(F)]);
 await b.close(); srv.close();
