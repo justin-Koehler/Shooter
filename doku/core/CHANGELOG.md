@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Café und Bodega innen** (Justin, 31.12.: alle Innenräume in Kiosk-Qualität): Brick & Bean hat Theke mit Espressomaschine und Kuchenvitrine, Rösttrommel, Bohnensäcke, Tauschregal und Bistrotische; die Bodega Feinkosttheke mit Katze, volle Regale, leuchtende Kühlschränke, Kaffee-Ecke, Brot und Obst. Beide mit eigenem Raumlicht. Auf den schwachen Stufen stehen statt der Waren farbige Blöcke.
 - **Feinschliff** (Grafik-Umbau Phase 8, 1.1.): der alte Baum im Hof B1 hat eine Krone aus Blättern statt aus Kugeln, die Raben sind rund statt klotzig, das fliegende Laub hat Blattform, und an einigen Ecken wehen Zeitungen mit. Stand und Offenes: [grafik-phase8](../../reports/qa/grafik-phase8.md).
 - **Unfall in First Response ausgebaut** (Justin, 1.1.): Schlauch vom Hydranten auf den Motorbrand (ohne Wasser flammt er wieder auf), Sand auf den brennenden Treibstoff (Wasser hilft dort nicht), die verrutschte Ladung von der Fahrertür räumen. Dann erst die Axt.
 - Ori sieht aus wie Funke gebaut: neuer gemalter Kopf mit Mimik, Papiermantel mit wenigen großen Falten, ruhigere Papierfarben, engerer Stand im Menü. Fähigkeiten unverändert.

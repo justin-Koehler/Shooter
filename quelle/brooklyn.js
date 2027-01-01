@@ -98,10 +98,11 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   baueHochbahn(zelle); const tafeln = []; baueRest(zelle, schilder, glas, bilder, tafeln); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
   const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
-  const nah = [], nahe = (weit) => { const f = new Form(); nah.push([f, weit]); return f; };   // goods of a walkable room: own mesh, only drawn near it
-  { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff, gruen, nahe }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); baueOben(ort); baueUnten(ort); baueHof(ort); baueArena(ort); }
+  const nah = [], nahe = (weit, nur) => { const f = new Form(); nah.push([f, weit, nur]); return f; }, feinTafeln = [];   // goods of a walkable room: own mesh, only drawn near it
+  { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff, gruen, nahe, wandTafeln: tafeln, feinTafeln }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); baueOben(ort); baueUnten(ort); baueHof(ort); baueArena(ort); }
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, 0, true)); }
-  for (const [f, weit] of nah) { const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_nah'; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, weit)); }
+  for (const [f, weit, nur] of nah) { const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_nah'; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, weit, false, nur)); }
+  { const me = tafelNetz(feinTafeln); me.geometry.computeBoundingBox(); welt.add(ferne.nimm(me, 30, false, 'fein')); }   // the labels of the goods in the two rooms
   const stadt = KARTE.gross ? new Stadt(welt, { stoff, schilder, baeume: [2, 3].map((i) => ({ nah: baum(i), fern: baum(i, true) })), laub: ls }) : null; ferne.stadt = stadt;
   // everything parked: the block's own cars (the limousine on the left is cut open by an anomaly and stays there), then those of the big city
   const park = ferne.park = new Parkplatz(welt, [...AUTOS_B.filter(([t]) => SEDAN[t]).map(([t, x, z, a]) => ({ typ: { taxi: z > 30 ? 'taxi_offen' : 'taxi', limo: 'limousine', polizei: 'polizei_offen', gelaende: 'kombi' }[t], x, z, a, farbe: t === 'limo' ? '#a8352b' : SEDAN[t] })),
