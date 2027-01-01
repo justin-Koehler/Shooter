@@ -222,8 +222,8 @@ def nach_aussen(V, T, von):
 
 
 # ---------------------------------------------------------------- Alles zusammen
-def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), gr=2048, gr_haar=1024, unten=-19.):
-    """d = kopf.npz, T = Teile aus farbe.npz, augen = {'l': Teile aus kopf_malen.auge(mit_iris=False), 'r': ...}. ohne = [(Ort, Halbmaße)]: dort fallen Reste der Schalen weg.
+def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), ohne=(), nase=None, gr=2048, gr_haar=1024, unten=-19.):
+    """d = kopf.npz, T = Teile aus farbe.npz, augen = {'l': Teile aus kopf_malen.auge(mit_iris=False), 'r': ...}. ohne = [(Ort, Halbmaße)]: dort fallen Reste der Schalen weg. nase = (Ort, Halbmaß) eines Nasenlochs: dort wird Verdecktes dunkel und bleibt frei von Bart.
     Liefert {'haut', 'auge', 'haar'}: je V, N, uv, T, ao (Umgebungslicht), formen {name: (dV, dN)}; dazu 'blatt', 'blatt_haar'."""
     bpy.ops.wm.read_factory_settings(use_empty=True); r = float(d['augr']) * 1.02; schalen = [n for n in ('kurz', 'brauen') if n in T]; T = dict(T); S = A(1, 0, 0), A(0, 1, 1)
     drin = lambda P: np.any([(np.abs((np.abs(P) * S[0] + P * S[1] - A(*o)) / A(*b)) < 1).all(1) for o, b in ohne] + [np.zeros(len(P), bool)], 0)
@@ -234,10 +234,12 @@ def kopf(d, T, augen, formen=('zu_l', 'zu_r', 'bogen_l', 'bogen_r', 'glatt'), oh
     key, inv = np.unique(np.c_[F.reshape(-1, 1), np.round(U.reshape(-1, 2), 6)], axis=0, return_inverse=True); nr, uv, E = key[:, 0].astype(int), key[:, 1:], inv.reshape(-1, 4)
     Vh = V0 + q['N'] * q['h'][:, None]; kurz = np.linalg.norm(Vh[F[:, 0]] - Vh[F[:, 2]], axis=1) <= np.linalg.norm(Vh[F[:, 1]] - Vh[F[:, 3]], axis=1); T4 = np.r_[np.where(kurz[:, None], E[:, [0, 1, 2]], E[:, [0, 1, 3]]), np.where(kurz[:, None], E[:, [0, 2, 3]], E[:, [1, 2, 3]])]
     hb = stufe(0, .1, q['h'])[:, None]; eigen = lambda P: normalen(P, nr[T4]); glatt0 = eigen(V0); Nh = norm(eigen(Vh) * hb + q['N'] * (1 - hb))
+    loch = np.zeros(len(V0))
+    if nase is not None: i = np.where(np.linalg.norm(np.abs(V0) * S[0] + V0 * S[1] - A(*nase[0]), axis=1) < nase[1])[0]; loch[i] = 1 - stufe(.45, .7, verdeckt(V0[i], q['N'][i], [dict(V=T['haut']['V'], F=T['haut']['F'])], n=120))
     # ---- Haut backen
-    B = Blatt(gr); O, wer, w = rastern(uv, T4, gr); e = nr[T4[wer]]; P = np.einsum('ij,ijk->ik', w, Vh[e]); n = norm(np.einsum('ij,ijk->ik', w, Nh[e])); ur = norm(np.einsum('ij,ijk->ik', w, q['N'][e])); h = (w * q['h'][e]).sum(1)
-    C, ra, N = naechste(T['haut'], P, n); SV = np.concatenate([T[s]['V'] for s in schalen]).astype(float); hm = (h > RAND) | (cKDTree(SV).query(P, distance_upper_bound=.12, workers=-1)[0] < .12) & (np.linalg.norm(np.abs(P) * [1, 0, 0] + P * [0, 1, 1] - mitten['l'], axis=1) > r + .55) & ~drin(P)
-    j = np.where(hm)[0]; c_, r_, n_, ok = abtasten([T['haut']] + [T[s] for s in schalen], P[j], ur[j], vor=(q['soll'][e].max(1) - h)[j] + .22, tief=1.6); j = j[ok]; C[j], ra[j], N[j] = c_[ok], r_[ok], n_[ok]
+    B = Blatt(gr); O, wer, w = rastern(uv, T4, gr); e = nr[T4[wer]]; P = np.einsum('ij,ijk->ik', w, Vh[e]); n = norm(np.einsum('ij,ijk->ik', w, Nh[e])); ur = norm(np.einsum('ij,ijk->ik', w, q['N'][e])); h = (w * q['h'][e]).sum(1); lo = (w * loch[e]).sum(1)
+    C, ra, N = naechste(T['haut'], P, n); SV = np.concatenate([T[s]['V'] for s in schalen]).astype(float); hm = (h > RAND) | (cKDTree(SV).query(P, distance_upper_bound=.12, workers=-1)[0] < .12) & (np.linalg.norm(np.abs(P) * [1, 0, 0] + P * [0, 1, 1] - mitten['l'], axis=1) > r + .55) & ~drin(P); hm &= lo < .15
+    j = np.where(hm)[0]; c_, r_, n_, ok = abtasten([T['haut']] + [T[s] for s in schalen], P[j], ur[j], vor=(q['soll'][e].max(1) - h)[j] + .22, tief=1.6); j = j[ok]; C[j], ra[j], N[j] = c_[ok], r_[ok], n_[ok]; C *= 1 - lo[:, None] * A(.72, .84, .86); ra = np.maximum(ra, lo * .9)
     B.male(O, C, ra, relief(Vh[nr], uv, T4, wer, n, N)); print('Haut', len(T4), 'Dreiecke,', len(O), 'Bildpunkte')
     def platz(b, rand=10):                                                   # freie Ecke im Blatt
         zu = np.pad(B.da.astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0))); c = b + 2 * rand; s = zu[c:, c:] - zu[:-c, c:] - zu[c:, :-c] + zu[:-c, :-c]; y, x = np.argwhere(s == 0)[0]; return x + rand, y + rand

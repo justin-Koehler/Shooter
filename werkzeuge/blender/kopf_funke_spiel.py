@@ -12,12 +12,13 @@ from kopf_funke_farbe import AUGE
 
 GLB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modelle', 'helden.glb')
 LAGE = dict(mitte=(-.0062, .152, .090), gier=4.7, nick=4., roll=5., s=.0102)        # Augenmitte am Knoten "kopf" (m), Drehung (Grad), Meter je cm
-OHNE = [((0, -3, -8.1), (1.1, 3, .34)), ((1.1, -3, -4.1), (1.2, 2, .5))]         # Flusen unter der Lippe und im Nasenloch
+OHNE = [((0, -1.75, -8.3), (1.1, 1.03, .42)), ((1.1, -3, -4.2), (1.2, 2, .58))]         # Flusen unter der Lippe und im Nasenloch
+NASE = (1., -3.2, -4.25), .7
 
 if __name__ == '__main__':
     t0 = time.time(); ordner = sys.argv[1]; d = dict(np.load(ordner + '/kopf.npz')); E = np.load(ordner + '/farbe.npz'); T = {}
     for a in E.files: n, b = a.rsplit('_', 1); T.setdefault(n, {})[b] = E[a]
-    r = float(d['augr']) * 1.02; K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, ohne=OHNE)
+    r = float(d['augr']) * 1.02; K = kopf(d, T, {n: auge(d['VS'], d['FS'], d['auge'] * [s, 1, 1], r, AUGE, mit_iris=False)[0] for s, n in ((1, 'l'), (-1, 'r'))}, ohne=OHNE, nase=NASE)
     g = Glb(GLB); s = LAGE['s']; blatt = lambda n, B: [g.bild(n + e, b) for e, b in zip(('', '_n', '_r'), B.bilder())]; hb, sb = blatt('funke_gesicht', K['blatt']), blatt('funke_schopf', K['blatt_haar'])
     offen, schopf = g.knoten('offen'), g.knoten('schopf'); ho = g.stoff('haut_fffffa', hb)
     g.j['meshes'] += [{'name': 'offen', 'primitives': [g.netz('haut', K['haut'], ho, s)]}, {'name': 'augapfel', 'primitives': [g.netz('auge', K['auge'], g.stoff('auge_fffffa', hb), s)]}, {'name': 'schopf', 'primitives': [g.netz('haar', K['haar'], g.stoff('haar_fffffa', sb), s)]}]; m = len(g.j['meshes'])
