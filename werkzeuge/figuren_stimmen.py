@@ -67,6 +67,8 @@ ROLLEN = {
     'holm':     ('A suspicious city councillor, a woman in her fifties, American. Crisp, condescending, polite.', NAH),
     'teo':      ('A young American waiter, male, about twenty. Quiet, nervous, grateful, light voice.', NAH),
     'vale':     ('A charming but dangerous corporate director, a man in his fifties, American. Rich, loud after-dinner voice.', NAH),
+    'arbeiter1': ('A New York road worker, a man in his fifties. Gruff, flat, fed up, working class Brooklyn accent.', NAH),
+    'arbeiter2': ('A young Black American road worker, a man in his twenties. Easy going, dry, mid voice.', NAH),
     'helios':   ('A polished American spokesman in a television commercial, a man in his forties. Warm, smooth, optimistic, measured.', FUNK),
 }
 # speakers without a voice of their own: the radio in Fire Station 9 is METRO 9, so the anchor reads it

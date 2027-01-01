@@ -7,14 +7,13 @@ import { polizistNetz } from './leute.js';
 import { Wagenpark, ladeFahrzeuge, fahrzeugStoff, neige } from './fahrzeuge.js';
 import { stoff, kiste } from './offenbild.js';
 import { klemm } from './mathe.js';
+import { HALLO } from './rettung.js';
 
 const G = 'dauer', BEHANDLUNG = [23, 30];
 export const ORTE = {
   wagen: [2.4, 10], lieferwagen: [0.9, 4.3], fahrer: [12.5, 17.4], polizei: [7.6, 0.4], ruiz: [8.2, 6.6],
   filmt: [14.4, 7.4], haelt: [14.3, 15.6], schaut: [15.4, 17], schuh: [5.3, 8.1],
 };
-// subtitles only until the voices are made (Paket I: add HALLO to ZEILEN in rettung.js)
-export const HALLO = [['daniel', 'Hello? Can you hear me?'], ['funke', "Yeah. I'm here. Stay with me."]];
 const HOERT = 7;   // metres from the driver door: from here Daniel calls out
 
 const abstand = (p, o) => Math.hypot(p.x - o[0], p.z - o[1]);
