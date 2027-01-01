@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { GEMALT, setzeKopf, statur } from './koepfe.js';
 import { FIGUREN, BREITE, ZEILE, TEILE, male, feld } from './kleidmalerei.js';
+import { fernAllein, vergroebere } from './fernfigur.js';
+import { Form } from './brooklynform.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
@@ -96,7 +98,7 @@ export function malton(knoten, x, y, z, ny, leder = false) {
 // all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe, or with menge the instance colour
 const _c = new THREE.Color(), LAGER = new Map();
 function verschmelze(teile, farbe, menge, knoten, name) {
-  const liste = teile.map(({ art, geo }) => {
+  const liste = teile.map(({ art, geo, kopf }) => {
     const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
     g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
     let col = geo.attributes.color;
@@ -122,13 +124,19 @@ function verschmelze(teile, farbe, menge, knoten, name) {
     for (let i = 0; i < n; i++) { st[i * 2] = rau; st[i * 2 + 1] = met; }
     g.setAttribute('stoff', new THREE.BufferAttribute(st, 2));
     if (_bemalt) { const [mal, wo] = malLage(g, STOFFE.test(art) ? name : null, knoten); g.setAttribute('mal', mal); g.setAttribute('malfeld', wo); }
-    return g;
+    if (!Form.grob) return g;
+    return vergroebere(g, kopf || knoten === 'kopf' ? KOPFRASTER : NAHRASTER);
   });
   const g = liste.length > 1 ? mergeGeometries(liste) : liste[0];
   g.computeBoundingSphere();
   return g;
 }
-function geoVon(k, teile, farbe, menge) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe, menge, k.split(':')[1], k.split(':')[0]))); return g; }
+const NAHRASTER = 0.022, KOPFRASTER = 0.004;   // weak levels (Form.grob): closer vertices of near figures become one; faces stay
+function geoVon(k, teile, farbe, menge) {
+  let g = LAGER.get(k); if (g) return g;
+  g = verschmelze(teile, farbe, menge, k.split(':')[1], k.split(':')[0]);
+  LAGER.set(k, g); return g;
+}
 
 // Elbows: the model's arm is one piece hanging from the shoulder; it is cut at the elbow so that it can bend
 // (crossed arms, hands in pockets, a phone at the ear). A ball in the joint closes the gap. -> { oben, unten, e, hand }
@@ -179,7 +187,7 @@ function ellbogen(k, geo) {
 const GANZ = new WeakMap();
 function mitKopf(m) {
   let l = GANZ.get(m);
-  if (!l) { const k = m.kinder.kopf, p = k.pos; GANZ.set(m, (l = [...m.teile, ...k.teile.map((t) => ({ art: t.art, geo: t.geo.clone().translate(p.x, p.y, p.z) }))])); }
+  if (!l) { const k = m.kinder.kopf, p = k.pos; GANZ.set(m, (l = [...m.teile, ...k.teile.map((t) => ({ art: t.art, kopf: true, geo: t.geo.clone().translate(p.x, p.y, p.z) }))])); }
   return l;
 }
 
@@ -234,6 +242,7 @@ export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = n
     if (!T.bein_l) return;
     T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.x = -sw * 0.7; T.arm_r.rotation.x = sw * 0.7;
   };
+  if (!menge && !gemalt) fernAllein(g, innen, koerperStoff());
   return g;
 }
 
@@ -252,6 +261,7 @@ export function polizistNetz(M = null) {
   const g = bau(M, 'polizist', undefined, false), T = g.teil;
   T.arm_l.userData.x = -0.23; T.arm_r.userData.x = 0.23;
   T.leucht.material.color.setHex(0x3060ff);
+  fernAllein(g, g, koerperStoff());
   Object.assign(g.userData, {
     bl: T.bein_l, br: T.bein_r, arme: T.rumpf, waffe: T.waffe, licht: T.leucht,
     renne(sw) { T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.set(-sw * 0.7, 0, 0); T.arm_r.rotation.set(sw * 0.7, 0, 0); },

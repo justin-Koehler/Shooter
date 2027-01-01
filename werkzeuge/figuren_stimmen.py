@@ -22,6 +22,12 @@ from stimmen import FUNK, NAH, ROBO, ZIEL, fertig  # noqa: E402  (same loudness 
 
 # who: (description for the voice design, sound filter)
 ROLLEN = {
+    'radlerin': ('A young woman bike courier from Brooklyn, hurt, breathing through pain, quiet.', NAH),
+    'musiker':  ('A thin American street musician, about thirty, soft husky voice, frightened and calling out.', NAH),
+    'lena':     ('A young American woman, dazed and shaken, small clear voice.', NAH),
+    'laden':    ('An older Brooklyn shopkeeper, male, nasal, anxious, speaks fast and loud through a door.', NAH),
+    'halter':   ('An elderly New York woman with a warm, thin, trembling voice.', NAH),
+    'passant':  ('A middle aged man from Brooklyn, ordinary, agitated, mid high voice.', NAH),
     'funke':    ('A 31 year old American man from Brooklyn, a firefighter. Warm low baritone, slightly rough, calm and dry humour, speaks naturally and quietly confident.', NAH),
     'ruiz':     ('A 55 year old Latino American fire captain from Brooklyn. Deep, gravelly, fatherly but commanding voice, short clipped sentences.', NAH),
     'voss':     ('A cold military commander, woman in her forties, American accent. Low, precise, emotionless, quietly threatening.', FUNK),
@@ -44,6 +50,8 @@ ROLLEN = {
     'diaz':     ('A Puerto Rican American firefighter, a man around thirty. Bright, quick, teasing voice, loud across a garage.', NAH),
     'alte':     ('A seventy five year old woman from Brooklyn. Thin, high, lively voice, calling after a neighbour, affectionate and scolding.', NAH),
     'medic':    ('A calm American paramedic, a man in his thirties. Steady, soft, reassuring voice.', NAH),
+    'maedchen': ('An eight year old American girl. Small, quiet voice, frightened but cheeky.', NAH),
+    'elias':    ('A very big Latino American man in his forties, desperate, calling for his child over a bad radio. Very deep, cracking voice.', FUNK + ',acrusher=bits=8:mix=0.35'),
     'relief':   ('A friendly synthetic helper robot voice, male, soft, warm and smooth like a corporate hotline, unnaturally calm.', NAH + ',aecho=0.8:0.6:7:0.35'),
 }
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'

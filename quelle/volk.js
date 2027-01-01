@@ -9,8 +9,9 @@ import { BORD } from './brooklynplan.js';
 import { ave, W_AVE } from './stadt_grandavenue.js';
 import { UFERBAENKE } from './stadt_ufer.js';
 import { hoeheBei } from './stadtplan.js';
-import { figurNetz } from './leute.js';
+import { figurNetz, koerperStoff } from './leute.js';
 import { zwinkert } from './lider.js';
+import { FERNFIGUR, Fernfiguren } from './fernfigur.js';
 import { ziele, route, naechster, TREPPE_HOCH, EINGANG } from './volk_wege.js';
 import { steckbrief, zug, taetigkeit, merke, meinung, erzaehlt } from './volk_alltag.js';
 import { pose, HOCKT } from './volk_dinge.js';
@@ -369,6 +370,7 @@ export class Volk {
       g.scale.set(b, h, b); return g; });
     this.nah_ = NAHKOPF[n] || 0;
     for (const m of this.netze.values()) { this.scene.remove(m); m.dispose(); } this.netze.clear();
+    this.fern?.weg(); const f = FERNFIGUR[n]; this.fernAb = f?.ab; this.fern = f ? new Fernfiguren(this.scene, f.raster, ANZAHL.hoch, koerperStoff()) : null;
   }
   melde(art, o) { this.leben.melde(art, o); }
   nah(x, z, r) { return this.leben.nah(x, z, r); }
@@ -389,6 +391,7 @@ export class Volk {
   // auge: the camera { x, z, dx, dz }; who stands behind it is not drawn
   schritt(dt, held, auge = null) {
     this.uhr += dt; this.leben.schritt(dt, held); for (const m of this.netze.values()) m.count = 0;
+    this.fern?.leere();
     this.leben.v.forEach((v, i) => {
       const g = this.figuren[i], u = g.userData;
       if (v.weg || v.fort || (held && Math.hypot(held.x - v.x, held.z - v.z) >= this.sicht)) return;
@@ -409,9 +412,13 @@ export class Volk {
       if (kopf && kopf.nah) { const nah = !!auge && Math.hypot(v.x - auge.x, v.z - auge.z) < this.nah_; kopf.nah.visible = nah; kopf.fern.visible = !nah; }
       if (kopf && kopf.lider) kopf.lider.visible = zwinkert(this.uhr, v.nr) || v.sturz > 0;   // eyes also shut while lying there
       if (v.hinkt > 0 && v.sw && T && T.bein_r) T.bein_r.rotation.x *= 0.25;
-      g.updateMatrixWorld(true); g.traverseVisible((o) => this._lege(o));
+      g.updateMatrixWorld(true);
+      // far off on the low levels: one coarse piece (crouching has parts of its own and stays as it is)
+      if (this.fern && !tief && auge && Math.hypot(v.x - auge.x, v.z - auge.z) > this.fernAb && T && T.rumpf) this.fern.lege(g.children[0]);
+      else g.traverseVisible((o) => this._lege(o));
     });
     for (const m of this.netze.values()) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    this.fern?.zeige();
   }
   // what is to be seen: what somebody does at their goal, on the way now and then the phone
   _zeigt(v) {

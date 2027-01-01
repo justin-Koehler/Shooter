@@ -222,6 +222,12 @@ export class Gefecht {
     if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
     const heer = this.armee && this.armee.zahl ? this.heerSchuss(o, d, schaden, opt) : null; if (heer) return heer;
     const erg = this.wirke(o, d, this.abfrage(o, d), schaden, opt);
+    // a shot passing close: the pursuit drone darts to the other side (gegner.js _jagddrohne)
+    for (const g of this.schlacht.gegner) {
+      if (!g.a.jagd || g.leben <= 0) continue;
+      const x = g.k.x - o.x, y = g.k.y + g.a.h * 0.5 - o.y, z = g.k.z - o.z, t = x * d.x + y * d.y + z * d.z;
+      if (t > 0 && t < erg.weit + 3 && Math.hypot(x - d.x * t, y - d.y * t, z - d.z * t) < 2.5) g.knapp = (x - d.x * t) * Math.cos(g.gier) - (z - d.z * t) * Math.sin(g.gier) > 0 ? 1 : -1;
+    }
     if (opt && opt.prall) {
       const P = opt.prall, wert = (w, t) => (typeof schaden === 'function' ? schaden(w, t) : schaden);
       let letztes = erg, von = d, weg = erg.weit, f = 1;

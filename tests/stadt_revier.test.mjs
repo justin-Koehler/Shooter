@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setzeGross, planeBrooklyn } from '../quelle/brooklynplan.js';
 import { Raum } from '../quelle/kollision.js';
 
-setzeGross(); const P = planeBrooklyn(), { OG, DACH, REVIER, WAGEN, setzeAegis } = await import('../quelle/stadt_revier.js');
+setzeGross(); const P = planeBrooklyn(), { OG, DACH, REVIER, WAGEN, GAENGE, setzeAegis } = await import('../quelle/stadt_revier.js');
 const raum = new Raum(P.kaesten);
 // walks from point to point without jumping → the body at the end, or null when it gets stuck
 function lauf(weg, y = 0.3) {
@@ -39,5 +39,13 @@ test('the carriers park on the roof only while AEGIS holds the house, the stair 
   const C = REVIER.carrier[0], da = () => P.kaesten.some((b) => b.y1 > DACH + 1 && b.y0 < DACH + 1 && b.x0 < C.x && b.x1 > C.x && b.z0 < C.z && b.z1 > C.z);
   setzeAegis(false); assert.equal(da(), false); setzeAegis(true); assert.equal(da(), true);
   const k = lauf([[30, -65.8], [31.7, -65], [31.7, -55.5], [29, -54.2]], OG); assert.ok(k && Math.abs(k.y - DACH) < 0.3);
+  setzeAegis(false);
+});
+test('everybody walks their rounds without walking into a wall or a desk, also when they form up', () => {
+  for (const R of GAENGE) for (const halte of [R.halte.length > 1 ? [...R.halte, R.halte[0]] : [], R.alarm?.halte.slice(1) ?? []]) {
+    if (halte.length < 2) continue;
+    setzeAegis(R.s);
+    assert.ok(lauf(halte, R.y + 0.1), `${R.art} ${R.s ? 'AEGIS' : 'police'} at ${halte[0].slice(0, 2)}`);
+  }
   setzeAegis(false);
 });

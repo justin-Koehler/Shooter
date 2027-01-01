@@ -42,13 +42,13 @@ const ORTE = {
   koop: { p: [0.5, 0.8, 14], az: 176, nick: 13, fov: 70, himmel: 'vorfinale', b: 720, h: 980 },
 };
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const seite = async (stufe, w, h) => { const s = await b.newPage({ viewport: { width: w, height: h } }); s.on('pageerror', (e) => console.log('!!', e.message)); await s.goto(`http://localhost:${srv.address().port}/?intro=0&stadt=brooklyn&zeit=gold&stufe=${stufe}`); await s.waitForFunction('window.__bereit === true && window.__spiel.buehne.bereit', null, { timeout: 100000 }); return s; };
+const seite = async (stufe, w, h) => { const s = await b.newPage({ viewport: { width: w, height: h } }); s.on('pageerror', (e) => console.log('!!', e.message)); await s.goto(`http://localhost:${srv.address().port}/?intro=0&stadt=brooklyn&zeit=gold&stufe=${stufe}`); await s.waitForFunction('window.__bereit === true && window.__spiel.buehne.bereit', null, { timeout: 240000 }); return s; };
 const F = Object.entries(FIGUREN).filter(([n]) => will(n)), O = Object.entries(ORTE).filter(([n]) => will('ort_' + n));
 const orte = async (liste) => { if (!liste.length) return; const s = await seite('hoch', 760, 1000); await s.addStyleTag({ content: 'body > *:not(canvas), #hud, #menue { opacity: 0 !important; }' });
   for (const [n, o] of liste) {
     await s.setViewportSize({ width: o.b, height: o.h });
     await s.evaluate(async (o) => { const p = window.__spiel, B = p.buehne, H = p.himmel; B._kam ??= B.kamera; H._setze ??= H.setzePhase; H.setzePhase = () => {};
-      await B.held(o.menue || 'funke'); B.figur.traverse((x) => { if (x.isMesh) x.visible = false; }); if (B.zweiter) B.zweiter.visible = false; B.schatten.netz.visible = false; B.laub.visible = false; B.ereignis = 1e9;
+      await B.held(o.menue || 'funke'); B.figur.traverse((x) => { if (x.isMesh) x.visible = false; }); if (B.zweiter) B.zweiter.visible = false; B.schatten.netz.visible = false; for (const k in B.schwarm) B.schwarm[k].visible = false; B.ereignis = 1e9;
       if (o.menue) { H._setze.call(H, o.himmel || 'finale', 0); B.kamera = function (k, dt) { this.neu = true; B._kam.call(this, k, dt, 'tafel'); }; }
       else { H._setze.call(H, o.himmel, 0); B.kamera = function (k) { const g = o.az * Math.PI / 180, n = o.nick * Math.PI / 180; this.cam.scharf = 0; k.position.set(...o.p); k.rotation.set(0, 0, 0); k.lookAt(o.p[0] + Math.sin(g) * Math.cos(n), o.p[1] + Math.sin(n), o.p[2] + Math.cos(g) * Math.cos(n)); k.fov = o.fov; k.updateProjectionMatrix(); this.weit = 4; }; } }, o);
     await s.waitForTimeout(1800); await s.screenshot({ path: `${aus}/o_${n}.png`, timeout: 90000 }); console.log('ort', n); } };

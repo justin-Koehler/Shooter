@@ -14,6 +14,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 
 | Schwere | Fehler | Bereich | Zustand |
 |---|---|---|---|
+| P3 | Hound schwebt rund 0,5 m über dem Boden und springt nicht richtig hoch: `a.flug` (Sprungdauer) macht ihn in `bewege()` in `aegis.js` zum Flieger (aus dem Code gelesen, in The Pit gesehen; dort gleicht `boden0` die Höhe aus) | Gameplay | offen |
 | P4 | Grafikstufe Kartoffel: am Auslauf der Kaffeemaschine in der Wache dunkle Zacken (im Intro nah zu sehen) | Stadt | offen |
 | P2 | New Game startet `first` nicht: `offenspiel._frei` ruft `d.szenen`, das es nicht mehr gibt. Man steht ohne Mission in der Wache (aus dem Code gelesen) | Story | offen (P2.0) |
 | P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay | offen: die Behebung (41e146c) ist nicht in `main`; Ballast ist zurzeit ausgeblendet |

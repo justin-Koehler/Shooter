@@ -13,6 +13,7 @@ import { BORDSTEIN } from './gelaende.js';
 import { fensterDach, terrasse, terrassenTuer, WAND_DACH } from './wohnung.js';
 import { bauKeller } from './keller_bild.js';
 import { bauMyrtle } from './myrtle_bild.js';
+import { bauEngine } from './stadt_enginehouse.js';
 
 const EISEN = '#23262b', HOLZ = '#7a4228', HELL = '#c98a4a', CREME = '#fff0d2', GOLD = '#e8b04a', PI = Math.PI;
 const BUNT = ['#c4322c', '#2f6a7a', '#e8a03a', '#5a7a3a', '#7a4a8a'];
@@ -174,6 +175,7 @@ export function trophaeen(w, liste) {
 export function bauWohnungen(o, W) {
   return Object.fromEntries(Object.entries(W).map(([id, w]) => {
     if (w.keller) return [id, bauKeller(o, w, BORDSTEIN)];
+    if (w.engine) return [id, bauEngine(o, w, bauStoff)];
     if (w.myrtle) return [id, bauMyrtle(o, w, BORDSTEIN, huelleDach)];
     const h = hausVon(w), s = h.s, hoch = h.raum - h.y;
     const stufen = w.stufen.map((_, i) => { const f = new Form(); LAMPEN.length = 0; f.in(s.a[0], h.raum, s.a[1], s.w, () => raum(f, w, i + 1)); licht(f, 0); if (w.terrasse) f.in(s.a[0], h.raum, s.a[1], s.w, () => terrasseBild(f, w, i > 0)); return netz(f); });

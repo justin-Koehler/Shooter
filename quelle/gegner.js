@@ -9,6 +9,7 @@ import { Trupp, TAKTIK } from './taktik.js';
 import { NORMAL, merkmal } from './schwierigkeit.js';
 import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
 import { kernZone } from './hollow.js';
+import { DROHNENHIRN, neu as neuHirn, denke } from './fliegenhirn.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
@@ -24,6 +25,9 @@ export const ARTEN = {
   // Endgegner: Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust
   koloss: { leben: 3000, ruestung: 1000, schild: 1000, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, stampf: 20, rakete: 28 },
 };
+
+// dart of a pursuit drone past a shot: m/s at the start, s it lasts, s until the next one (so it can still be hit)
+const AUSWEICH = { tempo: 11, dauer: 0.35, pause: 1.4 };
 
 // Roles (Justin, 29 Dec: "clear roles – you have to decide whom you take out first"): Walkers with one job each, the same
 // body with their own kit (kampfbild.js). setze('schildtraeger') makes a Walker of that role (g.art stays 'laeufer', g.typ the role).
@@ -251,23 +255,48 @@ export class Schlacht {
 
   // Pursuit drone: flies a ring around its target (you, or the spot they search), climbs over what is in the way, fires in
   // short bursts while it sees you. g.heim: called off, it climbs away.
+  // Its flight is steered by a small fly brain (fliegenhirn.js, Justin 31 Dec): it turns the ring round now and then or when a
+  // neighbour or a wall is in the way, and darts aside when a shot goes past (g.knapp: gefecht.js) or hits it. Movement only.
   _jagddrohne(g, dt, sp, extra) {
     const a = g.a, k = g.k, r = this.r, raum = this.raum, dx = sp.x - k.x, dz = sp.z - k.z, d = Math.hypot(dx, dz) || 0.001, nx = dx / d, nz = dz / d;
     g.sichtUhr -= dt;
     if (g.sichtUhr <= 0) { g.sichtUhr = 0.3; g.sieht = !sp.such && d < a.reichweite && raum.sicht(k.x, k.y + 0.3, k.z, sp.x, sp.y + sp.h * 0.6, sp.z) && !(this.verdeckt && this.verdeckt(k.x, k.y + 0.3, k.z, sp.x, sp.y + sp.h * 0.6, sp.z)); }
-    const zug = g.heim ? -a.tempo : Math.max(-a.tempo, Math.min(a.tempo, (d - a.halte) * 1.2)), um = g.heim ? 0 : g.seit * a.tempo * 0.6;
-    let vx = nx * zug - nz * um, vz = nz * zug + nx * um;
+    const H = g.hirn || (g.hirn = neuHirn()), s = { laerm: g.getroffen > 0 || g.knapp ? 1 : 0, loom: g.getroffen > 0 || g.knapp ? 1 : 0 };
+    // whims: every few seconds something on one side catches its eye
+    if ((g.laune = (g.laune ?? 1 + r() * 2) - dt) <= 0) { g.laune = 1.5 + r() * 2.5; g.blick = r() < 0.5 ? 'zielL' : 'zielR'; }
+    if (g.laune < 0.3) s[g.blick] = 1;
+    let ax0 = 0, az0 = 0;
     for (const o of this.gegner) {   // not into each other
-      if (o === g || !o.a.jagd) continue;
+      if (o === g || !o.a.jagd || o.leben <= 0) continue;
       const ax = k.x - o.k.x, az = k.z - o.k.z, w = Math.hypot(ax, az);
-      if (w < 3 && w > 1e-4) { vx += ax / w * (3 - w) * 2; vz += az / w * (3 - w) * 2; }
+      if (w < 3 && w > 1e-4) { ax0 += ax / w * (3 - w) * 2; az0 += az / w * (3 - w) * 2; }
+      if (w < 5) { const seite = ax * nz - az * nx > 0 ? 'objR' : 'objL'; s[seite] = Math.max(s[seite] || 0, 1 - w / 5); }
+    }
+    if (g.eng) s.vorn = 1;
+    g.ausweichPause = Math.max(0, (g.ausweichPause || 0) - dt);
+    // the giant fibre: a short dart to one side, up or down
+    if (denke(DROHNENHIRN, H, s, dt) && !g.ausweichPause && !g.still && !(g.verwirrt > 0)) {
+      g.ausweichPause = AUSWEICH.pause;
+      g.zack = { seite: g.knapp || (r() < 0.5 ? 1 : -1), hoch: r() < 0.5 ? -1 : 1, t: AUSWEICH.dauer };
+    }
+    g.knapp = 0;
+    if (H.mdn > 0.25) { if (!g.gewendet) g.seit = -g.seit; g.gewendet = true; } else { g.gewendet = false; if (Math.abs(H.dnR - H.dnL) > 0.15) g.seit = H.dnR > H.dnL ? 1 : -1; }
+    const halte = a.halte + Math.sin(g.phase * 0.43 + g.nr * 2.1) * 2.5;
+    const zug = g.heim ? -a.tempo : Math.max(-a.tempo, Math.min(a.tempo, (d - halte) * 1.2)), um = g.heim ? 0 : g.seit * a.tempo * (0.6 + 0.25 * Math.sin(g.phase * 0.9 + g.nr));
+    let vx = nx * zug - nz * um + ax0, vz = nz * zug + nx * um + az0, zy = 0;
+    const Z = g.zack;
+    if (Z) {
+      const f = AUSWEICH.tempo * (Z.t / AUSWEICH.dauer);
+      vx -= nz * Z.seite * f; vz += nx * Z.seite * f; zy = Z.hoch * f * 0.4;
+      if ((Z.t -= dt) <= 0) g.zack = null;
     }
     g.gier = Math.atan2(-dx, -dz); g.phase += dt;
     const x0 = k.x, z0 = k.z;
     raum.bewege(k, vx * dt, vz * dt, 0.0001, extra, GRENZE);
     const weg = Math.hypot(k.x - x0, k.z - z0), soll = Math.hypot(vx, vz) * dt;
-    g.hoch = weg < soll * 0.5 ? Math.min(22, (g.hoch || 0) + 10 * dt) : Math.max(0, (g.hoch || 0) - 3 * dt);
-    k.y += (sp.y + a.ueber + g.hoch + (g.heim ? 20 : 0) + Math.sin(g.phase * 1.7) * 0.5 - k.y) * Math.min(1, 2 * dt); k.vy = 0;
+    g.eng = weg < soll * 0.5; g.vx = (k.x - x0) / Math.max(dt, 1e-4); g.vz = (k.z - z0) / Math.max(dt, 1e-4);
+    g.hoch = g.eng ? Math.min(22, (g.hoch || 0) + 10 * dt) : Math.max(0, (g.hoch || 0) - 3 * dt);
+    k.y += (sp.y + a.ueber + g.hoch + (g.heim ? 20 : 0) + Math.sin(g.phase * 1.7) * 0.5 + Math.sin(g.phase * 0.6 + g.nr) * 0.8 - k.y) * Math.min(1, 2 * dt) - zy * dt; k.vy = 0;
     g.tempo = weg / Math.max(dt, 1e-4);
     if (!g.sieht || g.heim || g.still || g.verwirrt > 0) { if (g.verwirrt > 0) g.verwirrt -= dt; g.salve = 0; g.angelegt = false; return; }
     if (g.salve > 0) { g.salveUhr -= dt; if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.15; this._feuer(g, sp, a.bolzen, a.schaden); } return; }

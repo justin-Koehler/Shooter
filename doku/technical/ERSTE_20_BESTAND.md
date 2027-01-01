@@ -36,9 +36,9 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Becher, FIZZ!-Mango (nur andere Sorten), Foto, Rauchsäule als Ziel |
 | 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Tragen, Daniel als gespeicherte Person |
 | 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber; Zug steht und entgleist (echte Linie A), Spiegelung im Schaufenster, Blick auf die Hand, fünf Stimmen | Musik, Mundbewegung des Spiegelbilds, andere Innenräume in Fenstern |
-| 08 Nach dem Riss | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
+| 08 Nach dem Riss (fertig) | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
 | 09 Erstes Hollow | Ben hinter der Werbetafel, eigener Gegner `erster`, Zögern beim Namen, fünf Hinweise, Ausweis (`erstes_hollow.js`); danach Crawler aus der U-Bahn | Stimmen, eigenes Geräusch und Atmung, sichtbare Spuren der Verwandlung |
-| 10 HELIOS | Zelt, Roboter, gemeinsames Tragen | Fahrzeuge, mitkämpfender Trupp, Voss |
+| 10 HELIOS (fertig) | Transporter, Zelt, Sanitäter, Drohnen, Absperrungen, mitkämpfender Trupp, Voss (`helios_kommt.js`); Bildschirme an zwei Häusern (Texte sind Vorschlag), ein Roboter räumt drei Brocken an den Rand, Verletzter auf der Trage zu zweit (Aufnehmen mit F) | Aussteigen aus den Wagen, zerstörbare Dinge am Kampfplatz |
 | 11 Grenze | Zaun, Frau, Umschwung | Mutter und Tochter als Weg-Aufgabe, Voss' Gründe, gewaltfreie erste Stufe |
 | 12 Zug | Zugkampf aus FRACTURE, Kapsel | Kletterweg (heute Sprung aufs Dach), Mädchen im Waggon, Gespräch, Lastübergabe, Drohne |
 | 13 Schluss | Funkzeilen, Banner `BROOKLYN` | Kamerafahrt, Elias' Stimme, Titel |
@@ -72,7 +72,7 @@ Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckfl
 
 ## Phase 2: kleine Aufträge
 
-P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow) ist gesetzt; CP07 bis CP11 und die fünf Weltzustände fehlen noch.
+P2.0 bis P2.4 sind fertig. CP01 bis CP05 tragen `cp:` an ihrem `sicher`-Schritt (`erste_first.js`, `erste_sekunden.js`); CP06 (vor dem ersten Hollow), CP07 (Ankunft von HELIOS) und CP08 bis CP10 sind gesetzt; die fünf Weltzustände fehlen noch.
 
 | Auftrag | Ziel | Eigene Dateien |
 |---|---|---|
@@ -91,8 +91,7 @@ Abschnitt 09 ist gebaut. Jede Zeile ist ein eigener Thread; die Reihenfolge ist 
 | Auftrag | Ziel | Checkpoint | Eigene Dateien |
 |---|---|---|---|
 | 08 Nach dem Riss | Aufstehen von Asphalt-Höhe, Steuerung stufenweise, Menschen von vorher wiedererkennen, optionale Rettungen (Hund, Feuerlöscher, Ladentür, Familie) mit späteren Folgen | keiner neu | `erste_sekunden.js`, neu `nach_dem_riss.js` |
-| 10 HELIOS kommt | Fahrzeuge treffen ein, AEGIS-Trupp kämpft mit (Deckung, Stellungswechsel), Kampf 02 mit Höhe, Umweg, Druckflasche, Abprallern; Voss erstmals am Funk | CP07 | `erste_sekunden.js`, neu `helios_kommt.js` |
-| 11 Die erste Grenze | Mutter und Tochter am Zaun, Voss' Gründe, „Erreiche das Mädchen“ mit mehreren Wegen, erst Warnungen, dann Gewalt | CP08 | neu `erste_grenze.js` |
-| 12 Der Zug | Kletterweg auf die Waggons, Gespräch mit dem Mädchen, Lastübergabe mit zweimal Klopfen, Kampf 03, Drohnenscan, Korridor | CP09, CP10 | neu `erster_zug.js`, `offenzug.js` |
-| 13 Das neue Brooklyn | Abschlussszene, Elias am Funk, Titel, danach freie Stadt mit LOCKDOWN | CP11 | neu `neues_brooklyn.js`, `neues_brooklynbild.js` |
+| 11 Die erste Grenze | Fertig (`erste_grenze.js`): Zaun, Mutter, Voss mit Gründen, „Reach the girl“ über Wrack, lose Platte (Axt) oder ums Ende; erst zwei Warnungen, dann ein Stoß ohne Schaden | CP08 | |
+| 12 Der Zug | Fertig (`erster_zug.js`, `offenzug.js`): Aufstieg über die Stationstreppe, Dachkampf, Gespräch, Last mit zweimal Klopfen, kurzer Kampf, Drohnenscan. Offen: Kletterweg über Wagen, Mauer und Steg; Rutschdach | CP09, CP10 | |
+| 13 Das neue Brooklyn | Fertig (`neues_brooklyn.js`, `neues_brooklynbild.js`): 34 s Abschlussszene, Elias am Funk, Titel, freie Stadt | über das Missionsende, kein eigener `cp:` | |
 

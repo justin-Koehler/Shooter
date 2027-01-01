@@ -1,5 +1,6 @@
 // What the open world puts into the city: flames, people to help, rubble, signs over heads, firefighters, posters, the props of the
 // heroes' small scenes. Everything hangs in one group and is thrown away again; heights come from boden(x, z).
+import { SZENEN } from './heldenszenen.js';
 import * as THREE from 'three';
 import { ZUNGE_F } from './feuerbild.js';
 import { figurNetz } from './leute.js';
@@ -27,10 +28,18 @@ const wolke = () => { if (_wolke) return _wolke; const c = document.createElemen
 export const stoff = (f, r = 0.85, m = 0) => new THREE.MeshStandardMaterial({ color: f, roughness: r, metalness: m }), kiste = (w, h, d, s) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), s); q.castShadow = q.receiveShadow = true; return q; };
 export const maltafel = (w, h, mal) => { const c = document.createElement('canvas'); c.width = w; c.height = h; mal(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
+// a paper crane (Ori's scenes)
+function kranich(farbe) { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.16, -0.24, 0.1, -0.02, 0, 0.03, -0.1, 0, 0, 0.16, 0, 0.03, -0.1, 0.24, 0.1, -0.02, 0, 0.02, 0.1, 0, 0.16, 0.24, 0, 0, 0.02, 0, 0.02, -0.04, 0, 0.12, -0.26, 0, 0, 0.04], 3)); g2.computeVertexNormals(); return new THREE.Mesh(g2, new THREE.MeshStandardMaterial({ color: farbe, side: THREE.DoubleSide, roughness: 0.9 })); }
 // fire strength per car state: 1 crash, 2 catches, 3 on fire, 4 critical, 5 put out, 6 burnt out
 const BRAND = [0, 0.25, 0.65, 1, 0, 0];
 export const SCHILD_WEIT = 130;   // metres: from here on the sign of a mission is visible
 const ERFOLG_DAUER = 5;
+// both arms forward, the rifle away: a robot that has something heavy in its hands (d.traegt)
+function heben(o, an) {
+  const T = o.teil; if (!T) return; if (T.waffe) T.waffe.visible = !an; if (!an) return;
+  for (const n of ['l', 'r']) { T['arm_' + n]?.rotation.set(0, 0, 0.75); T['unterarm_' + n]?.rotation.set(0, 0, 0.8); }
+}
+
 export class Offenbild {
   constructor(scene, { leute, helden, figurStoff, boden, funken = () => {}, stufe = () => 'mittel', kamera = null, wirkung = null }) { Object.assign(this, { leute, helden, figurStoff, boden, funken, stufe, kamera, wirkung, t: 0, dinge: [], zu: new Map(), schilder: new Map() }); this.g = new THREE.Group(); this.g.name = 'offenewelt'; scene.add(this.g); }
   ort(o, x, z, gier = 0, hoch = 0) { o.position.set(x, this.boden(x, z) + hoch, z); o.rotation.y = gier; return o; }
@@ -93,11 +102,11 @@ export class Offenbild {
   roboter(x, z, gier = 0, gruppe = 'relief') {
     const o = aegisFigur('trooper'); if (o.userData.lampen) o.userData.lampen.material = HILFSBLAU;
     this.ort(o, x, z, gier); const g = { nr: (this.robos = (this.robos || 0) + 1), art: 'trooper', a: { h: 1.9, r: 0.45 }, k: o.position, az: 'marsch', at: 0, atVoll: 1, gang: 0, tempo: 0, leben: 1, sieht: false, kerne: null };
-    const d = this._dazu(o, null, gruppe); d.g = g; d.ziel = null; d.hoch = o.position.y;   // flat street: they must not climb the elevated stairs they pass under
+    const d = this._dazu(o, null, gruppe); d.g = g; d.ziel = null; d.tempo = 0; d.traegt = false; d.hoch = o.position.y;   // flat street: they must not climb the elevated stairs they pass under
     d.lauf = (q, dt) => {
       let v = 0; if (q.ziel) { const dx = q.ziel[0] - o.position.x, dz = q.ziel[1] - o.position.z, l = Math.hypot(dx, dz); if (l < 0.3) q.ziel = null; else { v = 2.8; const s = Math.min(l, v * dt); o.position.x += dx / l * s; o.position.z += dz / l * s; o.rotation.y = Math.atan2(-dz, dx); } }
       if (!q.ziel && q.blick) o.rotation.y = Math.atan2(-(q.blick[1] - o.position.z), q.blick[0] - o.position.x);
-      o.position.y = q.hoch; g.tempo = v; g.gang += v * dt; g.at += dt; o.userData.pose(g, { feuer: 0 }, dt);
+      o.position.y = q.hoch; v ||= q.tempo; g.tempo = v; g.gang += v * dt; g.at += dt; o.userData.pose(g, { feuer: 0 }, dt); heben(o, q.traegt);
     };
     return d;
   }
@@ -116,13 +125,27 @@ export class Offenbild {
     for (const y of [0.5, 1.05, 1.6]) { const m = kiste(0.05, 0.08, l, stahl); m.position.set(0, y, l / 2); o.add(m); }
     this.ort(o, x, z0); const y0 = o.position.y; return this._dazu(o, (q, dt) => { q.t += dt; o.position.y = y0 - 2 + 2 * weich(klemm(q.t / 1.4)); }, gruppe);
   }
-  // the detention pod on the front car: Mia's kind of bars, a red magnetic lock and a child inside (Justin, 30 Dec: she has to be found)
-  kapsel(gruppe = 'relief') {
-    const o = new THREE.Group(), stahl = stoff('#aab2bc', 0.4, 0.6), rot = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.4, 0.35) }), kind = figurNetz(0xd9a32b, this.leute, null, 3), gitter = new THREE.Group();
-    kind.scale.setScalar(0.62); kind.userData.hocke && kind.userData.hocke(true); o.add(kind, kiste(1.3, 0.08, 1.3, stahl));
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, m = kiste(0.05, 1.5, 0.05, stahl); m.position.set(Math.cos(a) * 0.62, 0.75, Math.sin(a) * 0.62); gitter.add(m); }
-    const dach = kiste(1.35, 0.1, 1.35, stahl); dach.position.y = 1.5; const schloss = kiste(0.3, 0.3, 0.3, rot); schloss.position.set(-0.68, 0.9, 0); const strahl = kiste(0.07, 3, 0.07, rot); strahl.position.y = 3.1; gitter.add(dach, schloss, strahl); o.add(gitter);
-    const d = this._dazu(o, null, gruppe); d.auf = () => { gitter.visible = false; kind.userData.hocke && kind.userData.hocke(false); }; return d;
+  // on the front car (offenzug.js): the girl crouched between two torn seats with a paper star, later the beam and the drone
+  versteck(gruppe = 'relief') {
+    const o = new THREE.Group(), sitz = stoff('#3f6f86', 0.8), stahl = stoff('#aab2bc', 0.4, 0.6), kind = figurNetz(0xd9a32b, this.leute, null, 3);
+    kind.scale.setScalar(0.62); kind.rotation.y = -Math.PI / 2; kind.userData.hocke && kind.userData.hocke(true); o.add(kind);
+    for (const s of [-1, 1]) { const b = kiste(0.7, 0.45, 0.35, sitz), l = kiste(0.7, 0.6, 0.12, sitz); b.position.set(0, 0.22, s * 0.55); l.position.set(0, 0.7, s * 0.72); l.rotation.x = s * 0.2; o.add(b, l); }
+    const stern = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.1) })); stern.scale.set(1, 1, 0.3); stern.position.set(-0.28, 0.5, 0); o.add(stern);
+    const balken = kiste(0.22, 0.22, 2, stahl); balken.visible = false; o.add(balken);
+    let traeger = null, drohne = null, hoch = 0;
+    const d = this._dazu(o, (q, dt) => {
+      q.t += dt; if (balken.visible) { balken.position.y += (hoch - balken.position.y) * Math.min(1, dt * 7); }
+      if (traeger && traeger.position.x < -0.8) { traeger.position.x = Math.min(-0.8, traeger.position.x + dt * 1.4); traeger.userData.gehe?.(Math.sin(q.t * 7) * 0.5); } else traeger?.userData.gehe?.(0);
+      if (drohne) { drohne.position.set(-1.4 + Math.sin(q.t * 0.8) * 0.3, 2.4 + Math.sin(q.t * 2) * 0.08, 0.6); drohne.children[1].rotation.z = 0.6 + Math.sin(q.t * 2.4) * 0.25; }
+    }, gruppe);
+    d.balken = () => { balken.visible = true; balken.position.set(-0.35, 2.2, 0); hoch = 0.75; };
+    d.heben = () => { hoch = 1.25; traeger = feuerwehr('wehr2'); traeger.position.set(-5, 0, 0.35); traeger.rotation.y = Math.PI / 2; o.add(traeger); };
+    d.abgeben = () => { hoch = 1.45; kind.userData.hocke && kind.userData.hocke(false); };
+    d.drohne = () => {
+      drohne = new THREE.Group(); const rumpf = kiste(0.45, 0.16, 0.45, stoff('#eef1f4', 0.5, 0.3)), strahl = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2, 16, 1, true).translate(0, -1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.7, 2.6), transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
+      drohne.add(rumpf, strahl); o.add(drohne);
+    };
+    return d;
   }
   // an axe in the right hand
   axt(f) {
@@ -232,15 +255,17 @@ export class Offenbild {
   }
   held(id) { const m = this.helden && this.helden['held_' + id]; if (!m) return null; const f = gesicht(alsObjekt(m, this.figurStoff), true); f.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.frustumCulled = false; } }); return f; }
   // the small scene around a hero; → { fig, lauf(t) }
-  szene(h, g = 'heldszene') {
-    const [x, z] = h.ort, o = this.held(h.held); this.raeume(g); if (!o) return null; const T = o.teil || {}, a = this._dazu(o, null, g); this.ort(o, x, z, 0); const y = o.position.y, arm = (l, r, k = 0) => { if (o.leben) return; if (T.arm_l) T.arm_l.rotation.x = l; if (T.arm_r) { T.arm_r.rotation.x = r; T.arm_r.rotation.z = k; } };
+  // da: an already standing figure that takes up something new (heldenalltag); h.hoehe: left on a roof or upstairs; h.dreh: facing
+  szene(h, g = 'heldszene', da = null) {
+    const [x, z] = h.ort, o = da || this.held(h.held); this.raeume(g); if (!o) return null; const T = o.teil || {}, a = this._dazu(o, null, g); o.rotation.set(0, 0, 0, 'XYZ'); this.ort(o, x, z, h.dreh || 0); if (h.hoehe !== undefined) o.position.y = h.hoehe; if (T.waffe && SZENEN[h.szene]) T.waffe.visible = false; const y = o.position.y, arm = (l, r, k = 0) => { if (o.leben) return; if (T.arm_l) T.arm_l.rotation.x = l; if (T.arm_r) { T.arm_r.rotation.x = r; T.arm_r.rotation.z = k; } };
     const sch = (q, i) => { q.position.add(o.position); this._dazu(q, i, g).eigen = true; return q; }; let lauf = () => {};
     if (h.szene === 'feuer') { const f = this.feuer(x, z + 1.7, 0.7, g); lauf = (t) => { f.stand = klemm(t / 2.6); arm(-1.1 + Math.sin(t * 9) * 0.2, -1.2 + Math.cos(t * 8) * 0.2); }; }
     else if (h.szene === 'zug') { const w = new THREE.Group(), r = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.12, 10, 28), stoff('#5a5f6a', 0.35, 0.8)), n = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.5, 12), stoff('#8a5a3a', 0.4, 0.7)), r2 = r.clone(); n.rotation.z = 1.5708; r.rotation.y = r2.rotation.y = 1.5708; r.position.x = -0.62; r2.position.x = 0.62; const k = kiste(1.5, 0.16, 0.42, stoff('#33475a', 0.45, 0.5)), g1 = kiste(1.52, 0.05, 0.44, stoff('#d6a23c', 0.5)); k.position.y = 0.62; g1.position.y = 0.72; for (const q of [-0.62, 0.62]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.07, 24), stoff('#7a4a34', 0.6, 0.5)); s.rotation.z = 1.5708; s.position.x = q; w.add(s); } w.add(r, r2, n, k, g1); w.position.set(0, 0.6, 1.5); sch(w); lauf = (t) => { w.position.y = y + 0.6 + 0.28 * weich(klemm(Math.sin(t * 1.2))); w.rotation.x = Math.sin(t * 22) * 0.012; arm(-1.25, -1.25); if (Math.random() < 0.3) this.funken(x + 0.5, y + 1, z + 1.3); }; }
     else if (h.szene === 'automat') { const t2 = maltafel(256, 480, (c, w, hh) => { c.fillStyle = '#a3423d'; c.fillRect(0, 0, w, hh); c.fillStyle = '#ffbc48'; c.font = 'italic 900 70px sans-serif'; c.fillText('FIZZ!', 26, 78); c.fillStyle = '#17324a'; c.fillRect(20, 100, 160, 250); const f = ['#42dccb', '#f06b38', '#e048ac', '#ffbc48', '#6fae4a']; for (let i = 0; i < 20; i++) { c.fillStyle = f[i % 5]; c.fillRect(30 + (i % 4) * 37, 112 + (i / 4 | 0) * 47, 24, 36); } c.fillStyle = '#f5e9d3'; c.fillRect(196, 130, 40, 60); c.fillStyle = '#191724'; c.fillRect(36, 380, 150, 60); }), b = kiste(1.05, 1.95, 0.8, stoff('#7c2f33', 0.45, 0.2)), v = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.9), new THREE.MeshStandardMaterial({ map: t2, roughness: 0.5, emissive: 0xffffff, emissiveMap: t2, emissiveIntensity: 0.35 })), w = new THREE.Group(); v.position.set(0, 0, 0.41); v.rotation.y = 0; w.add(b, v); w.position.set(0, 0.98, -0.75); sch(w); lauf = (t) => { o.position.y = y + 0.05; o.rotation.x = 0.5 + Math.sin(t * 11) * 0.04; o.rotation.y = Math.PI + Math.sin(t * 7) * 0.12; w.rotation.z = Math.sin(t * 11) * 0.025; }; }
     else if (h.szene === 'wand') { const n = 5, c = document.createElement('canvas'); c.width = 512; c.height = 320; const k = c.getContext('2d'), t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.25), new THREE.MeshStandardMaterial({ map: t2, transparent: true, roughness: 0.9 })), w = kiste(3.9, 2.6, 0.24, stoff('#b8705a')), q = new THREE.Group(); w.position.set(0, 1.3, 0); m.position.set(0, 1.35, -0.13); m.rotation.y = Math.PI; q.add(w, m); q.position.set(0, 0, 1.5); sch(q); let bis = 0; const F = ['#ffbc48', '#e048ac', '#42dccb', '#f06b38', '#f5e9d3'];
       lauf = (t) => { arm(0, -1.6 + Math.sin(t * 3) * 0.4, Math.cos(t * 3) * 0.3); const z1 = Math.min(150, t * 34 | 0); for (; bis < z1; bis++) { const i = bis, s = i / 150 * n | 0, a = i * 0.42; k.strokeStyle = k.fillStyle = F[s]; k.lineWidth = 16; k.lineCap = 'round'; if (s === 0) { k.beginPath(); k.arc(256, 190, 66, a, a + 0.6); k.stroke(); k.beginPath(); k.arc(256, 190, 52 * ((i % 30) / 30), 0, 7); k.fill(); } else if (s === 1) { const b = (i % 30) / 30 * 6.28; k.beginPath(); k.moveTo(256 + Math.cos(b) * 88, 190 + Math.sin(b) * 88); k.lineTo(256 + Math.cos(b) * 132, 190 + Math.sin(b) * 132); k.stroke(); } else if (s === 2) { const u = (i % 30) / 30; k.beginPath(); k.arc(30 + u * 452, 286 + Math.sin(u * 14) * 14, 12, 0, 7); k.fill(); } else if (s === 3) { k.fillStyle = 'rgba(240,107,56,0.5)'; k.beginPath(); k.arc((i * 97) % 512, (i * 53) % 300, 5 + i % 9, 0, 7); k.fill(); } else { k.beginPath(); k.arc(232 + (i % 2) * 48, 176, 7, 0, 7); k.fill(); k.beginPath(); k.lineWidth = 7; k.arc(256, 196, 26, 0.3, 2.8); k.stroke(); } } t2.needsUpdate = true; }; }
-    else if (h.szene === 'kraniche') { a.ritual = true; const L = Array.from({ length: 9 }, (_, i) => { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.16, -0.24, 0.1, -0.02, 0, 0.03, -0.1, 0, 0, 0.16, 0, 0.03, -0.1, 0.24, 0.1, -0.02, 0, 0.02, 0.1, 0, 0.16, 0.24, 0, 0, 0.02, 0, 0.02, -0.04, 0, 0.12, -0.26, 0, 0, 0.04], 3)); g2.computeVertexNormals(); const m = new THREE.Mesh(g2, new THREE.MeshStandardMaterial({ color: i % 3 ? '#f5e9d3' : '#d8432f', side: THREE.DoubleSide, roughness: 0.9 })); sch(m); return m; }); lauf = (t) => { arm(-0.95, -0.95 + Math.sin(t * 6) * 0.08); L.forEach((m, i) => { const p = klemm(t * 0.7 - i * 0.22), a = i * 0.7 + t * 0.7; m.visible = p > 0; m.position.set(x + Math.cos(a) * (0.35 + p * 1.1), y + 1.15 + p * (0.5 + (i % 4) * 0.32), z + 0.5 + Math.sin(a) * (0.2 + p)); m.rotation.set(Math.sin(t * 7 + i) * 0.25, -a, 0); m.scale.setScalar(0.5 + p * 0.6); }); }; }
+    else if (h.szene === 'kraniche') { a.ritual = true; const L = Array.from({ length: 9 }, (_, i) => { const m = kranich(i % 3 ? '#f5e9d3' : '#d8432f'); sch(m); return m; }); lauf = (t) => { arm(-0.95, -0.95 + Math.sin(t * 6) * 0.08); L.forEach((m, i) => { const p = klemm(t * 0.7 - i * 0.22), a = i * 0.7 + t * 0.7; m.visible = p > 0; m.position.set(x + Math.cos(a) * (0.35 + p * 1.1), y + 1.15 + p * (0.5 + (i % 4) * 0.32), z + 0.5 + Math.sin(a) * (0.2 + p)); m.rotation.set(Math.sin(t * 7 + i) * 0.25, -a, 0); m.scale.setScalar(0.5 + p * 0.6); }); }; }
+    else if (SZENEN[h.szene]) { a.ritual = h.szene === 'dose'; const halter = new THREE.Group(); halter.position.copy(o.position); halter.rotation.y = h.dreh || 0; this._dazu(halter, null, g).eigen = true; halter.updateMatrixWorld(true); lauf = SZENEN[h.szene]({ o, y, prop: (q) => halter.add(q), kranich }); }
     a.szene = lauf; return { fig: o, lauf };
   }
   schritt(dt, spieler) { this.t += dt; this.spieler = spieler; for (const d of [...this.dinge]) { if (d.o.leben) { d.o.leben.schritt(dt, { menue: !!d.ritual, tempo: d.tempo || 0 }); if (d.sitzt) for (const s of ['l', 'r']) { d.o.leben._dreh('bein_' + s, -1.42); d.o.leben._dreh('schenkel_' + s, 1.3); } } if (d.lauf) d.lauf(d, dt); if (d.nach) d.nach(d, dt); } }

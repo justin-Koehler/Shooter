@@ -51,7 +51,7 @@ export class Form {
   }
   // box; ohne: string of faces to leave out (l r u o v h = -x +x -y +y +z -z); fase: painted-looking bevel on the upright and top edges
   k(x0, x1, y0, y1, z0, z1, col, st, ohne = '', fase = 0) {
-    if (fase) return this._fase(x0, x1, y0, y1, z0, z1, col, st, ohne, fase);
+    if (fase && !Form.grob) return this._fase(x0, x1, y0, y1, z0, z1, col, st, ohne, fase);
     const a = [x0, y0, z1], b = [x1, y0, z1], c = [x1, y1, z1], d = [x0, y1, z1], e = [x0, y0, z0], f = [x1, y0, z0], g = [x1, y1, z0], h = [x0, y1, z0];
     if (!ohne.includes('v')) this.quad(a, b, c, d, col, st); if (!ohne.includes('h')) this.quad(f, e, h, g, col, st);
     if (!ohne.includes('r')) this.quad(b, f, g, c, col, st); if (!ohne.includes('l')) this.quad(e, a, d, h, col, st);
@@ -89,13 +89,15 @@ export class Form {
   }
   // upright round body; r0 at the bottom, r1 at the top, smooth round the side
   zyl(x, z, y0, y1, r0, r1, seg, col, st, deckel = 'o') {
+    if (Form.grob && seg > 5) seg = Math.max(Math.max(r0, r1) < 0.2 ? 5 : 8, Math.round(seg / 2));
     const ny = (r0 - r1) / Math.max(0.01, y1 - y0), i0 = this.s.length;
     for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), l = Math.hypot(1, ny), n = [c / l, ny / l, s / l]; this._ecke([x + c * r0, y0, z + s * r0], n, col, st); this._ecke([x + c * r1, y1, z + s * r1], n, col, st); }
     for (let i = 0; i < seg; i++) { const a = i0 + i * 2; this.i.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     for (const [o, y, r, n] of [['o', y1, r1, 1], ['u', y0, r0, -1]]) if (deckel.includes(o) && r > 0.001) for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, b = (i + 1) / seg * Math.PI * 2; this.dreieck([x, y, z], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], [x + Math.cos(a) * r, y, z + Math.sin(a) * r], col, st, [0, n, 0]); }
   }
   kugel(x, y, z, r, seg, col, st, sy = 1) {
-    const ringe = Math.max(4, seg >> 1), i0 = this.s.length;
+    if (Form.grob) seg = r < 0.1 ? 4 : r < 0.35 ? 6 : Math.max(8, Math.round(seg * 0.6));
+    const ringe = Form.grob && seg < 8 ? seg >> 1 : Math.max(4, seg >> 1), i0 = this.s.length;
     for (let j = 0; j <= ringe; j++) for (let i = 0; i <= seg; i++) { const t = j / ringe * Math.PI, a = i / seg * Math.PI * 2, n = [Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)]; this._ecke([x + n[0] * r, y + n[1] * r * sy, z + n[2] * r], n, col, st); }
     for (let j = 0; j < ringe; j++) for (let i = 0; i < seg; i++) { const a = i0 + j * (seg + 1) + i, b = a + seg + 1; this.i.push(a, a + 1, b + 1, a, b + 1, b); }
   }
