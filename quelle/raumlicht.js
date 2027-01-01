@@ -33,6 +33,18 @@ const ANSTRICH_MYRTLE = (r) => ({
       if ( p.x < ${z(r.x[0] + 0.03)} ) c = mix( vec3( 0.34, 0.24, 0.19 ), vec3( 0.5, 0.2, 0.12 ) * ( 0.65 + 0.7 * rzahl( floor( t ) ) ), fuge );
       else c *= 0.93 + 0.1 * rrausch( q * 7.0 );`,
 });
+// Engine House 09: stained concrete below, old boards above, tired plaster; cold daylight, few warm lamps
+const ANSTRICH_ENGINE = (boden) => (r) => ({
+  boden,
+  decke: `c *= 0.85 + 0.2 * rrausch( p.xz * 1.5 ) - 0.2 * smoothstep( 0.6, 0.75, rrausch( p.xz * 0.7 + 3.0 ) );`,
+  wand: `( p.x > ${z(r.x[1] - 0.03)} || p.x < ${z(r.x[0] + 0.03)} || p.z < ${z(r.z[0] + 0.03)} || p.z > ${z(r.z[1] - 0.03)} )`,
+  waende: `c *= 0.9 + 0.16 * rrausch( q * 3.0 ) - 0.22 * smoothstep( 0.55, 0.78, rrausch( q * vec2( 1.6, 0.5 ) + 5.0 ) );`,   // damp streaks
+});
+const engine = (y, decke, moebel, lampen, fenster, boden) => ({
+  h: { y, S: [E.s] }, decke, anstrich: ANSTRICH_ENGINE(boden), x: [E.raum[0] - 0.01, E.raum[1] + 0.01], z: [E.raum[2] - 0.01, E.raum[3] + 0.01], staub: 0.04,
+  schatten: [[0.11, 0.11, 0.19], [0.3, 0.3, 0.38]], himmel: [[0.03, 0.05, 0.1], [0.36, 0.4, 0.46]], sonne: [1.8, 1.25, 0.65],
+  lampen, fenster, moebel: Object.values(moebel),
+});
 export const LAMPEN_KIOSK = [   // [x, y, z, colour, strength]: stadt_kiosk_innen.js hangs a lamp at every one of these
   [2.6, 2.75, -2.4, [1.0, 0.72, 0.4], 1.5], [2.0, 2.75, -5.6, [1.0, 0.72, 0.4], 1.1], [6.6, 2.55, -2.2, [1.0, 0.66, 0.36], 1.4], [6.6, 2.55, -4.6, [1.0, 0.66, 0.36], 1.4], [4.5, 3.0, -7.0, [1.0, 0.8, 0.55], 1.0], [8.2, 2.4, -3.4, [1.0, 0.6, 0.3], 0.6], [4.6, 3.2, -10.8, [0.9, 0.75, 0.6], 0.9],
 ];
@@ -53,7 +65,7 @@ export const LAMPEN_AYDIN = [
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, K = WOHNUNGEN.keller, Y = WOHNUNGEN.myrtle, E = WOHNUNGEN.engine;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -167,7 +179,10 @@ export const RAEUME = [{
   fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.35, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
   moebel: [P.kisten, P.figuren, P.vitrine, P.theke, P.automat, P.tisch, P.spiele],
   weg: [[4.0, -0.4], [2.6, -8.2]],
-}];
+}, engine(E.boden, E.decke, E.moebel, [[2.2, 3.2, -4.2, [1.0, 0.74, 0.44], 2.0], [5.8, 3.2, -4.2, [1.0, 0.74, 0.44], 1.8], [11.1, 3.2, -4.8, [1.0, 0.68, 0.36], 2.2], [6.1, 2.2, -8.8, [1.0, 0.7, 0.4], 1.0]], [E.lukeUnten],
+  `c *= 0.86 + 0.24 * rrausch( p.xz * 1.3 ) - 0.2 * smoothstep( 0.62, 0.74, rrausch( p.xz * 0.8 + 7.0 ) );`),
+engine(E.boden + E.oben, E.deckeOben, E.oben_moebel, [[2.0, 2.35, -6.4, [1.0, 0.7, 0.4], 1.6], [6.3, 2.35, -5.8, [1.0, 0.7, 0.4], 1.8], [11.6, 2.35, -5.6, [1.0, 0.72, 0.42], 1.6]], E.luken,
+  `c *= 0.9 + 0.16 * rrausch( p.xz * vec2( 2.0, 14.0 ) );`)];
 
 const z = (v) => v.toFixed(4), v3 = (a) => `vec3( ${a.map(z).join(', ')} )`, v4 = (a) => `vec4( ${a.map(z).join(', ')} )`;
 function raum(r, i) {

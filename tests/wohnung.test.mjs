@@ -48,3 +48,11 @@ test('Myrtle Apartment: 3500, on the roof of its house, and the fire escape can 
   assert.equal(da.length, L.length);
   const [x, z] = w.steig.aussen; assert.ok(da.some((q) => Math.abs(q[5] - w.boden) < 0.01 && x > q[0] && x < q[1] && z > q[2] && z < q[3]));
 });
+
+test('Engine House 09: 17,500 buys it, the stairs reach the bunk room and the roof', async () => {
+  const { WOHNUNGEN, baueAus, treppen, planEngine } = await import('../quelle/wohnung.js'), w = WOHNUNGEN.engine, s = leer();
+  s.bar = 0; s.konto = 17500; assert.equal(baueAus(s, 'engine'), 'ok'); assert.equal(s.konto, 0);
+  let y = 0, hoch = []; for (const t of treppen(w)) { assert.ok(t[4] - y > 0 && t[4] - y < 0.4); y = t[4]; hoch.push(y); }
+  assert.ok(hoch.some((h) => Math.abs(h - w.oben) < 1e-6) && Math.abs(y - w.dach2) < 1e-6);
+  const K = []; planEngine(w, (...q) => K.push(q)); assert.ok(K.every(([a, b, c, d, u, v]) => a < b && c < d && u < v));
+});

@@ -28,7 +28,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Goliath | `quelle/goliath.js` | |
 | Verstärkung bei Fahndung: Transporter, Polizeiauto (fahren selbst, nicht auf Verkehrsspuren), Carrier | `quelle/anfahrt.js`, `_trupp` in `offenspiel.js`, Carrier `landung.js` | |
 | Fahndung: Wahrnehmung, letzte bekannte Position, Suche; Stufen `Alarm` in `offenwelt.js`, Werte `ALARM` in `offenplan.js` | `quelle/fahndung.js`, `_alarm` in `offenspiel.js` | `vorgaben/open-world-2.md` |
-| Suchdrohnen der Fahndung (Anzahl je Stufe in `ALARM`, Abschütteln, Flug `_jagddrohne` in `gegner.js`) | `quelle/jagddrohnen.js`, `_drohnen` in `offenspiel.js` | |
+| Suchdrohnen der Fahndung (Anzahl je Stufe in `ALARM`, Abschütteln, Flug `_jagddrohne` in `gegner.js` mit Nervensystem `fliegenhirn.js`, Neigung in `drohne.js`) | `quelle/jagddrohnen.js`, `_drohnen` in `offenspiel.js` | |
 | Fahndung: Kontrollpunkte, Straßensperren, Rollen und Abfangen; Roboter drehen sich bei Verdacht | `quelle/einsatz.js`, `einsatzbild.js`, `_einsatztrupps` in `offenspiel.js` | |
 | AEGIS-Trupps der freien Stadt (Wege, Posten, Besetzung) | `quelle/streifen.js`, Gang in `gegner.js` `_ruhen` | |
 | Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
@@ -79,7 +79,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Schrott zum Aufsammeln (Orte, Häufigkeit); Preise `ANKAUF` in `waren.js` | `quelle/schrott.js`, `schrottspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
-| Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js` | `gameplay/GAMEPLAY.md` |
+| Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js`; Engine House 09: `stadt_enginehouse.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |
