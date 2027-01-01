@@ -837,6 +837,7 @@ async function start() {
     else if (a === 'heldstory') menue.heldStory();
     else if (a === 'held' || a === 'heldprobe') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); if (a === 'heldprobe') menue.tu('training'); else { menue.vorher.length = 0; menue.zeige('haupt', false); } }
     else if (a === 'arcade') { hauptInfo(); menue.zeige('arcade'); }
+    else if (a === 'modi') { hauptInfo(); menue.zeige('modi'); }
     else if (a === 'infinity') beginne('infinity');
     else if (a === 'inf') { if (!infinity.antwort(w)) pause(false); }
     else if (a === 'training') beginne('training');
