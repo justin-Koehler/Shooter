@@ -31,6 +31,12 @@ export const maltafel = (w, h, mal) => { const c = document.createElement('canva
 const BRAND = [0, 0.25, 0.65, 1, 0, 0];
 export const SCHILD_WEIT = 130;   // metres: from here on the sign of a mission is visible
 const ERFOLG_DAUER = 5;
+// both arms forward, the rifle away: a robot that has something heavy in its hands (d.traegt)
+function heben(o, an) {
+  const T = o.teil; if (!T) return; if (T.waffe) T.waffe.visible = !an; if (!an) return;
+  for (const n of ['l', 'r']) { T['arm_' + n]?.rotation.set(0, 0, 0.75); T['unterarm_' + n]?.rotation.set(0, 0, 0.8); }
+}
+
 export class Offenbild {
   constructor(scene, { leute, helden, figurStoff, boden, funken = () => {}, stufe = () => 'mittel', kamera = null, wirkung = null }) { Object.assign(this, { leute, helden, figurStoff, boden, funken, stufe, kamera, wirkung, t: 0, dinge: [], zu: new Map(), schilder: new Map() }); this.g = new THREE.Group(); this.g.name = 'offenewelt'; scene.add(this.g); }
   ort(o, x, z, gier = 0, hoch = 0) { o.position.set(x, this.boden(x, z) + hoch, z); o.rotation.y = gier; return o; }
@@ -93,11 +99,11 @@ export class Offenbild {
   roboter(x, z, gier = 0, gruppe = 'relief') {
     const o = aegisFigur('trooper'); if (o.userData.lampen) o.userData.lampen.material = HILFSBLAU;
     this.ort(o, x, z, gier); const g = { nr: (this.robos = (this.robos || 0) + 1), art: 'trooper', a: { h: 1.9, r: 0.45 }, k: o.position, az: 'marsch', at: 0, atVoll: 1, gang: 0, tempo: 0, leben: 1, sieht: false, kerne: null };
-    const d = this._dazu(o, null, gruppe); d.g = g; d.ziel = null; d.hoch = o.position.y;   // flat street: they must not climb the elevated stairs they pass under
+    const d = this._dazu(o, null, gruppe); d.g = g; d.ziel = null; d.tempo = 0; d.traegt = false; d.hoch = o.position.y;   // flat street: they must not climb the elevated stairs they pass under
     d.lauf = (q, dt) => {
       let v = 0; if (q.ziel) { const dx = q.ziel[0] - o.position.x, dz = q.ziel[1] - o.position.z, l = Math.hypot(dx, dz); if (l < 0.3) q.ziel = null; else { v = 2.8; const s = Math.min(l, v * dt); o.position.x += dx / l * s; o.position.z += dz / l * s; o.rotation.y = Math.atan2(-dz, dx); } }
       if (!q.ziel && q.blick) o.rotation.y = Math.atan2(-(q.blick[1] - o.position.z), q.blick[0] - o.position.x);
-      o.position.y = q.hoch; g.tempo = v; g.gang += v * dt; g.at += dt; o.userData.pose(g, { feuer: 0 }, dt);
+      o.position.y = q.hoch; v ||= q.tempo; g.tempo = v; g.gang += v * dt; g.at += dt; o.userData.pose(g, { feuer: 0 }, dt); heben(o, q.traegt);
     };
     return d;
   }
