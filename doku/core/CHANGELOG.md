@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Unfall in First Response ausgebaut** (Justin, 1.1.): Schlauch vom Hydranten auf den Motorbrand (ohne Wasser flammt er wieder auf), Sand auf den brennenden Treibstoff (Wasser hilft dort nicht), die verrutschte Ladung von der Fahrertür räumen. Dann erst die Axt.
 - **Schilder und Straßenmöbel je Viertel** (Grafik-Umbau Phase 4, 1.1.): Straßenschilder in der Farbe und mit dem Zeichen des Viertels, dazu je zwei eigene Dinge (Gaslaterne, Aufsteller, Bücherschrank, Regentonne, Feuermelder, Kabeltrommel, Trinkbrunnen, Stadtplan-Säule, Sackkarre und weitere). Nur auf Mittel und Hoch, dort kann man nicht hindurchlaufen. Farben und Auswahl sind ein Vorschlag.
 - **Anfang durchgespielt** (1.1.): Die Ziel-Lichtsäule liegt aus der Nähe nicht mehr als gelbe Fläche über dem Bild, nach New Game erscheint „Click to look around“, und die Lohnmeldung platzt nicht mehr in „Get up“. Mängelliste: [erste-20-minuten](../../reports/qa/erste-20-minuten.md).
 - **Küchenbrand im Haus** (Justin, 1.1.): Der Feuerwehr-Einsatz „Kitchen Fire“ brennt nicht mehr auf der Fahrbahn, sondern in den Fenstern eines Backsteinhauses an der Willow Street. Der Stadt-Einsatz „Apartment Fire“ brennt ebenso im Haus daneben. Ablauf und Bezahlung wie vorher.
