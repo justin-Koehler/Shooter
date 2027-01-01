@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **RESTWERT verkauft Möbel** (Justin, 31.12., erster Möbelladen): acht gebrauchte und industrielle Stücke an der Theke, geliefert ins Lager; daheim mit X aufstellen. Ein paar stehen mit Preisschild im Laden.
 - **Neue Wohnungsnamen** (Justin überlässt uns die Wahl, 01.01.): das Loft heißt The Canvas (9.500 ₵), das Penthouse Meridian Heights (85.000 ₵). Wer sie besitzt, behält sie.
 - **Wohnungen renovieren** (Justin, 31.12.): Basement und Engine House 09 sind heruntergekommen und werden Arbeit für Arbeit hergerichtet (Wände, Boden, Fenster, Licht, Bad, Küche, Dachterrasse, Garage), Myrtle bekommt den Balkon; dabei finden sich Briefe früherer Bewohner.
 - **Stimmen für neue Szenen** (01.01.): Intro, die Sätze beim Heldenwechsel und der Raubzug „Heavy Metal“ sind vertont. Neue Stimmen (Vorschlag) für Ori, Chalk, Moth, Echo und den HELIOS-Sprecher im Fernsehen.

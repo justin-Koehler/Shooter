@@ -71,6 +71,8 @@ Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), The Canvas (früh
 
 **Einrichten** (Basement, Myrtle, Engine House): daheim X (am Handy die Taste DECORATE). Im Katalog wählen, das Möbel folgt dem Blick, grün heißt Platz. F oder Klick stellt und bezahlt, R oder Mausrad dreht in 15-Grad-Schritten, C Farbe, G Raster, Z und Y rückgängig und wiederholen, Rechtsklick bricht ab oder legt ins Lager (für jede eigene Wohnung). Kleines steht auf Möbeln, Bilder hängen an der Wand, nicht vor Fenstern. Die mitgelieferte Einrichtung bleibt stehen. Preise sind ein **Vorschlag** (`quelle/moebel.js`).
 
+**Möbelläden:** RESTWERT verkauft an der Theke acht gebrauchte und industrielle Stücke (Ledersofa, Kinositze, Spind, Rohrregal, Kabeltrommel, Koffer, Röhrenfernseher, Emailschild), die es im Katalog daheim nicht gibt; sie landen im Lager und werden mit X aufgestellt. Preise sind ein **Vorschlag** (`quelle/moebel.js`). Offen: Pixel & Pappe, FORMA, GREENHOUSE, VOLT, IRONWORKS, NEST Home.
+
 **Renovieren** (Basement, Myrtle, Engine House): auf der Einrichtungsseite (X) unter RENOVATE, Arbeit für Arbeit bezahlt, bleibt gespeichert. Basement und Engine House sind bis dahin heruntergekommen, bei Myrtle gibt es nur den Balkon. Bei manchen Arbeiten taucht ein Fund früherer Bewohner auf (FOUND HERE; Texte sind ein **Vorschlag**). Preise: Justins Tabelle, in `quelle/renovieren.js`. Geheimraum und Wahl der Wandfarbe fehlen noch.
 
 **Lesart:** Der Plan nennt für Loft und Penthouse (heute The Canvas und Meridian Heights) Iron District und Downtown. Beide liegen außerhalb der heutigen Karte, die nicht wachsen soll, deshalb die Häuser oben. Offen: Kleiderschrank, Heldenwechsel in der Wohnung, Tageszeit, Fernseher, Vitrinen, frei stellbare Möbel.
