@@ -50,7 +50,7 @@ export class Metallspiel extends Schwermetall {
   // ---------- pages ----------
   angebot() {
     if (!this.stufe) return `<p>“AEGIS hauls off whatever it calls evidence. Every Friday, one armoured box on wheels.”</p>${knopf('start', 'Heist: Heavy Metal', 'Stop an AEGIS transporter on the move. 1,800 ₵')}`;
-    if (this.stufe === 'fertig') return '<p>Heavy Metal is done.</p>';
+    if (this.stufe === 'fertig') return `<p>Heavy Metal is done.</p>${this.o.raubzug.fracht.angebot()}`;
     return `<p>Heavy Metal is running: ${this.ziele()[0]?.name || 'get away from it'}.</p>`;
   }
   oeffne(seite) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.o.raubzug.seite = `h2-${seite}`; this.o.d.klang.tick(); this.o.raubzug.zeige(); }
