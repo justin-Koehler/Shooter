@@ -33,7 +33,7 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | Abschnitt | Heute vorhanden | Fehlt |
 |---|---|---|
 | 05 Intro | fünf Einstellungen in der Wache, Übergang in die Ich-Sicht, überspringbar (`intro.js` Zeitleiste, `introbild.js` Bild und Ton) | Stimmen für die Zeilen; Jonas greift nicht sichtbar nach Ausrüstung |
-| 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Becher, FIZZ!-Mango (nur andere Sorten), Foto, Rauchsäule als Ziel |
+| 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Stadtleben am Weg steht (`erste_strasse.js`). Ausrüstungsschritt, Zurufe, Becher, FIZZ!-Mango (nur andere Sorten), Foto, Rauchsäule als Ziel |
 | 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Tragen, Daniel als gespeicherte Person |
 | 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber; Zug steht und entgleist (echte Linie A), Spiegelung im Schaufenster, Blick auf die Hand, fünf Stimmen; Musik je Szene (`erste_musik.js`) | Mundbewegung des Spiegelbilds, andere Innenräume in Fenstern |
 | 08 Nach dem Riss (fertig) | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |

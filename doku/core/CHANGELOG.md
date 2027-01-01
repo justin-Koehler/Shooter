@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Stadtleben auf dem Weg zum ersten Einsatz** (1.1.): hohe Rauchsäule und Polizeiwagen mit Blaulicht am Unfall, ein Zug fährt vorbei, die Radlerin weicht einem ausparkenden Lieferwagen aus, ein Hund zerrt sein Herrchen zum Imbisskarren, Schulkinder warten am Übergang, der Straßenmusiker spielt, ein Rollladen geht hoch, zwei Arbeiter streiten am defekten Stromkasten.
 - **Unfall in First Response ausgebaut** (Justin, 1.1.): Schlauch vom Hydranten auf den Motorbrand (ohne Wasser flammt er wieder auf), Sand auf den brennenden Treibstoff (Wasser hilft dort nicht), die verrutschte Ladung von der Fahrertür räumen. Dann erst die Axt.
 - Ori sieht aus wie Funke gebaut: neuer gemalter Kopf mit Mimik, Papiermantel mit wenigen großen Falten, ruhigere Papierfarben, engerer Stand im Menü. Fähigkeiten unverändert.
 
