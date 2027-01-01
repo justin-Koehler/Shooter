@@ -1,4 +1,4 @@
-"""Entwurf Chalk als Frau: weiblicher Körper unter Chalks heutiger Kleidung. Nichts davon geht ins Spiel.
+"""Chalk (Marisol Rivera): weiblicher Körper und Kleidung. Ins Spiel kommt er über chalk_frau_spiel.py.
 
     KOERPER_DATEN=<anny/data/mpfb2> SCHMIER=/tmp/frau python3 chalk_frau.py <schritt wie held_chalk.py>
 """
@@ -36,11 +36,9 @@ L.Koerper = lambda z, h, **kw: _K(z, HOEHE, **kw)
 
 import held_chalk as H
 
-# Stoff weich statt in ebenen Facetten: rundere Falten, mehr Dreiecke für Jacke und Hose, zweiter Schultergurt
+# Stoff weich statt in ebenen Facetten, mehr Dreiecke für Jacke und Hose, zweiter Schultergurt
 import chalk_kleid as KL, chalk_kram as KR
 KL.facette = lambda X, F, ziel, weichheit=2, st=1.: KL.glaette(X, F, 5, .5)
-_falten = KL.zellfalten
-KL.zellfalten = lambda X, F, mass, tiefe, saat, wo=1.: KL.glaette(_falten(X, F, mass, tiefe * (1.15 if saat == 9 else .75), saat, wo), F, 7, .5)   # saat 9 = Jacke: größere Falten
 _jacke = KL.jackenteile
 
 
@@ -53,7 +51,7 @@ def jackenteile(f, ja, he):
 
 
 KL.jackenteile = jackenteile
-H.SPAR.update(jacke=.85, hose=.85, kragen=1., bund=.8, hemd=.5)
+H.SPAR.update(jacke=.85, saumbund=.9, hose=.85, kragen=1., bund=.8, hemd=.5)
 _taschen = KR.taschen
 
 

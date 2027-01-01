@@ -144,10 +144,10 @@ def arm(h):
     f(rohr('dunkelband', [um(.0760 + .0012 * math.sin(2 * w), w, .0380) for w in np.linspace(0, 2 * math.pi, 73)], .0030, 8), DUNKEL, .8, 0, 13)
     haengt = Vector(um(.0760, 1.9, .0405)); f(rohr('oese', [tuple(haengt), tuple(haengt + Vector((0, 0, .0045)))], .0010, 6), STAHL, .3, .8, 5)
     f(lege(profil('anhaenger', [(-.0058, -.004), (-.0064, .0052), (-.0028, .0014), (0, .0065), (.0028, .0014), (.0064, .0052), (.0058, -.004)], .0030, .0005), Matrix.Translation(haengt + Vector((0, 0, .0085)))), G, .35, .7, 5)
-    # Bündchen und Ärmel der türkisen Jacke, an beiden Armen gleich
+    # Bündchen und Ärmel der petrolgrünen Jacke, an beiden Armen gleich
     bu = faltenrohr('buendchen', [al(.080), al(.093), al(.106)], lambda t: .0435 + .0025 * math.sin(t * math.pi), [(.5, i * 9, 3.2, .62, .0015, 0) for i in range(40)], 240, 30, innen=.008); f(bu, DUNKEL, .85, 0, 13)
     kn = A(0, 0, -.008); aer = faltenrohr('aermel', [al(.098), al(.17) + kn, al(.27) + kn, al(.40)], lambda t: .045 + .019 * min(1, t / .16) ** .6 + .006 * t, [(.10, 60, 130, .085, .012, .02), (.13, 240, 110, .09, .013, -.03), (.25, 110, 95, .085, .011, .05), (.28, 290, 120, .10, .012, -.03), (.40, 30, 85, .09, .011, .06), (.43, 190, 100, .10, .012, -.05), (.57, 100, 100, .11, .009, .04), (.60, 280, 95, .11, .010, -.05), (.76, 10, 120, .13, .009, .03), (.80, 180, 100, .13, .008, .04)], 170, 190, saat=4 if links else 9)
-    klare_falten(aer, 2, .42, 6); f(aer, T, .82, 0, 14); naht = faltenrohr('kante', [al(.100), al(.106)], lambda t: .0500, [], 60, 6); f(naht, G, .8, 0, 13); lay = verbinde(h, L); lay['J'] = {x: list(v) for x, v in J.items()}; lay['P'] = p.reshape(-1).tolist(); return lay, d
+    klare_falten(aer, 2, .42, 6); f(aer, '176458', .84, 0, 14); naht = faltenrohr('kante', [al(.100), al(.106)], lambda t: .0500, [], 60, 6); f(naht, CREME, .8, 0, 13); lay = verbinde(h, L); lay['J'] = {x: list(v) for x, v in J.items()}; lay['P'] = p.reshape(-1).tolist(); return lay, d
 
 
 def kreide_in(o):
