@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+1.1.: Raubzug „The Collector“ (Justin; `claude/project-thread-zzj4ho`; `quelle/sammler.js`, `sammlerspiel.js`, `sammlerbild.js`, Anschlüsse in `raubzugspiel.js`, `gueterzugspiel.js`, `offenspiel.js`): fertig, auf allen vier Stufen angesehen. **Justin prüft von Hand** (Kämpfe und Überspringen der Ringe nicht selbst gespielt). Offen: Vertonung, Balance, Spieldauer, Gamepad.
 01.01.: The Pit, 2 gegen 2, Turniere und Ton (Justin; `claude/project-thread-rpo3cn`; `quelle/pit.js`, `pitspiel.js`, `unterwelt.js` nur Zähler, `tests/pit.test.mjs`): fertig. **Justin prüft von Hand** (Kämpfe nicht selbst gespielt, Ton nicht gehört). Offen: Nahkampfturnier, Kampf ohne Fähigkeiten, Risseffekte.
 01.01.: Grand Avenue und Menschen auf Niedrig und Kartoffel gröber (Justin; `claude/project-thread-ohciva`; `quelle/brooklynform.js`, `fernfigur.js`, `leute.js`, `insassen.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: beide Stufen weiter über dem Dreiecksbudget ([PERFORMANCE](../doku/technical/PERFORMANCE.md)).
 

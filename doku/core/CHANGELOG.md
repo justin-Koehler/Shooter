@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Raubzug „The Collector“** (Justin, 31.12.): ein Privatmuseum unter der Stadt mit drei verfluchten Stücken (eine Statue, die nur ungesehen läuft; eine Uhr, deren Ringe man überspringt; eine Spieluhr, die die Wache weckt), danach das Herz und sein Hüter. Bis 5.000 ₵. Bei Moth, nach Dead Freight. Noch ohne Vertonung.
 - **The Pit: 2 gegen 2, Turniere, Ton** (Justin, 31.12.): drei Paarkämpfe mit Tin Lou an deiner Seite, Street Cup und Team Cup über drei Runden, dazu Menge, Glocke und Anzählen.
 
 - **Zaun, Zug, Schluss** (01.01., erste 20 Minuten, Abschnitte 11 bis 13): Mutter und Tochter am Sicherheitszaun, Voss am Funk, mehrere Wege zum Mädchen; der Zugkampf endet mit Gespräch, Last und zweimal Klopfen und einem Drohnenscan; Abschlussszene mit Titel, danach die freie Stadt. Die alten Zeilen zur Rückblende auf Mia und der Feuergefecht-Schritt am Zaun sind entfallen. Ungehört.
