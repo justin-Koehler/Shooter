@@ -9,7 +9,7 @@ ELF, ZIN, DROT, GOLD, GLUT, TUSCHE, VIO = map(hexf, ('E9DFC8', 'C2282E', 'B82C32
 LICHT = np.array([.45, -.62, .64])                       # gemaltes Licht: von vorn oben, etwas von links (warm)
 #              Grundfarbe, Rauheit, Metall
 GRUND = dict(papier=(hexf('E8D6B8'), .92, 0), futter=(DROT, .84, 0), rot=(ZIN, .82, 0), gold=(GOLD, .42, .65), messing=(GOLD, .46, .65), leder=(hexf('56352D'), .62, 0), leder2=(hexf('6E4536'), .66, 0), hemd=(hexf('2B2339'), .92, 0), stoff=(hexf('45385A'), .94, 0), hose=(hexf('2C243B'), .94, 0), schuh=(hexf('292235'), .80, 0), sohle=(DROT, .72, 0), handschuh=(hexf('2B2230'), .66, 0), seiten=(hexf('E9DFC8'), .90, 0),
-             haut=(hexf('E3AC84'), .62, 0), haar=(hexf('211B2C'), .70, 0), weisshaar=(hexf('EDE4DC'), .70, 0), auge=(hexf('E9E2DC'), .16, 0))
+             haut=(hexf('D49A74'), .68, 0), haar=(hexf('211B2C'), .70, 0), weisshaar=(hexf('EDE4DC'), .70, 0), auge=(hexf('E9E2DC'), .16, 0))
 mische = lambda a, b, t: a + (b - a) * np.clip(t, 0, 1)[..., None]
 weich = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
@@ -77,15 +77,15 @@ def male(K, teile, matnr, mass, n):
     g = ist('papier', 'futter', 'rot', 'seiten'); p = P[g]; ng = np.rint(N[g] * 6); fl = rausch(ng + 40, .77, 3) - .5; fa = np.zeros(g.sum())
     for i, (x, y, z_) in enumerate(((1, .2, .1), (.3, .1, 1), (.7, -.5, .7), (-.6, .3, .8))):
         r_ = np.array([x, y, z_]); r_ = r_ / np.linalg.norm(r_); q = p + .010 * (np.stack([rausch(p, 26, 60 + i), rausch(p, 26, 65 + i), rausch(p, 26, 70 + i)], 1) - .5); q = q * 300 - np.outer((q @ r_) * 300 * .955, r_); fa = np.maximum(fa, weich(.055, .012, np.abs(rausch(q, 1., 75 + i) - .5)) * weich(.50, .66, rausch(p, 34, 80 + i)))
-    grob = wolke(p, 60, 3, 5); H[g] = .22 * grob + .10 * rausch(p, 900, 6) + .9 * fa; pp = ist('papier', 'seiten')[g]; licht = N[g] @ np.array([.50, -.52, .60])
+    grob = wolke(p, 60, 3, 5); H[g] = .08 * grob + .10 * rausch(p, 900, 6) + .3 * fa; pp = ist('papier', 'seiten')[g]; licht = N[g] @ np.array([.50, -.52, .60])
     # echte Faltfelder: jeder Bildpunkt kennt sein Dreieck, dessen Richtung und den Abstand zu Berg- und Talfalten
-    fn, berg, tal, zu = felder(p, nr[g], teile); hat = fn[:, 0] < 5; nn = np.where(hat[:, None], fn, N[g]); fl = np.where(hat, zu, fl); s_ = nn @ np.array([.60, -.34, .62]) + .16 * fl + .10 * (wolke(p, 22, 2, 81) - .5); licht = weich(.34, .46, s_); hell = weich(.66, .74, s_); dunk = weich(.12, .02, s_)
-    c = F[g] * np.where(pp, .90, 1.)[:, None] * (1 + .07 * fl + .05 * (grob - .5))[:, None]
+    fn, berg, tal, zu = felder(p, nr[g], teile); hat = fn[:, 0] < 5; nn = np.where(hat[:, None], fn, N[g]); fl = np.where(hat, zu, fl); s_ = nn @ np.array([.60, -.34, .62]) + .05 * fl + .05 * (wolke(p, 22, 2, 81) - .5); licht = weich(.34, .46, s_); hell = weich(.66, .74, s_); dunk = weich(.12, .02, s_)
+    c = F[g] * np.where(pp, .90, 1.)[:, None] * (1 + .02 * fl + .03 * (grob - .5))[:, None]
     schat = np.where(pp[:, None], hexf('BFA9A6'), c * hexf('9C6A84')); c = mische(c, schat, .62 * (1 - licht)); c = mische(c, np.where(pp[:, None], hexf('8F7D9C'), c * hexf('8A5A80')), .55 * dunk); c = mische(c, np.where(pp[:, None], hexf('F6E6C8'), np.clip(c * 1.25 + .02, 0, 1)), .60 * hell)
-    c = mische(c, np.where(pp[:, None], hexf('8A7A9C'), c * hexf('7A4A70')), .42 * weich(.030, .002, tal + .010 * (rausch(p, 70, 82) - .5)) * hat); c = mische(c, np.where(pp[:, None], hexf('5A4A6C'), c * .5), .75 * weich(.0024, .0010, tal) * hat); be = weich(.0028, .0012, berg) * hat; c = mische(c, np.where(pp[:, None], hexf('FFF6E2'), np.clip(c * 1.5 + .04, 0, 1)), .48 * be * weich(.42, .60, rausch(p, 22, 83))); c = mische(c, hexf('B99C78'), .60 * be * pp * weich(.62, .72, rausch(p, 26, 84)))
-    c = mische(c, np.where(pp[:, None], np.where((rausch(p, 40, 91) > .5)[:, None], hexf('FFF6E4'), hexf('C4AE8E')), c * 1.35), .24 * fa); F[g] = c
+    c = mische(c, np.where(pp[:, None], hexf('8A7A9C'), c * hexf('7A4A70')), .20 * weich(.030, .002, tal + .010 * (rausch(p, 70, 82) - .5)) * hat); c = mische(c, np.where(pp[:, None], hexf('5A4A6C'), c * .5), .35 * weich(.0024, .0010, tal) * hat); be = weich(.0028, .0012, berg) * hat; c = mische(c, np.where(pp[:, None], hexf('FFF6E2'), np.clip(c * 1.5 + .04, 0, 1)), .30 * be * weich(.42, .60, rausch(p, 22, 83))); c = mische(c, hexf('B99C78'), .25 * be * pp * weich(.62, .72, rausch(p, 26, 84)))
+    c = mische(c, np.where(pp[:, None], np.where((rausch(p, 40, 91) > .5)[:, None], hexf('FFF6E4'), hexf('C4AE8E')), c * 1.35), .08 * fa); F[g] = c
     # vereinzelte Tuschespuren: ein paar trockene, auslaufende Pinselzüge
-    q = p @ np.array([[.82, 0, .57], [0, 1, 0], [-.57, 0, .82]]); zug = np.abs(rausch(q * np.array([1, 1, .16]), 21, 95) - .5); t_ = weich(.022, .006, zug) * weich(.71, .80, rausch(p, 5.5, 96)) * weich(.35, .6, rausch(q * np.array([6, 6, .5]), 60, 97)); F[g] = mische(F[g], hexf('3B3048'), .70 * t_ * pp)
+    q = p @ np.array([[.82, 0, .57], [0, 1, 0], [-.57, 0, .82]]); zug = np.abs(rausch(q * np.array([1, 1, .16]), 21, 95) - .5); t_ = weich(.022, .006, zug) * weich(.71, .80, rausch(p, 5.5, 96)) * weich(.35, .6, rausch(q * np.array([6, 6, .5]), 60, 97)); F[g] = mische(F[g], hexf('3B3048'), .25 * t_ * pp)
     gl = [l for t in teile for l in t.gold]; g = ist('papier', 'rot', 'futter'); d = np.full(M, 9.); d[g] = abstand(P[g], gl, .012); gb = weich(.0030, .0021, d); F = mische(F, GOLD * (1.02 + .16 * (rausch(P, 500, 7) - .5))[:, None], gb); R = R + (.36 - R) * gb; E = E + (.85 - E) * gb; F = mische(F, F * .62, weich(.0052, .0030, d) * (1 - gb) * .45); H += gb * 2.2
     co = ist('papier') & ~(gb > .5); vo_ = N[:, 1] < -.15; hi_ = N[:, 1] > .15; c_ = mass['mitte'][0]
     for wo, l_ in ((vo_, [(c_ - .205, .80), (c_ - .180, .74), (c_ - .190, .69)]), (vo_, [(c_ + .215, .67), (c_ + .185, .62)]), (hi_, [(c_ + .060, .90), (c_ + .020, .82), (c_ + .034, .75)]), (hi_, [(c_ - .150, 1.60), (c_ - .115, 1.555)])):
@@ -110,7 +110,16 @@ def male(K, teile, matnr, mass, n):
     an = np.abs(N); q1 = np.where(an[:, 0] > an[:, 1], P[:, 1], P[:, 0]); q2 = np.where(an[:, 2] > .8, P[:, 1], P[:, 2]); a_, b_ = (q1 + q2) * .7071 / .0072, (q1 - q2) * .7071 / .0072; pk = np.hypot(a_ - np.rint(a_), b_ - np.rint(b_)); ton = np.maximum(dunkel * .7, weich(.75, .25, ao)) * weich(.35, .62, wolke(P, 7, 2, 44)); F = mische(F, F * VIO * 1.7, rest * ~haa * np.where(pap, .22, .55) * weich(.05, -.05, pk - .40 * np.sqrt(ton)) * (ton > .06))
     sch = q2 + q1 * .72 + .0016 * (rausch(P, 90, 15) - .5) * 2; linie = np.abs(((sch / .0085) % 1) - .5) < .10 + .10 * (rausch(P, 60, 16) - .5); F = mische(F, F * VIO * 1.3, rest * ~haa * np.where(pap, .3, .55) * linie * weich(.45, .15, ao))
     F = mische(F, F * TUSCHE * 1.6, rest * .85 * tief * weich(.30, .55, rausch(P, 26, 17) + .15)); F = mische(F, np.where(pap[:, None], hexf('FFF2D8'), np.clip(F * 1.7 + np.array([.10, .06, .07]), 0, 1)), rest * .70 * kante * weich(.30, .50, rausch(P, 34, 18) + .1)); R = R + .05 * rest * pin
-    farbe = np.zeros((n, n, 3), np.float32); orm = np.ones((n, n, 3), np.float32); hoch = np.zeros((n, n), np.float32); farbe[da] = np.clip(F, 0, 1); orm[da] = np.stack([np.where(ist('auge'), 1., np.where(ha, .6, .35) + np.where(ha, .4, .65) * weich(.0, .75, ao)), np.clip(R, .08, 1), np.clip(E, 0, 1)], 1); hoch[da] = H; return farbe, orm, hoch, da
+    for i, t in enumerate(teile):                            # der bemalte Kopf bringt seine Farben mit (ori_stil.py)
+        g = np.nonzero(nr == i)[0]
+        if not hasattr(t, 'farben') or not len(g): continue
+        k = KDTree(len(t.P)); [k.insert(Vector(p), j) for j, p in enumerate(t.P)]; k.balance()
+        for p_ in g: q = k.find_n(Vector(P[p_]), 3); a = np.array([1 / (x[2] + 1e-4) for x in q]); F[p_] = (a @ t.farben[[x[1] for x in q]]) / a.sum()
+        R[g] = .2 if t.name.startswith('auge') else .74; E[g] = 0; H[g] = 0
+    farbe = np.zeros((n, n, 3), np.float32); orm = np.ones((n, n, 3), np.float32); hoch = np.zeros((n, n), np.float32); farbe[da] = np.clip(F, 0, 1); orm[da] = np.stack([np.where(ist('auge'), 1., np.where(ha, .6, .35) + np.where(ha, .4, .65) * weich(.0, .75, ao)), np.clip(R, .08, 1), np.clip(E, 0, 1)], 1); hoch[da] = H
+    glatt_ = np.zeros((n, n), bool); glatt_[da] = np.isin(nr, [i for i, t in enumerate(teile) if t.name == 'gesicht'])
+    orm[glatt_, 0] = 1; K['normal'][glatt_, :3] = (.5, .5, 1)          # Gesicht: gemalte Farbe auf den glatten Normalen des Netzes, ohne Backflecken
+    return farbe, orm, hoch, da
 
 
 def haut(P, N, ao, nr, teile, mass, F):
