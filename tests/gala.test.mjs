@@ -1,4 +1,6 @@
 // HEIST 06: the stages in order, what the answers to the guests change, the safe and the security.
+import fs from 'node:fs';
+import { GALA } from '../quelle/koepfe.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../quelle/gala.js';
@@ -22,4 +24,10 @@ test('what you say decides: suspicion, the coat, the waiter', () => {
   const nett = innen(); nett.antworte('teo', 'helfen'); assert.ok(nett.hilfeVomKellner);
   const groesse = (a, k) => M.wellen(a, k).flat().length;
   assert.ok(groesse(true, false) > groesse(false, false)); assert.ok(groesse(false, true) < groesse(false, false));
+});
+
+test('jeder Gast hat ein Abendkleidungs-Modell in gala.glb', () => {
+  const glb = fs.readFileSync(new URL('../modelle/gala.glb', import.meta.url)), namen = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))).nodes.map((n) => n.name);
+  for (const g of GAESTE) assert.ok(GALA.includes(`gala_${g.id}`), g.id);
+  for (const n of GALA) assert.ok(namen.includes(n), n);
 });

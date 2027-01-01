@@ -43,10 +43,25 @@ P = dict(
         haut=('dba182', 'e2ac8e', 'c87462', 'be6656', '9c6a62', 'c8786a'), lippe='9c5852', bart=.2, bartfarbe='cfc8c0',
         iris=('56687a', '9cb0c0', '222c36'), lid=(.40, .42, -.14), braue=(.36, -.15, 'd8d2ca', 'f4f0ea'), haar=('e6e2dc', 'b4aca4', 'f6f2ec', 'ffffff'),
         nase=(-5.6, -4.8, 1.05), mund=(-8.8, 2.3, .02), wange=.8, kiefer=(5.4, -12.2), kinn=2.0, alter=1.,
-        breite=((10, 2, -4, -9, -12, -15), (.98, 1, 1.03, 1.08, 1.04, 1)), hoehe=((-10, -14, -22), (-10, -13, -19.5))))
+        breite=((10, 2, -4, -9, -12, -15), (.98, 1, 1.03, 1.08, 1.04, 1)), hoehe=((-10, -14, -22), (-10, -13, -19.5))),
+    gala_holm=dict(   # Ratsfrau Holm, um 60: hohe Wangenknochen, schmale rote Lippen, gehobene Braue, silbern gestreifter Hochsteckknoten
+        haut=('e8c0a8', 'eec9b0', 'cc8274', 'c8806e', 'a87a74', 'cc8878'), lippe='8e1e34', bart=0., bartfarbe='000000',
+        iris=('4a5a6a', '98aab8', '1c242c'), lid=(.42, .44, .10), braue=(.14, .55, '4a4448', '807a80'), haar=('4c4450', '26222c', '8a8490', 'd8d4dc'),
+        nase=(-4.9, -4.1, .65), mund=(-8.2, 2.3, -.04), wange=.8, kiefer=(4.6, -11.2), kinn=1.4, alter=.65,
+        breite=((10, 2, -3, -7, -11, -15), (1, 1, 1.04, .95, .88, .86)), hoehe=((-10, -14, -22), (-10, -12.8, -19.5))),
+    gala_teo=dict(    # Teo, Kellner, Anfang 20: warme dunkle Haut, große wache Augen, kurze Locken
+        haut=('a86e4c', 'b47a56', '9c5a44', '98563e', '7a4636', '9e5e48'), lippe='8a4a42', bart=.12, bartfarbe='2a1a14',
+        iris=('40260f', '7a5026', '160c04'), lid=(.72, .58, .04), braue=(.24, .35, '18100c', '3a281e'), haar=('221812', '100a08', '3a2a20', '66503e'),
+        nase=(-4.4, -3.8, 1.0), mund=(-8.1, 2.5, .12), wange=1.05, kiefer=(5.2, -11.0), kinn=1.7, alter=0.,
+        breite=((10, 2, -3, -7, -11, -15), (1, 1.01, 1.04, 1.02, .95, .9)), hoehe=((-10, -14, -22), (-10, -13, -19.5))),
+    gala_vale=dict(   # Direktor Vale, um 55: kantiger Kiefer, lange gerade Nase, tiefe schmale Augen, silbernes Haar glatt zurück
+        haut=('d6a488', 'deae92', 'b87264', 'b06c5c', '8e625e', 'bc7666'), lippe='94584e', bart=.18, bartfarbe='8a8488',
+        iris=('5a7c90', 'aac8d8', '203440'), lid=(.34, .40, .02), braue=(.30, -.2, '6a6468', 'a8a4a8'), haar=('b0acb0', '6a666c', 'd8d6da', 'ffffff'),
+        nase=(-5.6, -4.5, .8), mund=(-8.7, 2.5, -.03), wange=.75, kiefer=(6.2, -12.4), kinn=2.5, alter=.55,
+        breite=((10, 2, -4, -8, -11.5, -15), (1, 1, 1.02, 1.08, 1.08, 1)), hoehe=((-11, -15, -22), (-11, -15.2, -21))))
 
 o, NAME = sys.argv[1], sys.argv[2]; os.makedirs(o, exist_ok=True); GRAU = 'grau' in sys.argv; q = P[NAME]
-saat = 70 + 'abcdefz'.index(NAME[-1])
+saat = 70 + (7 + len(NAME) if NAME.startswith('gala') else 'abcdefz'.index(NAME[-1]))
 f = Form(schritt=.11); k = f.koerper; X, Y, Z = f.X, f.Y, f.Z
 # ---------------------------------------------------------------- Schädel, Wangenknochen, Kiefer, Kinn
 f.dazu(k([(0,-2.4,4),(3,-2.3,4),(5.3,-1.2,3.2),(0,-1.7,7.4),(3,-1.4,7.4),(0,1,10.8),(3.4,2,10.4),(5.6,2,7),(6.3,5,3),(6.0,7,7),(5.4,10,2),(0,13,3),(3.6,12,5),(0,9,11),(4.4,9,-2),(0,9,-3),(5.8,.9,1.6)], .7, True))
@@ -141,6 +156,24 @@ elif NAME == 'buerger_e':    # straff nach oben, hoher Pferdeschwanz, ein paar l
     for i, (dx, l) in enumerate(((0, 0), (-1.5, 2), (1.5, 1.4), (-.7, 3.4), (.8, 4.2))):
         p('z%d' % i, [(dx*.4,10.5,10.4),(dx,14.6,11.4),(dx*1.5,17.4,6.0),(dx*1.2,16.6,-2.0),(dx*.8,14.6+dx*.3,-9.0-l)], 2.2, 1.5, saat + 2 + i, spitze=1.1)
     teile['gurt'.replace('gurt', 'haargummi')] = (*rohr([(2.1*np.cos(a_), 11.6+1.2*np.sin(a_)*.4, 10.6+2.1*np.sin(a_)) for a_ in np.linspace(0, 2*np.pi, 14)], .55, 'e04a6a'), 'stoff')
+elif NAME == 'gala_holm':    # straff zurück, eine Welle über der Stirn, hoher Knoten, Perlenohrringe
+    teile['kappe'] = kappe(f, schaedel, .65, ([0,30,48,62,82,95,120,150,180], [7.4,7.0,5.6,2.6,.2,.8,-4,-5.5,-6]), TOENE, 12, .7)
+    p('welle', [(-3.6,0,11.0),(-.6,-2.8,10.8),(3.0,-2.6,9.4),(5.8,.2,6.4),(6.8,3.6,3.0)], 2.2, 1.2, saat, spitze=1.2)
+    for i in range(7):
+        w_ = i * np.pi / 7; c_, s_ = np.cos(w_), np.sin(w_)
+        teile['dutt%d' % i] = (*partie([A(3.0*c_*np.cos(t), 10.4+3.1*np.sin(t)*s_+2.2*np.sin(t)*c_*.3, 11.4+3.0*np.sin(t)*c_+2.8*s_*np.cos(t)) for t in np.linspace(-2.6, 2.6, 7)], A(0, 10.4, 11.4), 1.6, 1.0, saat + 3 + i, TOENE), 'haar')
+    for s in (1, -1): teile['ohrring%d' % s] = (*rohr([(s * 7.0, 4.6, -4.2), (s * 7.05, 4.6, -4.9), (s * 7.0, 4.6, -5.6)], .55, 'f4ecdc'), 'auge')
+elif NAME == 'gala_teo':     # kurze Locken, oben voller
+    teile['kappe'] = kappe(f, schaedel, .65, ([0,30,48,62,82,95,120,150,180], [7.2,7.0,5.8,2.8,.8,1.2,-3.5,-5,-5.5]), TOENE, 14)
+    for i in range(34):
+        w_, h_ = i * 2.4, 1 - i / 40
+        cx, cy, cz = 5.4*np.sin(w_)*np.sqrt(1-h_*h_*.8), 4.6-6.0*np.cos(w_)*np.sqrt(1-h_*h_*.8), 6.8+4.8*h_
+        if cz < 8.6 and cy < 1.5: continue
+        p('l%d' % i, [(cx+1.2*np.cos(t), cy+1.2*np.sin(t), cz+.25*t) for t in np.linspace(-1.5, 3.2, 6)], 1.2, .8, saat + i, spitze=1.0)
+elif NAME == 'gala_vale':    # glatt nach hinten gekämmt, Geheimratsecken
+    teile['kappe'] = kappe(f, schaedel, .45, ([0,30,48,62,82,95,120,150,180], [8.4,8.6,6.8,3.0,.8,1.6,-3,-5,-5.5]), TOENE, 18, .6)
+    for i, x0 in enumerate((-3.2,-1.1,1.1,3.2)):
+        p('s%d' % i, [(x0,-2.0,9.4-.16*x0*x0*.5),(x0*1.15,1.0,11.8-.12*x0*x0),(x0*1.2,6.5,11.6-.12*x0*x0),(x0*1.1,11.0,8.0)], 2.1, .8, saat + i, spitze=1.1)
 else:                        # weißer Haarkranz, Schiebermütze, Brille, Schnauzer
     teile['kappe'] = kappe(f, np.maximum(schaedel, (Z - 6.0) * .8), .5, ([0,30,48,62,82,95,120,150,180], [9,8.6,6.5,3.0,.6,1.4,-3,-5,-5.5]), TOENE, 14)
     teile['schnurrbart'] = (*masse(m, S[:, [0, 2]], [(-1,-6.5),(1.3,-6.6),(3.0,-7.8),(3.7,-10.0),(2.4,-9.2),(.9,-8.0),(-1,-8.0)], .7, (y < -1.2) & (z < -5.6) & (z > -10.4) & (y > -4.0), (.55,-.84), 'cfc8be', 'faf6f0', rund=.6, zahn=.3), 'braue')
