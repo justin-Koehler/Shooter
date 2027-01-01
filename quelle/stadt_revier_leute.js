@@ -1,12 +1,12 @@
-// Who stands in and before the 9th Precinct (stadt_revier.js): officers before the fracture, AEGIS robots after.
-// They only stand; what they do when somebody is wanted comes with the wanted system.
+// What is not built into the 9th Precinct (stadt_revier.js): who is there (stadt_revier_leben.js), the map table
+// (stadt_revier_tisch.js), and what AEGIS parks on the roof and in the yard.
 import * as THREE from 'three';
-import { polizistNetz } from './leute.js';
+import { leben } from './stadt_revier_leben.js';
+import { einsatzTisch } from './stadt_revier_tisch.js';
 import { ausModell, plattenStoff } from './flotte.js';
 import { drohneDa, drohnenSchwarm, FUSS } from './drohne.js';
-import { aegisFigur } from './aegisfigur.js';
 import { beimBlick, blickNeu } from './sicht.js';
-import { DACH, REVIER, WACHEN, setzeAegis } from './stadt_revier.js';
+import { DACH, REVIER, setzeAegis } from './stadt_revier.js';
 
 const WEIT = 60, FLUG = 220;   // the carriers on the roof read from much further away than people
 
@@ -34,13 +34,8 @@ function parke(geo, stoffe, orte) {   // one InstancedMesh per material for all 
 // welt: the city's group; park: the parked vehicles (fahrzeuge.js); leute, legion: the models or null.
 // Returns the switch: an true = AEGIS holds the house.
 export function richteRevierEin(welt, park, { leute = null, legion = null } = {}) {
-  const alle = park.liste, G = [new THREE.Group(), new THREE.Group()];
-  WACHEN.forEach(([x, z, a, y, s], i) => {
-    const f = s ? aegisFigur(y > 7 || i % 2 ? 'trooper' : 'warden') : polizistNetz(leute);
-    // a soldier looks along +x, the officer along −z, a bystander's angle along +z
-    f.position.set(x, y, z); f.rotation.y = s ? a - Math.PI / 2 : a + Math.PI; G[+s].add(f);
-  });
-  for (const g of G) { g.name = 'revier_leute'; welt.add(g); }
+  const alle = park.liste, G = leben(welt, leute);
+  einsatzTisch(welt);
   const flug = new THREE.Group(); flug.name = 'revier_flug'; welt.add(flug);
   const stoffe = [plattenStoff(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })];
   if (legion?.skyhook) flug.add(parke(ausModell(legion.skyhook), stoffe, REVIER.carrier.map((c) => [c.x, DACH + 1.75, c.z, Math.PI])));

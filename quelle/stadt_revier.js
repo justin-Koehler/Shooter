@@ -22,11 +22,32 @@ export const REVIER = {
   mast: { x: 30.6, z: -53.4, h: 7.5 },
 };
 
-// name, x, z, which way they look (rotation.y for a figure that looks along +z), floor, state: false police, true AEGIS
-export const WACHEN = [
-  [15.4, -57.6, 0, EG, false], [25.2, -54.5, -0.9, EG, false], [21, -54.5, 0.4, OG, false], [27, -73, -1.6, EG, false],
-  [19.6, -50.1, 0, EG, true], [24.4, -50.1, 0, EG, true], [22, -55.5, 0, EG, true], [29.4, -56.2, -0.6, DACH, true],
-  ...REVIER.ladeplaetze.map((p) => [p.x, p.z, 0, EG + 0.12, true]),   // robots docked and charging
+// Who lives in the house, and what they do there. Before the fracture officers and two citizens, after it AEGIS robots.
+// s: AEGIS · art: officer, citizen, trooper, warden · y: floor · fest: stands there for good and is solid
+// halte: walked round in a loop [x, z, seconds there, which way they look there (0 = south, +z), what they do]
+//   'tippt' types, 'zeigt' points, 'weg' is out of the house (hidden); without halte: stands at x, z
+// alarm: { ab: level, halte } – from that alarm level on they walk this once and stay; below it they walk back
+const N = Math.PI, W = -Math.PI / 2, O = Math.PI / 2;
+const posten = (s, art, y, x, z, a, tat, dazu) => ({ s, art, y, halte: [[x, z, 60, a, tat]], ...dazu });
+export const GAENGE = [
+  posten(false, 'officer', EG, 15.8, -57.6, 0, 'tippt'),                                              // the desk
+  { s: false, art: 'officer', y: EG, halte: [[25.2, -54.5, 6, -0.9], [21, -54.2, 3, N], [21.4, -58.8, 5, W], [24.9, -58.8, 0, 0], [24.9, -61.6, 7, W], [24.9, -58.8, 0, 0]] },
+  { s: false, art: 'officer', y: EG, halte: [[27, -73, 5, W], [27, -69, 0, 0], [17, -69, 4, N], [17, -75.4, 6, O], [17, -69, 0, 0], [27, -69, 0, 0]] },   // the yard
+  posten(false, 'officer', OG, 20.4, -54.2, N, 'tippt'),                                              // at a desk upstairs
+  { s: false, art: 'officer', y: OG, halte: [[22.4, -54.2, 4, N, 'tippt'], [22.4, -59.5, 0, 0], [17.9, -62.6, 9, W, 'zeigt'], [22.4, -59.5, 0, 0]] },   // desk and map table
+  { s: false, art: 'officer', y: OG, halte: [[15.6, -55.8, 10, 0], [17, -54.7, 0, 0], [20, -54.3, 3, O], [17, -54.7, 0, 0]] },   // the chief
+  { s: false, art: 'citizen', y: EG, halte: [[30, -48.4, 22, W, 'weg'], [22, -48.6, 0, 0], [22, -53, 0, 0], [18, -54.9, 11, N, 'zeigt'], [22, -53, 0, 0], [22, -48.6, 0, 0]] },
+  { s: false, art: 'citizen', y: EG, halte: [[29.6, -52.8, 14, N], [31, -53.2, 9, W]] },                 // waiting
+  posten(true, 'trooper', EG, 19.6, -50.1, 0, undefined, { fest: true }),
+  posten(true, 'trooper', EG, 24.4, -50.1, 0, undefined, { fest: true }),
+  { s: true, art: 'warden', y: EG, halte: [[22, -55.5, 7, 0], [25.2, -55, 2, O], [24.9, -61.6, 5, W], [25.2, -55, 0, 0]] },
+  { s: true, art: 'trooper', y: EG, halte: [[27, -73, 5, W], [27, -69, 0, 0], [17, -69, 4, N], [17, -75.4, 6, O], [17, -69, 0, 0], [27, -69, 0, 0]] },
+  posten(true, 'warden', OG, 17.9, -62.6, W, 'zeigt'),                                                // at the map table
+  { s: true, art: 'trooper', y: OG, halte: [[20, -59.5, 4, N], [24.5, -59.5, 3, O], [22.4, -54.2, 5, N, 'tippt']] },
+  { s: true, art: 'trooper', y: DACH, halte: [[29.2, -55, 6, 0], [29.2, -65, 6, N]] },
+  // the charging stations: wanted badly enough, they step out and form up at the way out to Water Street
+  ...REVIER.ladeplaetze.map((p, i) => ({ s: true, art: i % 2 ? 'warden' : 'trooper', y: EG, halte: [[p.x, p.z, 60, 0]],
+    alarm: { ab: i < 2 ? 2 : 3, halte: [[p.x, p.z], [p.x, -76], [36.5 + (i % 2), -69], [36 + (i % 3) * 1.6, -55.5 - (i / 3 | 0) * 2.4, 0, 0]] } })),
 ];
 
 const Z = (x0, x1, y0, y1, z0, z1, c, st, extra = null) => [x0, x1, y0, y1, z0, z1, c, st, extra];
@@ -155,7 +176,7 @@ export function planRevier(k, haken) {
     const dazu = (x0, x1, z0, z1, y0, y1, e) => L.push([k(x0, x1, z0, z1, y0, y1, e), y0, y1]);
     for (const [x, z, a] of WAGEN) for (const b of wagenKaesten(i ? 'aegis' : 'polizei', x, z, a, EG, { deckung: true, art: 'stahl', stahl: true })) dazu(b.x0, b.x1, b.z0, b.z1, b.y0, b.y1, { deckung: true, art: 'stahl', stahl: true });
     if (i) for (const C of REVIER.carrier) dazu(C.x - 0.95, C.x + 0.95, C.z - 4.4, C.z + 4.4, DACH, DACH + 3, { art: 'stahl', stahl: true });
-    for (const [x, z, , y, s] of WACHEN) if (s === !!i) dazu(x - 0.3, x + 0.3, z - 0.3, z + 0.3, y, y + 1.8, { ding: true });
+    for (const { s, y, fest, halte: [[x, z]] } of GAENGE) if (fest && s === !!i) dazu(x - 0.3, x + 0.3, z - 0.3, z + 0.3, y, y + 1.8, { ding: true });
   });
   setzeAegis(REVIER.aegis);
   haken?.push({ x: 22, y: DACH + 1.4, z: -50.6, r: 9 }, { x: 10.6, y: DACH + 1.4, z: -59, r: 9 }, { x: 33.4, y: DACH + 1.4, z: -59, r: 9 });
