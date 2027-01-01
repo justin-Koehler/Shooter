@@ -3,7 +3,7 @@
 // of the street come back on, one robot clears heavy rubble, and the wounded man is carried on a stretcher by two. The squad is attacked by Hollow and fights beside Jonas (cover, changing
 // places); then Voss is on the radio for the first time and a robot helps to carry a wounded man.
 // A part of the story (offenspiel.js TEILE): ereignisse and takt. The three robots in S.relief go on to the fence
-// (erste_sekunden.js: zaun, helfer, umschwung, angriff).
+// (erste_grenze.js: zaun, umschwung).
 import * as THREE from 'three';
 import { kiste, stoff, maltafel, weich, klemm } from './offenbild.js';
 import { schraegerKasten } from './kollision.js';
