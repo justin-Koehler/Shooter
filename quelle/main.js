@@ -471,7 +471,8 @@ async function start() {
         if (b.start && Math.hypot(x - b.start.x, z - b.start.z) < 1) return spieler.setzeOrt(b.start.x, b.start.z, b.start.gier, b.start.y + 0.05);
         if (imBau(b, x, z, 0)) return spieler.setzeOrt(x, z, spieler.gier, 0.05);
       }
-      spieler.setzeOrt(x, z, gier);
+      // free city: down on the street – from 3 m one lands on the walkway under the elevated line
+      spieler.setzeOrt(x, z, gier, offen && offen.an && !offen.story ? raum.grund(x, z) + 0.1 : undefined);
     },
     weiter: () => { const w = eingabe.war('weiter'); if (w) stimme.weiter(); return w; },   // a skipped line: its voice stops too
     boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius, rueckzug: d.rueckzug, ausgang: d.ausgang } : null; },

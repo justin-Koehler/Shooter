@@ -39,7 +39,7 @@ Das deckt sich mit den 4:07 in Abschnitt 18: PR 322, 328 und 332 waren darin sch
 | 13 Daniel | weitgehend | 1,6 s Ziehen, Stützen mit 40 bis 58 %, Gespräch, Sanitäterin, Speicherstand | paarweise Bewegung mit festen Kontaktpunkten, Übergabe mit Hand am Arm, „Danke, Jonas“ und die Antwort; spätere Wiederbegegnungen (eigene Missionen) |
 | 14 Ruhe | teilweise | Dose von Diaz, Sanitäterin, Junge mit Kranich, atmendes Wandbild | Aufräumen, Polizei gibt Spur frei, Hund an Pfütze, Tropfen, Taube, Engine im Leerlauf; Kranich fliegen und fangen; Graffiti in Marisols Handschrift (Augen, Stern, Krone) an Backstein |
 | 15 Letzter Moment | teilweise | Reyes, Ruiz und Jonas als Funk | Stadtbildschirm mit Live-Bild und Uhr 08:41/08:42, Ruiz neben Jonas, Zug, Frau Alvarez, Radiorauschen, tiefer Ton, Dose senken |
-| 16 Ton und Musik | teilweise | Stadtklang, Themen „ruhe“ und „einsatz“, Stille beim Riss | Jonas-Motiv, Rücknahme beim Klopfen, Variation für Daniel, Schichten verschwinden nacheinander, Geräusche für Spind und Dose |
+| 16 Ton und Musik | weitgehend (Paket F, ungehört) | Stadtklang, Schleifen für Wache (Jonas-Motiv), Weg, Unfall, Daniel; Rücknahme beim Klopfen; Lagen verstummen nacheinander; Geräusche für Spind, Tasse, Dose, Foto, Kranich | Klopfgeräusch mit Absenken (Paket D) |
 | 4 Figuren | teilweise | Diaz, Ruiz mit eigenem Kopf, Chen nur im Intro, Alvarez | Chen im Spiel auf der Bank, Körpersprache Ruiz und Diaz, Daniel und Sanitäterin als eigene Gesichter |
 
 ## Arbeitspakete
@@ -66,7 +66,7 @@ Regeln für alle Pakete:
 
 ## Lesarten und offene Punkte
 
-- **Sprache:** Die Zeilen der Vorgabe sind deutsch, das Spiel ist durchgehend englisch. Vorschlag: englisch bleiben. Justin ist gefragt.
+- **Sprache:** Die Zeilen der Vorgabe sind deutsch, das Spiel ist durchgehend englisch. Justin hat am 01.01. entschieden: **englisch wie bisher**; seine Sätze werden übertragen.
 - **Jonas’ Kleidung:** Dunkelblau sind Hose und Shirt. Für die Jacke nennt die Vorgabe keine Farbe, sie bleibt also orange.
 - **„Ich hör gar nichts“** steht bei Jonas, gemeint ist vermutlich Ruiz.
 - **Materialkarten (2.3) und Budgets (17.3):** Das Spiel malt seine Oberflächen im Shader statt mit Texturkarten je Objekt, und die Dreiecksbudgets sind schon überschritten ([KNOWN_BUGS](../../tasks/KNOWN_BUGS.md)). Vorschlag: die Werte als Zielbild für den Shader nehmen, keine neue Texturkette.

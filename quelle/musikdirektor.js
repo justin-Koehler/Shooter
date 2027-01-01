@@ -4,7 +4,7 @@
 // The old story missions keep their own music (musik.js: the hummed Lichterlied, Brask); it also steps in if the files are missing.
 import { nachMenue } from './spaeter.js';
 import { Musik } from './musik.js';
-import { ABSCHNITT, AKZENTE, EBENEN, FACH, FRAGIL, TITELSTUECK, LAENGE, MENUE, RAND, RATE, RUN, SPUREN, STAND, TAKT, THEMA, akkord } from './musikdaten.js';
+import { ABSCHNITT, AKZENTE, EBENEN, FACH, FRAGIL, TITELSTUECK, LAENGE, MENUE, RAND, RATE, RUN, SPUREN, STAND, TAKT, THEMA, akkord, DANIEL, UNFALL, WACHE, WEG } from './musikdaten.js';
 
 // --- style (section 10): variety counts, repeating the same trick does not. Rank 0 = D … 6 = PANTHEON
 export const RAENGE = ['D', 'C', 'B', 'A', 'S', 'SS', 'PANTHEON'];
@@ -77,8 +77,14 @@ export function raster(jetzt, t0, je, vor = 0.03) { const d = je * RUN.schritt; 
 // --- scenes of the story (erste_musik.js sets .szene): a quiet loop or a thinned band instead of the adaptive mix.
 // A fight brings the normal mix back, except in the seven seconds
 export const SZENEN = {
-  ruhe: { bett: MENUE, laut: 0.7 },                                   // before the catastrophe: the quiet theme
-  einsatz: { ebenen: { perkussion: 0.8, bass: 0.8, flaeche: 0.6 } },  // the run and the rescue: rhythm to hold on to
+  wache: { bett: WACHE, laut: 0.8 },                                  // Station 9: guitar, piano, Jonas' motif
+  weg: { bett: WEG, laut: 0.8 },                                      // the way there: a light rhythm
+  unfall: { bett: UNFALL, laut: 0.85, tc: 0.9 },                      // the crash: low strings
+  klopf: { bett: UNFALL, laut: 0.07, tc: 0.4 },                       // two knocks: almost nothing
+  daniel: { bett: DANIEL, laut: 0.85 },                               // the motif, calm: Daniel
+  daniel2: { bett: DANIEL, laut: 0.85, lagen: 2 },                    // before the rift the layers leave one by one
+  daniel1: { bett: DANIEL, laut: 0.85, lagen: 1 },
+  daniel0: { bett: DANIEL, laut: 0.85, lagen: 0 },                    // only the world
   stille: { tc: 0.12 },                                               // seven seconds: nothing
   fragil: { bett: FRAGIL, laut: 0.9 },                                // afterwards: single notes
 };
@@ -167,17 +173,30 @@ export class Musikdirektor extends Musik {
 
   // --- the scenes. a loop of its own beside the stems; name null: off
   _lied(datei) { return fetch(`${this.url}${datei}.mp3?v=${STAND}`).then((r) => { if (!r.ok) throw new Error(datei); return r.arrayBuffer(); }).then((b) => this._decodiere(b)); }
-  _bett(B, laut = 1, tc = 0.5) {
+  // B: { datei, laenge } or with lagen: [files] that run in sync; `lagen` says how many of them are heard
+  _bett(B, laut = 1, tc = 0.5, lagen = B?.lagen?.length) {
     const name = B ? B.datei : null;
-    if (name === (this.bettName || null)) return;
+    if (name === (this.bettName || null)) { this._bettPegel(laut, tc, lagen); return; }
     this.bettName = name; const alt = this.bett; this.bett = null;
-    if (alt) { const t = this.k.ctx.currentTime; alt.g.gain.cancelScheduledValues(t); alt.g.gain.setTargetAtTime(0, t, tc); alt.q.stop(t + tc * 6); }
+    if (alt) { const t = this.k.ctx.currentTime; alt.g.gain.cancelScheduledValues(t); alt.g.gain.setTargetAtTime(0, t, tc); for (const { q } of alt.spuren) q.stop(t + tc * 6); }
+    this.bettSoll = { laut, lagen };
     if (!name || !this._knoten()) return;
-    this._lied(name).then((p) => {
+    Promise.all((B.lagen || [B.datei]).map((d) => this._lied(d))).then((puffer) => {
       if (this.bettName !== name || this.bett) return;
-      const c = this.k.ctx, q = c.createBufferSource(), g = c.createGain(), t = c.currentTime; q.buffer = p; q.loop = true; q.loopStart = RAND; q.loopEnd = RAND + B.laenge;
-      g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(laut, t, 0.8); q.connect(g); g.connect(this.haupt); q.start(t, RAND); this.bett = { q, g };
+      const c = this.k.ctx, g = c.createGain(), t = c.currentTime, soll = this.bettSoll; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(soll.laut, t, 0.8); g.connect(this.haupt);
+      const spuren = puffer.map((p, i) => {
+        const q = c.createBufferSource(), w = c.createGain(); q.buffer = p; q.loop = true; q.loopStart = RAND; q.loopEnd = RAND + B.laenge;
+        w.gain.value = !B.lagen || i < soll.lagen ? 1 : 0; q.connect(w); w.connect(g); q.start(t, RAND); return { q, w };
+      });
+      this.bett = { g, spuren, laut: soll.laut, lagen: soll.lagen };
     }).catch(() => { if (this.bettName === name) this.bettName = null; });
+  }
+  _bettPegel(laut, tc, lagen) {
+    this.bettSoll = { laut, lagen };
+    const b = this.bett; if (!b) return;
+    const t = this.k.ctx.currentTime;
+    if (b.laut !== laut) { b.laut = laut; b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(laut, t, tc); }
+    if (lagen != null && b.lagen !== lagen) { b.lagen = lagen; b.spuren.forEach(({ w }, i) => { w.gain.cancelScheduledValues(t); w.gain.setTargetAtTime(i < lagen ? 1 : 0, t, 1.5); }); }
   }
   // the main theme's great entry, once (the title card)
   titel() {
@@ -193,7 +212,7 @@ export class Musikdirektor extends Musik {
     if (!c) return false;
     const kampf = gefahr(l) >= 2 || l.boss || l.ulti, S = SZENEN[this.szene] || (c.currentTime < this.titelBis ? SZENEN.stille : null);
     if (!S || (kampf && this.szene !== 'stille')) { this._bett(null); return false; }
-    this._bett(S.bett, S.laut, S.tc);
+    this._bett(S.bett, S.laut, S.tc, S.lagen);
     if (!this.quellen || c.currentTime < this.t0) return true;
     this._schlussAus(); this._oeffne(0.1); this._wucht(1, c.currentTime, 0.5); this.warKampf = false; this.runter = 0; this.dauer = 0; this.stufe = 0; this.letzte = { stufe: 0, rang: 0 };
     const m = Object.fromEntries(EBENEN.map((e) => [e, S.ebenen?.[e] || 0])), p = dateiPegel(m, this.spuren);
