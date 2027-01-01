@@ -39,6 +39,10 @@ Sieben Gruppen (Bevölkerung, Helios, AEGIS, Unterwelt, Händler, Künstler, Ris
 ## Unterwelt
 Sieben Kontakte an ihren Ecken (Justin, 31.12.): Moth, Rook, Mint, June, Bishop, Echo, Mother Mercy. Jeder hat ein eigenes Interesse, drei Vertrauensstufen und je Stufe einen Satz seiner Geschichte. Moth gibt DEAD-LETTER-Pakete mit Frist, die man beim Kunden oder bei jemand anderem abgibt; Rook kauft bestimmte Teile, Mint die Beute teurer als RESTWERT; June stoppt einen Lauf; Echo verkauft Tipps und verwischt die Fahndung; Mercy nimmt Spenden und gibt Suppe. GHOST im Smartphone zeigt Kontakte und Laufendes. Nur in der freien Stadt. Geschichten, Orte und Zahlen (**Vorschlag**): `quelle/unterwelt.js`; im Spiel: `quelle/unterweltspiel.js`. Noch nicht gebaut: Rooks Fahrzeugaufträge, Junes Fahrzeugrennen, Bishops Arena (THE PIT).
 
+## Raubzug: Heavy Metal
+
+Angeboten bei Moth, sobald „The Last Withdrawal“ entschieden ist. Echo → Water Street → Fahrt auf dem Dach (der Held fährt mit, Aufsteigen mit [F], jeder Held ist an einem der drei Schlösser doppelt so schnell) → Halt und Boss → Kiste → Flucht → Entscheidung bei Moth. Zahlen: `quelle/schwermetall.js`. Nur Justins 1.800 ₵ sind vorgegeben; Texte, Orte, Ruf und die beiden kleineren Beträge sind ein Vorschlag.
+
 ## Raubzug: The Last Withdrawal
 Bei Moth (Justin, 31.12.), nur in der freien Stadt, einmal je Spielstand. Fünf Kapitel: drei Betroffene, Teamplan in Feuerwache 9 (man wählt, wer zuerst hineingeht), Einbruch in die Meridian Bank, Tresor, Entscheidung. Drinnen wechselt man für die drei Heldenaufgaben an Ort und Stelle; das Zahlenrad folgt aus den Sätzen der Betroffenen. Danach zu Fuß raus und die Fahndung abschütteln. Wer fällt oder die Bank vorher verlässt, beginnt wieder an der Tür. Sätze, Orte und Ruf-Werte (**Vorschlag**): `quelle/raubzug.js`; im Spiel: `quelle/raubzugspiel.js`.
 

@@ -6,6 +6,7 @@ import { Raubzug, BETROFFENE, BETROFFEN, TREFF, HELDENSAETZE, AUFGABEN, ZIVILIST
 import { BANK, FL, setzeTresor } from './stadt_bank.js';
 import { risswand } from './risswand.js';
 import { KONTAKT } from './unterwelt.js';
+import { Metallspiel } from './schwermetallspiel.js';
 import { ALARM } from './offenplan.js';
 
 export const SPEICHER = 'raubzug';
@@ -20,15 +21,20 @@ export class Raubzugspiel extends Raubzug {
   // o: the open world (offenspiel.js)
   constructor(o) {
     super(o.d.merk.hol(SPEICHER)); this.o = o; this.figuren = null; this.feinde = []; this.wand = null; this.t = 0; this.nachricht = 0;
+    let s = {}; try { s = JSON.parse(o.d.merk.hol(SPEICHER)) || {}; } catch { /* nothing kept yet */ }
+    this.metall = new Metallspiel(o, s.metall);   // heist 02, kept in the same entry
     // for trying things out on the own machine only (?raub=besuche|team|bank|wahl)
     if (typeof ENTWICKLUNG !== 'undefined' && ENTWICKLUNG) { const s = new URLSearchParams(location.search).get('raub'); if (['besuche', 'team', 'bank', 'wahl'].includes(s)) this.stufe = s; }
   }
-  sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify(this.stand())); }
+  sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify({ ...this.stand(), metall: this.metall.stand() })); }
   // the alarm system stays outside while the fight is in the bank; its chase takes over on the way out
-  get haelt() { return this.stufe === 'drin' && this.drin.phase !== 'flucht'; }
+  get haelt() { return this.stufe === 'drin' && this.drin.phase !== 'flucht' || this.metall.haelt; }
+  // one of the two jobs is on: no travelling away
+  get beschaeftigt() { return this.stufe === 'drin' || this.metall.haelt; }
 
   // ---------- where to go ----------
-  _ziele() {
+  _ziele() { return this._bankZiele().concat(this.metall.ziele()); }
+  _bankZiele() {
     if (this.stufe === 'besuche') return BETROFFENE.filter((b) => !this.besucht.includes(b.id)).map((b) => ({ id: `raub-${b.id}`, ort: b.ort, name: `Visit ${b.wer}` }));
     if (this.stufe === 'team') return [{ id: 'raub-team', ort: TREFF, name: 'Gather the team at Station 9' }];
     if (this.stufe === 'bank') return [{ id: 'raub-bank', ort: DOOR, name: 'Meridian Bank' }];
@@ -46,6 +52,7 @@ export class Raubzugspiel extends Raubzug {
   // the [F] prompt where the player stands, or null
   nah(k) {
     if (this.o.d.lauf.art !== 'offen') return null;
+    const m = this.metall.nah(k); if (m) return m;
     const da = (o, r = NAH) => Math.hypot(k.x - o[0], k.z - o[1]) < r && Math.abs(k.y - this.o.boden(o[0], o[1])) < 2.5;
     if (this.stufe === 'team' && da(TREFF, 3)) return { text: 'Plan the job', tu: () => this.oeffne('team') };
     if (this.stufe === 'wahl' && da(KONTAKT.moth.ort)) return { text: 'Show Moth the bag', tu: () => this.oeffne('wahl') };
@@ -73,12 +80,13 @@ export class Raubzugspiel extends Raubzug {
   angebot() {
     if (!this.o.w.offen) return '';
     if (!this.stufe) return `<p>“Meridian froze half the street. Security measure, they say. HELIOS moved the money. I want it back.”</p>${knopf('start', 'Heist: The Last Withdrawal', 'Three visits, your team, the bank. 800 to 8,000 ₵')}`;
-    if (this.stufe === 'fertig') return `<p>The Last Withdrawal is done.</p>`;
-    return `<p>The Last Withdrawal is running: ${this._ziele()[0]?.name || 'get out of the bank'}.</p>`;
+    if (this.stufe === 'fertig') return `<p>The Last Withdrawal is done.</p>${this.metall.angebot()}`;
+    return `<p>The Last Withdrawal is running: ${this._bankZiele()[0]?.name || 'get out of the bank'}.</p>`;
   }
   oeffne(seite) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.seite = seite; this.o.d.klang.tick(); this.zeige(); }
   zeige() {
     const d = this.o.d, blatt = (titel, unter, innen) => this.o.karte._seite('unterwelt', titel, unter, `<div class="spalten"><section style="grid-column:1/-1;max-width:460px">${innen}</section></div>`);
+    if (this.seite?.startsWith('h2-')) { this.metall.zeige(this.seite); return; }
     if (this.seite === 'team') {
       const L = this.o.helden();
       blatt('The team', 'Everybody comes. Who goes in first?', `<h3>Around the table</h3>${L.map((h) => `<p><b>${d.name(h)}:</b> “${HELDENSAETZE[h] || 'Ready.'}”</p>`).join('')}<h3>Lead</h3>${L.map((h) => knopf(`team:${h}`, d.name(h), 'You start as this hero. Switch inside where the job asks for another')).join('')}`);
@@ -90,6 +98,7 @@ export class Raubzugspiel extends Raubzug {
     }
   }
   tu(w) {
+    if (w.startsWith('h2-')) { this.metall.tu(w.slice(3)); return; }
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Three people lost their money. Hear them out'); d.klang.marker(true); return; }
     if (was === 'team') { if (!this.team(x)) return; o.schliesse(); if (x !== d.spiel.heldId) o._blende(() => d.waehleHeld(x)); this._weiter('The team is set. Go to the Meridian Bank'); d.anzeige.rede(d.name(x), HELDENSAETZE[x], 4); return; }
@@ -178,7 +187,7 @@ export class Raubzugspiel extends Raubzug {
     this.o.griffe.weg('raubzug'); this.o.bild.raeume('raubzug'); this.o.bild.raeume('raubzug-raus'); this.wand = null; this.feinde = [];
   }
   // fell, a mission begins or the city closes: the job starts again at the door
-  halt() { if (!this.abbruch()) return false; this._ruhe(); this.sichere(); return true; }
+  halt() { const m = this.metall.halt(); if (!this.abbruch()) return m; this._ruhe(); this.sichere(); return true; }
 
   // ---------- only while the city is free ----------
   _leute() {
@@ -190,6 +199,7 @@ export class Raubzugspiel extends Raubzug {
     const o = this.o, d = o.d;
     if (this.stufe) this._leute();
     if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    this.metall.schritt(dt);
     if (this.stufe !== 'drin') return;
     o.ein.pause = Math.max(o.ein.pause, 40);
     const q = this.drin, k = d.spieler.k;
