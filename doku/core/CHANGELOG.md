@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **The Pit: 2 gegen 2, Turniere, Ton** (Justin, 31.12.): drei Paarkämpfe mit Tin Lou an deiner Seite, Street Cup und Team Cup über drei Runden, dazu Menge, Glocke und Anzählen.
+
 - **Wohnungen selbst einrichten** (Justin, 31.12.): in Basement, Myrtle Apartment und Engine House 09 öffnet X den Einrichtungsmodus; 16 Möbel kaufen, drehen, Farbe wählen, auf Tische stellen, an Wände hängen, ins Lager legen, rückgängig machen.
 - **Raubzug „Dead Freight“** (Justin, 31.12.): Güterzug auf der Hochbahn; bei Station 9 aufspringen, sich Wagen für Wagen nach vorn kämpfen, Tresorkiste öffnen, am Bremsrad anhalten, fliehen. Bis 3.500 ₵. Bei Moth, nach Heavy Metal.
 - **Heldenwechsel mit Übergängen** (Justin, 31.12.): Funke, Ori und Chalk werden bei neuen Dingen angetroffen (Kaffee, Liegestütze, Schlauch; Falten, Papierdrachen; Krone auf den Boden, Dose werfen). Wen man verlässt, der bleibt in der Nähe dieser Stelle, geht ein paar Schritte, macht etwas und lässt sich ansprechen. Die Kamera fliegt am Ende in seine Augen.
