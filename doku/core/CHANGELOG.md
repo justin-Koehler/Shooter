@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Mission 1: Station 9 spielen** (Abschnitte 5 bis 6.3, 1.1.): F am Spind öffnet die Tür, Jonas zieht Jacke und Handschuhe an und nimmt die Axt; Kaffee und FIZZ!-Dose kommen in die Hand, das Mannschaftsfoto nah heran (Chen hat die Augen zu); die Einsatzkarte trägt Straßennamen. Im Intro erwischt Ruiz Jonas am Tor, beim Alarm reagiert die Mannschaft nacheinander. Die Vermissten-Tafel hängt erst nach dem Riss.
 - **Station 9 außen und innen** (Mission 1, Abschnitt 3, 1.1.): Feuerleiter, Fahrräder, Klimaanlagen, Regenrinnen, Leitungen, Kamera und alte Beschriftung; innen Jonas’ Dinge, Kartenspiel, vertrocknete Pflanze, Zettel am Tor und das Büro von Ruiz. Der violette Fleck am Haus erscheint erst nach dem Riss.
 - **Laden unter der Hochbahn** (1.1.): ein geladener Speicherpunkt der ersten Mission(en) und das Wiederbeleben setzen auf die Straße statt auf den Laufsteg in 3,3 m Höhe.
 - **Musik und Töne in Mission 1** (Justin, 1.1.): eigene Schleifen für Wache (mit Jonas-Motiv), Weg, Unfall und Daniel; beim zweimal Klopfen tritt die Musik fast ganz zurück, vor dem Riss gehen die Lagen nacheinander aus. Neue Geräusche für Spind, Tasse, FIZZ!-Dose, Foto/Karte und Papierkranich. Ungehört.

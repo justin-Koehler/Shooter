@@ -48,7 +48,11 @@ export class Introbild {
     this.tropfen = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), new THREE.MeshStandardMaterial({ color: '#3a2014', roughness: 0.2 })); this.tropfen.scale.y = 1.6; this.g.add(this.hand, this.dose, this.tropfen); d.scene.add(this.g);
     this.jonas = B.held('funke'); if (this.jonas) this.g.add(this.jonas);
     const wer = (name, x, z, gier) => { const w = B.wehrmann(name, x, z, { gier, gruppe: 'intro' }); w.fig.position.y = BORD; return w.fig; };
-    this.schuh = wer('wehr3', 32.35, 49.6, PI / 2); this.diaz = wer('wehr2', 41.4, 46.1, -2.1);
+    this.schuh = wer('wehr3', 32.35, 49.6, PI / 2); this.diaz = wer('wehr2', 50.6, 45.6, -2.6); this.ruiz = wer('ruiz', 42.4, 47.2, -2.1);
+    // the alarm's warning lights on the concrete
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), v = x.createRadialGradient(32, 32, 2, 32, 32, 32); v.addColorStop(0, '#fff'); v.addColorStop(1, '#000'); x.fillStyle = v; x.fillRect(0, 0, 64, 64);
+    const schein = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#ff5a1e', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.warn = [[50.8, 44.9], [46, 46]].map(([wx, wz]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), schein); m.rotation.x = -PI / 2; m.position.set(wx, BORD + 0.03, wz); this.g.add(m); return m; });
     this.dunkel = document.createElement('div'); this.dunkel.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:8';
     this.tipp = document.createElement('div'); this.tipp.textContent = d.handy ? 'Tap here to skip' : 'Space · skip'; this.tipp.style.cssText = 'position:fixed;right:18px;bottom:calc(9vh + 10px);z-index:12;color:#f4e6c8;opacity:.7;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px';
     this.tipp.addEventListener('pointerdown', () => { this.weg = true; }); document.body.append(this.dunkel, this.tipp);
@@ -91,7 +95,8 @@ export class Introbild {
     const greift = weich((t - 6.4) / 0.6); this.dose.visible = s <= 2 || t >= 19.4; this.dose.position.copy(DOSE);
     if (s === 2) { this.dose.position.y += 0.05 * greift; if (t > 6.4) this.hand.position.y = this.dose.position.y + 0.08; }
     if (J) J.visible = s === 4 || (s === 5 && t < 22.9);
-    this.diaz.visible = s === 4; this.schuh.visible = s === 3;
+    this.ruiz.visible = s >= 4; this.diaz.visible = s === 5; this.schuh.visible = s === 3 || s === 5;
+    for (const [i, m] of this.warn.entries()) { m.visible = s === 5; m.material.opacity = s === 5 ? 0.55 * Math.max(0, Math.sin(t * 7 + i * PI)) : 0; }
     if (s === 1) this._cam(V(54.42, BORD + 1.27, 47.28), V(54.56, BORD + 1.22, 47.38), V(a + 0.24, BORD + 1.13, 47.6), V(a + 0.24, BORD + 1.12, 47.6), weich(t / 4), 34);
     else if (s === 2) this._cam(V(54.05, BORD + 1.45, 47.5), V(54.12, BORD + 1.42, 47.45), V(a + 0.22, BORD + 1.07, 47.65), V(a + 0.22, BORD + 1.05, 47.5), weich((t - 4) / 4), 48);
     else if (s === 3) {
@@ -102,7 +107,10 @@ export class Introbild {
     } else if (s === 4) {
       const tritt = (t > 13.7 && t < 15.9) ? (0.5 + 0.22 * Math.max(0, Math.sin((t - 14) * 2 * PI / 0.5))) * (1 - weich((t - 15.5) / 0.4)) : 0;
       this._stell(J, 39.8, 44.95, 39.2, 44.4, tritt);
-      this._stell(this.diaz, 41.4, 46.1, 39.9, 45.3);
+      // Ruiz comes by, stops, looks at the gate, then at him, and walks on
+      const her = weich((t - 13) / 1.1), fort = weich((t - 17) / 1), rx = 42.4 - her + 1.4 * fort, rz = 47 - 0.9 * her + 1.2 * fort, ans = t > 14.5 && t < 17;
+      this._stell(this.ruiz, rx, rz, ans ? 39.8 : fort ? 46 : 39.4, ans ? 44.95 : fort ? 50 : 44.3);
+      this.ruiz.userData.gehe?.((her > 0 && her < 1) || (fort > 0 && fort < 1) ? Math.sin(t * 8) * 0.5 : 0);
       this._cam(V(37.3, BORD + 1.45, 47.5), V(37.7, BORD + 1.3, 47.0), V(39.7, BORD + 0.85, 45.1), V(39.6, BORD + 0.85, 45.1), weich((t - 13) / 5), 46);
     } else {
       // the alarm: he puts the can down, turns to the gate; the camera swings behind his shoulder and into his eyes
@@ -110,6 +118,12 @@ export class Introbild {
       const vx = -Math.sin(ENDE_GIER), vz = -Math.cos(ENDE_GIER);
       this._stell(J, x, z, x + (1 - dreh) * 1 + dreh * vx, z + dreh * vz);
       if (J && !J.leben && T.arm_r) T.arm_r.rotation.x = -1.1 * (1 - weich((t - 19.4) / 0.8));
+      // not all at once: Diaz puts his cup down and turns, Ruiz reaches for his radio, Chen pulls his laces tight and gets up
+      const diaz = weich((t - 18.3) / 0.5), chen = t > 19.3;
+      const geht = weich((t - 20) / 3), dx = 50.6 - 1.2 * geht, dz = 45.6 - 2.2 * geht; this._stell(this.diaz, dx, dz, dx - 1.2 * diaz + 1.4 * (1 - diaz), dz - 2.2 * diaz + 1.4 * (1 - diaz));
+      this.diaz.userData.gehe?.(t > 20 && t < 23 ? Math.sin(t * 9) * 0.6 : 0);
+      this._stell(this.ruiz, 49.4, 46.4, 53, 46); const R = this.ruiz.teil || this.ruiz.children[0]?.teil; if (R?.arm_r) R.arm_r.rotation.x = -2.1 * weich((t - 18.6) / 0.4);
+      this.schuh.userData.hocke?.(!chen); this.schuh.userData.beuge?.(chen ? 0 : 0.9); this.schuh.position.y = BORD - 0.3 * (1 - weich((t - 19.3) / 0.6)); if (this.schuh.children[0]) this.schuh.children[0].rotation.x = 0.4 * (1 - weich((t - 19.3) / 0.6));
       const auge = d.spieler.auge, vorn = V(52.3, BORD + 1.75, 45.5), schulter = V(x - vx * 1.25 - vz * 0.4, BORD + auge + 0.2, z - vz * 1.25 + vx * 0.4);
       const fern = V(ex + vx * 6, BORD + auge, ez + vz * 6), ran = weich((t - 20.6) / 1.6), rein = weich((t - 22.8) / 1.5);
       const pos = vorn.lerp(schulter, ran).lerp(V(ex, BORD + auge, ez), rein);
