@@ -3,6 +3,7 @@
 // the loud avenue has little but leaves. Places are [x, z].
 import { Kulisse, QUELLEN, ZEITEN } from './brooklynklang.js';
 import { braune } from './stadt_geschichten.js';
+import './stadt_viertelklang.js';   // two sounds of its own for each of the nine quarters
 
 const WOHNEN = braune().filter((_, i) => i % 3 === 0).map((h) => [h.x, h.z]);
 const HOCHBAHN = [-160, -125, -90, -55, -20].map((x) => [x, -40]);
