@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Schwarm, TAUBE } from '../quelle/stadttauben.js';
+import { Schwarm, RabenSchwarm, TAUBE } from '../quelle/stadttauben.js';
 
 const lauf = (s, sek, held = null, je = null) => { for (let t = 0; t < sek; t += 1 / 30) { s.schritt(1 / 30, held); if (je) je(t); } };
 const fliegen = (s) => s.v.filter((v) => v.az === 'fliegt').length;
@@ -23,4 +23,27 @@ test('a blast lifts the flock one after the other, and it comes back when it is 
   assert.equal(fliegen(s), 12); assert.ok(zeiten.some((n) => n > 0 && n < 12), 'staggered');
   lauf(s, TAUBE.zurueck[1] + 15);
   assert.equal(fliegen(s), 0); for (const v of s.v) assert.equal(v.h, 0);
+});
+
+test('running at a pigeon makes it fly earlier than strolling up', () => {
+  const ab = (v) => { const s = new Schwarm(1, [[0, 0]]), t = s.v[0]; t.x = t.z = 0; for (let x = 9; x > 0; x -= v / 30) { s.schritt(1 / 30, { x, z: 0, vx: -v, vz: 0 }); if (t.start !== undefined || t.az === 'fliegt') return Math.hypot(x - t.x, t.z); } return 0; };
+  assert.ok(ab(9) > ab(1) + 1, `${ab(9)} ${ab(1)}`);
+});
+
+test('ravens come closer instead of fleeing, and back off only at their feet', () => {
+  const s = new RabenSchwarm(1, [[0, 0]]), v = s.v[0]; v.x = v.z = 0;
+  lauf(s, 3, { x: 7, z: 0 }); assert.notEqual(v.az, 'fliegt'); assert.ok(v.x > 0.5, `${v.x}`);
+  lauf(s, 8, { x: 7, z: 0 }); const d = Math.hypot(7 - v.x, v.z); assert.ok(d > 2.5 && d < 6, `${d}`);
+});
+
+test('ravens go up together, circle as a swarm and land at another spot', () => {
+  const s = new RabenSchwarm(5), a = s.v[0].heim; let hoch = 0, eng = 0, n = 0;
+  lauf(s, 70, null, () => { const o = s.v.filter((v) => v.az === 'fliegt' && v.h > 5); hoch = Math.max(hoch, o.length); if (o.length === 5 && s.flug > 0 && s.flug < 6) { n++; eng += Math.max(...o.map((v) => Math.hypot(v.x - o[0].x, v.z - o[0].z))); } });
+  assert.equal(hoch, 5); assert.ok(eng / n < 14, `${eng / n}`); assert.notEqual(s.v[0].heim, a);
+  s.rast = 1e9; lauf(s, 40); assert.equal(fliegen(s), 0); for (const v of s.v) assert.ok(Math.hypot(v.x - v.heim[0], v.z - v.heim[1]) < 5);
+});
+
+test('a bang sends the ravens up and they circle over whoever made it', () => {
+  const s = new RabenSchwarm(5, [[0, 0]]); s.schreck(12, 0); lauf(s, 6, { x: 12, z: 0 });
+  assert.equal(fliegen(s), 5); assert.deepEqual([s.ziel.x, s.ziel.z], [12, 0]);
 });
