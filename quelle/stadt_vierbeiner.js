@@ -125,7 +125,7 @@ const kugel = (S, x, y, z, r, n, feld, teil) => S.rohr([[x, y, z - r, 0.001, 0.0
 // fields of the sheets (x, y, w, h in 0..1)
 const FELD = { rumpf: [0, 0, 0.5, 0.5], kopf: [0.5, 0, 0.5, 0.3], hals: [0.5, 0.3, 0.5, 0.2], bein: [0, 0.5, 0.25, 0.5], rute: [0.25, 0.5, 0.25, 0.5], ohr: [0.5, 0.5, 0.25, 0.25], band: [0.75, 0.5, 0.25, 0.12], nase: [0.75, 0.62, 0.12, 0.12], auge: [0.87, 0.62, 0.12, 0.12], glanz: [0.75, 0.75, 0.12, 0.12] };
 
-export function hundGeo({ ohr = 'steh', zottel = 0, fein = true } = {}) {
+export function hundGeo({ ohr = 'steh', zottel = 0, fein = true, halsband = true } = {}) {
   const S = sammler(), n = fein ? 14 : 8, k = fein ? 10 : 6, F = FELD;
   S.rohr([[0, 0.47, -0.33, 0.004, 0.004], [0, 0.47, -0.3, 0.07, 0.08], [0, 0.465, -0.22, 0.115, 0.125], [0, 0.47, -0.08, 0.098, 0.112], [0, 0.455, 0.06, 0.122, 0.148], [0, 0.45, 0.17, 0.128, 0.162], [0, 0.47, 0.26, 0.095, 0.12], [0, 0.49, 0.31, 0.004, 0.004]].map((q, i) => [q[0], q[1], q[2], q[3] * (1 + zottel * (i % 2 ? 0.12 : 0.05)), q[4] * (1 + zottel * 0.1)]), n, F.rumpf);
   S.rohr([[0, 0.47, 0.19, 0.092, 0.11], [0, 0.57, 0.27, 0.07 + zottel * 0.012, 0.082], [0, 0.66, 0.33, 0.062, 0.068]], n, F.hals, 1);
@@ -141,9 +141,10 @@ export function hundGeo({ ohr = 'steh', zottel = 0, fein = true } = {}) {
     S.rohr([[s * 0.072, 0.47, -0.22, 0.05, 0.085], [s * 0.09, 0.32, -0.19, 0.038, 0.062], [s * 0.088, 0.2, -0.275, 0.026, 0.032], [s * 0.088, 0.07, -0.255, 0.022, 0.024], [s * 0.088, 0.033, -0.235, 0.033, 0.036], [s * 0.088, 0.014, -0.21, 0.03, 0.022], [s * 0.088, 0.012, -0.185, 0.004, 0.004]], k, F.bein, 3, [0.44, -0.22, -s]);
   }
   S.rohr([[0, 0.5, -0.29, 0.032, 0.032], [0, 0.55, -0.39, 0.036 + zottel * 0.02, 0.036 + zottel * 0.02], [0, 0.63, -0.45, 0.028 + zottel * 0.02, 0.028 + zottel * 0.02], [0, 0.71, -0.45, 0.003, 0.003]], k, F.rute, 2);
-  // collar with a tag
-  S.rohr([[0, 0.585, 0.282, 0.082, 0.094], [0, 0.605, 0.296, 0.078, 0.09]], n, F.band, 1);
-  kugel(S, 0, 0.53, 0.355, 0.017, 6, F.glanz, 1);
+  if (halsband) {   // collar with a tag
+    S.rohr([[0, 0.585, 0.282, 0.082, 0.094], [0, 0.605, 0.296, 0.078, 0.09]], n, F.band, 1);
+    kugel(S, 0, 0.53, 0.355, 0.017, 6, F.glanz, 1);
+  }
   return S.geo();
 }
 
@@ -187,6 +188,14 @@ export const FELLE = {
     if (teil === 'ohr') c = mische(braun, dunkel, stufe(0.4, 0.9, v));
     if (teil === 'rute') c = mische(creme, braun, 1 - stufe(0.25, 0.55, v));
     if (teil === 'bein') c = mische(creme, hex('#d8c3a0'), stufe(0.7, 1, v));
+    return c;
+  },
+  fuchs: (teil, u, v) => {
+    const rot = hex('#d8702a'), weiss = hex('#f6ecd8'), schwarz = hex('#2b2028'), o = Math.abs(u - 0.5) * 2;
+    let c = mische(rot, weiss, stufe(0.62, 0.88, o));
+    if (teil === 'bein') c = mische(rot, schwarz, stufe(0.3, 0.6, v));
+    if (teil === 'ohr') c = mische(rot, schwarz, stufe(0.3, 0.7, v));
+    if (teil === 'rute') c = mische(rot, weiss, stufe(0.6, 0.8, v));
     return c;
   },
   ratte: (teil, u, v) => {
@@ -253,6 +262,15 @@ function stoff(art) {
 function netz(geo, material, n, name) {
   geo.setAttribute('aLauf', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); geo.setAttribute('aSitz', new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
   const m = new THREE.InstancedMesh(geo, material, n); m.name = name; m.frustumCulled = false; m.receiveShadow = true; m.count = 0; return m;
+}
+
+// one dog (or the fox) on its own, for a street event (strassespiel.js): a group member that walks and sits
+export function einTier(art) {
+  const q = art === 'fuchs' ? { ohr: 'steh', zottel: 1, halsband: false, gross: 0.8 } : HUNDE_ARTEN.find((h) => h.art === art);
+  const m = netz(hundGeo(q), stoff(art), 1, art); m.count = 1; m.setMatrixAt(0, new THREE.Matrix4().makeScale(q.gross, q.gross, q.gross)); m.castShadow = true;
+  // phase: step, weite: how far the legs swing, wedel: tail, sitz: 0..1
+  m.userData.gang = (phase, weite, wedel, sitz = 0) => { const g = m.geometry.attributes; g.aLauf.setXYZW(0, phase, weite, 0, wedel); g.aSitz.setX(0, sitz); g.aLauf.needsUpdate = g.aSitz.needsUpdate = true; };
+  return m;
 }
 
 export const HUNDE_ARTEN = [{ art: 'schaefer', ohr: 'steh', zottel: 0, gross: 1.05 }, { art: 'terrier', ohr: 'haengt', zottel: 1, gross: 0.72 }];
