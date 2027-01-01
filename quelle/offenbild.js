@@ -229,6 +229,7 @@ export class Offenbild {
     this.strahl.visible = !!nach; if (!nach) { this.spur.visible = false; return; }
     this.strahl.position.set(nach[0], this.boden(nach[0], nach[1]), nach[1]); this.strahl.scale.x = this.strahl.scale.z = Math.max(0.3, Math.min(5, Math.hypot(nach[0] - von.x, nach[1] - von.z) / 30));
     const weit = Math.hypot(nach[0] - von.x, nach[1] - von.z);
+    this.strahl.material.opacity = 0.7 * klemm((weit - 1.5) / 4);   // from close by it would lie across the whole view
     if (zeig && weit > 8) {
       const dx = (nach[0] - von.x) / weit, dz = (nach[1] - von.z) / weit, P = [], punkt = (s, q) => [von.x + dx * s - dz * q, 0, von.z + dz * s + dx * q];
       let vor = punkt(2, 0); for (let s = 3.2, i = 0; s < Math.min(weit, 26); s += 1.2, i++) {
