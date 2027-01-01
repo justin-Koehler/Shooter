@@ -218,7 +218,7 @@ export function planeBrooklyn() {
   const spiegel = [], haken = [], magnet = [];
   for (const [x0, x1, z0, z1, h] of Object.values(WACHE_MOEBEL)) k(x0, x1, z0, z1, 0, BORD + h, { ding: true });
   for (const [sx, sz] of D.saeulen) k(sx - 0.35, sx + 0.35, sz - 0.35, sz + 0.35, 0, D.h, { art: 'stahl', stahl: true });
-  k(WACHE_AUTO[0] - 1.25, WACHE_AUTO[0] + 1.25, 54, WACHE_AUTO[1] + 3.7, 0, 2.6, { art: 'stahl', stahl: true });   // tail of the fire engine; the rest of it is the third CONTAINER_B box
+  k(WACHE_AUTO[0] - 1.25, WACHE_AUTO[0] + 1.25, 54, WACHE_AUTO[1] + 3.7, 0, 2.6, { art: 'stahl', stahl: true, engine9: true });   // tail of the fire engine; the rest of it is the third CONTAINER_B box
   // railway: columns, deck
   const linie = bahnlinie(), stuetzen = []; let naechste = 5;
   for (const q of linie) {
@@ -263,7 +263,7 @@ export function planeBrooklyn() {
   for (const [, id, lx, lz, a, w, d, h] of LADEN_D) { const l = lage(HAEUSER.find((q) => q.id === id)), m = l.welt(lx, lz); kaesten.push(schraegerKasten(m.x, m.z, w, d, -(l.a + a), 0, BORD + h, { ding: true, deckung: h > 0.9 })); }
   // cover, containers, steel wall for the first ricochet
   for (const [bx, bz, a] of SPERREN) kaesten.push(schraegerKasten(bx, bz, 3.2, 0.7, a, 0, 1.15, { deckung: true, art: 'beton' }));
-  for (const [cx, cz, a] of CONTAINER_B) { const quer = Math.abs(Math.sin(a)) > 0.5, hx = quer ? 1.25 : 3, hz = quer ? 3 : 1.25; k(cx - hx, cx + hx, cz - hz, cz + hz, 0, 2.6, { container: true, art: 'stahl', stahl: true }); spiegel.push({ x: cx + (quer ? hx : 0), y: 1.3, z: cz + (quer ? 0 : hz), n: { x: quer ? 1 : 0, y: 0, z: quer ? 0 : 1 }, b: 6, h: 2.6 }); }
+  for (const [i, [cx, cz, a]] of CONTAINER_B.entries()) { const quer = Math.abs(Math.sin(a)) > 0.5, hx = quer ? 1.25 : 3, hz = quer ? 3 : 1.25; k(cx - hx, cx + hx, cz - hz, cz + hz, 0, 2.6, { container: true, art: 'stahl', stahl: true, engine9: i === 1 }); spiegel.push({ x: cx + (quer ? hx : 0), y: 1.3, z: cz + (quer ? 0 : hz), n: { x: quer ? 1 : 0, y: 0, z: quer ? 0 : 1 }, b: 6, h: 2.6 }); }
   for (const [bx, bz, w, d] of BEETE) k(bx - w / 2, bx + w / 2, bz - d / 2, bz + d / 2, 0, BORD + 1.05, { deckung: true, art: 'beton' });
   for (let i = 0; i < 4; i++) kaesten.push(schraegerKasten(BRUNNEN[0], BRUNNEN[1], BRUNNEN[2] * 2, BRUNNEN[2] * 0.83, i * Math.PI / 4, 0, BORD + 0.74, { deckung: true, art: 'beton' }));
   k(BRUNNEN[0] - 0.7, BRUNNEN[0] + 0.7, BRUNNEN[1] - 0.7, BRUNNEN[1] + 0.7, 0, 4, { art: 'beton' });

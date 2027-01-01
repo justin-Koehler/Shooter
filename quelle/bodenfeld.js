@@ -56,7 +56,7 @@ export const BODENFELD = `
 export function kontakt(kaesten) {
   const A = [], B = [], C = [];
   for (const b of kaesten) {
-    if (b.tritt || b.rand || b.gitter || b.viadukt || b.unter) continue; const m = masse(b), h = hoeheBei(m.x, m.z); if (b.y0 > h + 0.45 || b.y1 < h + 0.25 || Math.max(m.hw, m.hd) > 14 || (b.haus && b.y1 > h + 1.6)) continue;
+    if (b.engine9 || b.tritt || b.rand || b.gitter || b.viadukt || b.unter) continue; const m = masse(b), h = hoeheBei(m.x, m.z); if (b.y0 > h + 0.45 || b.y1 < h + 0.25 || Math.max(m.hw, m.hd) > 14 || (b.haus && b.y1 > h + 1.6)) continue;
     const w = Math.min(1.1, 0.34 + (b.y1 - Math.max(b.y0, h)) * 0.24), a = b.baum || b.laterne ? 0.62 : 0.7, q = (u, v) => hoeheBei(m.x + u * (m.hw + w) * m.c - v * (m.hd + w) * m.s, m.z + u * (m.hw + w) * m.s + v * (m.hd + w) * m.c);
     // on the pavement the plan has its own height above the ground: a box that stands on it says so
     const auf = Math.max(0, Math.min(0.16, b.y0 - h)); A.push(m.x, m.z, m.hw, m.hd); B.push(m.c, m.s, w, a); C.push(q(-1, -1) + auf, q(1, -1) + auf, q(-1, 1) + auf, q(1, 1) + auf);
