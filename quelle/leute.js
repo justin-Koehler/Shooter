@@ -5,7 +5,7 @@
 //   polizistNetz   bl, br, arme, waffe, licht, renne(sw), ziele()            front −z
 //   technikerNetz  bl, br, rumpf, armL, armR, box, kegel, stelle(o, sw, zeit) front −z
 import * as THREE from 'three';
-import { GEMALT, setzeKopf, statur } from './koepfe.js';
+import { GALA, GEMALT, setzeKopf, statur } from './koepfe.js';
 import { FIGUREN, BREITE, ZEILE, TEILE, male, feld } from './kleidmalerei.js';
 import { fernAllein, vergroebere } from './fernfigur.js';
 import { Form } from './brooklynform.js';
@@ -14,6 +14,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
 export const BUERGER = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d', 'buerger_e', 'buerger_f'];
 const ARTEN = { kommissar: 'kommissar', fahrer: 'buerger_c' };
+const KOPF_VON = { gala_herr: 'buerger_a', gala_dame: 'buerger_b', gala_lady: 'buerger_d' };
 const GLUEHT = { reflex: 0.3, signal: 0.06, leucht: 2.2 };   // self-lit share per art: reflective stripes, hi-vis cloth, lamps
 // roughness and metalness per art (= leute_bild.RAUH): skin and hair softer, eyes glossy, leather and lacquer shine
 export const RAUH = { matt: 0.82, mantel: 0.8, manteld: 0.8, mantelh: 0.8, haut: 0.6, haar: 0.5, glanz: 0.2, leder: 0.45, gummi: 0.9, lack: 0.35, metall: 0.32, reflex: 0.55, signal: 0.7, leucht: 0.5 };
@@ -224,12 +225,13 @@ function bau(M, name, farbe, schatten, eigenerKopf = false, gelenke = false, men
 // a bystander: variant i (0–5) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
 // fein: painted head and elbows (off for the crowd on the two low levels); menge: drawn as instances (volk.js)
 export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0, wer = null, { fein = false, menge = false } = {}) {
-  const name = M && GEMALT.includes(wer) && M[wer] ? wer : ARTEN[art] || BUERGER[i % BUERGER.length];   // story people have their own clothes
+  const name = M && (GEMALT.includes(wer) || GALA.includes(wer)) && M[wer] ? wer : ARTEN[art] || BUERGER[i % BUERGER.length];   // story people and gala guests have their own clothes
   if (!M || !M[name]) return altFigur(farbe);
-  const gemalt = GEMALT.includes(wer), kopf = gemalt || (fein && BUERGER.includes(name));
+  const gemalt = GEMALT.includes(wer), gala = GALA.includes(name), kopf = gemalt || (fein && (gala || BUERGER.includes(name)));
   const innen = bau(M, name, farbe, false, kopf, fein, menge), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
   innen.rotation.y = Math.PI;                          // the models look along −z, bystanders along +z
-  if (gemalt) { setzeKopf(T.kopf, wer); statur(innen, T.kopf, wer); } else if (kopf) setzeKopf(T.kopf, name);
+  if (gemalt) { setzeKopf(T.kopf, wer); statur(innen, T.kopf, wer); } else if (kopf) setzeKopf(T.kopf, KOPF_VON[name] || name);
+  if (gala) statur(innen, T.kopf, name);
   const g = new THREE.Group(); g.add(innen);
   if (hock) hock.visible = T.hockarme.visible = false;
   g.userData.hocke = (an) => {
