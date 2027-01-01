@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Plattenstudio und U-Bahn innen** (Justin, 31.12.: alle Innenräume in Kiosk-Qualität): Studio mit eigenem Licht, Teppich, Mischpult-Zubehör, Stuhl, Messgeräten, Schlafsack und „ON AIR“; Station 9 mit Stahlträgern, Lagerküche, Spielecke, Kerzen bei den Vermissten, Wäscheleine, Plakaten, Uhr, Anzeige „NO SERVICE“ und abgelaufenen, fleckigen Böden.
 - Ori nachgebessert (Hüfte geschlossen, rundere Ärmel, kein Loch an der Schulter auf Kartoffel); Auswahlbilder von Chalk und Ori neu.
 
 - **Raubzug „High Society“** (Justin, 31.12.): die HELIOS-Gala in einem Ballsaal unter der Stadt. Drei Gäste, drei Antworten je Gast; was man sagt, bestimmt, wie misstrauisch das Haus ist und wie viele Wachen am Tresor kommen. Danach bei Moth: behalten (9.000 ₵), die Hälfte spenden oder die Spenderliste veröffentlichen. Namen, Dialoge und die zwei kleineren Beträge sind Vorschläge.
