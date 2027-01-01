@@ -134,7 +134,7 @@ const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new
 let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; }, istLeicht = () => LEICHT;   // schwache PCs: immer das leichte Netz
 function skelettModell(gltf) {
   const wurzel = gltf.scene.children.find((k) => { let b = false; k.traverse((o) => { b = b || o.isBone; }); return b; }), name = wurzel.name;
-  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = o.name === 'fern' || !!(o.parent && o.parent.name === 'fern'); o.geometry.computeBoundingBox(); } });
+  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = /fern$/.test(o.name) || !!(o.parent && /fern$/.test(o.parent.name)); o.geometry.computeBoundingBox(); } });
   return { name, teile: [], kinder: {}, haut: gltf.scene };
 }
 const mitKarten = (m, q, gemalt) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
@@ -152,11 +152,20 @@ const mitKarten = (m, q, gemalt) => {   // das Material der Art mit den Bildern 
 function mitSkelett(modell, mat) {
   const o = new THREE.Group(), k = klone(modell.haut), netze = []; o.name = modell.name; o.teil = {}; o.add(k);
   k.traverse((x) => { if (x.isBone) o.teil[x.name] = x; if (x.isSkinnedMesh) netze.push(x); });
-  for (const x of netze) { x.material = mitKarten(mat('bild'), x.material, GEMALT.has(modell.name)); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
-  const nah = netze.filter((x) => !x.userData.fern), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
+  // one of the new painted heads (heldenkopf.js): own materials; its eyes stay in both stages and hang on the bone of the head
+  const kn = netze.find((x) => x.userData.kopf), K = kn && kn.userData.kopf; let augen = null;
+  if (K) {
+    o.updateMatrixWorld(true); const s = kn.skeleton, [x, y, z, ...q] = K.lage, kopf = o.teil.kopf, L = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(...q), new THREE.Vector3(1, 1, 1));
+    const innen = L.clone().invert().multiply(s.bones[0].matrixWorld).multiply(s.boneInverses[0]).multiply(kn.bindMatrix);   // mesh numbers (packed: 16 bit) -> figure at rest -> head
+    for (const n of netze) { const art = /^(haut|haar|auge)_/.exec(n.material.name)?.[1]; if (!art) continue; const m0 = mat(art), b = n.material.map; if (b) b.userData.relief = n.material; n.material = kopfStoff(meisterStoff(mitBild(m0, b), art, { ...m0.defines, COMIC_GEMALT: 1 }), art, K, innen); n.castShadow = n.receiveShadow = true; n.frustumCulled = false; n.userData.art = art; if (art === 'auge') augen = n; }
+    o.kopfleben = new Kopfleben(K, kn, augen); kn.onBeforeRender = () => {}; const raum = new THREE.Matrix4(), ruhe = kopf.matrixWorld.clone().invert().multiply(L);
+    augen.onBeforeRender = (a, b, kamera) => o.kopfleben.bild(kamera, raum.multiplyMatrices(kopf.matrixWorld, ruhe));
+  }
+  for (const x of netze) if (!/^(haut|haar|auge)$/.test(x.userData.art)) { x.material = mitKarten(mat('bild'), x.material, GEMALT.has(modell.name)); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
+  const nah = netze.filter((x) => !x.userData.fern && x !== augen), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
   // weit weg oder auf schwachen PCs das leichte Netz; stufe(true) erzwingt es
   const stufe = (weit) => { const f = fern.length > 0 && (weit || LEICHT); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };
-  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) x.onBeforeRender = pruefe; stufe(false);
+  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) { const vor = x === augen && x.onBeforeRender; x.onBeforeRender = vor ? (...a) => { vor(...a); pruefe(...a); } : pruefe; } stufe(false);
   const L = LEBEN[modell.name]; if (L) o.leben = new L(o);
   return o;
 }
