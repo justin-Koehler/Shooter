@@ -5,10 +5,13 @@ import { zufall } from './zufall.js';
 import { LEBENDINGE } from './stadtdaten.js';
 import { STRASSE_GA } from './stadt_grandavenue.js';
 import { EINGANG } from './volk_wege.js';
+import { tierLaut } from './tierklang.js';
 
 export const ANZAHL = { hunde: { hoch: 4, mittel: 3, niedrig: 1, kartoffel: 1 }, ratten: { hoch: 8, mittel: 5, niedrig: 3, kartoffel: 2 } };
 export const SICHT = { hoch: 55, mittel: 42, niedrig: 30, kartoffel: 22 };
 export const HUND = { neu: 55, ab: 30, bis: 48, schau: 5 };   // metres: owner farther than neu -> the dog goes to another one, ab..bis from the player
+// seconds between two barks of the same dog: after a fright, as a greeting, and now and then on its own
+export const BELLEN = { schreck: 3, gruss: 20, sonst: [18, 45], knall: 22 };
 export const RATTE = { scheu: 4.5, knall: 22, weit: 45, revier: 0.9, pause: [6, 12] };
 // where rats live: the bins and the stairs down to the subway
 export const RATTENLOECHER = [...LEBENDINGE.filter((d) => d.art === 'muell').map((d) => [d.x, d.z]), ...STRASSE_GA.muell.map((p) => [p[0], p[1]]), ...STRASSE_GA.tonnen.map((p) => [p[0], p[1]]), [EINGANG[0] + 0.9, EINGANG[1] - 0.6], [EINGANG[0] - 0.9, EINGANG[1] + 0.6]];
@@ -17,7 +20,10 @@ const wende = (a) => Math.atan2(Math.sin(a), Math.cos(a)), ab = (x, z, o) => (o 
 const gassi = (v) => v.unterwegs && !v.kind && !v.mit && !v.fort && !v.weg && v.y === undefined && (v.tempo || 1) < 2;
 
 export class Hunde {
-  constructor(n, r = zufall(53)) { this.r = r; this.uhr = 0; this.h = Array.from({ length: n }, (_, i) => ({ nr: i, halter: -1, x: 0, z: 0, w: 0, v: 0, sitz: 0, kopf: 0, phase: r() * 6, wedel: 0, da: false, t: 0 })); }
+  constructor(n, r = zufall(53)) { this.r = r; this.uhr = 0; this.laute = []; this.h = Array.from({ length: n }, (_, i) => ({ nr: i, halter: -1, x: 0, z: 0, w: 0, v: 0, sitz: 0, kopf: 0, phase: r() * 6, wedel: 0, da: false, t: 0, still: 0, bald: -1, gruss: 0, zufall: BELLEN.sonst[0] + r() * BELLEN.sonst[1] })); }
+  _bellt(h, art = 'bellen') { h.still = BELLEN.schreck; h.zufall = BELLEN.sonst[0] + this.r() * (BELLEN.sonst[1] - BELLEN.sonst[0]); this.laute.push({ art, x: h.x, z: h.z, hoch: h.nr % 2 ? 1.6 : 1 }); }
+  // something loud or something wrong: the dogs in reach bark, one after the other (knurrt: they growl first)
+  schreck(x, z, knurrt = false) { for (const h of this.h) if (h.da && h.still <= 0 && h.bald < 0 && ab(h.x, h.z, { x, z }) < BELLEN.knall) { if (knurrt) this._bellt(h, 'knurren'); h.bald = (knurrt ? 1.1 : 0.15) + this.r() * 0.7; } }
   // leute: the residents (volk.leben.v); held: the player { x, z } or null
   schritt(dt, leute, held) {
     this.uhr += dt;
@@ -50,6 +56,11 @@ export class Hunde {
       h.kopf += ((schnueffelt ? 1 : nah || angst ? -0.25 : 0) - h.kopf) * Math.min(1, 4 * dt);
       h.phase += dt * (4 + h.v * 4.5);
       h.wedel += dt * (nah && !angst ? 13 : geht ? 6 : 2.2);
+      // voice: the answer to a fright, a hello to the hero, now and then on its own
+      h.still -= dt; h.gruss -= dt; h.zufall -= dt;
+      if (h.bald >= 0 && (h.bald -= dt) < 0) this._bellt(h);
+      else if (nah && !angst && h.gruss <= 0 && h.still <= 0) { h.gruss = BELLEN.gruss; this._bellt(h); }
+      else if (h.zufall <= 0 && h.still <= 0) this._bellt(h);
     }
   }
 }
@@ -61,12 +72,12 @@ export function rattenPlaetze(orte = RATTENLOECHER, boden = () => 0.14) {
 
 export class Ratten {
   constructor(n, orte = RATTENLOECHER, frei = () => true, r = zufall(61)) {
-    this.r = r; this.orte = orte; this.frei = frei;
+    this.r = r; this.orte = orte; this.frei = frei; this.laute = [];
     this.m = Array.from({ length: n }, (_, i) => { const o = orte[(i * 5) % orte.length]; return { heim: o, x: o[0], z: o[1], w: r() * 6.283, az: 'sitzt', t: r() * 2, zx: o[0], zz: o[1], v: 0, da: true }; });
   }
   // something loud: everybody in reach runs for the hole
   schreck(x, z, weit = RATTE.knall) { for (const m of this.m) if (m.da && ab(m.x, m.z, { x, z }) < weit) this._heim(m); }
-  _heim(m) { m.az = 'flieht'; [m.zx, m.zz] = m.heim.loch || m.heim; }
+  _heim(m) { if (m.az !== 'flieht') this.laute.push({ art: 'quieken', x: m.x, z: m.z }); m.az = 'flieht'; [m.zx, m.zz] = m.heim.loch || m.heim; }
   schritt(dt, held) {
     for (const m of this.m) {
       // the player is far from this hole: the rat lives at one nearer by (never in sight of the player)
@@ -95,7 +106,7 @@ export class Ratten {
 
 // ---- the models. A body is a tube through rings [x, y, z, rx, ry]; every tube has its own field in the painted sheet:
 // across = round the tube (middle = top or front, edges = underneath), down = from the first ring to the last.
-function sammler() {
+export function sammler() {
   const P = [], U = [], B = [], T = [], I = [];
   // feld: [x, y, w, h] in the sheet; bein: [pivot y, pivot z, swing sign]; teil: 1 head, 2 tail, 3 hind leg, 4 front leg
   function rohr(ringe, n, feld, teil = 0, bein = [0, 0, 0]) {
@@ -120,21 +131,23 @@ function sammler() {
   return { rohr, geo };
 }
 // a small ball as a tube (eyes, nose)
-const kugel = (S, x, y, z, r, n, feld, teil) => S.rohr([[x, y, z - r, 0.001, 0.001], [x, y, z - r * 0.6, r * 0.8, r * 0.8], [x, y, z, r, r], [x, y, z + r * 0.6, r * 0.8, r * 0.8], [x, y, z + r, 0.001, 0.001]], n, feld, teil);
+export const kugel = (S, x, y, z, r, n, feld, teil) => S.rohr([[x, y, z - r, 0.001, 0.001], [x, y, z - r * 0.6, r * 0.8, r * 0.8], [x, y, z, r, r], [x, y, z + r * 0.6, r * 0.8, r * 0.8], [x, y, z + r, 0.001, 0.001]], n, feld, teil);
 
 // fields of the sheets (x, y, w, h in 0..1)
-const FELD = { rumpf: [0, 0, 0.5, 0.5], kopf: [0.5, 0, 0.5, 0.3], hals: [0.5, 0.3, 0.5, 0.2], bein: [0, 0.5, 0.25, 0.5], rute: [0.25, 0.5, 0.25, 0.5], ohr: [0.5, 0.5, 0.25, 0.25], band: [0.75, 0.5, 0.25, 0.12], nase: [0.75, 0.62, 0.12, 0.12], auge: [0.87, 0.62, 0.12, 0.12], glanz: [0.75, 0.75, 0.12, 0.12] };
+export const FELD = { rumpf: [0, 0, 0.5, 0.5], kopf: [0.5, 0, 0.5, 0.3], hals: [0.5, 0.3, 0.5, 0.2], bein: [0, 0.5, 0.25, 0.5], rute: [0.25, 0.5, 0.25, 0.5], ohr: [0.5, 0.5, 0.25, 0.25], band: [0.75, 0.5, 0.25, 0.12], nase: [0.75, 0.62, 0.12, 0.12], auge: [0.87, 0.62, 0.12, 0.12], glanz: [0.75, 0.75, 0.12, 0.12], ohr2: [0.5, 0.75, 0.25, 0.25] };
 
-export function hundGeo({ ohr = 'steh', zottel = 0, fein = true } = {}) {
+// zweiOhren: the second ear takes its own field of the sheet (Spark has one black ear)
+export function hundGeo({ ohr = 'steh', zottel = 0, fein = true, zweiOhren = false } = {}) {
   const S = sammler(), n = fein ? 14 : 8, k = fein ? 10 : 6, F = FELD;
   S.rohr([[0, 0.47, -0.33, 0.004, 0.004], [0, 0.47, -0.3, 0.07, 0.08], [0, 0.465, -0.22, 0.115, 0.125], [0, 0.47, -0.08, 0.098, 0.112], [0, 0.455, 0.06, 0.122, 0.148], [0, 0.45, 0.17, 0.128, 0.162], [0, 0.47, 0.26, 0.095, 0.12], [0, 0.49, 0.31, 0.004, 0.004]].map((q, i) => [q[0], q[1], q[2], q[3] * (1 + zottel * (i % 2 ? 0.12 : 0.05)), q[4] * (1 + zottel * 0.1)]), n, F.rumpf);
   S.rohr([[0, 0.47, 0.19, 0.092, 0.11], [0, 0.57, 0.27, 0.07 + zottel * 0.012, 0.082], [0, 0.66, 0.33, 0.062, 0.068]], n, F.hals, 1);
   S.rohr([[0, 0.69, 0.265, 0.004, 0.004], [0, 0.69, 0.29, 0.062, 0.062], [0, 0.695, 0.35, 0.088 + zottel * 0.008, 0.085], [0, 0.685, 0.405, 0.07, 0.07], [0, 0.662, 0.44, 0.046, 0.046], [0, 0.652, 0.5, 0.036, 0.034], [0, 0.65, 0.53, 0.028, 0.026], [0, 0.65, 0.54, 0.002, 0.002]], n, F.kopf, 1);
   kugel(S, 0, 0.668, 0.537, 0.024, k, F.nase, 1);
   for (const s of [-1, 1]) {
+    const O = zweiOhren && s > 0 ? F.ohr2 : F.ohr;
     kugel(S, s * 0.047, 0.717, 0.408, 0.0135, 8, F.auge, 1); kugel(S, s * 0.05, 0.722, 0.421, 0.0038, 5, F.glanz, 1);
-    if (ohr === 'steh') S.rohr([[s * 0.055, 0.745, 0.33, 0.038, 0.02], [s * 0.072, 0.8, 0.322, 0.028, 0.012], [s * 0.085, 0.855, 0.315, 0.002, 0.002]], k, F.ohr, 1);
-    else S.rohr([[s * 0.058, 0.755, 0.33, 0.016, 0.034], [s * 0.098, 0.732, 0.33, 0.012, 0.04], [s * 0.112, 0.665, 0.345, 0.01, 0.028], [s * 0.11, 0.64, 0.355, 0.002, 0.004]], k, F.ohr, 1);
+    if (ohr === 'steh') S.rohr([[s * 0.055, 0.745, 0.33, 0.038, 0.02], [s * 0.072, 0.8, 0.322, 0.028, 0.012], [s * 0.085, 0.855, 0.315, 0.002, 0.002]], k, O, 1);
+    else S.rohr([[s * 0.058, 0.755, 0.33, 0.016, 0.034], [s * 0.098, 0.732, 0.33, 0.012, 0.04], [s * 0.112, 0.665, 0.345, 0.01, 0.028], [s * 0.11, 0.64, 0.355, 0.002, 0.004]], k, O, 1);
     // front leg: shoulder, elbow, wrist, paw
     S.rohr([[s * 0.075, 0.48, 0.17, 0.045, 0.062], [s * 0.084, 0.31, 0.155, 0.033, 0.04], [s * 0.084, 0.19, 0.165, 0.027 + zottel * 0.006, 0.029], [s * 0.084, 0.07, 0.175, 0.023, 0.025], [s * 0.084, 0.033, 0.19, 0.034, 0.036], [s * 0.084, 0.014, 0.215, 0.031, 0.022], [s * 0.084, 0.012, 0.24, 0.004, 0.004]], k, F.bein, 4, [0.44, 0.17, s]);
     // hind leg with the hock bent back
@@ -189,6 +202,24 @@ export const FELLE = {
     if (teil === 'bein') c = mische(creme, hex('#d8c3a0'), stufe(0.7, 1, v));
     return c;
   },
+  spark: (teil, u, v) => {
+    const weiss = hex('#f6f0e4'), schwarz = hex('#241d29'), o = Math.abs(u - 0.5) * 2;
+    if (teil === 'ohr2') return schwarz;
+    let c = mische(weiss, hex('#cfc3c8'), stufe(0.65, 1, o));
+    const punkte = { rumpf: [[0.3, 0.14], [0.55, 0.22], [0.68, 0.4], [0.36, 0.42], [0.5, 0.56], [0.24, 0.66], [0.72, 0.7], [0.45, 0.78], [0.6, 0.9], [0.3, 0.9]], hals: [[0.35, 0.3], [0.66, 0.65]], kopf: [[0.3, 0.2], [0.68, 0.34], [0.55, 0.1]], bein: [[0.4, 0.25], [0.65, 0.55], [0.35, 0.75]], rute: [[0.5, 0.3], [0.4, 0.65]] }[teil] || [];
+    for (const [x, y] of punkte) c = mische(c, schwarz, fleck(u, v, x, y, teil === 'bein' || teil === 'rute' ? 0.19 : 0.11, 0.085));
+    return c;
+  },
+  miso: (teil, u, v) => {
+    const orange = hex('#e8862f'), dunkel = hex('#b4531d'), creme = hex('#fbf0dc'), o = Math.abs(u - 0.5) * 2;
+    if (teil === 'ohr' || teil === 'ohr2') return mische(orange, hex('#e59a8c'), fleck(u, v, 0.5, 0.5, 0.2, 0.4));
+    if (teil === 'bein') return mische(orange, creme, stufe(0.6, 0.8, v));
+    let c = mische(orange, dunkel, stufe(0.55, 1, Math.sin(v * 26) * 0.5 + 0.5) * (1 - stufe(0.35, 0.7, o)));   // tabby stripes on top
+    if (teil === 'rumpf') c = mische(c, creme, Math.max(stufe(0.72, 0.92, o), fleck(u, v, 0.5, 0.9, 0.6, 0.22) * stufe(0.35, 0.6, o)));
+    if (teil === 'kopf') c = mische(c, creme, Math.max(stufe(0.66, 0.9, v), stufe(0.75, 0.95, o)));
+    if (teil === 'rute') c = mische(c, creme, stufe(0.82, 0.95, v));
+    return c;
+  },
   ratte: (teil, u, v) => {
     const fell = hex('#6d5a55'), bauch = hex('#b9a89a'), rosa = hex('#d58f8a'), o = Math.abs(u - 0.5) * 2;
     if (teil === 'rute') return mische(rosa, hex('#8a5f63'), stufe(0.2, 1, o));
@@ -201,7 +232,7 @@ export const FELLE = {
 const FEST = { band: (art) => (art === 'terrier' ? '#2f8fd0' : '#c8372c'), nase: () => '#241c22', auge: () => '#1b1216', glanz: (art) => (art === 'ratte' ? '#ffffff' : '#ffe6a8') };
 
 // paints the sheet as brush strokes: every stroke takes the colour of its middle and drags it along the body
-function blatt(art, r = zufall(art.length * 97)) {
+export function blatt(art, r = zufall(art.length * 97)) {
   if (typeof document === 'undefined') return null;
   const G = 512, c = document.createElement('canvas'); c.width = c.height = G; const x = c.getContext('2d');
   const rgb = (f, hell) => `rgb(${f.map((v) => Math.min(255, Math.max(0, v * hell)) | 0).join(',')})`;
@@ -244,13 +275,13 @@ const GANG = `
     }
   }
 `;
-function stoff(art) {
+export function stoff(art) {
   const map = blatt(art), m = new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0x9a7a5a, roughness: 0.92, metalness: 0, defines: { COMIC_GEMALT: 1 } });
   m.onBeforeCompile = (s) => { s.vertexShader = 'attribute vec3 aBein; attribute float aTeil; attribute vec4 aLauf; attribute float aSitz;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GANG); };
   m.customProgramCacheKey = () => 'vierbeiner';
   return m;
 }
-function netz(geo, material, n, name) {
+export function netz(geo, material, n, name) {
   geo.setAttribute('aLauf', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); geo.setAttribute('aSitz', new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
   const m = new THREE.InstancedMesh(geo, material, n); m.name = name; m.frustumCulled = false; m.receiveShadow = true; m.count = 0; return m;
 }
@@ -261,8 +292,8 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 
 export class Vierbeiner {
   // boden(x, z): height of the ground; frei(x1, z1, x2, z2): is the way clear (both from volk.js)
-  constructor(scene, stufe = 'hoch', boden = () => 0.14, frei = () => true) {
-    Object.assign(this, { scene, boden, frei, uhr: 0, netze: [] }); this.stoffe = new Map(); this.stufe = stufe;
+  constructor(scene, stufe = 'hoch', boden = () => 0.14, frei = () => true, klang = null) {
+    Object.assign(this, { scene, boden, frei, klang, uhr: 0, netze: [] }); this.stoffe = new Map(); this.stufe = stufe;
   }
   set stufe(n) {
     if (this._stufe === n) return; this._stufe = n;
@@ -277,10 +308,11 @@ export class Vierbeiner {
     this.netze = [...this.hundNetze, this.rattenNetz, this.leinen]; for (const m of this.netze) this.scene.add(m);
   }
   // something loud
-  schreck(x, z) { this.ratten.schreck(x, z); }
-  // leute: volk.leben.v; held: { x, z } or null
-  schritt(dt, leute, held) {
+  schreck(x, z, knurrt) { this.ratten.schreck(x, z); this.hunde.schreck(x, z, knurrt); }
+  // leute: volk.leben.v; held: { x, z } or null; rechts: the camera's right { x, z }, so a voice comes from its side
+  schritt(dt, leute, held, rechts = null) {
     this.uhr += dt; this.hunde.schritt(dt, leute, held); this.ratten.schritt(dt, held);
+    for (const q of [this.hunde, this.ratten]) { for (const l of q.laute) tierLaut(this.klang, l, held, rechts); q.laute.length = 0; }
     for (const m of this.netze) m.count = 0;
     const nah = (x, z) => !held || Math.hypot(x - held.x, z - held.z) < this.sicht;
     for (const h of this.hunde.h) {
