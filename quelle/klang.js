@@ -497,6 +497,17 @@ export class Klang {
       for (const x of [s.o, s.o2, s.lfo]) x.stop(t + 2.6);
     }
   }
+  // Engine 9 on its way: one long wail up and down (call again every 2.4 s), with two blasts of the air horn if hupe.
+  // Every call ends by itself, so nothing drones on while the game is paused.
+  feuerwehr(weit, hupe = false) {
+    if (!this.ctx) return;
+    const k = this._kanal(weit, 60, 0.3); if (!k) return;
+    for (const [v, laut] of [[1, 0.06], [1.006, 0.035]]) {
+      this._ton('sawtooth', 520 * v, 1180 * v, 1.1, laut, { ziel: k, an: 0.08, halt: 0.85, tp: 2200 });
+      this._ton('sawtooth', 1180 * v, 520 * v, 1.4, laut, { ziel: k, bei: 1.05, an: 0.08, halt: 0.85, tp: 2200 });
+    }
+    if (hupe) for (const bei of [0, 0.5]) for (const f of [233, 294]) this._ton('square', f, f * 0.99, 0.38, 0.07, { ziel: k, bei, an: 0.02, halt: 0.8, tp: 1400 });
+  }
   // Police sirens (two-tone) coming closer; weit 0..1 (1 = far)
   polizei(an, weit = 0) {
     if (!this.ctx) return;

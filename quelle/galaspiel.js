@@ -11,8 +11,8 @@ export const MITTE = [-100, -30], BODEN = -30;
 const [X, Z] = MITTE, EINGANG = [X, Z + TIEF - 2];
 // the portal in the street [x, z] and where its face looks
 export const TUER = [-66.22, -15.92], TUERDREH = 0;
-// guests who only stand about: [dx, dz, coat]
-const STEHEN = [[-7.5, -3, 0x2a4a3a], [-6.6, -2.4, 0x7a2a3a], [7.2, -6, 0x3a2a5a], [6.4, -6.8, 0x8a6a2a], [3, 7, 0x22344e], [-4, 9, 0x6a2a2a]];
+// guests who only stand about: [dx, dz, coat, dress (leute.js)]
+const STEHEN = [[-7.5, -3, 0x2a4a3a, 'gala_dame'], [-6.6, -2.4, 0x24202c, 'gala_herr'], [7.2, -6, 0x5a2a7a, 'gala_lady'], [6.4, -6.8, 0x1c2030, 'gala_herr'], [3, 7, 0x1f5a66, 'gala_dame'], [-4, 9, 0x8a1e30, 'gala_lady']];
 const c = (n) => `${n} ₵`;
 const knopf = (w, titel, unter = '') => `<button data-o="r-tu" data-w="h6-${w}"><span><b>${titel}</b>${unter ? `<small>${unter}</small>` : ''}</span></button>`;
 
@@ -96,8 +96,8 @@ export class Galaspiel extends Gala {
     kasten(X - 1.1, X + 1.1, Z - TIEF, Z - 12.6, BODEN, BODEN + 2.2);                                                           // the safe
     this.raum = saal(X, BODEN, Z, !['niedrig', 'kartoffel'].includes(d.spiel.stufe));
     this.deko = this.o.bild._dazu(this.raum.g, null, 'gala'); this.deko.eigen = true;
-    const mensch = (dx, dz, i, farbe) => { const p = this.o.bild.mensch(X + dx, Z + dz, i, { gruppe: 'gala', farbe, gier: Math.atan2(-dx, -dz) }); p.fig.position.y = BODEN; return p.fig; };
-    this.figuren = GAESTE.map((g) => mensch(g.ort[0], g.ort[1], g.figur, g.farbe)).concat(STEHEN.map(([dx, dz, f], i) => mensch(dx, dz, [1, 3, 0, 4, 5][i % 5], f)));
+    const fein = !['niedrig', 'kartoffel'].includes(d.spiel.stufe), mensch = (dx, dz, wer, farbe) => { const p = this.o.bild.mensch(X + dx, Z + dz, 0, { gruppe: 'gala', farbe, wer, fein, gier: Math.atan2(-dx, -dz) }); p.fig.position.y = BODEN; return p.fig; };
+    this.figuren = GAESTE.map((g) => mensch(g.ort[0], g.ort[1], `gala_${g.id}`, g.farbe)).concat(STEHEN.map(([dx, dz, f, wer]) => mensch(dx, dz, wer, f)));
     this.welle = 0; this.argwohnGemeldet = false;
   }
   _raumZu() {

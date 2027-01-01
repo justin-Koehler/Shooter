@@ -20,10 +20,12 @@ stil_figur.zeige = person_teile.zeige = person_teile.bilder = lambda *a, **k: No
 KOERPER = dict(levin=('leute', 'buerger_a', 'glanz_f4eee6'), nora=('leute', 'buerger_b', 'glanz_f4eee6'), aydin=('leute', 'buerger_d', 'glanz_f4eee6'),
                mara=('leute', 'buerger_e', 'glanz_f4eee6'), ben=('leute', 'buerger_a', 'glanz_f4eee6'), oskar=('leute', 'techniker', 'glanz_f4eee6'),
                ruiz=('feuerwehr', 'ruiz', 'auge_'), alvarez=('leute', 'buerger_d', 'glanz_f4eee6'),
-               **{'buerger_' + c: ('leute', 'buerger_' + c, 'glanz_f4eee6') for c in 'abcdef'})   # die Straße (person_buerger.py)
+               **{'buerger_' + c: ('leute', 'buerger_' + c, 'glanz_f4eee6') for c in 'abcdef'},
+               gala_holm=('gala', 'gala_holm', 'glanz_f4eee6'), gala_teo=('gala', 'gala_teo', 'glanz_f4eee6'), gala_vale=('gala', 'gala_vale', 'glanz_f4eee6'))   # die Straße (person_buerger.py)
 # cm -> m und wie weit die Augen über den alten liegen: etwas größer als echt, wie die Comic-Körper, das Kinn über dem Kragen
 MASS = dict(alvarez=(.0118, .03), levin=(.0128, .03), nora=(.0130, .03), aydin=(.0122, .03), mara=(.0128, .03), ben=(.0130, .035), oskar=(.0124, .025), ruiz=(.0132, .005),
-            buerger_a=(.0128, .03), buerger_b=(.0124, .03), buerger_c=(.0132, .03), buerger_d=(.0122, .03), buerger_e=(.0124, .03), buerger_f=(.0128, .03))
+            buerger_a=(.0128, .03), buerger_b=(.0124, .03), buerger_c=(.0132, .03), buerger_d=(.0122, .03), buerger_e=(.0124, .03), buerger_f=(.0128, .03),
+            gala_holm=(.0122, .03), gala_teo=(.0128, .03), gala_vale=(.0130, .03))
 KLEIDUNG = re.compile(r'(kragen|jacke|bluse|rolli|revers|mantel|hemd|pulli|traeger|overall|latz|abz|neun|gurt)')
 GR, GUETE = 768, 86
 norm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
@@ -65,7 +67,7 @@ def alt(datei, figur, augen):
 
 def teile_von(name):
     sys.argv = ['x', tempfile.mkdtemp(), name]
-    return runpy.run_path(os.path.join(HIER, 'person_%s.py' % ('buerger' if name == 'alvarez' else name.split('_')[0])))['teile']
+    return runpy.run_path(os.path.join(HIER, 'person_%s.py' % ('buerger' if name == 'alvarez' or name.startswith('gala_') else name.split('_')[0])))['teile']
 
 
 def ziel(n, art, anteil):
@@ -77,7 +79,7 @@ def ziel(n, art, anteil):
 
 
 def kopf(name):
-    menge = name.startswith('buerger'); GR = 512 if menge else globals()['GR']
+    menge = name.startswith(('buerger', 'gala')); GR = 512 if menge else globals()['GR']
     E = teile_von(name); bpy.ops.wm.read_factory_settings(use_empty=True)
     E = {n: q for n, q in E.items() if not (q[3] == 'stoff' and KLEIDUNG.match(n))}
     kurz = lambda n: n in ('haut', 'kappe', 'bart', 'schnurrbart') or n.startswith(('auge', 'braue'))
