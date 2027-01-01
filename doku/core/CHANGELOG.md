@@ -4,4 +4,5 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Fundstücke bei RESTWERT** (Justin, 31.12.): Beute reparieren (Werkbank im Laden oder daheim), bis zu vier Stücke daheim auf den Tisch stellen, jede Woche drei andere Fundstücke auf der Theke.
 - **Tauben und Raben mit Fliegenhirn** (Justin, 31.12.): jeder Vogel wird von einem kleinen Netz nach Vorbild der Fliegenhirn-Karte gesteuert (von Hand verdrahtet, nicht die echte Karte). Tauben weichen aus und fliehen; ein kleiner Rabenschwarm im Uferpark schaut, kommt näher, fliegt zusammen und kreist nach einem Knall über dem Schützen. Weniger Tauben als vorher.
