@@ -4,6 +4,7 @@ import { S, F } from './brooklynform.js';
 import { schrift } from './schrift.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
 import { innen, innenPolizei, innenAegis } from './stadt_revier_innen.js';
+import { fassade, fassadePolizei, fassadeAegis } from './stadt_revier_fassade.js';
 import { EG, OG, DACH, HAUS, HOF, REVIER, BAU_HAUS, BAU_HOF, planRevier } from './stadt_revier.js';
 
 const PI = Math.PI, CREME = '#efe0c2', EISEN = '#2a2e36', BLAU = '#27456e', GOLD = '#e8b04a', HOLZ = '#8a5a34', ROT = '#ff2a3a', AEGISD = '#2b2f3b';
@@ -192,9 +193,13 @@ const fern = (f) => {
 };
 
 const ORT = { x0: HAUS.x0, x1: 55, z0: HOF.z0, z1: HAUS.z1 + 1.5 };
+const SCHWACH = (stufe) => stufe === 'niedrig' || stufe === 'kartoffel';   // the close detail stays off there
 export const REVIER_TEILE = [
   { id: 'revier', ...ORT, h: 18, glas: true, plan: ({ k, haken }) => planRevier(k, haken),
     nah: (f, { glas }) => { haus(f); glas.k(13, 19.6, 1.33, 2.5, -56.42, -56.4, F('#cfeef4'), S.glas); }, fern },
   { id: 'revier_polizei', ...ORT, h: 8, aus: () => REVIER.aegis, nah: polizei, fern: () => {} },
   { id: 'revier_aegis', ...ORT, h: 11, aus: () => !REVIER.aegis, nah: aegis, fern: () => {} },
+  { id: 'revier_fein', ...ORT, h: 12, aus: SCHWACH, nah: (f) => fassade(f, FENSTER, seite), fern: () => {} },
+  { id: 'revier_fein_polizei', ...ORT, h: 8, aus: (s) => REVIER.aegis || SCHWACH(s), nah: (f) => fassadePolizei(f, seite), fern: () => {} },
+  { id: 'revier_fein_aegis', ...ORT, h: 11, aus: (s) => !REVIER.aegis || SCHWACH(s), nah: (f) => fassadeAegis(f, FENSTER, seite), fern: () => {} },
 ];
