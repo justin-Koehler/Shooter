@@ -1,6 +1,7 @@
 // HEIST 06 in the free city: Mint's price, the door of the gala, three guests and what one says to them, the pledge safe, the
 // house security, the way out on foot and Moth's table. Rules in gala.js, the ballroom in galabild.js. It hangs in the first
 // heist (raubzugspiel.js) like the other jobs.
+import { sage, STIMME_VON } from './raubsprache.js';
 import { Gala, HILFEN, GAESTE, GAST, TRESOR, WAHLEN, wellen } from './gala.js';
 import { saal, portalNetz, BREIT, TIEF, HOCH } from './galabild.js';
 import { KONTAKT } from './unterwelt.js';
@@ -56,16 +57,16 @@ export class Galaspiel extends Gala {
   zeige(seite) {
     const blatt = (titel, unter, innen) => this.o.karte._seite('unterwelt', titel, unter, `<div class="spalten"><section style="grid-column:1/-1;max-width:460px">${innen}</section></div>`);
     if (seite === 'h6-prep') blatt('Silas “Mint” Ward', 'An invitation, and one favour on top', `<p>“I sold half the jewellery in that room. Smile, talk to the right three people, then go for the safe. What you tell them is what follows you.”</p>${Object.entries(HILFEN).map(([id, h]) => knopf(`hilfe:${id}`, h.titel, h.unter)).join('')}`);
-    else if (seite === 'h6-gast') { const g = GAST[this.gast]; blatt(g.name, 'What do you do?', `<p>${g.id === 'teo' ? g.frage : `“${g.frage}”`}</p>${this.hilfe === 'liste' ? `<p><small>Guest list: ${g.tipp}</small></p>` : ''}${g.antworten.map((a) => knopf(`sag:${a.id}`, a.satz)).join('')}`); }
+    else if (seite === 'h6-gast') { const g = GAST[this.gast]; if (g.id !== 'teo') this.o.d.sprich(STIMME_VON[g.name], g.frage); blatt(g.name, 'What do you do?', `<p>${g.id === 'teo' ? g.frage : `“${g.frage}”`}</p>${this.hilfe === 'liste' ? `<p><small>Guest list: ${g.tipp}</small></p>` : ''}${g.antworten.map((a) => knopf(`sag:${a.id}`, a.satz)).join('')}`); }
     else blatt('Mara “Moth” Velez', 'Pledges for the poor, in a velvet bag', `<p>“They clapped for themselves when they filled that. Where does it go?”</p>${WAHLEN.map((w) => knopf(`wahl:${w.id}`, `${w.titel} · ${c(w.lohn)}`, w.unter)).join('')}`);
   }
   tu(w) {
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Mint has an invitation to sell. Find Mint'); d.klang.marker(true); return; }
-    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); d.anzeige.rede('Mint', HILFEN[x].satz, 4); this._weiter('Go to the HELIOS Relief Gala'); return; }
+    if (was === 'hilfe') { if (!this.vorbereite(x)) return; o.schliesse(); sage(d, 'Mint', HILFEN[x].satz, 4); this._weiter('Go to the HELIOS Relief Gala'); return; }
     if (was === 'sag') {
       const g = GAST[this.gast], a = this.antworte(this.gast, x); if (!a) return;
-      o.schliesse(); d.anzeige.rede(g.name, a.dann, 5); d.klang.tick();
+      o.schliesse(); sage(d, g.name, a.dann, 5); d.klang.tick();
       d.anzeige.hinweis(this.argwohn ? 'The security is watching you' : a.verdacht > 0 ? 'Somebody looks twice' : 'Nobody looks twice', 3);
       if (this.phase === 'tresor') this._amTresor();
       return;
@@ -75,7 +76,7 @@ export class Galaspiel extends Gala {
     o.schliesse(); o.raubzug._frei(); o.raubzug.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_gala_${x}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    sage(d, 'Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
   _weiter(text) { this.o.raubzug._weiter(text); }
 
@@ -85,7 +86,7 @@ export class Galaspiel extends Gala {
     o.raubzug._frei(); o.raubzug.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu();
     this._raumAuf();
     d.spieler.setzeOrt(...EINGANG, 0, BODEN + 0.1);
-    d.anzeige.rede('Mint', 'You are in. Holm, the waiter, then the director. Smile.', 5);
+    sage(d, 'Mint', 'You are in. Holm, the waiter, then the director. Smile.', 5);
   }
   _raumAuf() {
     const d = this.o.d, raum = d.raum, kasten = (x0, x1, z0, z1, y0 = BODEN, y1 = BODEN + HOCH) => { const b = { x0, x1, z0, z1, y0, y1, art: 'beton' }; raum.dazu(b); this.kaesten.push(b); };
@@ -112,7 +113,7 @@ export class Galaspiel extends Gala {
   _hinaus() {
     if (!this.hinaus()) return;
     const o = this.o, d = o.d; this._raumZu(); this._vorDieTuer(); o.alarm.tat(ALARM[3].ab + 6);
-    d.anzeige.rede('Mint', 'Half the room is on the phone to AEGIS. Walk fast, then run!', 4.5);
+    sage(d, 'Mint', 'Half the room is on the phone to AEGIS. Walk fast, then run!', 4.5);
   }
   halt() {
     const drin = this.stufe === 'drin'; if (!this.abbruch()) return false;
@@ -128,13 +129,13 @@ export class Galaspiel extends Gala {
     const d = this.o.d;
     for (const [art, x, z] of wellen(this.argwohn, this.hilfeVomKellner)[this.welle++]) this._setze(art, X + x, Z + z);
     d.klang.warnung(3);
-    d.anzeige.rede('Mint', this.welle > 1 ? 'Head of security. Put that thing down and go.' : this.argwohn ? 'They were waiting for you. All of them!' : this.hilfeVomKellner ? 'House security. One of their doors is stuck, thank your waiter.' : 'The safe rang. House security!', 4.5);
+    sage(d, 'Mint', this.welle > 1 ? 'Head of security. Put that thing down and go.' : this.argwohn ? 'They were waiting for you. All of them!' : this.hilfeVomKellner ? 'House security. One of their doors is stuck, thank your waiter.' : 'The safe rang. House security!', 4.5);
     if (this.welle === 1) for (const f of this.figuren) f.userData.hocke?.(true);
   }
 
   schritt(dt) {
     const o = this.o, d = o.d, k = d.spieler.k;
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) sage(d, 'Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
     // the portal stands in the street once Mint has named it
     if (this.stufe && this.stufe !== 'tipp' && !o.bild.dinge.includes(this.tuer)) {
       const t = portalNetz(); t.position.set(TUER[0], o.boden(...TUER), TUER[1]); t.rotation.y = TUERDREH; this.tuer = o.bild._dazu(t, null, 'gala-portal'); this.tuer.eigen = true;
@@ -151,7 +152,7 @@ export class Galaspiel extends Gala {
     R.tuerBlatt.rotation.y = this.phase === 'wache' || this.phase === 'raus' ? -1.9 : 0;
     if (this.phase === 'wache' && lebend === 0) {
       if (this.welle < 2) { this._welle(); return; }
-      if (this.besiegt(0)) { d.klang.geschafft(); d.anzeige.rede('Mint', 'Enough dancing. Back to the front door.', 4); }
+      if (this.besiegt(0)) { d.klang.geschafft(); sage(d, 'Mint', 'Enough dancing. Back to the front door.', 4); }
       return;
     }
     if (this.phase !== 'tresor') return;

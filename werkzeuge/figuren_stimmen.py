@@ -57,6 +57,14 @@ ROLLEN = {
     'chalk':    ('A Latina woman in her twenties from Brooklyn, a street artist. Lively, confident, playful, slightly husky voice.', NAH),
     'moth':     ('A Latina woman around forty from Brooklyn who brokers illegal jobs. Low, dry, unhurried, sharp.', NAH),
     'echo':     ('A young information broker with a quiet, low, gender neutral voice. Sly, relaxed, speaks close and softly.', NAH),
+    'rook':     ('A gruff American mechanic in their fifties, a man. Gravelly, laconic, unimpressed, low voice.', NAH),
+    'mint':     ('A smooth older New York dealer in rare things, a man around sixty. Refined, dry, quietly amused.', NAH),
+    'mrokafor': ('A Nigerian American man in his fifties. Deep, tired, dignified, quiet voice.', NAH),
+    'rosalind': ('A Caribbean American woman in her forties who runs a small restaurant. Full, direct, proud voice.', NAH),
+    'lind':     ('A frail Swedish American widow around eighty. Soft, slow, gentle, slightly trembling voice.', NAH),
+    'holm':     ('A suspicious city councillor, a woman in her fifties, American. Crisp, condescending, polite.', NAH),
+    'teo':      ('A young American waiter, male, about twenty. Quiet, nervous, grateful, light voice.', NAH),
+    'vale':     ('A charming but dangerous corporate director, a man in his fifties, American. Rich, loud after-dinner voice.', NAH),
     'helios':   ('A polished American spokesman in a television commercial, a man in his forties. Warm, smooth, optimistic, measured.', FUNK),
 }
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'

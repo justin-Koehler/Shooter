@@ -1,6 +1,7 @@
 // HEIST 01 in the free city: the three visits, the team at Station 9, the Meridian Bank under a rift (moving walls, AEGIS,
 // trapped customers, a task for each hero, the dial, the vault), the way out on foot and the decision at Moth's table.
 // Rules and lines in raubzug.js.
+import { sage } from './raubsprache.js';
 import * as THREE from 'three';
 import { Raubzug, BETROFFENE, BETROFFEN, TREFF, HELDENSAETZE, AUFGABEN, ZIVILISTEN, ZIFFERN, RAD, BEUTEORTE, TRUPPS, WAHLEN, NACHRICHT_NACH, inDerBank } from './raubzug.js';
 import { BANK, FL, setzeTresor } from './stadt_bank.js';
@@ -66,7 +67,7 @@ export class Raubzugspiel extends Raubzug {
     if (this.stufe === 'bank' && inDerBank(k.x, k.z, 3)) return { text: 'Start the job', tu: () => this._hinein() };
     const b = BETROFFENE.find((q) => da(q.ort));
     if (b && this.stufe === 'besuche' && !this.besucht.includes(b.id)) return { text: `Listen to ${b.wer}`, tu: () => this._besuch(b.id) };
-    if (b && this.stufe === 'fertig') return { text: `Talk to ${b.wer}`, tu: () => this.o.d.anzeige.rede(b.wer, b.dank[this.wahl], 4.5) };
+    if (b && this.stufe === 'fertig') return { text: `Talk to ${b.wer}`, tu: () => sage(this.o.d, b.wer, b.dank[this.wahl], 4.5) };
     if (this.stufe !== 'drin') return null;
     const q = this.drin, d = this.o.d;
     if (q.phase === 'tresor' && da(RAD)) return { text: 'Turn the vault dial', tu: () => this.oeffne('rad') };
@@ -78,7 +79,7 @@ export class Raubzugspiel extends Raubzug {
   }
   _besuch(id) {
     const b = BETROFFEN[id], d = this.o.d; if (!this.besuche(id)) return;
-    d.anzeige.rede(b.wer, b.satz[0], 4); this.o._spaeter(4.2, () => d.anzeige.rede(b.wer, b.satz[1], 4.5)); d.klang.marker(true);
+    sage(d, b.wer, b.satz[0], 4); this.o._spaeter(4.2, () => sage(d, b.wer, b.satz[1], 4.5)); d.klang.marker(true);
     this._weiter(this.stufe === 'team' ? 'That is all three. Meet the others at Station 9' : `${this.besucht.length} of ${BETROFFENE.length} heard`);
   }
 
@@ -118,7 +119,7 @@ export class Raubzugspiel extends Raubzug {
     if (w.startsWith('h7-')) { this.god.tu(w.slice(3)); return; }
     const [was, x] = w.split(':'), o = this.o, d = o.d;
     if (was === 'start') { if (!this.starte()) return; o.schliesse(); this._weiter('Three people lost their money. Hear them out'); d.klang.marker(true); return; }
-    if (was === 'team') { if (!this.team(x)) return; o.schliesse(); if (x !== d.spiel.heldId) o._blende(() => d.waehleHeld(x)); this._weiter('The team is set. Go to the Meridian Bank'); d.anzeige.rede(d.name(x), HELDENSAETZE[x], 4); return; }
+    if (was === 'team') { if (!this.team(x)) return; o.schliesse(); if (x !== d.spiel.heldId) o._blende(() => d.waehleHeld(x)); this._weiter('The team is set. Go to the Meridian Bank'); sage(d, d.name(x), HELDENSAETZE[x], 4); return; }
     if (was === 'dreh') { this.drehe(+x); d.klang.tick(); this.zeige(); return; }
     if (was === 'pruefe') { o.schliesse(); if (this.pruefe()) this._auf(); else { d.klang.marker(false); d.anzeige.hinweis('Wrong order. The bank calls AEGIS', 3); this._trupp('alarm'); } return; }
     if (was === 'wahl') this._ende(x);
@@ -128,7 +129,7 @@ export class Raubzugspiel extends Raubzug {
     o.schliesse(); this._frei(); this.sichere();
     for (const [k, n] of Object.entries(q.trauen)) o.unterwelt.vertraue(k, n); o.unterwelt.sichere();
     d.spiel.bus.sende('MISSION_COMPLETED', { ziel: `raubzug_${id}`, ort: d.spieler.k, daten: { lohn: q.lohn, lohnNach: 4, ruf: q.ruf } });
-    d.anzeige.rede('Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
+    sage(d, 'Moth', q.moth, 4.5); d.klang.geschafft(); this.nachricht = NACHRICHT_NACH; o.sichere();
   }
 
   // ---------- the break-in ----------
@@ -136,7 +137,7 @@ export class Raubzugspiel extends Raubzug {
     if (!this.hinein()) return;
     const o = this.o, d = o.d; this._frei(); this.sichere(); o.ein.ende(); o._raeumEinsatz(); o.second?.weg(); d.leere(); o.alarm.neu();
     setzeTresor(true); d.spieler.beben = 1.2; d.bild.schlag(); d.klang.donner(true);
-    d.anzeige.rede('Moth', 'The bank is folding in on itself. Get the customers out first!', 4);
+    sage(d, 'Moth', 'The bank is folding in on itself. Get the customers out first!', 4);
     ZIVILISTEN.forEach(([x, z], i) => this._griff(`zivil${i}`, 'mensch', x, z, 'Help them out', 1.4));
     this._trupp('halle');
   }
@@ -153,24 +154,24 @@ export class Raubzugspiel extends Raubzug {
     const o = this.o, d = o.d;
     if (h.raub.startsWith('zivil')) {
       this.gerettet(); const p = o.bild.zu.get(h.id), B = o.bild; d.klang.sammeln();
-      d.anzeige.rede('Customer', 'The floor moved. Thank you.', 2.4);
+      sage(d, 'Customer', 'The floor moved. Thank you.', 2.4);
       if (p) { p.gruppe = 'raubzug-raus'; p.fig.userData.hocke?.(false); B.geht(p, [-18.9, -58.4], 2.6, () => B.geht(p, [-18.9, -50], 2.6)); }
       return;
     }
     this._bildWeg(h);
     const a = AUFGABEN.find((x) => x.id === h.raub);
-    if (a) { if (!this.aufgabe(a.id)) return; d.anzeige.rede(d.name(a.held), a.fertig, 4); if (this.drin.getan.length === 1) this._trupp('hinten'); if (this.drin.phase === 'tresor') this.o._spaeter(4.5, () => d.anzeige.hinweis('All three done. Open the vault dial', 4)); return; }
+    if (a) { if (!this.aufgabe(a.id)) return; sage(d, d.name(a.held), a.fertig, 4); if (this.drin.getan.length === 1) this._trupp('hinten'); if (this.drin.phase === 'tresor') this.o._spaeter(4.5, () => d.anzeige.hinweis('All three done. Open the vault dial', 4)); return; }
     if (!this.nimm(h.raub)) return; d.klang.sammeln(); d.anzeige.hinweis(h.raub === 'geld' ? 'The money is in the bag' : 'A HELIOS data capsule. That is not savings', 3);
     if (this.drin.phase === 'flucht') this._raus();
   }
   _auf() {
     const d = this.o.d; setzeTresor(false); d.klang.geschafft(); d.spieler.beben = 1;
-    d.anzeige.rede('Moth', 'It is open. Money and whatever else HELIOS keeps in there.', 4);
+    sage(d, 'Moth', 'It is open. Money and whatever else HELIOS keeps in there.', 4);
     for (const b of BEUTEORTE) this._griff(b.id, 'kasten', b.ort[0], b.ort[1], b.knopf, 1.6);
   }
   _raus() {
     const o = this.o, d = o.d; this._trupp('tresor'); o.alarm.tat(ALARM[3].ab + 6);
-    d.anzeige.rede('Moth', 'AEGIS has the whole block. No car. Get out and lose them on foot!', 4.5);
+    sage(d, 'Moth', 'AEGIS has the whole block. No car. Get out and lose them on foot!', 4.5);
   }
 
   // ---------- the rift in the building ----------
@@ -215,7 +216,7 @@ export class Raubzugspiel extends Raubzug {
   schritt(dt, ort) {
     const o = this.o, d = o.d;
     if (this.stufe) this._leute();
-    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) d.anzeige.rede('Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
+    if (this.nachricht > 0 && (this.nachricht -= dt) <= 0) sage(d, 'Metro 9', WAHLEN.find((w) => w.id === this.wahl).news, 7);
     this.metall.schritt(dt); this.fracht.schritt(dt); this.sammler.schritt(dt); this.strom.schritt(dt); this.gala.schritt(dt); this.god.schritt(dt);
     if (this.stufe !== 'drin') return;
     o.ein.pause = Math.max(o.ein.pause, 40);
