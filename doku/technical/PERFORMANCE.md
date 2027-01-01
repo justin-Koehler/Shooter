@@ -73,6 +73,16 @@ Auf Niedrig und Kartoffel fallen dünne Teile der Häuser früher weg (`GROB`, `
 
 Mehr ist an den Häusern so nicht zu holen. Der Rest sind vor allem Laubbäume, zerstörbare Dinge (`bruch_fest`), die Rissbewegung (`b_bewegt`), Menschen und Karussell.
 
+## Bäume, Büsche und zerstörbare Dinge (01.01.2027)
+Auf Niedrig und Kartoffel zeichnen Bäume und Büsche eine grobe zweite Fassung: Laubkern mit weniger Ecken, halb so viele, größere Blattkarten (`pflanzeFuer` in `quelle/brooklyngruen.js`). Ferne Baumplatzhalter haben auch auf Niedrig nur die große Krone. Zerstörbare Dinge, die weiter weg stehen, verlieren Fasen, Schrauben und dünne Leisten (`GROB_AB`, `DUENN` in `quelle/bruchbild.js`). Gleiche 60 Blicke:
+
+| Stufe | Dreiecke Median / max vorher → nachher (Budget) | Zeichenaufrufe Median (Budget) |
+|---|---|---|
+| Niedrig | 372.000 / 660.000 → 339.000 / 621.000 (250.000) | 147 (150) |
+| Kartoffel | 308.000 / 524.000 → 271.000 / 487.000 (100.000) | 138 (80) |
+
+In den Straßenblicken sind es je 50.000 bis 74.000 Dreiecke weniger. Der Rest liegt vor allem an Häusern, Grand Avenue, Rissbewegung (`b_bewegt`), Menschen und Karussell.
+
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 
