@@ -67,7 +67,7 @@ export function planHof({ k, kaesten, haken, spiegel, magnet }) {
   for (const [x, z] of P.sessel) m([x - 0.48, x + 0.48, z - 0.42, z + 0.42], BORD + 0.95, { ding: true });
   m([U.x - 0.1, U.x + 0.1, -h.d, U.tuer[0]], 4, wand); m([U.x - 0.1, U.x + 0.1, U.tuer[1], U.z], 4, wand); m([U.x - 0.1, U.x + 0.1, ...U.tuer], 4, wand, 2.5);
   m([U.x - 0.1, U.spalt[0], U.z - 0.1, U.z + 0.1], 4, wand); m([...U.spalt, U.z - 0.1, U.z + 0.1], 4, wand, 2.5); m([U.spalt[1], rechts(U.z) + 0.3, U.z - 0.1, U.z + 0.1], 4, wand);
-  m(P.pult, BORD + 1); m(P.band, BORD + 1.9, { deckung: true, ...stahl });
+  m(P.pult, BORD + 1); m(P.band, BORD + 1.9, { deckung: true, ...stahl }); m([8.95, 10.0, -13.58, -13.18], BORD + 0.9);   // studio rack
   { const q = l.welt((P.band[0] + P.band[1]) / 2, P.band[3]); spiegel.push({ x: q.x, y: BORD + 1, z: q.z, n: { x: Math.sin(h.a), y: 0, z: Math.cos(h.a) }, b: 1.2, h: 1.8 }); }
 
   for (const [art, x, z, a, y] of hindernisse()) { const c = Math.cos(a), s = Math.sin(a), F = FORMEN[art]; for (const [x0, x1, z0, z1, y0, y1] of F.teile) { const u = (x0 + x1) / 2, v = (z0 + z1) / 2; dreh(x + u * c + v * s, z - u * s + v * c, x1 - x0, z1 - z0, a, y0 ? y + y0 : 0, y + y1, art === 'van' && x0 > 0 ? { ...F.extra, gitter: true } : F.extra); } }

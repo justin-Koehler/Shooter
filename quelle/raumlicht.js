@@ -13,6 +13,7 @@ import { WERK_LICHT } from './raumlicht_werkstatt.js';
 import { PULSE_GLSL } from './raumlicht_pulse.js';
 import { REVIER_LICHT } from './raumlicht_revier.js';
 import { BANK_GLSL } from './raumlicht_bank.js';
+import { STUDIO_RAUM } from './raumlicht_studio.js';
 
 // The Basement: worn boards, old brick with what is left of the plaster, joists overhead
 const ANSTRICH_KELLER = (r) => ({
@@ -214,7 +215,7 @@ export const LAMPEN_GREENHOUSE = [   // [x, y, z, colour, strength]: the strings
   [2.7, 3.4, -2.2, [1.0, 0.82, 0.52], 1.5], [5.9, 3.4, -2.2, [1.0, 0.82, 0.52], 1.5], [2.7, 3.4, -6.2, [1.0, 0.8, 0.5], 1.5], [5.9, 3.4, -6.0, [1.0, 0.8, 0.5], 1.4],
   [6.5, 0.95, -3.0, [1.0, 0.5, 0.2], 0.5], [6.4, 2.8, -8.5, [0.85, 0.95, 0.8], 1.5], [2.3, 2.6, -8.6, [1.0, 0.72, 0.4], 1.1],
 ];
-export const RAEUME = [{
+export const RAEUME = [STUDIO_RAUM, {
   haus: 'greenhouse', anstrich: ANSTRICH_GREENHOUSE, x: [0.29, 8.11], z: [-9.72, -0.28], staub: 0.04, lampen: LAMPEN_GREENHOUSE,
   schatten: [[0.11, 0.13, 0.17], [0.27, 0.32, 0.3]], himmel: [[0.02, 0.04, 0.08], [0.44, 0.48, 0.46]], sonne: [2.2, 1.6, 0.8],
   fenster: [[0.55, 2.9, 0.65, 3.1], [5.2, 7.85, 0.65, 3.1], [3.3, 4.8, 0.0, 2.8]],

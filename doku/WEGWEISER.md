@@ -79,6 +79,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Raubzug „The Collector“ (Privatmuseum Ashby; Angebot bei Moth nach Dead Freight, hängt in `raubzugspiel.js`; `?raub=museum`) | `quelle/sammler.js`, `sammlerspiel.js`, Halle und Tür `sammlerbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „Blackout“ (Kraftwerk; Angebot bei Moth nach The Collector, hängt in `raubzugspiel.js`; `?raub=strom`) | `quelle/blackout.js`, `blackoutspiel.js`, Halle und Tor `blackoutbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Raubzug „High Society“ (Gala; Angebot bei Moth nach Blackout, hängt in `raubzugspiel.js`; `?raub=gala`) | `quelle/gala.js`, `galaspiel.js`, Saal und Portal `galabild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „God Complex“ (HELIOS-Forschungszentrum; Angebot bei Moth nach High Society, hängt in `raubzugspiel.js`; `?raub=god`) | `quelle/godcomplex.js`, `godspiel.js`, Halle und Tür `godbild.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Risswand (vom Riss verschobenes Mauerwerk, das sich aus dem Boden schiebt) | `quelle/risswand.js`, benutzt in `raubzugspiel.js` `_riss`; Klang `quelle/rissklang.js` (hängt an jeder Wand über `offenleben.js`) | `vorgaben/visual-master-overhaul.md` (Abschnitt 14) |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | THE PIT (Kampfarena bei Bishop: Titelkämpfe, Überlebenswellen, 2 gegen 2, Turniere) | `quelle/pit.js`, `pitspiel.js` | `gameplay/GAMEPLAY.md` |
@@ -96,6 +97,8 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | FORMA innen und Fassade (Licht in `raumlicht.js`), Möbel in `moebel.js` | `quelle/stadt_forma_innen.js` | `tasks/TASKS.md` |
 | GREENHOUSE innen und Fassade (Licht in `raumlicht.js`), Pflanzen in `moebel.js`, `moebelbild.js` | `quelle/stadt_greenhouse_innen.js` | `tasks/TASKS.md` |
 | RESTWERT innen (Licht in `raumlicht.js`) | `quelle/stadt_restwert_innen.js` | `tasks/TASKS.md` |
+| Plattenstudio hinter Blue Note Records (Einrichtung `studio()`/`kram()`; Licht) | `quelle/brooklynplatten.js`, `raumlicht_studio.js` | `tasks/TASKS.md` |
+| U-Bahn Station 9 innen (Möbel und Wandschmuck; Kleinteile, Träger; Boden und Licht im eigenen Shader) | `quelle/brooklynuntending.js`, `stadt_ubahn.js`, `brooklynunten.js` | `tasks/TASKS.md` |
 | Werkstatt an der Station Street innen (Einrichtung, Fahrzeuge; Licht) | `quelle/stadt_werkstatt_innen.js`, `raumlicht_werkstatt.js` | `tasks/TASKS.md` |
 | Pixel & Pappe innen (Licht in `raumlicht.js`) | `quelle/stadt_pixel_innen.js` | `tasks/TASKS.md` |
 | Autowerkstatt und Kreuzung an der Station Street; Schaufenster und Schild RESTWERT | `quelle/stadt_werkstatt.js`, `stadt_restwert.js` | `tasks/TASKS.md` |
