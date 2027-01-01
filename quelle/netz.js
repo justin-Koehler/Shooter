@@ -1,4 +1,4 @@
-// Co-op for two: the host plays Funke and runs the world, the guest joins with a short code and plays Volta.
+// Co-op: the host runs the world, guests join with a short code (star: every guest talks to the host only).
 // Transport: PeerJS (WebRTC, free cloud broker) for real play, BroadcastChannel (?netz=lokal) for tests on one machine.
 const holePeer = () => import('peerjs').then((m) => m.Peer || (m.default && m.default.Peer) || m.default);   // loaded only when needed (not in tests)
 
@@ -11,7 +11,7 @@ const FEHLER = {
 const fehlerText = (e) => FEHLER[e && e.type] || 'Network problem (' + ((e && (e.type || e.message)) || '?') + ')';
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I: easy to read out loud
 
-export function neuerCode(r = Math.random, n = 5) {
+export function neuerCode(r = Math.random, n = 6) {
   let s = '';
   for (let i = 0; i < n; i++) s += ZEICHEN[Math.floor(r() * ZEICHEN.length)];
   return s;
@@ -19,48 +19,75 @@ export function neuerCode(r = Math.random, n = 5) {
 export function sauberCode(s) {
   return String(s || '').toUpperCase().split('').filter((c) => ZEICHEN.includes(c)).join('').slice(0, 8);
 }
+export const zeigeCode = (c) => (c && c.length === 6 ? c.slice(0, 3) + '-' + c.slice(3) : c || '');   // P7K-4XM
 
-// One connection, messages are plain objects { t: type, ... }.
+// Messages are plain objects { t: type, ... }. What the host receives carries 'von' (the guest's number).
+// Host: gaeste = how many are connected, max = how many may be. Events 'auf' / 'zu' come once per guest ({ id }).
 export class Netz {
   constructor(art = 'peer') {
-    this.art = art; this.rolle = null; this.code = null; this.offen = false;
-    this.zustand = 'aus'; this.bei = new Map(); this._peer = null; this._con = null; this._kanal = null;
+    this.art = art; this.rolle = null; this.code = null; this.offen = false; this.max = 1;
+    this.zustand = 'aus'; this.bei = new Map(); this.leute = new Map(); this._peer = null; this._kanal = null;
   }
   an(t, fn) { if (!this.bei.has(t)) this.bei.set(t, []); this.bei.get(t).push(fn); return this; }
   _melde(t, d) { for (const fn of this.bei.get(t) || []) fn(d); }
-  _empfange(d) { this.gehoert = Date.now(); if (d && typeof d.t === 'string') this._melde(d.t, d); }
   _status(z, text) { this.zustand = z; this._melde('status', { zustand: z, text }); }
-  _verbunden() { this.offen = true; this.gehoert = Date.now(); this._status('verbunden', this.rolle === 'gast' ? 'Connected' : 'Your partner joined'); this._melde('auf', {}); }
-  _getrennt() { if (!this.offen) return; this.offen = false; this._status('getrennt', 'Connection lost'); this._melde('zu', {}); }
+  get gaeste() { return this.rolle === 'wirt' ? this.leute.size : 0; }
 
-  sende(t, d = {}) {
-    if (!this.offen) return false;
-    const m = Object.assign({}, d, { t });
-    try {
-      if (this._kanal) this._kanal.postMessage(m);
-      else if (this._con && this._con.open) this._con.send(m);
-      else return false;
-    } catch (e) { return false; }
-    return true;
+  // a new line: 'senden' writes to it, 'zu' closes it
+  _dazu(id, senden, zu) {
+    this.leute.set(id, { senden, zu, gehoert: Date.now() });
+    this.offen = true; this._status('verbunden', this.rolle === 'gast' ? 'Connected' : 'A friend joined'); this._melde('auf', { id });
+  }
+  _weg(id) {
+    const l = this.leute.get(id); if (!l) return;
+    this.leute.delete(id); try { l.zu(); } catch (e) { /* closed */ }
+    this.offen = this.leute.size > 0;
+    this._status(this.offen ? 'verbunden' : 'getrennt', this.offen ? 'A friend left' : 'Connection lost');
+    this._melde('zu', { id });
+  }
+  _empfange(id, d) {
+    const l = this.leute.get(id); if (!l) return;
+    l.gehoert = Date.now();
+    if (d && typeof d.t === 'string') this._melde(d.t, this.rolle === 'wirt' ? Object.assign(d, { von: id }) : d);
   }
 
-  // call every frame: a heartbeat every 2 s; silence for 10 s means the partner is gone
+  // an: only to this guest; ohne: to everybody but this one
+  sende(t, d = {}, an, ohne) {
+    let raus = false;
+    const m = Object.assign({}, d, { t });
+    for (const [id, l] of this.leute) {
+      if ((an !== undefined && an !== null && id !== an) || id === ohne) continue;
+      try { l.senden(m); raus = true; } catch (e) { /* line just closed */ }
+    }
+    return raus;
+  }
+
+  // call every second: a heartbeat every 2 s; silence for 30 s means that one is gone.
+  // If we stood still ourselves (loading, first frame on a slow computer), that silence is ours, not theirs.
   wache(jetzt = Date.now()) {
+    const stand = this._gewacht && jetzt - this._gewacht > 5000; this._gewacht = jetzt;
     if (!this.offen) return;
+    if (stand) for (const l of this.leute.values()) l.gehoert = jetzt;
     if (!this._puls || jetzt - this._puls > 2000) { this._puls = jetzt; this.sende('h'); }
-    if (jetzt - this.gehoert > 12000) { this._getrennt(); this._schliesse(); }
+    for (const [id, l] of this.leute) if (jetzt - l.gehoert > 30000) this._weg(id);
   }
 
   // the host opens a room under a fresh code
   gastgeber(code = neuerCode()) {
-    this.rolle = 'wirt'; this.code = code; this._status('warte', 'Waiting for your partner …');
+    this.rolle = 'wirt'; this.code = code; this._status('warte', 'Waiting for your friends …');
     if (this.art === 'lokal') {
       const k = this._kanal = new BroadcastChannel(PRAEFIX + code);
       k.onmessage = (e) => {
-        const m = e.data;
-        if (m && m.t === 'hallo') { if (!this.offen) { k.postMessage({ t: 'willkommen' }); this._verbunden(); } else k.postMessage({ t: 'willkommen' }); }
-        else if (m && m.t === 'tschuess') this._getrennt();
-        else if (this.offen) this._empfange(m);
+        const m = e.data; if (!m || !m.von) return;
+        const id = m.von;
+        if (m.t === 'hallo') {
+          if (!this.leute.has(id)) {
+            if (this.gaeste >= this.max) { k.postMessage({ t: 'voll', an: id }); return; }
+            k.postMessage({ t: 'willkommen', an: id });
+            this._dazu(id, (n) => k.postMessage({ ...n, an: id }), () => k.postMessage({ t: 'tschuess', an: id }));
+          } else k.postMessage({ t: 'willkommen', an: id });
+        } else if (m.t === 'tschuess') this._weg(id);
+        else this._empfange(id, m);
       };
       return Promise.resolve(code);
     }
@@ -72,34 +99,45 @@ export class Netz {
         this._status('fehler', fehlerText(e)); if (!this.offen) fehl(e);
       });
       p.on('connection', (c) => {
-        if (this._con && this._con.open) { c.on('open', () => { c.send({ t: 'voll' }); setTimeout(() => c.close(), 300); }); return; }   // two players only
-        this._nimm(c);
+        const id = c.connectionId;
+        c.on('open', () => {
+          if (this.gaeste >= this.max) { c.send({ t: 'voll' }); setTimeout(() => c.close(), 300); return; }
+          this._dazu(id, (n) => { if (c.open) c.send(n); }, () => c.close());
+        });
+        c.on('data', (d) => this._empfange(id, d));
+        c.on('close', () => this._weg(id));
+        c.on('error', () => this._weg(id));
       });
     }));
   }
 
   // the guest joins by code
   beitreten(code) {
-    this.rolle = 'gast'; this.code = sauberCode(code); this._status('suche', 'Looking for game ' + this.code + ' …');
+    this.rolle = 'gast'; this.code = sauberCode(code); this._status('suche', 'Looking for game ' + zeigeCode(this.code) + ' …');
+    const voll = () => this._status('fehler', 'That game is full');
     if (this.art === 'lokal') {
-      const k = this._kanal = new BroadcastChannel(PRAEFIX + this.code);
+      const ich = neuerCode(Math.random, 8), k = this._kanal = new BroadcastChannel(PRAEFIX + this.code);
       return new Promise((ok, fehl) => {
         let n = 0;
-        const frage = this._frage = setInterval(() => { if (this.offen || !this._kanal) return clearInterval(frage); if (++n > 40) { clearInterval(frage); this._status('fehler', 'No game with that code'); fehl(new Error('kein Spiel')); } else k.postMessage({ t: 'hallo' }); }, 250);
+        const frage = this._frage = setInterval(() => { if (this.offen || !this._kanal) return clearInterval(frage); if (++n > 40) { clearInterval(frage); this._status('fehler', 'No game with that code'); fehl(new Error('kein Spiel')); } else k.postMessage({ t: 'hallo', von: ich }); }, 250);
         k.onmessage = (e) => {
-          const m = e.data;
-          if (m && m.t === 'willkommen') { if (!this.offen) { this._verbunden(); ok(this.code); } }
-          else if (m && m.t === 'tschuess') this._getrennt();
-          else if (this.offen) this._empfange(m);
+          const m = e.data; if (!m || m.an !== ich) return;
+          if (m.t === 'willkommen') { if (!this.offen) { this._dazu('wirt', (x) => k.postMessage({ ...x, von: ich }), () => k.postMessage({ t: 'tschuess', von: ich })); ok(this.code); } }
+          else if (m.t === 'voll') { clearInterval(frage); voll(); fehl(new Error('voll')); }
+          else if (m.t === 'tschuess') this._weg('wirt');
+          else this._empfange('wirt', m);
         };
-        k.postMessage({ t: 'hallo' });
+        k.postMessage({ t: 'hallo', von: ich });
       });
     }
     return holePeer().then((Peer) => new Promise((ok, fehl) => {
       const p = this._peer = new Peer();
       p.on('open', () => {
         const c = p.connect(PRAEFIX + this.code, { reliable: true, serialization: 'json' });
-        this._nimm(c, ok);
+        c.on('open', () => { this._dazu('wirt', (n) => { if (c.open) c.send(n); }, () => c.close()); ok(this.code); });
+        c.on('data', (d) => { if (d && d.t === 'voll') { voll(); this.leute.delete('wirt'); this.offen = false; c.close(); return; } this._empfange('wirt', d); });
+        c.on('close', () => this._weg('wirt'));
+        c.on('error', () => this._weg('wirt'));
       });
       p.on('error', (e) => {
         this._status('fehler', fehlerText(e)); if (!this.offen) fehl(e);
@@ -107,27 +145,15 @@ export class Netz {
     }));
   }
 
-  _nimm(c, ok) {
-    this._con = c;
-    c.on('open', () => { this._verbunden(); if (ok) ok(this.code); });
-    c.on('data', (d) => { if (d && d.t === 'voll') { this._status('fehler', 'That game is full'); c.close(); return; } this._empfange(d); });
-    c.on('close', () => this._getrennt());
-    c.on('error', () => this._getrennt());
-  }
-
-  // close the line itself (after a timeout: no half-open connection is left)
-  _schliesse() {
-    if (this._con) { try { this._con.close(); } catch (e) { /* closed */ } this._con = null; }
-    if (this._kanal) { try { this._kanal.close(); } catch (e) { /* closed */ } this._kanal = null; }
-  }
-
   zu() {
     clearInterval(this._frage);
-    if (this._kanal) { try { this._kanal.postMessage({ t: 'tschuess' }); } catch (e) { /* closed */ } this._kanal.close(); this._kanal = null; }
-    if (this._con) { try { this._con.close(); } catch (e) { /* closed */ } this._con = null; }
+    const war = [...this.leute.keys()];
+    for (const l of this.leute.values()) { try { l.zu(); } catch (e) { /* closed */ } }   // says goodbye
+    this.leute.clear();
+    if (this._kanal) { try { this._kanal.close(); } catch (e) { /* closed */ } this._kanal = null; }
     if (this._peer) { try { this._peer.destroy(); } catch (e) { /* closed */ } this._peer = null; }
-    const war = this.offen; this.offen = false; this.rolle = null; this._status('aus', '');
-    if (war) this._melde('zu', {});
+    this.offen = false; this.rolle = null; this._status('aus', '');
+    for (const id of war) this._melde('zu', { id });
   }
 }
 
