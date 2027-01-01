@@ -47,6 +47,10 @@ Sieben Kontakte an ihren Ecken (Justin, 31.12.): Moth, Rook, Mint, June, Bishop,
 
 **The Pit** (Vorgabe „Untergrundkämpfe“): bei Bishop, erst in der freien Stadt. Sechs Ränge mit Justins Preisgeldern, je ein Champion mit Name und Geschichte, danach Überlebenswellen, deren Topf verloren geht, wenn man fällt. Champions, Aufstellungen, Wellengeld und Sätze sind **Vorschlag**: `quelle/pit.js`; im Spiel: `quelle/pitspiel.js`. **Lesart:** die Champions sind umgebaute Maschinen, noch keine eigenen Menschenfiguren. Offen: 2 gegen 2, Mannschaftsturnier, Kampf ohne Fähigkeiten, Risseffekte, Champions als Verbündete, Ton.
 
+## Raubzug: Dead Freight
+
+Heist 03, bei Moth, sobald Heavy Metal erledigt ist. Mint verkauft den Fahrplan und hilft auf eine von zwei Arten. Auf dem Bahnsteig von Station 9 aufspringen; der Zug fährt auf Line A (Fahrgastzüge ruhen so lange). Drei Wagen mit Wachen, dann die Tresorkiste (Funke doppelt schnell), dann das Bremsrad an der Lok (Chalk doppelt schnell) gegen drei Drohnen. Der Zug rollt in Station 9 ein (die Runde um die Stadt liegt hinter einer Abblende), danach AEGIS abschütteln und entscheiden. Wer vom Zug fällt, beginnt am Bahnsteig neu. Zahlen in `quelle/gueterzug.js`. Geschichte, Wagen und die zwei kleineren Auszahlungen sind Vorschläge.
+
 ## Raubzug: Heavy Metal
 
 Angeboten bei Moth, sobald „The Last Withdrawal“ entschieden ist. Echo → Water Street → Fahrt auf dem Dach (der Held fährt mit, Aufsteigen mit [F], jeder Held ist an einem der drei Schlösser doppelt so schnell) → Halt und Boss → Kiste → Flucht → Entscheidung bei Moth. Zahlen: `quelle/schwermetall.js`. Nur Justins 1.800 ₵ sind vorgegeben; Texte, Orte, Ruf und die beiden kleineren Beträge sind ein Vorschlag.
