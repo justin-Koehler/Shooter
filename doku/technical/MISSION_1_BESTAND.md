@@ -21,6 +21,8 @@ Das deckt sich mit den 4:07 in Abschnitt 18: PR 322, 328 und 332 waren darin sch
 
 **Lesart:** Die Pakete unten machen die Welt dichter, aber wer geradeaus läuft, erreicht 8:15 damit nicht. Pflicht und länger werden vor allem der Spind (3,6 s) und neue Sätze. Mehr geht nur über längere Wege oder Pflichtschritte, die Justin nicht verlangt. Nach Paket I neu messen.
 
+Nach Paket I (Stimmen) gerechnet: 4:08 mit Intro. Die neuen Stimmen verlängern kaum, die Zeilen laufen nebenher. Abnahme: [reports/qa/mission-1-abnahme.md](../../reports/qa/mission-1-abnahme.md).
+
 ## Szene für Szene
 
 | Abschnitt | Stand | Vorhanden | Fehlt |
@@ -31,12 +33,12 @@ Das deckt sich mit den 4:07 in Abschnitt 18: PR 322, 328 und 332 waren darin sch
 | 6.2 Zurufe und Gruß | vorhanden | 12 s, 35 s, Handgruß, Nicken | |
 | 3 Wache außen | gebaut (Paket H) | Backstein, zwei Tore, Neun (auch auf Kartoffel), Schlauchturm, Flagge, Blumen, Bank, Kinderbild, Glocke, Stahlschutz an den Toren, Feuerleiter, Fahrräder, Klimaanlagen, Regenrinnen, Leitungen, Kamera, alte Beschriftung; violetter Fleck erst nach dem Riss | Feinere Fassadentiefe nach Urteil |
 | 3 Wache innen | gebaut (Paket H, A) | dazu an Jonas’ Spind Aufkleber, Lampen-Zettel, Handschuh, Axt mit Griffband; Kartenspiel, vertrocknete Pflanze, Zettel am Tor, Büro Ruiz, kühles Licht an den Spinden |  |
-| 7 Weg | weitgehend (Paket B, von Hand ungeprüft) | Belichtung am Tor, Staub, Zeitung; Engine 9 mit Lenkung, Federn, Kollege im Fenster, Blaulicht am Boden; Radlerin mit Fahrertür, Klingel, Ruf, Schulterblick; Alvarez richtet sich auf, dritter Satz; Arbeiter mit Sätzen unter HELIOS-Schild; Zugschatten | kühles Licht und Dunst unter der Hochbahn, Lichtkante an den Handschuhen, Pfützen; neue Zeilen ohne Stimme |
-| 8 Unfall | weitgehend (Paket C, 1.1.) | Wagen, Lieferwagen mit Ladung, Fahrer am Bordstein, filmende und zurückhaltende Passanten, Polizist, Ruiz, Schuh, Daniel hinter der Scheibe mit Handabdruck und ersten Worten (noch ohne Stimme) | Daniels erhobene Hand als Bewegung; Passanten weichen vor dem Feuer |
+| 7 Weg | weitgehend (Paket B, von Hand ungeprüft) | Belichtung am Tor, Staub, Zeitung; Engine 9 mit Lenkung, Federn, Kollege im Fenster, Blaulicht am Boden; Radlerin mit Fahrertür, Klingel, Ruf, Schulterblick; Alvarez richtet sich auf, dritter Satz; Arbeiter mit Sätzen unter HELIOS-Schild; Zugschatten | kühles Licht und Dunst unter der Hochbahn, Lichtkante an den Handschuhen, Pfützen |
+| 8 Unfall | weitgehend (Paket C, 1.1.) | Wagen, Lieferwagen mit Ladung, Fahrer am Bordstein, filmende und zurückhaltende Passanten, Polizist, Ruiz, Schuh, Daniel hinter der Scheibe mit Handabdruck und ersten Worten | Daniels erhobene Hand als Bewegung; Passanten weichen vor dem Feuer |
 | 9, 10 Feuer | weitgehend (Paket C, 1.1.) | Dampf, nasser Lack und Ruß im Verlauf, Glut, Spritzer, Sack mit Bewegung und Staub, Knistern je Brandstelle leiser, Atmung, Kiste hebt sich vom Boden | Stofffalten am Sack, Pfützen auf dem Wagen, Handschuhe im Feuerschein eigens abgestimmt |
 | 11 Axt | weitgehend (Paket D, 1.1.) | vier Treffer, fünf Schlagphasen mit Halt, Lack, Beulen, Glas, Knarzen, Knacken, Rahmen senkt sich, Daniel zieht den Kopf zurück, Kollege rückt nach | schwerer Hieb hat dieselbe Bewegung wie der leichte |
 | 12 Zweimal klopfen | gebaut (Paket D, ungehört) | eigenes Geräusch `klopfklang.js` (zwei Stärken, Welt 4 dB leiser), Blick sinkt, Daniel schaut herüber | Urteil über den Klang |
-| 13 Daniel | weitgehend (Paket D) | Ziehen in Schritten, Blick zurück zum Wagen, Sanitäterin kommt entgegen, Hand am Arm, „Thanks, Jonas“ | Stimmen der zwei neuen Zeilen (`DANK` in `rettung.js`, dann in `ZEILEN`); feste Kontaktpunkte zweier Körper; Wiederbegegnungen |
+| 13 Daniel | weitgehend (Paket D) | Ziehen in Schritten, Blick zurück zum Wagen, Sanitäterin kommt entgegen, Hand am Arm, „Thanks, Jonas“ | feste Kontaktpunkte zweier Körper; Wiederbegegnungen |
 | 14 Ruhe | gebaut (Paket E, von Hand ungeprüft) | Aufräumen, freie Spur, Hund an Pfütze, Tropfen, Taube, Radlerin fährt weiter, Musiker setzt wieder ein, Engine im Leerlauf, Kranich fliegt, Kreidezeichnung mit Augen | Urteil von Justin |
 | 15 Letzter Moment | gebaut (Paket E, von Hand ungeprüft) | Stadtbildschirm live mit 08:41/08:42, Ruiz mit Kaffee neben Jonas, Diaz verstaut, Frau Alvarez geht, Rauschen und tiefer Ton, Jonas senkt die Dose | Züge fahren nach Fahrplan, keiner wird eigens ins Bild geholt |
 | 16 Ton und Musik | weitgehend (Paket F, ungehört) | Stadtklang, Schleifen für Wache (Jonas-Motiv), Weg, Unfall, Daniel; Rücknahme beim Klopfen; Lagen verstummen nacheinander; Geräusche für Spind, Tasse, Dose, Foto, Kranich | – |
