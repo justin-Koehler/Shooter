@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leer, lies, zahle, kaufeMoebel } from '../quelle/geld.js';
 import { WOHNUNGEN } from '../quelle/wohnung.js';
-import { KATALOG, Verlauf, kasten, stellPlatz, fenster } from '../quelle/moebel.js';
+import { KATALOG, Verlauf, kasten, stellPlatz, fenster, lichter } from '../quelle/moebel.js';
 
 const w = WOHNUNGEN.myrtle, stueck = (id, x, z, y = 0) => ({ id, f: 0, o: 'myrtle', x, y, z, g: 0 });
 const stell = (liste, p, raster) => stellPlatz(w, liste, p, 0, raster);
@@ -76,4 +76,14 @@ test('GREENHOUSE plants are bought into storage too', () => {
   assert.ok(kaufeMoebel(s, 'kraeuter'));
   assert.equal(s.bar, 100 - KATALOG.kraeuter.preis);
   assert.equal(Object.values(KATALOG).filter((q) => q.laden === 'greenhouse').length, 12);
+});
+
+test('a placed lamp shines where its shade stands, turned with the piece; a chair does not', () => {
+  const [l, ...rest] = lichter([{ id: 'bogenlampe', f: 0, x: 2, y: 0, z: -3, g: Math.PI / 2 }, { id: 'stuhl', f: 0, x: 0, y: 0, z: 0, g: 0 }]);
+  assert.equal(rest.length, 0);
+  assert.ok(Math.abs(l.x - 2) < 1e-9 && Math.abs(l.z + 3.5) < 1e-9 && l.y > 1.4 && l.farbe[0] > l.farbe[2]);
+});
+test('a neon sign shines in the colour chosen', () => {
+  const [l] = lichter([{ id: 'neonblitz', f: 1, x: 0, y: 1, z: 0, g: 0 }]);
+  assert.ok(l.farbe[2] > l.farbe[0]);
 });
