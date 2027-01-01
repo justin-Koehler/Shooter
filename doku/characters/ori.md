@@ -1,6 +1,6 @@
 # Heldenakte · Ori
 
-Stand 01.01.: Kopf im gemalten Stil wie Funke, ruhiger Papiermantel, engerer Stand (Bauweg des Kopfs: `werkzeuge/blender/ori_stil.py` und `ori_neukopf.py`). Justins Urteil steht aus. Bauweg und offene Liste: [umsetzung.md](../umsetzung.md), Abschnitt Ori. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
+Kopf seit dem 01.01. abends neu (Justin: „Ja, übernehmen und einbauen“): `kopf_ori*.py`, Einbau mit `kopf_ori_spiel.py`, siehe [gemalter-stil](../art/gemalter-stil.md). Davor: Stand 01.01.: Kopf im gemalten Stil wie Funke, ruhiger Papiermantel, engerer Stand (Bauweg des Kopfs: `werkzeuge/blender/ori_stil.py` und `ori_neukopf.py`). Justins Urteil steht aus. Bauweg und offene Liste: [umsetzung.md](../umsetzung.md), Abschnitt Ori. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 

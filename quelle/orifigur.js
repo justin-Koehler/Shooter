@@ -91,6 +91,7 @@ export class OriFigur {
     this.blinz -= dt; if (this.blinz < 0) { this.blinz = 1.8 + 3.6 * Math.random(); this.lid = 1; if (Math.random() < 0.2) this.blinz = 0.25; } this.lid = Math.max(0, this.lid - dt / 0.17);
     this.mimik('blinzeln', Math.sin(Math.PI * this.lid)); this.mimik('laecheln', 0.05 + 0.04 * Math.sin(t * 0.21) + (R ? R.froh : 0)); this.mimik('staunen', R ? R.staunt : 0);
     const ax = (R ? R.ax : 0) - 0.09 * h, ay = (R ? R.ay : 0) + 0.06 * Math.sign(Math.sin(t * 0.71) * Math.sin(t * 0.43)); for (const s of ['l', 'r']) this._dreh('auge_' + s, ax, ay);
+    if (F.kopfleben) F.kopfleben.hin = R && Math.abs(R.ax) + Math.abs(R.ay) > 0.03 ? [R.ay * 57.3, -R.ax * 57.3] : null;   // gemalter Kopf: Lider und Blick macht heldenkopf.js, im Ritual folgt er dem Kranich
     // ---- Wind und Trägheit: jede Bahn eine gedämpfte Feder, die hinter der Bewegung zurückbleibt
     F.getWorldQuaternion(_q2); _a.set(0, 0, 1).applyQuaternion(_q2); const yaw = Math.atan2(_a.x, _a.z), P = _b.setFromMatrixPosition(F.matrixWorld); let wy = 0, vor = tempo, seit = 0;
     if (this.dreh !== null && dt > 0) { let d = yaw - this.dreh; d -= Math.round(d / 6.28319) * 6.28319; wy = Math.max(-9, Math.min(9, d / dt)); if (!o.tempo) { const vx = (P.x - this.letzte.x) / dt, vz = (P.z - this.letzte.z) / dt; if (Math.hypot(vx, vz) < 20) { vor = vx * _a.x + vz * _a.z; seit = vx * _a.z - vz * _a.x; } } }

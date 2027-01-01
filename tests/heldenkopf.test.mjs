@@ -41,3 +41,14 @@ test('gaze: both eyes meet at the viewer and never turn apart', () => {
   const B = [new THREE.Vector3(), new THREE.Vector3()], auge = { material: { userData: { kopf: { uKBlick: { value: B }, uKZu: { value: 0 } } } } }, L = new Kopfleben(K, null, auge, () => 0.5);
   for (const ort of [[0, 0, 0.6], [0.4, 0.1, 1.5], [0, 0, 20]]) { for (let i = 0; i < 90; i++) L.schritt(1 / 60, new THREE.Vector3(...ort)); const [l, r] = B.map((v) => Math.atan2(v.x, v.z)); assert.ok(l <= r + 1e-6, 'never apart'); assert.ok(r - l < 0.3, 'no squint'); }
 });
+
+test('Ori: new head on his skeleton, lean far stage, the old face is gone, lids clear the eyeball', async () => {
+  const m = (await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/ori.glb', import.meta.url))))).held_ori, O = alsObjekt(m, () => new THREE.MeshStandardMaterial()), L = O.kopfleben, h = L.haut, K = L.K, zahl = (A) => A.reduce((a, x) => a + x.geometry.index.count / 3, 0);
+  assert.deepEqual(O.nah.map((x) => x.userData.art).sort(), ['bild', 'haar', 'haut']); assert.deepEqual(O.fern.map((x) => x.userData.art).sort(), ['bild', 'haar', 'haut']); assert.ok(L.auge && !O.nah.includes(L.auge) && !O.fern.includes(L.auge));
+  assert.ok(zahl(O.nah.filter((x) => x.userData.art !== 'bild')) < 28000); assert.ok(zahl(O.fern) < 21000, String(zahl(O.fern)));
+  for (const n of [...K.formen]) assert.ok(n in h.morphTargetDictionary, n); for (const n of ['laecheln', 'staunen']) assert.ok(n in h.morphTargetDictionary, 'the ritual in the menu uses ' + n);
+  const b = O.nah.find((x) => x.userData.art === 'bild'), J = b.geometry.attributes.skinIndex, W = b.geometry.attributes.skinWeight, nr = b.skeleton.bones.findIndex((x) => x.name === 'auge_l'); let alt = 0; for (let i = 0; i < J.count; i++) for (let k = 0; k < 4; k++) if (J.getComponent(i, k) === nr && W.getComponent(i, k) > 0.5) alt++; assert.equal(alt, 0);
+  const p = h.geometry.attributes.position, M = h.geometry.morphAttributes.position, [z, o] = ['zu_l', 'bogen_l'].map((n) => h.morphTargetDictionary[n]), c = new THREE.Vector3(...K.auge).add(new THREE.Vector3(...K.lage)), v = new THREE.Vector3(); let n = 0;
+  for (const w of [0.5, 1]) for (let k = 0; k < p.count; k++) { if (Math.hypot(M[z].getX(k), M[z].getY(k), M[z].getZ(k)) < 0.004) continue; n++; const ruhe = v.fromBufferAttribute(p, k).distanceTo(c); v.set(...['getX', 'getY', 'getZ'].map((f) => p[f](k) + w * M[z][f](k) + 4 * w * (1 - w) * M[o][f](k))); assert.ok(v.distanceTo(c) > Math.min(ruhe, K.r) - K.r * 0.01); }
+  assert.ok(n > 50);
+});

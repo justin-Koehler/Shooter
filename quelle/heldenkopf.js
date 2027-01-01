@@ -83,6 +83,7 @@ export class Kopfleben {
     if ((this.wende -= dt) < 0) { this.schaut = r() < 0.7; this.wende = this.schaut ? 3 + 5 * r() : 1 + 1.6 * r(); this.schweif = [(r() - 0.5) * 30, (r() - 0.6) * 12]; this.ruhe = 0; if (r() < 0.5) this.blinzle(); }
     let gier = this.schweif[0], nick = this.schweif[1]; const d = auf ? Math.max(0.25, auf.length()) : 4;
     if (this.schaut && auf) { const a = Math.atan2(auf.x, auf.z) / G, b = Math.atan2(auf.y - K.auge[1], Math.hypot(auf.x, auf.z)) / G; if (Math.abs(a) < 48 && Math.abs(b) < 35) { gier = a; nick = b; } else { gier = nick = 0; } }
+    if (this.hin) [gier, nick] = this.hin;   // a scene tells where to look: [to the left side, up] in degrees
     // small jumps of the eye (30 to 80 ms), then it rests
     if ((this.ruhe -= dt) < 0) { this.ruhe = 0.5 + 1.9 * r(); this.zitter = [(r() - 0.5) * 3, (r() - 0.5) * 1.8]; this.von = [...this.ist]; this.sprung = 0; this.dauer = 0.03 + 0.05 * r(); }
     const z = this.zitter || [0, 0]; this.ziel = [kl(gier, -20, 20) + z[0], kl(nick, -12, 10) + z[1]]; this.sprung = Math.min(1, this.sprung + dt / this.dauer); const s = weich(this.sprung);
