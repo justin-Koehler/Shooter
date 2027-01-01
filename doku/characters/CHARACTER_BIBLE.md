@@ -1,5 +1,7 @@
 # Character Bible
 
+> **Story seit 1.1.:** die [Story-Bibel](../story/STORY_BIBLE.md) geht den Biografien hier und in helden.md vor. Fähigkeiten und Aussehen bleiben.
+
 Verbindlich ist Justins [Character Design Bible](../vorgaben/character-design-bible.md) (30.12., 15:07). Hier stehen Stand, Maße und Abnahme. Je Figur gelten zusätzlich: [Funke](../vorgaben/funke-ueberarbeitung.md), [Chalk](../vorgaben/chalk-v3.md) mit [Gesicht](../vorgaben/chalk-gesicht.md), [Ori](../vorgaben/ori-art-pass.md), [Die Erwachten](../vorgaben/die-erwachten.md), [Heldenbiografien](../helden.md).
 
 Justins Noten beruhen auf dem [Gruppenbild](../../references/characters/heldengruppe-30-12.jpg). Funke und Chalk sind darauf noch die alten Figuren.

@@ -1,5 +1,7 @@
 # Missionen
 
+> **Seit 1.1. gilt die [Kampagne](../story/CAMPAIGN.md)** ([Vorgabe](../vorgaben/storykanon-fracture.md)). Die Tabelle unten ist überholt; gebaut sind weiter 01 bis 03.
+
 Es gilt die Liste aus dem [Open-World-Konzept, Abschnitt 5](../open-world-konzept.md) (Justin, 13:05). Ältere Missionsbücher liefern Szenen und Ideen, aber nicht Reihenfolge und Namen.
 
 | Nr. | Mission | Startpunkt | Stand |

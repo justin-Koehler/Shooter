@@ -1,5 +1,7 @@
 # PANTHEON · Drehbuch: die ersten zehn Minuten
 
+> **Seit 1.1. nur noch Szenenvorlage für Mission 1.** Handlung, Missionsfolge und Figuren: [Story-Bibel](STORY_BIBLE.md).
+
 **Stand 30.12.2026 · Grundlage: Justins roter Faden vom 30.12. (Abschnitt 4).** Ersetzt für den Anfang [missionen-01-03.md](missionen-01-03.md), Mission 01. Spielbar ist Funke. Dialoge und Bildschirmtexte sind englisch, weil sie so ins Spiel kommen; Funksätze höchstens 170 Zeichen. **(C)** heißt: Vorschlag, nicht von Justin.
 
 **Was der Spieler danach weiß** (Justins Zeitplan):

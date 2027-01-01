@@ -131,7 +131,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
-| Story | | `story/LORE_BIBLE.md`, `story/heldengeschichten.md` |
+| Story (Kanon seit 1.1.) | `story/STORY_BIBLE.md`, Missionen: `story/CAMPAIGN.md` | `vorgaben/storykanon-fracture.md` |
 | Menü, Heldenauswahl (Kulisse je Held in `menuebuehne.js`; Tafelbilder: `werkzeuge/kartenbilder.mjs`) | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
 | HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
 | Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |

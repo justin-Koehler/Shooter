@@ -17,6 +17,7 @@ Kurz, je Bereich: [WEGWEISER](WEGWEISER.md).
 | [Anweisungen](../Anweisungen.md) | Arbeitsauftrag für die Umsetzung |
 | [Art Bible](artbible.md) | **Maßgeblich für alles Sichtbare**: Justins Art Direction "Painted Fracture" im Wortlaut, 30.12. |
 | [Report](../Report.md) | Verbindliche Designrichtung, Bestandsanalyse, Story, Helden und Infinity |
+| [Story-Bibel](story/STORY_BIBLE.md) | Geltender Storykanon seit 1.1., mit Kampagne aller 20 Missionen |
 | [Missionsbuch](story/genesis-missionen.md) | 16 Missionen mit Szenen, Zielen, Wendungen und Checkpoints |
 | [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins Kampagne mit Funke: drei Akte, 20 Missionen (Abschnitt 4), Figuren, Bosse, Enden |
 | [Drehbuch: die ersten zehn Minuten](story/drehbuch-erste-zehn-minuten.md) | Justins roter Faden, Szenen 1 bis 4 bis zum ersten Kampf gegen AEGIS |

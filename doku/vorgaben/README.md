@@ -4,6 +4,7 @@ Alle vom 30.12.2026 bis 01.01.2027, Zeiten in Berlin, neueste zuerst. Der Text i
 
 | Zeit | Text | Gilt für |
 |---|---|---|
+| 1.1., 11:02 | [Master Story Update: neuer Storykanon](storykanon-fracture.md) | Gilt für die ganze Geschichte, ersetzt jede ältere. |
 | 01.01., 11:08 | [Mission 1 „First Response“, Produktionsvorgabe](mission-1-first-response.md) | Gilt für Mission 1. Bestand und Pakete: [MISSION_1_BESTAND](../technical/MISSION_1_BESTAND.md). |
 | 31.12., 20:48 | [Wirtschaftssystem, DASH, Straßenereignisse](wirtschaft-und-lieferdienst.md) | Gilt für Geld, Jobs, Unterwelt, Raubzüge, Unternehmen, Ruf, Smartphone. Neuer als die Aufträge davor. |
 | 31.12., 20:02 | [Die ersten 20 Minuten (Masterprompt)](erste-20-minuten.md) | Gilt für den Spielanfang, hat Vorrang. Bestand und Widersprüche: [ERSTE_20_BESTAND](../technical/ERSTE_20_BESTAND.md). |

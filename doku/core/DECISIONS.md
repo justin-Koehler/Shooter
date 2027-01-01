@@ -5,6 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 1.1., 11:02 | [Neuer Storykanon](../vorgaben/storykanon-fracture.md): ersetzt jede ältere Story. Ausarbeitung mit Vorschlägen: [Story-Bibel](../story/STORY_BIBLE.md) |
 | 31.12., 20:13 | [Visual Master Overhaul](../vorgaben/visual-master-overhaul.md): acht Phasen, Schattenlicht petrolfarben statt violett, Budgets je Stufe verbindlich, alte Farbgebung umschaltbar behalten |
 | 31.12., 18:58 | [Open World 2.0](../vorgaben/open-world-2.md): übergeordnete Richtlinie, zwölf Phasen, „Erweitere die Karte vorerst nicht“, keine automatische Veröffentlichung. Widersprüche zum Stand (Tasten H/F, Fahndungsschwellen, Wohnorte Iron District und Downtown) samt Vorschlag: [Bestand](../technical/OPEN_WORLD_2_BESTAND.md) |
 | 31.12., 17:53 | „Falten nicht im Flug“: E wirkt erst nach der Landung; ändert den Vorschlag von 17:52 |

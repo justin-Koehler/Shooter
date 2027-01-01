@@ -1,5 +1,7 @@
 # Heldengeschichten (Justin, 30.12., 20:56 und 20:58)
 
+> **Überholt seit 1.1.** Es gilt die [Story-Bibel](STORY_BIBLE.md) mit der [Kampagne](CAMPAIGN.md). Nur noch als Ideenquelle.
+
 Von Justin freigegeben (20:59: „mach auch die story elemente dazu“). Kurzfassung; Wortlaut in den Projektnachrichten cmsg_01RzjAqUtEUa5mnz8UWcrB9B7Cw9RUDmTYrimcqnLpxeM6 und cmsg_01RzjAqUtEUa5mnz8UWcrB9BDo7ZNNcsK5uoAAKUewPdq9 (Ablage in doku/vorgaben/ steht aus). Ersetzt ältere Biografien, wo sie sich widersprechen. Oris Fähigkeiten bleiben unverändert.
 
 | Held | Kern | Werbung und Zeichen |

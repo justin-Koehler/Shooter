@@ -53,7 +53,7 @@ Einstieg in die Stadt: `http://localhost:8080/?stadt=brooklyn&karte=gross`. Weit
 | Aussehen | [ART_BIBLE](doku/art/ART_BIBLE.md), [Referenzen](references/README.md) |
 | Figuren | [CHARACTER_BIBLE](doku/characters/CHARACTER_BIBLE.md) |
 | Stadt | [WORLD_BIBLE](doku/world/WORLD_BIBLE.md) |
-| Geschichte | [LORE_BIBLE](doku/story/LORE_BIBLE.md), [MISSIONS](doku/missions/MISSIONS.md) |
+| Geschichte | [STORY_BIBLE](doku/story/STORY_BIBLE.md), [CAMPAIGN](doku/story/CAMPAIGN.md) |
 | Oberfläche | [UI_DESIGN_SYSTEM](doku/ui/UI_DESIGN_SYSTEM.md) |
 | Technik | [ARCHITECTURE](doku/technical/ARCHITECTURE.md), [PERFORMANCE](doku/technical/PERFORMANCE.md) |
 | Spielregeln | [GAMEPLAY](doku/gameplay/GAMEPLAY.md), [INTERACTIONS](doku/gameplay/INTERACTIONS.md), [BALANCING](doku/gameplay/BALANCING.md) |

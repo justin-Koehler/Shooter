@@ -1,4 +1,6 @@
 # PANTHEON · Genesis
+
+> **Überholt seit 1.1.** Es gilt die [Story-Bibel](STORY_BIBLE.md) mit der [Kampagne](CAMPAIGN.md). Nur noch als Ideenquelle.
 ## Missionsbuch der Kampagne
 
 **Stand 30.12.2026 · Designfassung**  
