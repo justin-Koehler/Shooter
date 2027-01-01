@@ -1,10 +1,14 @@
 // The smartphone (Justin, 31.12., doku/vorgaben/wirtschaft-und-lieferdienst.md, section 12): key J, on the phone its own button.
-// Only apps for what the game has: the map, DASH, the paid jobs, the bank account. A new app (NEST for the flats next) is one
+// Only apps for what the game has: the map, DASH, the paid jobs, the bank account, NEST (the flats for sale) and NEST HOME
+// (bedroom and kitchen furniture ordered online; "Living Spaces", Justin 31.12.). A new app is one
 // entry in APPS and one method that returns its page. Drawn into the sheet of the map (offenkarte.js), styled in offen.css.
 import { LOKALE } from './dash.js';
 import { KIOSK } from './auftraege.js';
 import { fuss } from './offenkarte.js';
 import { MOTIVE } from './fotos.js';
+import { WOHNUNGEN, stufe } from './wohnung.js';
+import { KATALOG, LAGER } from './moebel.js';
+import { kaufeMoebel } from './geld.js';
 
 const c = (n) => `${n} ₵`;
 const UHR = { gold: 'Golden hour', tag: 'Midday', abend: 'Dusk', nacht: 'Night' };
@@ -15,8 +19,13 @@ export const APPS = [
   { id: 'bounty', name: 'BOUNTY', farbe: '#a3423d', bild: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v6 M12 17v6 M1 12h6 M17 12h6"/>') },
   { id: 'camera', name: 'CAMERA', farbe: '#a8761c', bild: svg('<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="4"/>') },
   { id: 'ghost', name: 'GHOST', farbe: '#4a3a66', bild: svg('<path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2z M9 10h.01 M15 10h.01"/>') },
+  { id: 'nest', name: 'NEST', farbe: '#b0574a', bild: svg('<path d="M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6"/>') },
+  { id: 'nesthome', name: 'NEST HOME', farbe: '#5c7c4a', bild: svg('<path d="M4 12V8h16v4 M3 12h18v5H3z M5 17v3 M19 17v3"/>') },
   { id: 'vault', name: 'VAULT', farbe: '#41558c', bild: svg('<path d="M2 9l10-6 10 6z M5 11v7 M10 11v7 M14 11v7 M19 11v7 M3 21h18"/>') },
 ];
+// the floor plan of a flat from its walls and built-in furniture, the front at the bottom
+const grundriss = (w) => { const [x0, x1, z0, z1] = w.raum, kiste = ([a, b, c, d]) => `<rect x="${a}" y="${c}" width="${(b - a).toFixed(2)}" height="${(d - c).toFixed(2)}"/>`;
+  return `<svg class="grundriss" viewBox="${x0 - 0.2} ${z0 - 0.2} ${x1 - x0 + 0.4} ${z1 - z0 + 0.4}" aria-label="Floor plan"><rect class="wand" x="${x0}" y="${z0}" width="${x1 - x0}" height="${z1 - z0}"/>${Object.values(w.moebel).map(kiste).join('')}</svg>`; };
 const knopf = (w, titel, unter = '', aus = false) => `<button data-o="t-tu" data-w="${w}"${aus ? ' disabled' : ''}><span><b>${titel}</b>${unter ? `<small>${unter}</small>` : ''}</span></button>`;
 
 export class Telefon {
@@ -51,6 +60,8 @@ export class Telefon {
     if (was === 'nimm') { o.dash.wahl('d-nimm', x); return true; }
     if (was === 'lass') { o.dash.lass(); o.dash._frei(); return false; }
     if (was === 'job') { o.auftraege.wahl(x); return x.startsWith('nimm'); }
+    if (was === 'nh') { const h = o.handel; if (this.frei && kaufeMoebel(h.s, x, h.moebelPreis(x))) { o.d.klang.sammeln(); h.sichere(); } return false; }
+    if (was === 'haus') { o.zielZeichen = null; o.marke = o.wohnen.welt(x, WOHNUNGEN[x].tuer); o.schliesse(); o.d.klang.marker(true); o.d.anzeige.hinweis('Marked. Have a look at the door', 2.2); return true; }
     // show on the map: a job's sign, or Nora's counter
     o.zielZeichen = was === 'ziel' ? x : null; o.marke = was === 'nora' ? [...KIOSK] : null;
     o.schliesse(); o.d.klang.marker(true); o.d.anzeige.hinweis('Marked. Follow the marker', 2.2); return true;
@@ -81,6 +92,19 @@ export class Telefon {
     return `${this.frei ? knopf('foto', 'Take the camera out', 'The Brooklyn Signal pays for good pictures') : '<p>No photos during a mission.</p>'}<h3>Sold</h3>${L ? `<ul class="fotos">${L}</ul>` : '<p>Nothing yet. Try the skyline, street art, AEGIS, the rift.</p>'}`;
   }
   ghost() { return this.frei ? this.o.unterwelt.ghost().replaceAll('data-o="u-tu" data-w="zeig:', 'data-o="t-tu" data-w="ziel:') : '<p>Nobody answers during a mission.</p>'; }
+  // the flats for sale and the ones that are yours; one buys at the door, after a look
+  nest() {
+    const s = this.o.handel.s, L = Object.entries(WOHNUNGEN).sort(([, a], [, b]) => a.stufen[0].preis - b.stufen[0].preis).map(([id, w]) =>
+      `<article class="angebot"><h3>${w.name}</h3><p><b>${stufe(s, id) ? 'Yours' : c(w.stufen[0].preis)}</b>${w.qm ? ` · ${w.qm} m²` : ''}</p>${grundriss(w)}${(w.angebot || [w.info]).map((t) => `<p>${t}</p>`).join('')}${knopf(`haus:${id}`, 'Show on map')}</article>`).join('');
+    return `<p><i>Find your place.</i></p>${L}`;
+  }
+  // ordered here, delivered into storage; one places it at home with X
+  nesthome() {
+    const h = this.o.handel, s = h.s, voll = (s.moebel?.length || 0) >= LAGER;
+    const L = Object.entries(KATALOG).filter(([, q]) => q.laden === 'nest').map(([id, q]) => { const n = (s.moebel || []).filter((p) => p.id === id).length;
+      return knopf(`nh:${id}`, `${q.name} · ${c(h.moebelPreis(id))}`, n ? `You have ${n}` : '', !this.frei || voll || s.bar + s.konto < h.moebelPreis(id)); }).join('');
+    return `<p class="zahl"><b>${c(s.bar + s.konto)}</b><small>Cash and account</small></p><p>${!this.frei ? 'No orders during a mission.' : voll ? 'Your storage is full.' : 'Delivered to your storage. At home, press X to place it.'}</p><h3>Bedroom and kitchen</h3>${L}`;
+  }
   // only to look: paying in and out stays at the bank and its machines
   vault() {
     const h = this.o.handel, s = h.s, beute = Object.entries(s.beute).reduce((n, [b, k]) => n + h.beute(b, k), 0);

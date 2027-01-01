@@ -72,6 +72,15 @@ const PIXEL = {
   erstausgabe: m('Framed first issue', 90, 0.55, 0.05, 0.78, ['#23262b', '#c9a45a', '#6a4026', '#e8e0d0'], 'wand'), comicposter: m('Poster “Seven Seconds”', 35, 0.7, 0.03, 1.0, ['#c8432a', '#3a2470', '#1f4a5a', '#5a2a5a'], 'wand'),
 };
 for (const [id, q] of Object.entries(PIXEL)) KATALOG[id] = { ...q, laden: 'pixel' };
+// Bedroom and kitchen, the general furniture of NEST Home: only ordered on the phone (telefonspiel.js), delivered to storage
+const WEISS = ['#e6ddcc', '#c99a62', '#3a4a5a', '#6a4026'], EMAILLE = ['#ece8e0', '#a8382c', '#2f6a7a', '#2a2a30'];
+const NEST = {
+  doppelbett: m('Double bed', 520, 1.6, 2.1, 0.9, STOFF), nachttisch: m('Nightstand', 65, 0.46, 0.4, 0.55, WEISS), kleiderschrank: m('Wardrobe', 260, 1.2, 0.6, 2.0, WEISS),
+  kommode: m('Chest of drawers', 150, 1.1, 0.48, 0.85, WEISS), garderobe: m('Coat stand', 40, 0.5, 0.5, 1.75, HOLZ), esstisch: m('Dining table', 190, 1.4, 0.85, 0.76, HOLZ),
+  kuehlschrank: m('Retro fridge', 320, 0.66, 0.66, 1.7, EMAILLE), kuecheninsel: m('Kitchen island', 380, 1.3, 0.7, 0.92, WEISS),
+  kaffeemaschine: m('Coffee machine', 85, 0.3, 0.34, 0.4, EMAILLE, 'klein'), obstschale: m('Fruit bowl', 22, 0.32, 0.32, 0.16, WEISS, 'klein'),
+};
+for (const [id, q] of Object.entries(NEST)) KATALOG[id] = { ...q, laden: 'nest' };
 // What shines (Justin, 31.12., Living Spaces): [x, y, z of the light in the piece's frame, strength, colour; without one, the piece's own]
 const WARM = '#ffc47a';
 for (const [id, l] of Object.entries({
