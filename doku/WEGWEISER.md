@@ -80,6 +80,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Fundstücke reparieren, Auslage bei RESTWERT, Tisch daheim | `quelle/fundbild.js`, Regeln `quelle/geld.js`, Daten `quelle/waren.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
 | Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js`; Engine House 09: `stadt_enginehouse.js` | `gameplay/GAMEPLAY.md` |
+| Wohnungen selbst einrichten (X; Katalog, Stellregeln, Rückgängig) | `quelle/moebel.js` (Daten, Regeln), `einrichten.js` (Steuerung), `moebelbild.js`; Tasten `BAU` in `eingabe.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |

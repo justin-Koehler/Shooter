@@ -8,14 +8,15 @@ import { LAEUFE } from './offenplan.js';
 import { medaille, MISSION } from './offenwelt.js';
 import { lokalGA } from './stadt_grandavenue.js';
 import { Daheim } from './daheimspiel.js';
+import { Einrichten } from './einrichten.js';
 
 const welt = (w, [x, z]) => lokalGA(hausVon(w).s, x, z);
 const blickt = (von, nach) => Math.atan2(von[0] - nach[0], von[1] - nach[1]);   // the player looks along -z
 
 export class Wohnen {
   // o: the open world (offenspiel.js), after its Handel
-  constructor(o) { this.o = o; this.seite = null; this.netz = o.wohnNetz ||= bauWohnungen(o.bild.g, WOHNUNGEN); this.heime = Object.keys(WOHNUNGEN).filter((id) => WOHNUNGEN[id].daheim).map((id) => new Daheim(this, id)); this.zeigeBild(); }
-  schritt(dt) { for (const h of this.heime) h.schritt(dt); }
+  constructor(o) { this.o = o; this.seite = null; this.netz = o.wohnNetz ||= bauWohnungen(o.bild.g, WOHNUNGEN); this.heime = Object.keys(WOHNUNGEN).filter((id) => WOHNUNGEN[id].daheim).map((id) => new Daheim(this, id)); this.einrichten = new Einrichten(this); this.zeigeBild(); }
+  schritt(dt) { for (const h of this.heime) h.schritt(dt); this.einrichten.schritt(); }
   get s() { return this.o.handel.s; }
   // for tools and tests: the data, a place in the world, the two heights of a flat
   daten(id) { return WOHNUNGEN[id]; }
@@ -39,7 +40,7 @@ export class Wohnen {
   }
   // the thing to do where the player stands, for the [F] prompt
   nah() {
-    if (this.o.d.lauf.art !== 'offen') return null;
+    if (this.o.d.lauf.art !== 'offen' || this.einrichten.an) return null;
     const k = this.o.d.spieler.k; this.zeigeHeld();
     for (const [id, w] of Object.entries(WOHNUNGEN)) {
       if (w.daheim) { const t = this.heime.find((h) => h.id === id).nah(k); if (t) return t; continue; }
@@ -66,6 +67,7 @@ export class Wohnen {
   }
   oeffne(id) { if (this.o.d.lauf.tot || this.o.wechsel?.an) return; this.o._halt(true); this.seite = id; this.zeige(); }
   zeige() {
+    if (this.seite === 'moebel') return this.einrichten.zeigeKatalog();
     if (this.heime.some((h) => h.zeige(this.seite))) return;
     const id = this.seite, w = WOHNUNGEN[id], q = stufe(this.s, id), s = this.s;
     const L = w.stufen.map((t, i) => `<button data-o="w-bau" data-w="${id}"${i !== q || s.bar + s.konto < t.preis ? ' disabled' : ''}><span><b>${i ? t.name : `Buy · ${t.name}`} · ${i < q ? 'yours' : `${t.preis} ₵`}</b><small>${t.text}${i > q ? ' · after the step before' : ''}</small></span></button>`).join('');
@@ -85,6 +87,7 @@ export class Wohnen {
     this.o.karte._seite('handel', 'Workbench', `Cash ${s.bar} ₵`, `<div class="spalten"><section><h3>Loot</h3>${L || '<p>Nothing to take apart. Robots drop scrap.</p>'}</section>${R ? `<section><h3>Repair</h3>${R}</section>` : ''}</div>`);
   }
   wahl(a, id) {
+    if (a.startsWith('w-m-')) { this.einrichten.wahl(a, id); return; }
     if (!/^w-(repa|schau|herab|werk)$/.test(a) && this.heime.find((h) => h.id === this.seite)?.wahl(a, id)) return;
     if (a === 'w-werk') { if (verkaufe(this.s, id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); } this.zeigeWerk(); return; }
     if (a === 'w-repa') { if (repariere(this.s, id)) { this.o.handel.sichere(); this.o.d.klang.sammeln(); } this.zeigeWerk(); return; }

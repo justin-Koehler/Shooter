@@ -1,0 +1,96 @@
+// Decorating the homes of "Living Spaces" (Justin, 31.12., Phase 2): catalog, where a piece may stand, buying, putting away, undo.
+// Places are in the frame of the flat (wohnung.js), y over its floor; the save keeps them in s.moebel (geld.js), o = null: in storage.
+// Prices are a proposal. Picture: moebelbild.js; controls: einrichten.js. The built-in furniture of a flat stays where it is.
+
+// b × t × h in metres, front towards +z; flach: lies on the floor under things; klein: may stand on furniture; wand: hangs
+const m = (name, preis, b, t, h, farben, art) => ({ name, preis, b, t, h, farben, ...(art && { [art]: true }) });
+const STOFF = ['#8a2f3f', '#2f5a5a', '#c8862e', '#4a4a6a'], HOLZ = ['#7a4228', '#c98a4a', '#3a2a24', '#d8d0c0'];
+export const KATALOG = {
+  sessel: m('Armchair', 180, 0.85, 0.85, 0.9, STOFF), couch: m('Two-seater', 420, 1.7, 0.85, 0.9, STOFF), bett: m('Day bed', 380, 1.0, 2.0, 0.55, STOFF),
+  stuhl: m('Chair', 60, 0.45, 0.45, 0.9, HOLZ), tisch: m('Coffee table', 90, 0.9, 0.55, 0.45, HOLZ), schreibtisch: m('Desk', 160, 1.3, 0.65, 0.76, HOLZ),
+  regal: m('Bookshelf', 150, 1.0, 0.32, 1.8, HOLZ), stehlampe: m('Floor lamp', 80, 0.4, 0.4, 1.65, ['#c8702e', '#f2e6cc', '#2f6a58', '#a8382c']),
+  pflanze: m('Big plant', 45, 0.5, 0.5, 1.1, ['#a85a38', '#d8d0c0', '#2f4a5a', '#23262b']), teppich: m('Rug', 110, 2.0, 1.4, 0.02, STOFF, 'flach'),
+  tischlampe: m('Table lamp', 35, 0.28, 0.28, 0.45, ['#d8a648', '#f2e6cc', '#2f6a58', '#a8382c'], 'klein'), buecher: m('Stack of books', 15, 0.3, 0.22, 0.14, STOFF, 'klein'),
+  tasse: m('Mug', 8, 0.12, 0.12, 0.11, ['#f6f2ea', '#a8382c', '#2f6a7a', '#d8962e'], 'klein'), platte: m('Record player', 130, 0.46, 0.36, 0.16, HOLZ, 'klein'),
+  poster: m('Poster', 25, 0.6, 0.03, 0.85, ['#e8468a', '#4ae0e8', '#ffd23e', '#7a4a8c'], 'wand'), bild: m('Framed picture', 40, 0.8, 0.05, 0.6, HOLZ, 'wand'),
+};
+export const HOECHSTENS = 30;   // pieces per flat
+export const DREH = Math.PI / 12, RASTER = 0.25;
+const WAND_NAH = 0.3;   // this close to a wall a piece goes flush against it
+
+export const pruefe = (p) => !!p && !!KATALOG[p.id] && [p.f, p.x, p.y, p.z, p.g].every(Number.isFinite) && (p.o === null || typeof p.o === 'string');
+
+// the footprint of a turned piece: [x0, x1, z0, z1]
+export function kasten(p) {
+  const q = KATALOG[p.id], c = Math.abs(Math.cos(p.g)), s = Math.abs(Math.sin(p.g)), b = (q.b * c + q.t * s) / 2, t = (q.b * s + q.t * c) / 2;
+  return [p.x - b, p.x + b, p.z - t, p.z + t];
+}
+const ueber = (a, b, rand = 0) => a[0] < b[1] - rand && a[1] > b[0] + rand && a[2] < b[3] - rand && a[3] > b[2] + rand;
+// the floor one is on (heights over the ground floor) and the room up to its ceiling
+export const etage = (w, y) => (w.oben && y > w.oben - 0.5 ? w.oben : 0);
+export const deckeDer = (w, y0) => (y0 ? w.deckeOben : w.decke);
+const eingebaut = (w, y0) => Object.values(y0 ? w.oben_moebel : w.moebel);
+// stairs and the hole of the pole
+const loecher = (w, y0) => [w.lochPfahl, w.lochUnten, y0 ? w.lochDach : null].filter(Boolean);
+// the windows as [x0, x1, z0, z1, sill, head] on their wall, heights over that floor
+export function fenster(w, y0) {
+  const [x0, , , z1] = w.raum, vorn = (a, b, u, o) => [a, b, z1 - 0.1, z1, u, o];
+  if (w.keller) return w.fenster.map((q) => vorn(...q));
+  if (w.myrtle) return [...w.luken.vorn.map(([a, b, u, o]) => vorn(x0 + a, x0 + b, u, o)), ...w.luken.links.map(([a, b, u, o]) => [x0, x0 + 0.1, z1 - b, z1 - a, u, o])];
+  return (y0 ? w.luken : [w.lukeUnten]).map((q) => vorn(...q));
+}
+// where one stands to use the flat: these stay free
+function plaetze(w, y0) {
+  const O = Object.entries(w.orte).filter(([was]) => (w.hoehen?.[was] || 0) === y0).map(([, p]) => p);
+  if ((w.hoehen?.bett || 0) === y0) O.push(w.bett);
+  if (!y0) O.push(w.innen, ...(w.steig ? [w.steig.innen] : []));
+  return O;
+}
+// what carries small things: built-in and own furniture → [x0, x1, z0, z1, top over the floor]
+export function traeger(w, liste, y0) {
+  return [...eingebaut(w, y0), ...liste.filter((q) => etage(w, q.y) === y0 && !['flach', 'klein', 'wand'].some((a) => KATALOG[q.id][a])).map((q) => [...kasten(q), KATALOG[q.id].h])];
+}
+
+// where the piece p would go: x, z aimed at, y: the floor (or, on a wall, the aimed height) → the piece as it would stand, with ok
+export function stellPlatz(w, liste, p, y0, raster = false) {
+  const q = KATALOG[p.id], [x0, x1, z0, z1] = w.raum, n = { ...p };
+  if (raster) { n.x = Math.round(n.x / RASTER) * RASTER; n.z = Math.round(n.z / RASTER) * RASTER; }
+  if (q.wand) {   // to the nearest wall, its back to it
+    const d = [n.x - x0, x1 - n.x, n.z - z0, z1 - n.z], i = d.indexOf(Math.min(...d));
+    n.g = [Math.PI / 2, -Math.PI / 2, 0, Math.PI][i];
+    if (i < 2) n.x = i ? x1 - q.t / 2 : x0 + q.t / 2; else n.z = i === 2 ? z0 + q.t / 2 : z1 - q.t / 2;
+    n.y = y0 + Math.min(deckeDer(w, y0) - q.h - 0.05, Math.max(0.6, n.y - y0));
+  }
+  let [a, b, c, d] = kasten(n);
+  const snap = q.wand ? 0 : WAND_NAH;
+  if (a < x0 + snap) n.x += x0 - a; else if (b > x1 - snap) n.x -= b - x1;
+  if (c < z0 + snap) n.z += z0 - c; else if (d > z1 - snap) n.z -= d - z1;
+  const F = kasten(n); [a, b, c, d] = F;
+  const da = liste.filter((r) => r !== p && etage(w, r.y) === y0);
+  let ok = a > x0 - 0.01 && b < x1 + 0.01 && c > z0 - 0.01 && d < z1 + 0.01;
+  if (q.wand) ok &&= !eingebaut(w, y0).some((k) => n.y - y0 < k[4] && ueber(F, k, 0.01)) && !fenster(w, y0).some((k) => ueber(F, k) && n.y - y0 < k[5] && n.y - y0 + q.h > k[4]) && !da.some((r) => KATALOG[r.id].wand && ueber(F, kasten(r), 0.005) && Math.abs(r.y - n.y) < (KATALOG[r.id].h + q.h) / 2);
+  else if (q.klein) {
+    n.y = y0 + traeger(w, da, y0).reduce((h, k) => (n.x > k[0] && n.x < k[1] && n.z > k[2] && n.z < k[3] ? Math.max(h, k[4]) : h), 0);
+    ok &&= n.y - y0 < 1.3 && !da.some((r) => KATALOG[r.id].klein && ueber(F, kasten(r), 0.01) && Math.abs(r.y - n.y) < 0.2);
+  } else if (q.flach) { n.y = y0; ok &&= !da.some((r) => KATALOG[r.id].flach && ueber(F, kasten(r), 0.01)) && !loecher(w, y0).some((k) => ueber(F, k)); }
+  else {
+    n.y = y0;
+    ok &&= !eingebaut(w, y0).some((k) => ueber(F, k, 0.01)) && !loecher(w, y0).some((k) => ueber(F, k, 0.01))
+      && !da.some((r) => !KATALOG[r.id].flach && !KATALOG[r.id].klein && !KATALOG[r.id].wand && ueber(F, kasten(r), 0.01))
+      && !plaetze(w, y0).some(([px, pz]) => px > a - 0.1 && px < b + 0.1 && pz > c - 0.1 && pz < d + 0.1);
+  }
+  if (da.length >= HOECHSTENS) ok = false;
+  return { ...n, ok };
+}
+
+// one change with its price, to take back and to do again
+export class Verlauf {
+  constructor() { this.zurueck = []; this.vor = []; }
+  merke(s, tu) {
+    const stand = () => ({ m: JSON.stringify(s.moebel || []), bar: s.bar, konto: s.konto }), a = stand(); tu(); const b = stand();
+    this.zurueck.push({ a, b }); if (this.zurueck.length > 50) this.zurueck.shift(); this.vor.length = 0;
+  }
+  _setze(s, von, nach) { const bar = s.bar + nach.bar - von.bar, konto = s.konto + nach.konto - von.konto; if (bar < 0 || konto < 0) return false; s.bar = bar; s.konto = konto; s.moebel = JSON.parse(nach.m); return true; }
+  undo(s) { const e = this.zurueck.at(-1); if (!e || !this._setze(s, e.b, e.a)) return false; this.vor.push(this.zurueck.pop()); return true; }
+  redo(s) { const e = this.vor.at(-1); if (!e || !this._setze(s, e.a, e.b)) return false; this.zurueck.push(this.vor.pop()); return true; }
+}

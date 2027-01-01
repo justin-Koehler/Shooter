@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Wohnungen selbst einrichten** (Justin, 31.12.): in Basement, Myrtle Apartment und Engine House 09 öffnet X den Einrichtungsmodus; 16 Möbel kaufen, drehen, Farbe wählen, auf Tische stellen, an Wände hängen, ins Lager legen, rückgängig machen.
 - **Engine House 09** (Justin, 31.12.): stillgelegtes Spritzenhaus an der Station Street für 17.500 ₵, zwei rote Tore, Stellplätze, Spinde, Einsatzkarte, Küche, Schlafraum, begehbare Treppen, Dachterrasse und Rutschstange.
 - **Leichtere Bäume auf schwachen Rechnern** (1.1.): auf Niedrig und Kartoffel sind Bäume und Büsche gröber gebaut, und zerstörbare Dinge in der Ferne verlieren Fasen und Schrauben. Mittel und Hoch wie bisher.
 - **HELIOS kommt** (01.01., erste 20 Minuten, Abschnitt 10): zwei weiß-goldene Transporter fahren die Avenue hoch, dazu Zelt, Sanitäter, Drohnen und Absperrungen. Hollow greifen den Trupp an, er kämpft mit Deckung und Stellungswechsel mit; danach meldet sich Commander Voss, und der Verletzte wird gemeinsam ins Zelt gebracht.
