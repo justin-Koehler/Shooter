@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { lider, blinzelSelbst } from './lider.js';
 
-export const GEMALT = ['levin', 'nora', 'aydin', 'mara', 'ben', 'oskar', 'ruiz'];
+export const GEMALT = ['levin', 'nora', 'aydin', 'mara', 'ben', 'oskar', 'ruiz', 'alvarez'];
 // Justin's table (31.12.): [height against the borrowed body, width]
-const STATUR = { levin: [0.967, 0.92], ruiz: [1.056, 1.05], nora: [0.97, 1.1], aydin: [0.963, 1.17], mara: [1.049, 0.92], ben: [1.022, 1.05], oskar: [0.937, 1.15] };
+const STATUR = { levin: [0.967, 0.92], ruiz: [1.056, 1.05], nora: [0.97, 1.1], aydin: [0.963, 1.17], mara: [1.049, 0.92], ben: [1.022, 1.05], oskar: [0.937, 1.15], alvarez: [1.0, 1.0] };
 
 // body: the group that holds the whole model, kopf: its head node (keeps its own proportions)
 export function statur(body, kopf, name) {

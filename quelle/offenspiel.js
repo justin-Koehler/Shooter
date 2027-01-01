@@ -47,7 +47,7 @@ const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
 // AEGIS only: Hollow do not report to anybody
-const vonAegis = (g) => !g.a.hollow && !g.friedlich;
+const vonAegis = (g) => !g.a.hollow && !g.friedlich && !g.defekt;   // defekt: a robot gone wrong (strassespiel.js), nobody's unit
 // In the free city AEGIS leaves you alone until you do something to it (Justin, 31 Dec): peaceful while nobody is wanted and you
 // have not touched that robot. Missions and arenas are not the free city.
 const HOERT = 22;   // metres a unit at peace hears a shot
