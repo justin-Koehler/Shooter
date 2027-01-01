@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Ori nachgebessert (Hüfte geschlossen, rundere Ärmel, kein Loch an der Schulter auf Kartoffel); Auswahlbilder von Chalk und Ori neu.
+
 - **Unfall in First Response ausgebaut** (Justin, 1.1.): Schlauch vom Hydranten auf den Motorbrand (ohne Wasser flammt er wieder auf), Sand auf den brennenden Treibstoff (Wasser hilft dort nicht), die verrutschte Ladung von der Fahrertür räumen. Dann erst die Axt.
 - Ori sieht aus wie Funke gebaut: neuer gemalter Kopf mit Mimik, Papiermantel mit wenigen großen Falten, ruhigere Papierfarben, engerer Stand im Menü. Fähigkeiten unverändert.
 
